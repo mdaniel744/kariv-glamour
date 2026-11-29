@@ -192,7 +192,7 @@ export const JLC_SEO_PAGES = {
     description_de: 'Gebrauchte Jaeger-LeCoultre Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned Jaeger-LeCoultre watches with clear condition grading, box and papers information and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte Jaeger-LeCoultre Uhren mit klarer Zustandsbewertung, Box und Papers Informationen und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'jaeger-lecoultre-kaufen': {
     h1_en: 'Buy Jaeger-LeCoultre', h1_de: 'Jaeger-LeCoultre kaufen',
@@ -219,7 +219,7 @@ export const JLC_SEO_PAGES = {
     description_de: 'Jaeger-LeCoultre gebraucht kaufen bei Kariv Glamour mit klarer Zustandsbewertung.',
     intro_en: 'Buy pre-owned Jaeger-LeCoultre at Kariv Glamour — with condition grading, box and papers and detailed product data.',
     intro_de: 'Jaeger-LeCoultre gebraucht kaufen bei Kariv Glamour — mit Zustandsbewertung, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'jaeger-lecoultre-uhren-preise': {
     h1_en: 'Jaeger-LeCoultre Watch Prices', h1_de: 'Jaeger-LeCoultre Uhren Preise',

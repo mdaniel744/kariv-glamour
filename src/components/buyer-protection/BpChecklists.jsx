@@ -1,6 +1,7 @@
 import React from 'react';
 import { ClipboardCheck, PackageCheck } from 'lucide-react';
 import BpSection from './BpSection';
+import LocalizedLink from '@/components/LocalizedLink';
 
 export default function BpChecklists({ copy }) {
   return (
@@ -25,6 +26,9 @@ export default function BpChecklists({ copy }) {
             </div>
           ))}
         </div>
+        <LocalizedLink to="/guides/what-box-and-papers-mean-for-luxury-watches#seller-inventory" className="mt-5 inline-block text-primary underline underline-offset-4">
+          {copy.inventoryLink}
+        </LocalizedLink>
       </BpSection>
     </>
   );

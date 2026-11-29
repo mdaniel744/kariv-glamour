@@ -4,6 +4,32 @@ import { readFileSync } from 'node:fs';
 import { createInstance } from 'i18next';
 import { positivePage, searchShopProducts, selectShopResults } from '../src/lib/shopSearch.js';
 
+import { buildSearchPayload, parseShopRequest, shopPath } from '../src/lib/shopQuery.js';
+
+test('pagination normalizes tracking and default parameters while preserving distinct catalogue pages', () => {
+  const first = parseShopRequest({ page: '1', sort: 'newest', utm_source: 'email' });
+  assert.equal(shopPath(first.search), '/shop');
+  assert.equal(first.filtered, false);
+  const second = parseShopRequest({ page: '02', utm_source: 'email' });
+  assert.equal(shopPath(second.search), '/shop?page=2');
+  assert.equal(second.filtered, false);
+  assert.equal(second.validPage, true);
+  for (const page of ['0', '-1', '2.5', '1e2', '9007199254740992', ['1', '2'], '']) {
+    assert.equal(parseShopRequest({ page }).validPage, false);
+  }
+});
+
+test('server and browser preserve multi-select filters and agree on the search and index policy', () => {
+  const state = parseShopRequest({ brand: ['Omega', 'Rolex'], search: 'blue dial', page: '2', utm_source: 'email' });
+  assert.deepEqual(parseShopRequest(new URLSearchParams(state.search)), state);
+  const payload = buildSearchPayload(state.filters, state.page, state.sort, 'cs', null);
+  assert.deepEqual(payload.brands, ['Omega', 'Rolex']);
+  assert.equal(payload.sort, 'relevance');
+  assert.equal(payload.page, 2);
+  assert.equal(state.filtered, true);
+  assert.equal(parseShopRequest({ sort: 'price_low' }).filtered, true);
+});
+
 const products = Array.from({ length: 1205 }, (_, index) => ({
   id: `watch-${String(index).padStart(4, '0')}`,
   isPublished: true,

@@ -24,9 +24,9 @@ test('homepage watch tiles use compact transparent media without losing their li
 });
 
 test('root language redirect is resolved before authentication middleware', async () => {
-  assert.deepEqual(await nextConfig.redirects(), [
-    { source: '/', destination: '/de', permanent: true },
-  ]);
+  const redirects = await nextConfig.redirects();
+  assert.deepEqual(redirects.find((rule) => rule.source === '/' && !rule.has),
+    { source: '/', destination: '/de', permanent: true });
 });
 
 test('home artwork uses responsive images and prioritizes the hero watch', () => {

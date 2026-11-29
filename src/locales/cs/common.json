@@ -124,8 +124,8 @@
       "description": "Pomoc s výběrem luxusních hodinek, objednávkou, dopravou i vrácením. Náš odborný tým je vám k dispozici."
     },
     "sellTrade": {
-      "title": "Prodej nebo výměna luxusních hodinek",
-      "description": "Prodejte nebo vyměňte své luxusní hodinky prostřednictvím Kariv Glamour. Bezplatné ocenění, konkurenceschopné ceny a bezpečné transakce."
+      "title": "Jak prodat nebo vyměnit luxusní hodinky",
+      "description": "Připravte si údaje k prodeji nebo výměně hodinek. Zapište referenci, popište stav, sepište příslušenství a pošlete dotaz týmu Kariv Glamour."
     },
     "guides": {
       "title": "Průvodce hodinkami a užitečné informace",
@@ -175,8 +175,8 @@
         "title2": "své hodinky —",
         "title3": "férově",
         "title4": "a transparentně.",
-        "description": "Získejte odborné ocenění a nejlepší cenu za své luxusní hodinky. Náš tým vás provede celým procesem.",
-        "cta": "Prodat hodinky"
+        "description": "Připravte si referenční číslo, popis stavu a doklady. Poté se zeptejte týmu Kariv na možnosti prodeje nebo výměny hodinek.",
+        "cta": "Zeptat se na hodinky"
       },
       "prevSlide": "Předchozí snímek",
       "nextSlide": "Další snímek",
@@ -408,30 +408,35 @@
       "faqEmpty": "Odpovědi na časté dotazy připravujeme. S jakoukoli otázkou se prosím obraťte přímo na nás."
     },
     "sellTrade": {
-      "breadcrumb": "Prodej a výměna",
-      "eyebrow": "Prodejte nebo vyměňte",
-      "heroTitle1": "Vaše hodinky si zaslouží",
-      "heroTitle2": "svou",
-      "heroTitle3": "novou kapitolu",
-      "heroDesc": "Ať už chcete hodinky prodat, nebo je vyměnit za další přírůstek do sbírky, nabízíme jednoduchý a transparentní postup s konkurenceschopným oceněním.",
-      "s1Title": "Nabídněte své hodinky",
-      "s1Desc": "Pomocí našeho formuláře nám zašlete informace a fotografie svých hodinek.",
-      "s2Title": "Odborné ocenění",
-      "s2Desc": "Náš hodinářský tým posoudí vaše hodinky a do 48 hodin vám předloží konkurenceschopnou nabídku.",
-      "s3Title": "Platba nebo výměna",
-      "s3Desc": "Přijměte naši nabídku a obdržíte bezpečnou platbu, nebo hodinky vyměňte za jiný kus z naší nabídky.",
-      "formTitle": "Nabídnout hodinky",
-      "formSuccessTitle": "Nabídku jsme přijali",
-      "formSuccessDesc": "Náš tým vaše hodinky posoudí a odpoví vám do 48 hodin.",
+      "breadcrumb": "Prodej nebo výměna hodinek",
+      "heroTitle": "Prodej nebo výměna vašich hodinek",
+      "heroDesc": "Napište týmu Kariv Glamour, jaké hodinky vlastníte a zda je chcete prodat nebo nabídnout protiúčtem při nákupu jiných hodinek. Pomocí formuláře se můžete zeptat na možnosti.",
+      "prepareTitle": "Co si připravit před odesláním dotazu",
+      "s1Title": "Určete přesný model",
+      "s1Desc": "Uveďte značku, model a referenční číslo podle hodinek nebo dokladů. Pokud znáte rok nákupu či výroby, upřesněte, ke které události se vztahuje.",
+      "s2Title": "Popište stav hodinek",
+      "s2Desc": "Za denního světla prohlédněte sklíčko, lunetu, sponu a pouzdro. Popište škrábance nebo promáčkliny a pro případ dalších dotazů si připravte ostré fotografie.",
+      "s3Title": "Sepište příslušenství",
+      "s3Desc": "Uveďte krabičku, náhradní články tahu, záruční kartu s datem a servisní doklady, které k hodinkám přiložíte. Zmiňte také chybějící nebo dodatečně nahrazené dokumenty.",
+      "inventoryLink": "Prohlédnout si příklad soupisu krabičky, dokladů a náhradních článků",
+      "formTitle": "Dotaz na prodej nebo výměnu hodinek",
+      "formSuccessTitle": "Dotaz byl odeslán",
+      "formSuccessDesc": "Údaje o hodinkách byly odeslány týmu Kariv Glamour. Případná odpověď přijde na e-mail, který jste uvedli.",
       "placeholderName": "Vaše jméno",
-      "placeholderEmail": "Váš e-mail",
+      "placeholderEmail": "E-mailová adresa",
       "placeholderBrand": "Značka",
       "placeholderModel": "Model",
       "placeholderReference": "Referenční číslo",
-      "placeholderYear": "Rok",
-      "placeholderCondition": "Stav",
-      "placeholderDetails": "Další informace (krabička, doklady, servisní historie…)",
-      "submit": "Odeslat k ocenění"
+      "placeholderYear": "Rok, pokud jej znáte",
+      "placeholderCondition": "Stav hodinek",
+      "chooseCondition": "Vyberte, pokud víte",
+      "placeholderDetails": "Prodej či výměna, známky opotřebení, příslušenství a servisní historie",
+      "submit": "Odeslat dotaz",
+      "sending": "Odesílání dotazu…",
+      "error": "Dotaz se nepodařilo odeslat. Zkuste to znovu nebo nás kontaktujte přímo.",
+      "contactLink": "Kontaktní údaje",
+      "dealerText": "Pokud se prodejem hodinek zabýváte profesionálně, můžete si zažádat o účet prodejce.",
+      "dealerLink": "Žádost o účet prodejce"
     },
     "guides": {
       "breadcrumb": "Průvodce",
@@ -874,7 +879,8 @@
           "Opatrně vyzkoušejte základní funkce",
           "Zacházejte s hodinkami jen v rozsahu nutném ke kontrole; během rozhodování o vrácení je neupravujte",
           "Pokud něco není v pořádku, ihned kontaktujte podporu Kariv"
-        ]
+        ],
+        "inventoryLink": "Porovnejte krabičku, doklady a náhradní články se soupisem prodejce"
       },
       "faq": {
         "title": "Často kladené dotazy",

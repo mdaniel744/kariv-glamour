@@ -1,4 +1,9 @@
 {
+  "catalogSearch": "Nach Titel, Referenz, Modell, ID oder URL-Kürzel suchen",
+  "catalogPages": "Seiten der Produktliste",
+  "catalogLoadFailed": "Die Produktliste konnte nicht geladen werden.",
+  "productUnavailable": "Dieses Produkt kann nicht mehr bearbeitet werden.",
+  "retry": "Erneut versuchen",
   "products": "Produkte",
   "brands": "Marken",
   "collections": "Kollektionen",

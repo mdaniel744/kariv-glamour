@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { createPublicReferenceLoader, loadFilteredCatalogRows } from './catalogQueries.js';
 import { loadCatalogTranslations } from './catalogTranslations.js';
+import { accessoryIncluded, UNAVAILABLE_REASONS } from './listingFacts.js';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -105,15 +106,18 @@ const COLLECTION_LOCALE_FIELDS = ['collectionName', 'description'];
 function mapProduct(row, brandsById, collectionsById, translationsById) {
   const attrs = row.attributes || {};
   const images = Array.isArray(row.images) ? row.images : [];
+  const unavailableState = UNAVAILABLE_REASONS.includes(attrs.Availability) ? attrs.Availability : 'Out of Stock';
   return {
     id: row.id,
     slug: row.slug,
     productTitle: row.name,
     ...(translationsById[row.id] || {}),
     brand: brandsById[row.brand_id]?.name || '',
+    brandSlug: brandsById[row.brand_id]?.slug || '',
     brandId: row.brand_id,
     categoryId: row.category_id || '',
     collection: collectionsById[row.collection_id]?.name || attrs['Collection'] || '',
+    collectionSlug: collectionsById[row.collection_id]?.brand_id === row.brand_id ? collectionsById[row.collection_id]?.slug || '' : '',
     collectionId: row.collection_id,
     model: attrs['Model'] || '',
     attributes: attrs,
@@ -138,14 +142,14 @@ function mapProduct(row, brandsById, collectionsById, translationsById) {
     warrantyDuration: attrs['Warranty Duration'] || '',
     scopeOfDelivery: attrs['Scope of Delivery'] || '',
     authenticationStatus: attrs['Authentication'] || 'Pending',
-    boxIncluded: attrs['Box Included'] === 'Yes' || attrs['Box Included'] === true,
-    papersIncluded: attrs['Papers Included'] === 'Yes' || attrs['Papers Included'] === true,
+    boxIncluded: accessoryIncluded(attrs['Box Included']),
+    papersIncluded: accessoryIncluded(attrs['Papers Included']),
     price: row.price != null ? Number(row.price) : null,
     salePrice: row.sale_price != null ? Number(row.sale_price) : null,
     currency: row.currency || 'EUR',
     sku: row.sku || '',
     stockQuantity: row.stock_quantity ?? 0,
-    availability: (row.stock_quantity ?? 0) > 0 ? 'In Stock' : 'Sold',
+    availability: row.stock_quantity > 0 ? 'In Stock' : unavailableState,
     productImages: images,
     featuredImage: images[0] || '',
     imageTitles: row.image_titles || [],
@@ -178,6 +182,7 @@ function mapBrand(row, translationsById) {
   return {
     id: row.id,
     slug: row.slug,
+    language: row.language,
     brandName: row.name,
     ...(translationsById[row.id] || {}),
     shortDescription: row.short_description || '',
@@ -216,7 +221,7 @@ const loadBrandsById = createPublicReferenceLoader(async () => {
   const client = getSupabase();
   if (!client) return {};
 
-  const { data, error } = await client.from('brands').select('id, name').eq('store_id', STORE_ID);
+  const { data, error } = await client.from('brands').select('id, name, slug').eq('store_id', STORE_ID);
   if (error) throw error;
   const byId = {};
   for (const row of data || []) byId[row.id] = row;
@@ -227,7 +232,7 @@ const loadCollectionsById = createPublicReferenceLoader(async () => {
   const client = getSupabase();
   if (!client) return {};
 
-  const { data, error } = await client.from('collections').select('id, name').eq('store_id', STORE_ID);
+  const { data, error } = await client.from('collections').select('id, name, slug, brand_id').eq('store_id', STORE_ID);
   if (error) throw error;
   const byId = {};
   for (const row of data || []) byId[row.id] = row;
@@ -356,6 +361,31 @@ const loadPublishedProductList = createPublicReferenceLoader(() => loadAllProduc
 publicCatalogCaches.add(loadPublishedProductList);
 export const Products = {
   ...makeEntity(loadAllProductsShaped, true),
+  async listEditorSummaries() {
+    const client = requireSupabase();
+    const columns = 'id,slug,name,brand_id,collection_id,reference_number,price,stock_quantity,images,created_at,model:attributes->>Model,condition:attributes->>Condition,availability:attributes->>Availability,collection_name:attributes->>Collection';
+    const [rows, brandsById, collectionsById] = await Promise.all([
+      loadFilteredCatalogRows(client, STORE_ID, 'products', {}, {}, columns),
+      loadBrandsById(),
+      loadCollectionsById(),
+    ]);
+    const titles = await loadCatalogTranslations(client, STORE_ID, 'product', rows.map((row) => row.id), ['name', 'productTitle']);
+    return rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      productTitle: row.name,
+      ...titles[row.id],
+      brand: brandsById[row.brand_id]?.name || '',
+      collection: collectionsById[row.collection_id]?.name || row.collection_name || '',
+      referenceNumber: row.reference_number || '',
+      price: row.price,
+      model: row.model,
+      condition: row.condition,
+      availability: row.stock_quantity > 0 ? 'In Stock' : UNAVAILABLE_REASONS.includes(row.availability) ? row.availability : 'Out of Stock',
+      featuredImage: row.images?.[0] || '',
+      created_date: row.created_at,
+    })).sort((a, b) => (b.created_date || '').localeCompare(a.created_date || '') || a.id.localeCompare(b.id));
+  },
   // Storefront searches must not load draft/dealer-pending rows. Keep the
   // full list API for existing callers and share a public-only cache for shop.
   listPublished: loadPublishedProductList,
@@ -382,6 +412,7 @@ function mapGuide(row, translationsById) {
   return {
     id: row.id,
     slug: row.slug,
+    language: row.language,
     title: row.title,
     excerpt: row.excerpt || '',
     content: row.content || '',
@@ -408,8 +439,7 @@ export async function loadAllGuidesShaped() {
   const client = getSupabase();
   if (!client) return [];
 
-  const { data, error } = await client.from('guides').select('*').eq('store_id', STORE_ID);
-  if (error) throw error;
+  const data = await loadFilteredCatalogRows(client, STORE_ID, 'guides');
   const translationsById = await fetchTranslationsById('guide', (data || []).map((r) => r.id));
   return (data || []).map((row) => mapGuide(row, translationsById));
 }
@@ -423,6 +453,7 @@ function mapLegalPage(row, translationsById) {
   return {
     id: row.id,
     slug: row.slug,
+    language: row.language,
     title: row.title,
     content: row.content || '',
     ...(translationsById[row.id] || {}),
@@ -437,8 +468,7 @@ export async function loadAllLegalPagesShaped() {
   const client = getSupabase();
   if (!client) return [];
 
-  const { data, error } = await client.from('legal_pages').select('*').eq('store_id', STORE_ID);
-  if (error) throw error;
+  const data = await loadFilteredCatalogRows(client, STORE_ID, 'legal_pages');
   const translationsById = await fetchTranslationsById('legal_page', (data || []).map((r) => r.id));
   return (data || []).map((row) => mapLegalPage(row, translationsById));
 }

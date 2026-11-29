@@ -20,7 +20,8 @@ export default async function LegacyWatchGuideAlias({ params }) {
     'watch-water-resistance': 'how-to-safely-buy-a-pre-owned-luxury-watch#condition-service',
     'dive-watch-care': 'how-to-safely-buy-a-pre-owned-luxury-watch#condition-service',
   };
-  const destination = aliases[slug] || (getEditorialGuide(slug) ? slug : (await getPublishedGuide(slug))?.slug);
+  const published = !aliases[slug] && !getEditorialGuide(slug) ? await getPublishedGuide(slug) : null;
+  const destination = aliases[slug] || (getEditorialGuide(slug) ? slug : published?.slug || published?.id);
   if (!destination) notFound();
   permanentRedirect(`/${locale}/guides/${destination}`);
 }

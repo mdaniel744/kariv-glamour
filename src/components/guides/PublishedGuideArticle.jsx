@@ -2,6 +2,7 @@ import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import SafeHtml from '@/components/shared/SafeHtml';
 import { localizedField, getSiteUrl, safeJsonLd } from '@/lib/seo';
+import { indexableGuideLocales } from '@/lib/guideIndexing';
 
 // Preserve existing published dashboard articles; these are not rewritten by
 // the repository's researched guide catalogue.
@@ -12,7 +13,8 @@ export default function PublishedGuideArticle({ guide, locale }) {
   return <article className="mx-auto max-w-3xl px-5 py-10 font-body text-foreground">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
       '@context': 'https://schema.org', '@type': 'Article', headline: title,
-      url, mainEntityOfPage: url, inLanguage: locale,
+      url, mainEntityOfPage: url,
+      ...(indexableGuideLocales(guide).includes(locale) ? { inLanguage: locale } : {}),
       ...(guide.created_date ? { datePublished: guide.created_date } : {}),
       ...(guide.updated_date ? { dateModified: guide.updated_date } : {}),
       publisher: { '@type': 'Organization', name: 'Kariv Glamour', url: getSiteUrl() },

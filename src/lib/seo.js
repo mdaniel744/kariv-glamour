@@ -19,11 +19,11 @@ export function localizedArray(record, fieldName, locale = DEFAULT_LOCALE) {
   return Array.isArray(value) ? value : [];
 }
 
-export function localeAlternates(pathWithoutLocale = '') {
+export function localeAlternates(pathWithoutLocale = '', availableLocales = SUPPORTED_LOCALES) {
   const cleanPath = pathWithoutLocale ? `/${String(pathWithoutLocale).replace(/^\/+/, '')}` : '';
   return {
-    ...Object.fromEntries(SUPPORTED_LOCALES.map((locale) => [locale, `/${locale}${cleanPath}`])),
-    'x-default': `/${DEFAULT_LOCALE}${cleanPath}`,
+    ...Object.fromEntries(availableLocales.map((locale) => [locale, `/${locale}${cleanPath}`])),
+    ...(availableLocales.includes(DEFAULT_LOCALE) ? { 'x-default': `/${DEFAULT_LOCALE}${cleanPath}` } : {}),
   };
 }
 
@@ -35,6 +35,7 @@ export function localizedMetadata({
   image,
   type = 'website',
   index = true,
+  availableLocales = SUPPORTED_LOCALES,
 }) {
   const canonical = `/${locale}${path ? `/${String(path).replace(/^\/+/, '')}` : ''}`;
   const images = image ? [{ url: image }] : undefined;
@@ -47,7 +48,7 @@ export function localizedMetadata({
     description,
     alternates: {
       canonical,
-      languages: localeAlternates(path),
+      languages: localeAlternates(path, availableLocales),
     },
     robots: {
       index,
@@ -66,7 +67,7 @@ export function localizedMetadata({
       type,
       siteName: SITE_NAME,
       locale: OPEN_GRAPH_LOCALES[locale],
-      alternateLocale: SUPPORTED_LOCALES.filter((other) => other !== locale).map((other) => OPEN_GRAPH_LOCALES[other]),
+      alternateLocale: availableLocales.filter((other) => other !== locale).map((other) => OPEN_GRAPH_LOCALES[other]),
       url: canonical,
       images,
     },

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import ShopPageClient from '@/components/next-pages/ShopPageClient';
 import enCommon from '@/locales/en/common.json';
@@ -5,7 +6,8 @@ import deCommon from '@/locales/de/common.json';
 import csCommon from '@/locales/cs/common.json';
 import { localizedMetadata, SUPPORTED_LOCALES } from '@/lib/seo';
 import { searchShopProductsAction } from '@/actions/shopSearch';
-import { SHOP_PAGE_SIZE } from '@/lib/shopSearch';
+import { buildSearchPayload, parseShopRequest, shopPath } from '@/lib/shopQuery';
+import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { shopCardProduct } from '@/lib/shopCardProduct';
 
 export const dynamic = 'force-dynamic';
@@ -20,42 +22,52 @@ export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }) {
-  const { locale } = await params;
-  const dictionary = DICTIONARIES[locale] || DICTIONARIES.de;
-  const seo = dictionary.seo?.shop || {};
+// Share one catalogue read between the document head and product cards.
+const readPage = cache(async (locale, search) => {
+  const { filters, page, sort } = parseShopRequest(new URLSearchParams(search));
+  const exchangeRates = locale === 'cs' ? await getCzkExchangeRates() : null;
+  const results = await searchShopProductsAction(buildSearchPayload(filters, page, sort, locale, exchangeRates));
+  if (results.page < page) notFound();
+  return { ...results, items: results.items.map(shopCardProduct) };
+});
 
-  return localizedMetadata({ locale, path: 'shop', title: seo.title, description: seo.description });
+async function shopRequest({ params, searchParams }) {
+  const [{ locale }, query] = await Promise.all([params, searchParams]);
+  const request = parseShopRequest(query);
+  if (!SUPPORTED_LOCALES.includes(locale) || !request.validPage) notFound();
+  return { locale, request };
 }
 
-export default async function LocaleShopPage({ params, searchParams }) {
-  const { locale } = await params;
+export async function generateMetadata(props) {
+  const { locale, request } = await shopRequest(props);
+  const dictionary = DICTIONARIES[locale];
+  const seo = dictionary.seo.shop;
+  if (request.page > 1) await readPage(locale, request.search);
 
-  if (!SUPPORTED_LOCALES.includes(locale)) {
-    notFound();
-  }
+  return localizedMetadata({
+    locale,
+    path: shopPath(request.search),
+    title: request.page > 1 ? `${seo.title} | ${dictionary.page} ${request.page}` : seo.title,
+    description: seo.description,
+    index: !request.filtered,
+    availableLocales: request.filtered ? [] : SUPPORTED_LOCALES,
+  });
+}
 
-  // The canonical shop page needs crawlable product links in its initial HTML.
-  // Filtered URLs continue to load their own results in the client as before.
-  const query = await searchParams;
-  let initialResults = null;
-  if (!query || Object.keys(query).length === 0) {
+export default async function LocaleShopPage(props) {
+  const { locale, request } = await shopRequest(props);
+  let initialResults;
+  if (request.page > 1) {
+    initialResults = await readPage(locale, request.search);
+  } else {
     try {
-      const results = await searchShopProductsAction({
-        locale,
-        sort: 'newest',
-        page: 1,
-        pageSize: SHOP_PAGE_SIZE,
-      });
-      initialResults = {
-        ...results,
-        items: results.items.map(shopCardProduct),
-      };
+      initialResults = await readPage(locale, request.search);
     } catch (error) {
-      // Keep the shop usable when catalogue reads fail; the client can retry.
-      console.error('Unable to render initial shop products:', error);
+      // Preserve the interactive retry on the storefront during a temporary outage.
+      console.error('Unable to load the initial shop catalogue:', error.message);
+      initialResults = null;
     }
   }
 
-  return <ShopPageClient initialResults={initialResults} />;
+  return <ShopPageClient key={request.search} initialSearch={request.search} initialResults={initialResults} />;
 }

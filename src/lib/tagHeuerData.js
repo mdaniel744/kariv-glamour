@@ -357,7 +357,7 @@ export const TH_SEO_PAGES = {
     description_de: 'Gebrauchte TAG Heuer Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned TAG Heuer watches with clear condition grading, box and papers, and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte TAG Heuer Uhren mit klarer Zustandsbewertung, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'tag-heuer-carrera-chronograph': {
     h1_en: 'TAG Heuer Carrera Chronograph', h1_de: 'TAG Heuer Carrera Chronograph',
@@ -370,7 +370,7 @@ export const TH_SEO_PAGES = {
     filter: { collection: 'Carrera' },
     clientFilter: (p) => {
       const f = [p.functions, p.model, p.productTitle, p.movementType].filter(Boolean).join(' ').toLowerCase();
-      return f.includes('chronograph') || f.includes('chrono');
+      return /\bchrono(?:graph(?:e|en|s)?|graf)?\b/.test(f);
     },
   },
   'tag-heuer-formula-1-chronograph': {
@@ -384,7 +384,7 @@ export const TH_SEO_PAGES = {
     filter: { collection: 'Formula 1' },
     clientFilter: (p) => {
       const f = [p.functions, p.model, p.productTitle, p.movementType].filter(Boolean).join(' ').toLowerCase();
-      return f.includes('chronograph') || f.includes('chrono');
+      return /\bchrono(?:graph(?:e|en|s)?|graf)?\b/.test(f);
     },
   },
   'tag-heuer-aquaracer-300m': {
@@ -398,7 +398,7 @@ export const TH_SEO_PAGES = {
     filter: { collection: 'Aquaracer' },
     clientFilter: (p) => {
       const f = [p.functions, p.model, p.productTitle, p.waterResistance].filter(Boolean).join(' ').toLowerCase();
-      return f.includes('300') || f.includes('300m') || f.includes('aquaracer');
+      return /\b300\s*(?:m(?:et(?:er|re)s?)?\b)|\b30\s*bar\b/.test(f);
     },
   },
   'tag-heuer-chronograph': {
@@ -412,7 +412,7 @@ export const TH_SEO_PAGES = {
     filter: {},
     clientFilter: (p) => {
       const f = [p.functions, p.model, p.productTitle, p.movementType].filter(Boolean).join(' ').toLowerCase();
-      return f.includes('chronograph') || f.includes('chrono');
+      return /\bchrono(?:graph(?:e|en|s)?|graf)?\b/.test(f);
     },
   },
   'welche-tag-heuer-kaufen': {

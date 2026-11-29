@@ -1,4 +1,9 @@
 {
+  "catalogSearch": "Search by title, reference, model, ID or slug",
+  "catalogPages": "Product list pages",
+  "catalogLoadFailed": "The product list could not be loaded.",
+  "productUnavailable": "This product is no longer available to edit.",
+  "retry": "Try again",
   "products": "Products",
   "brands": "Brands",
   "collections": "Collections",

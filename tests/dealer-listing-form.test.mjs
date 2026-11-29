@@ -17,6 +17,12 @@ function completeDraft() {
   };
 }
 
+test('a new dealer draft leaves unverified wear, shape, gender and accessories unspecified', () => {
+  const draft = emptyDealerListing();
+  for (const field of ['condition', 'watchShape', 'gender']) assert.equal(draft[field], '');
+  for (const field of ['boxIncluded', 'papersIncluded']) assert.equal(draft[field], null);
+});
+
 test('one dealer draft preserves English source, custom attributes, photo metadata and commerce fields', () => {
   const draft = {
     ...completeDraft(),

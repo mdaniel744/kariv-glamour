@@ -122,6 +122,7 @@ export default function GuideArticle({ guide, locale }) {
                     {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                   </div>
                   <SourceLinks ids={section.sources} locale={locale} />
+                  {section.linkPath && <Link className="mt-4 inline-block text-primary underline underline-offset-4" href={`/${locale}/${section.linkPath}`}>{section.linkLabel}</Link>}
                 </section>
               ))}
             </div>

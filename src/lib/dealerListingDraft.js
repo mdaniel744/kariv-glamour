@@ -26,20 +26,20 @@ export const WATCH_ATTRIBUTE_FIELDS = [
 
 const SHORTCUT_KEYS = new Set([
   ...WATCH_ATTRIBUTE_FIELDS.map(([, name]) => name.toLowerCase()),
-  'collection', 'authentication', 'box included', 'papers included',
+  'collection', 'authentication', 'availability', 'box included', 'papers included',
   'isnewarrival', 'iscertifiedpreowned', 'isvintage',
 ]);
 
 export function emptyDealerListing() {
   return {
     productTitle: '', brand: '', collection: '', model: '', referenceNumber: '',
-    condition: 'Excellent', merchantCondition: 'used', yearOfProduction: '',
-    gender: 'Men', caseDiameter: '', caseMaterial: '', braceletMaterial: '',
-    dialColor: '', watchShape: 'Round', movementType: '', functions: '',
+    condition: '', merchantCondition: 'used', yearOfProduction: '',
+    gender: '', caseDiameter: '', caseMaterial: '', braceletMaterial: '',
+    dialColor: '', watchShape: '', movementType: '', functions: '',
     waterResistance: '', crystalType: '', powerReserve: '', serviceHistory: '',
     polishedStatus: '', originalPartsStatus: '', warrantyType: '',
-    warrantyDuration: '', scopeOfDelivery: '', boxIncluded: false,
-    papersIncluded: false, isNewArrival: false, isCertifiedPreOwned: false,
+    warrantyDuration: '', scopeOfDelivery: '', boxIncluded: null,
+    papersIncluded: null, isNewArrival: false, isCertifiedPreOwned: false,
     isVintage: false, productDescription: '', shortDescription: '',
     metaTitle: '', metaDescription: '', price: '', salePrice: '',
     currency: 'EUR', stockQuantity: 1, categoryId: '', sku: '', mpn: '',

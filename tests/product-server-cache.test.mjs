@@ -15,6 +15,7 @@ function createFixture(initialProducts = [], {
   filter,
   get,
   mode = 'production',
+  configured = true,
   maxCacheBytes = Number.POSITIVE_INFINITY,
 } = {}) {
   let products = initialProducts;
@@ -55,6 +56,7 @@ function createFixture(initialProducts = [], {
     '@/lib/slug': slugHelpers,
     '@/lib/supabaseData': {
       STORE_ID: 'test-store',
+      isCatalogDatabaseConfigured: configured,
       Products: {
         filter: async (...args) => {
           filterCalls.push(args);
@@ -87,6 +89,18 @@ function createFixture(initialProducts = [], {
   };
 }
 
+test('every public homepage section excludes draft listings even when they carry the matching flags', async () => {
+  const flags = { isFeatured: true, isNewArrival: true, isCertifiedPreOwned: true };
+  const catalog = createFixture([
+    { id: 'draft', isPublished: false, ...flags },
+    { id: 'published', isPublished: true, ...flags },
+  ]);
+  const sections = await catalog.getHomeFeaturedSections('en');
+  for (const products of Object.values(sections)) {
+    assert.deepEqual(products.map((product) => product.id), ['published']);
+  }
+});
+
 const watch = {
   id: 'watch-1', slug: 'rolex-datejust', brand: 'Rolex', isPublished: true,
   productTitle: 'Rolex Datejust', productTitle_de: 'Rolex Datejust Uhr',
@@ -98,6 +112,18 @@ test('translated dashboard slugs resolve the same product as its original URL', 
   const fixture = createFixture([{ ...watch, slug_de: 'rolex-uhr', slug_cs: 'rolex-hodinky' }]);
   assert.equal((await fixture.getProductBySlug('rolex-uhr')).id, watch.id);
   assert.equal((await fixture.getProductBySlug('rolex-hodinky')).id, watch.id);
+});
+
+test('public reads exclude drafts under their original and translated slugs', async () => {
+  const fixture = createFixture([{ ...watch, isPublished: false, slug_de: 'private-watch' }]);
+  assert.equal(await fixture.getProductBySlug(watch.slug), null);
+  assert.equal(await fixture.getProductBySlug('private-watch'), null);
+});
+
+test('missing catalogue configuration cannot cache a false not-found response', async () => {
+  const fixture = createFixture([], { configured: false });
+  await assert.rejects(fixture.getProductBySlug(watch.slug), /configured catalogue/);
+  assert.equal(fixture.filterCalls.length, 0);
 });
 
 test('repeated public product visits reuse a short cache without losing translated fields', async () => {
@@ -131,7 +157,7 @@ test('legacy title-derived product slugs still resolve and blank requests skip t
   assert.equal(fixture.filterCalls.length, 0);
   assert.deepEqual(await fixture.getProductBySlug('rolex-datejust-36'), legacyWatch);
   assert.deepEqual(fixture.filterCalls.map(([query]) => query), [
-    { slug: 'rolex-datejust-36' }, { isPublished: true },
+    { slug: 'rolex-datejust-36', isPublished: true }, { isPublished: true },
   ]);
 });
 
@@ -139,7 +165,7 @@ test('a successfully checked missing product remains null', async () => {
   const fixture = createFixture([watch]);
   assert.equal(await fixture.getProductBySlug('missing-watch'), null);
   assert.deepEqual(fixture.filterCalls.map(([query]) => query), [
-    { slug: 'missing-watch' }, { isPublished: true },
+    { slug: 'missing-watch', isPublished: true }, { isPublished: true },
   ]);
 });
 
@@ -160,7 +186,7 @@ test('a failed legacy-slug fallback cannot poison the public product cache', asy
   let failFallback = true;
   const fixture = createFixture([legacyWatch], {
     filter: (...args) => {
-      if (args[0].isPublished && failFallback) {
+      if (!args[0].slug && args[0].isPublished && failFallback) {
         failFallback = false;
         throw new Error('temporary fallback database failure');
       }

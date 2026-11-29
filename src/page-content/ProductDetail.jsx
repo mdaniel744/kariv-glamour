@@ -62,13 +62,13 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
       setLoading(true);
       setRelated(EMPTY_RELATED);
       try {
-        const data = await dataClient.entities.Products.get(id);
+        const [data] = asArray(await dataClient.entities.Products.filter({ id, isPublished: true }, undefined, 1));
         if (!mounted) return;
         setProduct(data);
         // Show the selected watch before waiting for optional recommendations.
         setLoading(false);
         if (!data) return;
-        const rel = asArray(await dataClient.entities.Products.filter({ brand: data.brand }, '-created_date', 5));
+        const rel = asArray(await dataClient.entities.Products.filter({ brand: data.brand, isPublished: true }, '-created_date', 5));
         if (mounted) setRelated(rel.filter((p) => p.id !== data.id).slice(0, 4));
       } catch (e) {
         console.error(e);
@@ -137,11 +137,11 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
     }
     addToCart(product);
   };
-  const brandSlug = product.brand?.toLowerCase().replace(/\s+/g, '-');
+  const brandPath = product.brand && product.brandSlug ? `/brands/${encodeURIComponent(product.brandSlug)}` : null;
 
   const specs = [
   { label: t('pages.productDetail.specs.brand'), value: product.brand },
-  { label: t('pages.productDetail.specs.collection'), value: product.collection },
+  { label: t('pages.productDetail.specs.collection'), value: product.collection, path: product.collectionPath },
   { label: t('pages.productDetail.specs.model'), value: product.model },
   { label: t('pages.productDetail.specs.reference'), value: product.referenceNumber },
   { label: t('pages.productDetail.specs.year'), value: product.yearOfProduction },
@@ -156,7 +156,10 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   { label: t('pages.productDetail.specs.crystal'), value: attributeLabel(product.crystalType) },
   { label: t('pages.productDetail.specs.powerReserve'), value: product.powerReserve },
   { label: t('pages.productDetail.specs.shape'), value: attributeLabel(product.watchShape) },
-  { label: t('pages.productDetail.specs.gender'), value: attributeLabel(product.gender) }].
+  { label: t('pages.productDetail.specs.gender'), value: attributeLabel(product.gender) },
+  ...['serviceHistory', 'polishedStatus', 'originalPartsStatus', 'scopeOfDelivery', 'warrantyType', 'warrantyDuration'].map((field) => ({
+    label: t(`products:${field}`), value: product[field],
+  }))].
   filter((s) => s.value);
 
   return (
@@ -167,10 +170,10 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
           <LocalizedLink to="/" className="hover:text-foreground">{t('pages.productDetail.home')}</LocalizedLink>
           <ChevronRight size={10} />
           <LocalizedLink to="/shop" className="hover:text-foreground">{t('pages.productDetail.shop')}</LocalizedLink>
-          {product.brand &&
+          {brandPath &&
           <>
               <ChevronRight size={10} />
-              <LocalizedLink to={`/brands/${brandSlug}`} className="hover:text-foreground">{product.brand}</LocalizedLink>
+              <LocalizedLink to={brandPath} className="hover:text-foreground">{product.brand}</LocalizedLink>
             </>
           }
           <ChevronRight size={10} />
@@ -186,6 +189,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
             <ProductGallery
               key={product.id}
               images={images}
+              imageAlts={product.productImages?.length ? product.imageAlts : undefined}
               title={localize(product, 'productTitle')}
               wishlisted={wishlisted}
               onToggleWishlist={() => toggleWishlist(product)}
@@ -207,10 +211,11 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
           {/* Product info — sticky */}
           <div className="min-w-0 space-y-5 md:sticky md:top-32 md:self-start md:space-y-6">
             <div>
-              <LocalizedLink                 to={`/brands/${brandSlug}`}
-                className="text-[10px] tracking-[0.2em] uppercase text-primary hover:underline">
-                {product.brand}
-              </LocalizedLink>
+              {brandPath ? (
+                <LocalizedLink to={brandPath} className="text-[10px] tracking-[0.2em] uppercase text-primary hover:underline">{product.brand}</LocalizedLink>
+              ) : product.brand && (
+                <span className="text-[10px] tracking-[0.2em] uppercase text-primary">{product.brand}</span>
+              )}
               <h1 className="text-2xl md:text-3xl mt-2 leading-tight [font-family:'Cormorant_Garamond',_serif] font-semibold text-[hsl(var(--primary))]">
                 {localize(product, 'productTitle')}
               </h1>
@@ -248,10 +253,10 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
             {/* Quick specs */}
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
               {[
-              { label: t('pages.productDetail.box'), value: product.boxIncluded ? t('pages.productDetail.included') : t('pages.productDetail.notIncluded') },
-              { label: t('pages.productDetail.papers'), value: product.papersIncluded ? t('pages.productDetail.included') : t('pages.productDetail.notIncluded') },
-              { label: t('pages.productDetail.year'), value: product.yearOfProduction || 'N/A' },
-              { label: t('pages.productDetail.size'), value: product.caseDiameter || 'N/A' }].
+              { label: t('pages.productDetail.box'), value: product.boxIncluded != null && t(product.boxIncluded ? 'pages.productDetail.included' : 'pages.productDetail.notIncluded') },
+              { label: t('pages.productDetail.papers'), value: product.papersIncluded != null && t(product.papersIncluded ? 'pages.productDetail.included' : 'pages.productDetail.notIncluded') },
+              { label: t('pages.productDetail.year'), value: product.yearOfProduction },
+              { label: t('pages.productDetail.size'), value: product.caseDiameter }].filter((item) => item.value).
               map((item) =>
               <div key={item.label} className="min-w-0 bg-card border border-border p-3">
                   <p className="text-[9px] tracking-[0.15em] uppercase leading-snug text-muted-foreground">{item.label}</p>
@@ -355,7 +360,9 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               {specs.map((spec, i) =>
               <div key={i} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-4 border-b border-border py-3">
                   <span className="text-[10px] tracking-[0.12em] uppercase leading-snug text-muted-foreground">{spec.label}</span>
-                  <span className="min-w-0 break-words text-right text-xs text-foreground">{spec.value}</span>
+                  <span className="min-w-0 break-words text-right text-xs text-foreground">{spec.path
+                    ? <LocalizedLink to={spec.path} className="text-primary underline underline-offset-2">{spec.value}</LocalizedLink>
+                    : spec.value}</span>
                 </div>
               )}
             </div>

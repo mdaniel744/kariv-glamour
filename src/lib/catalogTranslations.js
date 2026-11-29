@@ -45,7 +45,7 @@ export function mergeCatalogTranslations(entityType, rows) {
 const ID_BATCH_SIZE = 50;
 const PAGE_SIZE = 500;
 
-export async function loadCatalogTranslations(client, storeId, entityType, ids) {
+export async function loadCatalogTranslations(client, storeId, entityType, ids, fieldNames) {
   const uniqueIds = [...new Set(ids.filter(Boolean))];
   if (!client || !uniqueIds.length) return {};
   const batches = [];
@@ -57,13 +57,15 @@ export async function loadCatalogTranslations(client, storeId, entityType, ids) 
     const rows = [];
     let offset = 0;
     while (true) {
-      const { data, error, count } = await client.from('translations')
+      let query = client.from('translations')
         // Read optional timestamps when available without requiring a schema
         // change on shared/legacy databases. Only localized values leave here.
         .select('*', { count: 'exact' })
         .eq('store_id', storeId)
         .eq('entity_type', entityType)
-        .in('entity_id', batch)
+        .in('entity_id', batch);
+      if (fieldNames) query = query.in('field_name', fieldNames);
+      const { data, error, count } = await query
         .order('entity_id').order('field_name').order('locale')
         .range(offset, offset + PAGE_SIZE - 1);
       if (error) throw error;

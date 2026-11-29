@@ -4,25 +4,9 @@ export default function robots() {
   const siteUrl = getSiteUrl();
 
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: [
-          '/admin',
-          '/de/admin',
-          '/en/admin',
-          '/de/portal',
-          '/en/portal',
-          '/de/checkout',
-          '/en/checkout',
-          '/login',
-          '/register',
-          '/forgot-password',
-          '/reset-password',
-        ],
-      },
-    ],
+    // Crawlers need access to see the sign-in redirects and page-level noindex.
+    // Account and admin access is enforced by Clerk, independently of this file.
+    rules: { userAgent: '*', allow: '/' },
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,
   };

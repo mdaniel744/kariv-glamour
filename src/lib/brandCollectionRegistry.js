@@ -1,18 +1,18 @@
-import { ROLEX_COLLECTIONS } from '@/lib/rolexData';
-import { PATEK_COLLECTIONS } from '@/lib/patekData';
-import { OMEGA_COLLECTIONS } from '@/lib/omegaData';
-import { CARTIER_COLLECTIONS } from '@/lib/cartierData';
-import { HUBLOT_COLLECTIONS } from '@/lib/hublotData';
-import { BREITLING_COLLECTIONS } from '@/lib/breitlingData';
-import { AP_COLLECTIONS } from '@/lib/audemarsPiguetData';
-import { GS_COLLECTIONS } from '@/lib/grandSeikoData';
-import { IWC_COLLECTIONS } from '@/lib/iwcData';
-import { JLC_COLLECTIONS } from '@/lib/jaegerLeCoultreData';
-import { TH_COLLECTIONS } from '@/lib/tagHeuerData';
-import { TUDOR_BLACK_BAY_SUBFAMILIES, TUDOR_COLLECTIONS } from '@/lib/tudorData';
-import { PANERAI_COLLECTIONS } from '@/lib/paneraiData';
-import { BVLGARI_COLLECTIONS } from '@/lib/bvlgariData';
-import { GP_COLLECTIONS } from '@/lib/girardPerregauxData';
+import { ROLEX_COLLECTIONS } from './rolexData.js';
+import { PATEK_COLLECTIONS } from './patekData.js';
+import { OMEGA_COLLECTIONS } from './omegaData.js';
+import { CARTIER_COLLECTIONS } from './cartierData.js';
+import { HUBLOT_COLLECTIONS } from './hublotData.js';
+import { BREITLING_COLLECTIONS } from './breitlingData.js';
+import { AP_COLLECTIONS } from './audemarsPiguetData.js';
+import { GS_COLLECTIONS } from './grandSeikoData.js';
+import { IWC_COLLECTIONS } from './iwcData.js';
+import { JLC_COLLECTIONS } from './jaegerLeCoultreData.js';
+import { TH_COLLECTIONS } from './tagHeuerData.js';
+import { TUDOR_BLACK_BAY_SUBFAMILIES, TUDOR_COLLECTIONS } from './tudorData.js';
+import { PANERAI_COLLECTIONS } from './paneraiData.js';
+import { BVLGARI_COLLECTIONS } from './bvlgariData.js';
+import { GP_COLLECTIONS } from './girardPerregauxData.js';
 
 export const BRAND_COLLECTION_GROUPS = {
   rolex: { pageKey: 'rolex', brandName: 'Rolex', brandSlug: 'rolex', pathPrefix: 'rolex', collections: ROLEX_COLLECTIONS },
@@ -51,4 +51,27 @@ export function getBrandCollectionsByName(brandName) {
     collection?.name
     && collections.findIndex((item) => item.name === collection.name) === index
   ));
+}
+
+export function collectionDescription(collection, locale) {
+  return collection[`description_${locale}`] || collection[`shortDescription_${locale}`] || '';
+}
+
+export function relatedCollections(route) {
+  const { collection, collections } = route;
+  return collections.filter((item) =>
+    item.parentCollection === collection.name || item.name === collection.parentCollection
+  );
+}
+
+// Use only an existing route for the watch's own brand and named family.
+// Computing this on the server keeps the collection registry out of the gallery.
+export function listingCollectionPath(product) {
+  const group = Object.values(BRAND_COLLECTION_GROUPS).find((entry) =>
+    entry.brandName === product.brand && (!product.brandSlug || entry.brandSlug === product.brandSlug));
+  if (!group) return null;
+  const collection = group.collections.find((entry) => product.collectionSlug
+    ? entry.slug === product.collectionSlug
+    : entry.name === product.collection);
+  return collection ? `/${group.pathPrefix}/${collection.slug}` : null;
 }

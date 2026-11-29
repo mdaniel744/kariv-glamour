@@ -187,7 +187,7 @@ export const GS_SEO_PAGES = {
     filter: {},
     clientFilter: (p) => {
       const f = [p.model, p.productTitle, p.dialColor, p.referenceNumber].filter(Boolean).join(' ').toLowerCase();
-      return f.includes('snowflake') || f.includes('sbga211') || f.includes('sbga21');
+      return f.includes('snowflake') || f.includes('sbga211');
     },
   },
   'grand-seiko-shunbun': {
@@ -200,7 +200,7 @@ export const GS_SEO_PAGES = {
     filter: {},
     clientFilter: (p) => {
       const f = [p.model, p.productTitle, p.dialColor, p.referenceNumber].filter(Boolean).join(' ').toLowerCase();
-      return f.includes('shunbun') || f.includes('sbga413') || f.includes('sbga41');
+      return f.includes('shunbun') || f.includes('sbga413');
     },
   },
   'grand-seiko-spring-drive': {
@@ -236,7 +236,7 @@ export const GS_SEO_PAGES = {
     description_de: 'Gebrauchte Grand Seiko Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned Grand Seiko watches with clear condition grading, Zaratsu polishing information, box and papers and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte Grand Seiko Uhren mit klarer Zustandsbewertung, Zaratsu-Politur-Informationen, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'grand-seiko-kaufen': {
     h1_en: 'Buy Grand Seiko', h1_de: 'Grand Seiko kaufen',
@@ -263,7 +263,7 @@ export const GS_SEO_PAGES = {
     description_de: 'Grand Seiko gebraucht kaufen bei Kariv Glamour mit klarer Zustandsbewertung.',
     intro_en: 'Buy pre-owned Grand Seiko at Kariv Glamour — with condition grading, Zaratsu polishing information and detailed product data.',
     intro_de: 'Grand Seiko gebraucht kaufen bei Kariv Glamour — mit Zustandsbewertung, Zaratsu-Politur-Informationen und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'welche-grand-seiko-kaufen': {
     h1_en: 'Which Grand Seiko to Buy?', h1_de: 'Welche Grand Seiko kaufen?',

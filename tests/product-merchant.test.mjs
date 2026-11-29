@@ -76,10 +76,12 @@ test('only explicit known condition evidence is included and unworn never implie
   assert.equal(getProductCondition({ condition: 'New' }), 'https://schema.org/NewCondition');
   assert.equal(getProductCondition({ condition: 'Excellent' }), 'https://schema.org/UsedCondition');
   assert.equal(getProductCondition({ condition: 'Refurbished' }), 'https://schema.org/RefurbishedCondition');
-  for (const condition of ['Unworn', '', 'Unknown']) assert.equal(getProductCondition({ condition }), undefined);
+  for (const condition of ['Unworn', 'Vintage', '', 'Unknown']) assert.equal(getProductCondition({ condition }), undefined);
 });
 
 test('only saved MPN and valid GTIN data is supplied, never a made-up reference substitute', () => {
+  assert.equal(buildProductMerchantSchema({ ...product, model: 'Daytona' }, options).model, 'Daytona');
+  assert.equal(buildProductMerchantSchema({ ...product, model: 'N/A' }, options).model, undefined);
   assert.deepEqual(productIdentifiers({ referenceNumber: '116500LN', gtin: 'not-known', sku: 'N/A', mpn: '' }), {});
   assert.deepEqual(productIdentifiers({ sku: 'KG-1', mpn: '116500LN', gtin: '4006381333931' }), {
     sku: 'KG-1', mpn: '116500LN', gtin13: '4006381333931',

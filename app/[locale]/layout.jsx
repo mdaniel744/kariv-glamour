@@ -4,18 +4,11 @@ import { ClerkProvider } from '@clerk/nextjs';
 import SiteChrome from '@/components/layout/SiteChrome';
 import GoogleAdsConsent from '@/components/layout/GoogleAdsConsent';
 import Providers from '../providers';
-import { Poppins } from 'next/font/google';
+import '@/fonts/poppins.css';
 import { getSiteUrl } from '@/lib/seo';
 import { SUPPORTED_LOCALES } from '@/lib/locales';
 import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { googleAdsBootstrap } from '@/lib/googleAdsTag';
-
-const poppins = Poppins({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-poppins',
-  display: 'swap',
-  weight: ['400', '500', '600', '700'],
-});
 
 const SITE_NAME = 'Kariv Glamour';
 const SITE_DESCRIPTION = 'Explore luxury watch listings from Kariv Glamour and independent sellers.';
@@ -81,8 +74,9 @@ export default async function LocaleLayout({ children, params }) {
   const initialExchangeRates = locale === 'cs' ? await getCzkExchangeRates() : null;
 
   return (
-    <html lang={locale} className={poppins.variable} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/poppins/latin-400.3dc5d0c524.woff2" />
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
         <script id="kariv-google-ads-tag" dangerouslySetInnerHTML={{ __html: googleAdsBootstrap() }} />
       </head>

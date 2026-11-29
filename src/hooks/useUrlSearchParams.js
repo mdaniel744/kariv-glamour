@@ -14,8 +14,8 @@ function toSearchString(nextInit) {
  * Small router-neutral replacement for react-router's useSearchParams.
  * It works in the legacy Pages Router fallback and native App Router pages.
  */
-export function useUrlSearchParams() {
-  const [search, setSearch] = useState(getCurrentSearch);
+export function useUrlSearchParams(initialSearch) {
+  const [search, setSearch] = useState(() => initialSearch ?? getCurrentSearch());
 
   useEffect(() => {
     const syncSearch = () => setSearch(getCurrentSearch());

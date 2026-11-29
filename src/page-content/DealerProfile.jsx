@@ -41,7 +41,7 @@ export default function DealerProfile({
           ? [[initialProfile].filter(Boolean), initialListings, initialReviews]
           : await Promise.all([
               Promise.resolve([]),
-              dataClient.entities.Products.filter({ dealerId: id }, '-created_date', 50).then(asArray).catch(() => []),
+              dataClient.entities.Products.filter({ dealerId: id, isPublished: true }, '-created_date', 50).then(asArray).catch(() => []),
               Promise.resolve([]),
             ]);
 

@@ -13,6 +13,7 @@ import * as productIndexing from '../src/lib/productIndexing.js';
 import * as locales from '../src/lib/locales.js';
 import { attributeLabel } from '../src/lib/attributeLabels.js';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
+import { listingCollectionPath } from '../src/lib/brandCollectionRegistry.js';
 
 const exchangeRates = { source: 'CNB', date: new Date().toISOString().slice(0, 10), rates: { EUR: 24.26, CZK: 1 } };
 
@@ -30,16 +31,17 @@ function loadSource(path, imports) {
 }
 
 const watch = {
-  id: 'watch-1', slug: 'rolex-daytona', productTitle: 'Rolex Daytona Steel', brand: 'Rolex',
+  id: 'watch-1', slug: 'rolex-daytona', productTitle: 'Rolex Daytona Steel', brand: 'Rolex', brandSlug: 'catalogue-rolex',
   price: 12000, stockQuantity: 1, availability: 'In Stock', isPublished: true, dealerId: 'dealer-1',
   productImages: ['/watch.webp'], productDescription: 'Watch description',
 };
 
-function fixture({ related = async () => [], dealer = async () => null, dealerPreview = dealer } = {}) {
+function fixture({ related = async () => [], dealer = async () => null, dealerPreview = dealer, selectedProduct = watch } = {}) {
   const effects = [];
   const icon = () => null;
   let locale = 'en';
   const imports = {
+    'server-only': {},
     react: { ...React, useEffect: (effect) => effects.push(effect) },
     'react/jsx-runtime': jsxRuntime,
     'next/navigation': { useRouter: () => ({ push() {} }), notFound: () => { throw new Error('Not found'); } },
@@ -88,7 +90,8 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     '@/components/shared/MediaImage': ({ src }) => React.createElement('img', { src }),
     '@/lib/media': { getMediaVariant: (src) => src },
     '@/actions/dealerReviews': { getDealerRatingSummary: async () => null },
-    '@/lib/base44Server': { getProductBySlug: async () => watch, getRelatedProducts: related, getDealerProfileSummary: dealer },
+    '@/lib/base44Server': { getProductBySlug: async () => selectedProduct, getRelatedProducts: related, getDealerProfileSummary: dealer },
+    '@/lib/brandCollectionRegistry': { listingCollectionPath },
     '@/lib/productDealerPreviewServer': { getProductDealerPreviewData: dealerPreview },
     '@/lib/slug': { productSlug: (product) => product.slug },
     '@/lib/seo': {
@@ -97,6 +100,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     },
   };
   for (const [specifier, path] of [
+    ['@/lib/publicProductRoute', 'src/lib/publicProductRoute.js'],
     ['@/lib/localize', 'src/lib/localize.jsx'],
     ['@/components/shared/ProductCard', 'src/components/shared/ProductCard.jsx'],
     ['@/components/product/ProductDealerCard', 'src/components/product/ProductDealerCard.jsx'],
@@ -128,6 +132,12 @@ test('product route returns the selected watch before unresolved dealer and rela
   ]);
   assert.notEqual(tree, blocked, 'optional network reads must not block primary route output');
   const client = clientElement(tree);
+  const script = React.Children.toArray(tree.props.children).find((element) => element.type === 'script');
+  const breadcrumb = JSON.parse(script.props.dangerouslySetInnerHTML.__html).find((entry) => entry['@type'] === 'BreadcrumbList');
+  assert.deepEqual(breadcrumb.itemListElement.map(({ position, item }) => [position, item]), [
+    [1, 'https://example.test/en'], [2, 'https://example.test/en/shop'],
+    [3, 'https://example.test/en/brands/catalogue-rolex'], [4, 'https://example.test/en/product/rolex-daytona'],
+  ]);
   assert.equal(client.props.product.id, watch.id);
   assert.equal(client.props.dealerSlot.type, React.Suspense);
   assert.equal(client.props.relatedSlot.type, React.Suspense);
@@ -149,6 +159,7 @@ test('product route returns the selected watch before unresolved dealer and rela
   }));
   assert.match(html, /data-gallery="true"/);
   assert.match(html, /Rolex Daytona Steel/);
+  assert.match(html, /href="\/brands\/catalogue-rolex"/);
   assert.match(html, /EUR 12000/);
   assert.match(html, /pages\.productDetail\.(?:buyNow|buyWithProtection)/);
 });
@@ -203,6 +214,47 @@ test('legacy detail props still render recommendations without server slots', ()
   assert.match(html, /Rolex Daytona Steel/);
   assert.match(html, /Legacy related watch/);
   assert.match(html, /Legacy dealer/);
+});
+
+test('listing details render recorded watch disclosures and omit unanswered accessories', () => {
+  const { Detail } = fixture();
+  const product = { ...watch, brandSlug: '', boxIncluded: false, papersIncluded: null, serviceHistory: 'Invoice from 2024',
+    polishedStatus: 'Seller reports polishing in 2021', scopeOfDelivery: 'Spare bracelet link' };
+  const html = renderToStaticMarkup(React.createElement(Detail, { id: product.id, initialProduct: product }));
+  for (const value of ['Invoice from 2024', 'Seller reports polishing in 2021', 'Spare bracelet link', 'pages.productDetail.notIncluded']) {
+    assert.ok(html.includes(value));
+  }
+  assert.ok(!html.includes('pages.productDetail.papers'));
+  assert.ok(!html.includes('href="/brands/'));
+});
+
+test('a listing links to its registered collection using the saved slug or a matching name', async () => {
+  const product = { ...watch, brandSlug: 'rolex', collection: 'Daytona', collectionSlug: 'daytona' };
+  const { route, Detail } = fixture({ selectedProduct: product });
+  const tree = await route.default({ params: Promise.resolve({ locale: 'en', slug: product.slug }) });
+  const selected = clientElement(tree).props.product;
+  const html = renderToStaticMarkup(React.createElement(Detail, { id: selected.id, initialProduct: selected }));
+  assert.match(html, /href="\/rolex\/daytona">Daytona<\/a>/);
+  assert.equal(listingCollectionPath({ ...product, collection: 'Datejust', collectionSlug: '' }), '/rolex/datejust');
+  assert.equal(listingCollectionPath({ ...product, collection: 'Unmapped collection', collectionSlug: '' }), null);
+  assert.equal(listingCollectionPath({ ...product, brandSlug: 'another-brand' }), null);
+});
+
+test('gallery markup uses the saved description for each image and a localized fallback for missing alts', () => {
+  const childrenOnly = ({ children }) => children;
+  const Gallery = loadSource('src/components/product/ProductGallery.jsx', {
+    react: React, 'react/jsx-runtime': jsxRuntime, 'lucide-react': { Expand: () => null, ChevronLeft: () => null, ChevronRight: () => null },
+    '@/components/ui/carousel': { Carousel: childrenOnly, CarouselContent: childrenOnly, CarouselItem: childrenOnly },
+    '@/components/shared/MediaImage': ({ src, alt }) => React.createElement('img', { src, alt }),
+    '@/lib/media': { getMediaVariant: (url) => url },
+  }).default;
+  const html = renderToStaticMarkup(React.createElement(Gallery, {
+    images: ['', 'dial.webp', 'back.webp'], imageAlts: ['No associated photo', ' Blue dial ', ' '], title: 'Watch',
+    labels: { imageCount: (n, total) => `Photo ${n} of ${total}`, view: (n) => `View ${n}` },
+  }));
+  assert.match(html, /src="dial.webp" alt="Blue dial"/);
+  assert.match(html, /src="back.webp" alt="Watch - Photo 2 of 2"/);
+  assert.ok(!html.includes('No associated photo'));
 });
 
 test('storefront cards, detail headings, descriptions and metadata follow the selected product language', () => {

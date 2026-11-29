@@ -83,7 +83,7 @@ function matches(row, field, expression) {
   throw new Error(`Unexpected test filter: ${expression}`);
 }
 
-function useFixtureEndpoint(t, { rowLimit = 1000, omitCount = false, failProductOffset = null, emptyProductOffset = null, failTranslationOffset = null, emptyTranslationOffset = null, invalidate = true } = {}) {
+function useFixtureEndpoint(t, { catalog = fixtures, rowLimit = 1000, omitCount = false, failProductOffset = null, emptyProductOffset = null, failTranslationOffset = null, emptyTranslationOffset = null, invalidate = true } = {}) {
   if (invalidate) Products.invalidate();
   const requests = [];
   t.mock.method(globalThis, 'fetch', async (input) => {
@@ -91,7 +91,7 @@ function useFixtureEndpoint(t, { rowLimit = 1000, omitCount = false, failProduct
     assert.equal(url.origin, 'https://catalog.test', 'tests must never access a live service');
     const table = url.pathname.split('/').at(-1);
     requests.push({ table, params: url.searchParams });
-    let rows = [...fixtures[table]];
+    let rows = [...catalog[table]];
     for (const [field, expression] of url.searchParams) {
       if (['select', 'order', 'offset', 'limit'].includes(field)) continue;
       if (field === 'or') {
@@ -131,6 +131,34 @@ function useFixtureEndpoint(t, { rowLimit = 1000, omitCount = false, failProduct
   return requests;
 }
 
+test('admin search receives titles past item 200 and opens only the selected full record', async (t) => {
+  const productRows = Array.from({ length: 205 }, (_, index) => ({
+    id: `watch-${index}`, name: `Watch ${index}`, store_id: 'kariv',
+    description: 'Full listing text', created_at: new Date(Date.UTC(2026, 0, 205 - index)).toISOString(),
+  }));
+  const oldId = productRows.at(-1).id;
+  const translations = ['name', 'description'].map((field_name) => ({
+    store_id: 'kariv', entity_type: 'product', entity_id: oldId, locale: 'cs', field_name,
+    value: field_name === 'name' ? 'Starší hodinky' : 'Český popis',
+  }));
+  const requests = useFixtureEndpoint(t, { catalog: { ...fixtures, products: productRows, translations }, rowLimit: 80 });
+  const summaries = await Products.listEditorSummaries();
+  assert.equal(summaries.length, 205);
+  const old = summaries.at(-1);
+  assert.equal(old.id, oldId);
+  assert.equal(old.productTitle_cs, 'Starší hodinky');
+  assert.equal(old.productDescription_cs, undefined);
+  const listReads = requests.filter(({ table }) => table === 'products');
+  assert.deepEqual(listReads.map(({ params }) => Number(params.get('offset'))), [0, 80, 160]);
+  assert.ok(listReads.every(({ params }) => !/\*|description/i.test(params.get('select'))));
+  assert.ok(requests.filter(({ table }) => table === 'translations').every(({ params }) => params.get('field_name') === 'in.(name,productTitle)'));
+  requests.length = 0;
+  const detail = await Products.get(oldId);
+  assert.equal(detail.productDescription_cs, 'Český popis');
+  assert.equal(detail.productDescription, 'Full listing text');
+  assert.ok(requests.filter(({ table }) => table === 'products').every(({ params }) => params.get('id') === `eq.${oldId}`));
+});
+
 test('brand queries narrow products before translations and retain sorting/offset semantics', async (t) => {
   const requests = useFixtureEndpoint(t);
   const rows = await Products.filter({ brand: 'Rolex', isPublished: true }, '-created_date', 1, 1);
@@ -148,6 +176,10 @@ test('brand queries narrow products before translations and retain sorting/offse
 test('product ID/slug reads request only that product and keep its translated fields', async (t) => {
   const requests = useFixtureEndpoint(t);
   const byId = await Products.get('p1');
+  assert.equal(byId.brandSlug, 'rolex');
+  assert.equal(byId.collectionSlug, 'daytona');
+  assert.equal(byId.availability, 'Out of Stock', 'no quantity or sale status was recorded');
+  assert.equal(byId.boxIncluded, null);
   assert.equal(byId.productTitle_de, 'Daytona Deutsch');
   assert.equal(requests.find((request) => request.table === 'products').params.get('id'), 'eq.p1');
   assert.equal(requests.find((request) => request.table === 'translations').params.get('entity_id'), 'in.(p1)');

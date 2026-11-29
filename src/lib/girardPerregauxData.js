@@ -244,7 +244,7 @@ export const GP_SEO_PAGES = {
     description_de: 'Gebrauchte Girard-Perregaux Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned Girard-Perregaux watches with clear condition grading, box and papers, and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte Girard-Perregaux Uhren mit klarer Zustandsbewertung, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'girard-perregaux-gebraucht-kaufen': {
     h1_en: 'Buy Pre-Owned Girard-Perregaux', h1_de: 'Girard-Perregaux gebraucht kaufen',
@@ -253,7 +253,7 @@ export const GP_SEO_PAGES = {
     description_de: 'Girard-Perregaux gebraucht kaufen bei Kariv Glamour — Zustand und Verkäuferangaben je Angebot vergleichen.',
     intro_en: 'Explore pre-owned Girard-Perregaux listings with condition details. Listing information is reviewed; physical authentication is identified separately when documented for a specific watch.',
     intro_de: 'Entdecken Sie gebrauchte Girard-Perregaux mit Zustandsangaben. Angebotsinformationen werden geprüft; eine physische Echtheitsprüfung wird nur bei Nachweis für die jeweilige Uhr gesondert ausgewiesen.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'gebrauchte-girard-perregaux-uhren': {
     h1_en: 'Pre-Owned Girard-Perregaux Watches', h1_de: 'Gebrauchte Girard-Perregaux Uhren',
@@ -262,7 +262,7 @@ export const GP_SEO_PAGES = {
     description_de: 'Gebrauchte Girard-Perregaux Uhren bei Kariv Glamour — Laureato, 1966 und Vintage 1945 mit Zustandsbewertung.',
     intro_en: 'Browse pre-owned Girard-Perregaux watches — from Laureato to 1966 to Vintage 1945.',
     intro_de: 'Stöbern Sie durch gebrauchte Girard-Perregaux Uhren — von der Laureato über die 1966 bis zur Vintage 1945.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'girard-perregaux-laureato-kaufen': {
     h1_en: 'Buy Girard-Perregaux Laureato', h1_de: 'Girard-Perregaux Laureato kaufen',

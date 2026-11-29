@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ProductCard from '@/components/shared/ProductCard';
 import LocalizedLink from '@/components/LocalizedLink';
 import { dataClient } from '@/lib/dataClient';
-import { asArray } from '@/lib/base44Data';
+import { collectionSelection, getCollectionProducts } from '@/lib/collectionProductSelection';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedField } from '@/lib/localize';
 import { useSEO } from '@/hooks/useSEO';
@@ -31,13 +31,8 @@ export default function OmegaCollectionPage({ slug: slugProp }) {
       setLoading(true);
       try {
         if (collection) {
-          const filterQuery = { brand: BRAND };
-          if (collection.parentCollection) {
-            filterQuery.collection = collection.parentCollection;
-          } else {
-            filterQuery.collection = collection.name;
-          }
-          const data = asArray(await dataClient.entities.Products.filter(filterQuery, '-created_date', 50));
+          const selection = collectionSelection(collection, OMEGA_COLLECTIONS);
+          const data = await getCollectionProducts(dataClient.entities.Products, BRAND, selection, 50);
           setProducts(data);
         }
       } catch (e) { console.error(e); } finally { setLoading(false); }

@@ -24,7 +24,7 @@ export default function FeaturedProducts({ title = "Featured Timepieces", subtit
           import('@/lib/dataClient'),
           import('@/lib/base44Data'),
         ]);
-        const data = asArray(await dataClient.entities.Products.filter(filter, '-created_date', limit, 0, locale));
+        const data = asArray(await dataClient.entities.Products.filter({ ...filter, isPublished: true }, '-created_date', limit, 0, locale));
         if (active) setProducts(data);
       } catch (e) {
         console.error(e);

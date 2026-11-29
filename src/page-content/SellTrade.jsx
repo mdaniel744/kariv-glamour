@@ -1,107 +1,125 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Upload, Search, Banknote, ShieldCheck, ChevronRight } from 'lucide-react';
+import { ArrowRight, Camera, ClipboardList, Watch, ShieldCheck, ChevronRight } from 'lucide-react';
 import LocalizedLink from '@/components/LocalizedLink';
 import SEO from '@/components/SEO';
-import { motion } from 'framer-motion';
+import { useLanguage } from '@/lib/languageContext';
+import { buildSellTradeEnquiry } from '@/lib/sellTradeEnquiry';
+
+const inputClass = 'w-full bg-card border border-border px-4 py-3 text-base text-foreground outline-none focus:border-primary';
+const linkClass = 'text-primary underline underline-offset-4';
+const fields = [
+  { name: 'name', label: 'placeholderName', required: true, maxLength: 100, autoComplete: 'name' },
+  { name: 'email', label: 'placeholderEmail', required: true, maxLength: 254, autoComplete: 'email', type: 'email' },
+  { name: 'brand', label: 'placeholderBrand', required: true, maxLength: 120 },
+  { name: 'model', label: 'placeholderModel', maxLength: 120 },
+  { name: 'reference', label: 'placeholderReference', maxLength: 120 },
+  { name: 'year', label: 'placeholderYear', maxLength: 20 },
+];
 
 export default function SellTrade() {
   const { t } = useTranslation();
-  const [formData, setFormData] = useState({ name: '', email: '', brand: '', model: '', reference: '', year: '', condition: '', description: '' });
-  const [submitted, setSubmitted] = useState(false);
+  const { locale } = useLanguage();
+  const copy = t('pages.sellTrade', { returnObjects: true });
+  const [status, setStatus] = useState('idle');
+  const sending = useRef(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sending.current) return;
+    const enquiry = buildSellTradeEnquiry(new FormData(event.currentTarget), copy, locale);
+    sending.current = true;
+    setStatus('sending');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(enquiry),
+      });
+      const result = response.ok && await response.json();
+      setStatus(result?.ok ? 'sent' : 'error');
+    } catch {
+      setStatus('error');
+    } finally {
+      sending.current = false;
+    }
+  }
 
   const steps = [
-    { icon: Upload, title: t('pages.sellTrade.s1Title'), desc: t('pages.sellTrade.s1Desc') },
-    { icon: Search, title: t('pages.sellTrade.s2Title'), desc: t('pages.sellTrade.s2Desc') },
-    { icon: Banknote, title: t('pages.sellTrade.s3Title'), desc: t('pages.sellTrade.s3Desc') }
+    { Icon: Watch, title: copy.s1Title, description: copy.s1Desc },
+    { Icon: Camera, title: copy.s2Title, description: copy.s2Desc },
+    { Icon: ClipboardList, title: copy.s3Title, description: copy.s3Desc },
   ];
 
   return (
     <div className="font-body">
       <SEO title={t('common:seo.sellTrade.title')} description={t('common:seo.sellTrade.description')} />
-      <div className="max-w-7xl mx-auto px-6 pt-8">
-        <div className="flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase text-muted-foreground">
-          <LocalizedLink to="/" className="hover:text-foreground">{t('common:home')}</LocalizedLink>
-          <ChevronRight size={10} />
-          <span className="text-foreground">{t('pages.sellTrade.breadcrumb')}</span>
-        </div>
+      <div className="max-w-7xl mx-auto px-6 pt-8 flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase text-muted-foreground">
+        <LocalizedLink to="/" className="hover:text-foreground">{t('common:home')}</LocalizedLink>
+        <ChevronRight size={10} aria-hidden="true" />
+        <span className="text-foreground">{copy.breadcrumb}</span>
       </div>
+      <header className="max-w-4xl mx-auto px-6 py-16 md:py-24 text-center">
+        <h1 className="font-display text-4xl md:text-6xl font-bold text-foreground tracking-tight mb-6">{copy.heroTitle}</h1>
+        <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">{copy.heroDesc}</p>
+      </header>
 
-      {/* Hero */}
-      <section className="py-20 md:py-32">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary mb-4 block">{t('pages.sellTrade.eyebrow')}</span>
-          <h1 className="font-display text-4xl md:text-6xl font-bold text-foreground tracking-tight mb-6">
-            {t('pages.sellTrade.heroTitle1')}<br />{t('pages.sellTrade.heroTitle2')} <span className="text-primary italic">{t('pages.sellTrade.heroTitle3')}</span>
-          </h1>
-          <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            {t('pages.sellTrade.heroDesc')}
-          </p>
+      <section className="border-t border-border py-12">
+        <div className="max-w-7xl mx-auto px-6">
+          <h2 className="font-display text-2xl font-semibold text-center mb-8">{copy.prepareTitle}</h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {steps.map(({ Icon, title, description }) => (
+              <div key={title} className="text-center border border-border p-7">
+                <Icon size={28} className="text-primary mx-auto mb-4" strokeWidth={1.5} aria-hidden="true" />
+                <h3 className="text-lg font-semibold mb-3">{title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-center"><LocalizedLink to="/guides/what-box-and-papers-mean-for-luxury-watches#seller-inventory" className={linkClass}>{copy.inventoryLink}</LocalizedLink></p>
         </div>
       </section>
 
-      {/* Process */}
-      <section className="border-t border-border py-16">
-        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-8">
-          {steps.map((step, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="text-center border border-border p-8"
-            >
-              <span className="font-display text-3xl text-primary/30 block mb-4">0{i + 1}</span>
-              <step.icon size={28} className="text-primary mx-auto mb-4" strokeWidth={1.5} />
-              <h3 className="text-lg text-foreground font-semibold mb-3">{step.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Form */}
       <section className="border-t border-border py-16">
         <div className="max-w-2xl mx-auto px-6">
-          <h2 className="font-display text-2xl md:text-3xl text-foreground font-semibold mb-8 text-center">{t('pages.sellTrade.formTitle')}</h2>
-          {submitted ? (
-            <div className="text-center py-12 border border-primary/30">
-              <ShieldCheck size={32} className="text-primary mx-auto mb-4" />
-              <p className="text-primary text-base font-semibold mb-2">{t('pages.sellTrade.formSuccessTitle')}</p>
-              <p className="text-sm text-muted-foreground">{t('pages.sellTrade.formSuccessDesc')}</p>
+          <h2 className="font-display text-2xl md:text-3xl font-semibold mb-6">{copy.formTitle}</h2>
+          {status === 'sent' ? (
+            <div role="status" className="text-center p-8 border border-primary/30">
+              <ShieldCheck size={32} className="text-primary mx-auto mb-4" aria-hidden="true" />
+              <p className="font-semibold mb-2">{copy.formSuccessTitle}</p>
+              <p className="text-sm text-muted-foreground">{copy.formSuccessDesc}</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid md:grid-cols-2 gap-5">
-                <input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder={t('pages.sellTrade.placeholderName')} className="bg-card border border-border text-base text-foreground px-4 py-3 placeholder:text-muted-foreground/50 outline-none focus:border-primary w-full" />
-                <input required type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} placeholder={t('pages.sellTrade.placeholderEmail')} className="bg-card border border-border text-base text-foreground px-4 py-3 placeholder:text-muted-foreground/50 outline-none focus:border-primary w-full" />
+                {fields.map(({ name, label, ...options }) => (
+                  <label key={name} className="grid gap-1.5 text-sm">
+                    <span>{copy[label]}{options.required && ' *'}</span>
+                    <input name={name} className={inputClass} {...options} />
+                  </label>
+                ))}
               </div>
-              <div className="grid md:grid-cols-3 gap-5">
-                <input required value={formData.brand} onChange={e => setFormData({...formData, brand: e.target.value})} placeholder={t('pages.sellTrade.placeholderBrand')} className="bg-card border border-border text-base text-foreground px-4 py-3 placeholder:text-muted-foreground/50 outline-none focus:border-primary w-full" />
-                <input value={formData.model} onChange={e => setFormData({...formData, model: e.target.value})} placeholder={t('pages.sellTrade.placeholderModel')} className="bg-card border border-border text-base text-foreground px-4 py-3 placeholder:text-muted-foreground/50 outline-none focus:border-primary w-full" />
-                <input value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder={t('pages.sellTrade.placeholderReference')} className="bg-card border border-border text-base text-foreground px-4 py-3 placeholder:text-muted-foreground/50 outline-none focus:border-primary w-full" />
-              </div>
-              <div className="grid md:grid-cols-2 gap-5">
-                <input value={formData.year} onChange={e => setFormData({...formData, year: e.target.value})} placeholder={t('pages.sellTrade.placeholderYear')} className="bg-card border border-border text-base text-foreground px-4 py-3 placeholder:text-muted-foreground/50 outline-none focus:border-primary w-full" />
-                <select value={formData.condition} onChange={e => setFormData({...formData, condition: e.target.value})} className="bg-card border border-border text-base text-foreground px-4 py-3 outline-none focus:border-primary w-full">
-                  <option value="" className="bg-popover">{t('pages.sellTrade.placeholderCondition')}</option>
-                  {["New", "Unworn", "Excellent", "Very Good", "Good", "Vintage"].map(c => (
-                    <option key={c} value={c} className="bg-popover">{t(`products:conditions.${c}`)}</option>
+              <label className="grid gap-1.5 text-sm">
+                <span>{copy.placeholderCondition}</span>
+                <select name="condition" className={inputClass} defaultValue="">
+                  <option value="">{copy.chooseCondition}</option>
+                  {['New', 'Unworn', 'Excellent', 'Very Good', 'Good', 'Vintage'].map(condition => (
+                    <option key={condition} value={t(`products:conditions.${condition}`)}>{t(`products:conditions.${condition}`)}</option>
                   ))}
                 </select>
-              </div>
-              <textarea rows={4} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} placeholder={t('pages.sellTrade.placeholderDetails')} className="bg-card border border-border text-base text-foreground px-4 py-3 placeholder:text-muted-foreground/50 outline-none focus:border-primary w-full resize-none" />
-              <button type="submit" className="w-full bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium py-4 hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
-                {t('pages.sellTrade.submit')} <ArrowRight size={14} />
+              </label>
+              <label className="grid gap-1.5 text-sm">
+                <span>{copy.placeholderDetails}</span>
+                <textarea name="description" rows={5} maxLength={2500} className={inputClass} />
+              </label>
+              <input type="text" name="companyWebsite" aria-hidden="true" autoComplete="off" tabIndex={-1} className="hidden" />
+              {status === 'error' && <p role="alert">{copy.error} <LocalizedLink to="/customer-service" className={linkClass}>{copy.contactLink}</LocalizedLink></p>}
+              <button type="submit" disabled={status === 'sending'} className="w-full bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium py-4 hover:bg-primary/90 disabled:opacity-60 flex items-center justify-center gap-2">
+                {status === 'sending' ? copy.sending : copy.submit} <ArrowRight size={14} aria-hidden="true" />
               </button>
             </form>
           )}
+          <p className="mt-8 text-sm text-muted-foreground">{copy.dealerText} <LocalizedLink to="/portal/become-dealer" className={linkClass}>{copy.dealerLink}</LocalizedLink></p>
         </div>
       </section>
     </div>

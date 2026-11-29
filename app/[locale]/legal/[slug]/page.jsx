@@ -3,6 +3,7 @@ import LegalPageClient from '@/components/next-pages/LegalPageClient';
 import { getLegalPageBySlug } from '@/lib/base44Server';
 import { localizedField, localizedMetadata, SUPPORTED_LOCALES } from '@/lib/seo';
 import { withCzechLegalFallback } from '@/lib/legalPageFallbacks';
+import { indexableLegalLocales } from '@/lib/contentIndexing';
 
 export const revalidate = 3600;
 
@@ -20,9 +21,12 @@ export async function generateMetadata({ params }) {
     });
   }
 
+  const availableLocales = indexableLegalLocales(page);
   return localizedMetadata({
     locale,
     path: `legal/${slug}`,
+    index: availableLocales.includes(locale),
+    availableLocales,
     title: localizedField(page, 'seoTitle', locale) || localizedField(page, 'title', locale),
     description: localizedField(page, 'seoDescription', locale),
     type: 'article',

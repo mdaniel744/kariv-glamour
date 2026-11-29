@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compileFunction } from 'node:vm';
 import ts from 'typescript';
+import * as listingFacts from '../src/lib/listingFacts.js';
 
 function loadActions({ existingRow, translations = {}, generated = {}, translationWriteError = null } = {}) {
   const writes = [];
@@ -44,6 +45,7 @@ function loadActions({ existingRow, translations = {}, generated = {}, translati
     '@/lib/supabaseData': { STORE_ID: 'kariv-store', shapeProductRows: async (rows) => rows, Products: { invalidate() {} } },
     '@/lib/slug': { slugify: (name) => name.toLowerCase().replaceAll(' ', '-') },
     '@/lib/locales': { SUPPORTED_LOCALES: ['de', 'en', 'cs'] },
+    '@/lib/listingFacts': listingFacts,
     '@/lib/catalogTranslations': { loadCatalogTranslations: async (_client, storeId, entity, ids) => {
       assert.equal(storeId, 'kariv-store'); assert.equal(entity, 'product');
       return { [ids[0]]: translations };
@@ -77,6 +79,38 @@ test('product edits merge saved English and Czech without changing a legacy URL'
   assert.ok(fixture.reads[0].filters.some(([key, value]) => key === 'store_id' && value === 'kariv-store'));
   assert.equal(fixture.writes.filter((write) => write.table === 'translations').length, 0,
     'unchanged translations must keep their existing provenance and timestamps');
+});
+
+test('a watch reference never populates the MPN, and an explicit identifier can be preserved or cleared', async () => {
+  const fresh = loadActions();
+  await fresh.actions.createProduct({ productTitle_en: 'Watch', referenceNumber: 'REF-123' });
+  assert.equal(fresh.writes.find(({ table }) => table === 'products').value.mpn, null);
+  for (const [fields, expected] of [[{}, 'MPN-77'], [{ mpn: '' }, null]]) {
+    const fixture = loadActions({ existingRow: { id: 'w', name: 'Watch', slug: 'watch', mpn: 'MPN-77' } });
+    await fixture.actions.updateProduct('w', { referenceNumber: 'REF-456', ...fields });
+    assert.equal(fixture.writes.find(({ table }) => table === 'products').value.mpn, expected);
+  }
+});
+
+test('zero-stock reasons survive unrelated edits and clear on restock', async () => {
+  for (const [fields, expected] of [
+    [{ price: 100 }, 'Reserved'], [{ availability: 'Sold' }, 'Sold'],
+    [{ availability: 'Out of Stock' }, undefined], [{ stockQuantity: 1 }, undefined],
+  ]) {
+    const fixture = loadActions({ existingRow: { id: 'w', name: 'Watch', slug: 'watch', stock_quantity: 0, attributes: { Availability: 'Reserved' } } });
+    await fixture.actions.updateProduct('w', fields);
+    assert.equal(fixture.writes.find(({ table }) => table === 'products').value.attributes.Availability, expected);
+  }
+});
+
+test('saved yes/no answers remain distinct from missing or cleared accessory information', async () => {
+  const fixture = loadActions({ existingRow: { id: 'w', name: 'Watch', slug: 'watch', attributes: { 'Box Included': true, 'Papers Included': true } } });
+  await fixture.actions.updateProduct('w', { boxIncluded: null, papersIncluded: 'No' });
+  const saved = fixture.writes.find(({ table }) => table === 'products').value.attributes;
+  assert.equal(saved['Box Included'], undefined);
+  assert.equal(saved['Papers Included'], false);
+  assert.equal(listingFacts.accessoryIncluded('Yes'), true);
+  assert.equal(listingFacts.accessoryIncluded('Unspecified'), null);
 });
 
 test('dealer English source edits preserve saved target corrections and require tenant ownership', async () => {

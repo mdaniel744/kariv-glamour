@@ -5,6 +5,7 @@ import { shopCardProduct } from '../src/lib/shopCardProduct.js';
 import { matchesBrandIdentity } from '../src/lib/seoProductIdentity.js';
 import { brandCatalogProduct } from '../src/lib/brandCatalogProduct.js';
 import { readFileSync } from 'node:fs';
+import nextConfig from '../next.config.mjs';
 
 test('only whole private route segments require sign-in', () => {
   for (const locale of ['en', 'de', 'cs']) {
@@ -20,7 +21,7 @@ test('only whole private route segments require sign-in', () => {
   assert.equal(isSignedInPath('/cart'), false);
 });
 
-test('www host redirects to the preferred HTTPS host without losing path or query', () => {
+test('www host redirects to the preferred HTTPS host without losing path or query', async () => {
   assert.equal(
     preferredHostUrl('https://www.24kariv.com/cs/brands/rolex?sort=price').href,
     'https://24kariv.com/cs/brands/rolex?sort=price',
@@ -36,7 +37,14 @@ test('www host redirects to the preferred HTTPS host without losing path or quer
     'https://24kariv.com/sitemap.xml',
   );
   const middleware = readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
-  assert.match(middleware, /'\/robots\.txt', '\/sitemap\.xml'/);
+  assert.doesNotMatch(middleware, /'\/robots\.txt'|'\/sitemap\.xml'/);
+  const rules = await nextConfig.redirects();
+  const documents = rules.find((rule) => rule.source === '/:path*' && rule.has?.[0]?.type === 'host');
+  assert.ok(new RegExp('^' + documents.has[0].value + '$').test('www.24kariv.com'));
+  assert.equal(documents.destination, 'https://24kariv.com/:path*');
+  const legacy = rules.find((rule) => rule.source.endsWith('/gebrauchte-rolex-uhren'));
+  assert.equal(legacy.statusCode, 301);
+  assert.equal(legacy.destination, '/:locale/rolex-gebraucht-kaufen');
 });
 
 test('server-rendered shop cards retain visible details without serializing descriptions', () => {

@@ -125,8 +125,8 @@
       "description": "Hilfe und Support bei allen Fragen zu Luxusuhren, Bestellungen, Versand und Rückgaben. Unser Expertenteam steht Ihnen zur Verfügung."
     },
     "sellTrade": {
-      "title": "Luxusuhren verkaufen oder tauschen",
-      "description": "Verkaufen oder tauschen Sie Ihre Luxusuhr bei Kariv Glamour. Kostenlose Bewertung, kompetitive Preise und sichere Abwicklung."
+      "title": "Gebrauchte Luxusuhr verkaufen oder in Zahlung geben",
+      "description": "Bereiten Sie den Verkauf oder die Inzahlungnahme Ihrer Uhr vor. Erfassen Sie Referenz, Gebrauchsspuren, Box und Papiere und senden Sie Kariv Glamour eine Anfrage."
     },
     "guides": {
       "title": "Uhren Ratgeber & Guides",
@@ -176,8 +176,8 @@
         "title2": "verkaufen oder",
         "title3": "tauschen —",
         "title4": "fair und transparent.",
-        "description": "Erhalten Sie eine professionelle Bewertung und den besten Preis für Ihre Luxusuhr. Unser Team begleitet Sie durch den gesamten Prozess.",
-        "cta": "Jetzt verkaufen"
+        "description": "Halten Sie Referenz, Zustandsbeschreibung und Unterlagen bereit und fragen Sie Kariv nach einem Verkauf oder einer Inzahlungnahme.",
+        "cta": "Anfrage zur Uhr"
       },
       "prevSlide": "Vorherige Folie",
       "nextSlide": "Nächste Folie",
@@ -411,30 +411,35 @@
       "faqEmpty": "FAQ-Inhalte werden vorbereitet. Bitte kontaktieren Sie uns direkt bei Fragen."
     },
     "sellTrade": {
-      "breadcrumb": "Verkaufen & Tauschen",
-      "eyebrow": "Verkaufen oder Tauschen",
-      "heroTitle1": "Ihre Uhr verdient",
-      "heroTitle2": "ein",
-      "heroTitle3": "neues Kapitel",
-      "heroDesc": "Ob Sie direkt verkaufen oder gegen Ihren nächsten Erwerb tauschen möchten — wir bieten einen nahtlosen, transparenten Prozess mit wettbewerbsfähigen Bewertungen.",
-      "s1Title": "Uhr einreichen",
-      "s1Desc": "Teilen Sie Details und Fotos Ihres Zeitmessers über unser Einreichungsformular.",
-      "s2Title": "Expertenbewertung",
-      "s2Desc": "Unser horologisches Team bewertet Ihre Uhr und macht ein wettbewerbsfähiges Angebot innerhalb von 48 Stunden.",
-      "s3Title": "Zahlung oder Tausch",
-      "s3Desc": "Nehmen Sie unser Angebot an und erhalten Sie sichere Zahlung, oder tauschen Sie gegen einen neuen Zeitmesser aus unserer Kollektion.",
-      "formTitle": "Uhr einreichen",
-      "formSuccessTitle": "Einreichung erhalten",
-      "formSuccessDesc": "Unser Team wird Ihre Uhr bewerten und innerhalb von 48 Stunden antworten.",
+      "breadcrumb": "Uhr verkaufen oder in Zahlung geben",
+      "heroTitle": "Ihre Uhr verkaufen oder in Zahlung geben",
+      "heroDesc": "Teilen Sie Kariv Glamour mit, welche Uhr Sie besitzen und ob Sie sie verkaufen oder für den Kauf einer anderen Uhr in Zahlung geben möchten. Über das Formular können Sie Ihre Möglichkeiten erfragen.",
+      "prepareTitle": "Diese Angaben helfen bei Ihrer Anfrage",
+      "s1Title": "Die Uhr bestimmen",
+      "s1Desc": "Nennen Sie Marke, Modell und Referenznummer, wie sie auf der Uhr oder in den Unterlagen stehen. Geben Sie an, ob sich eine Jahresangabe auf den Kauf oder die Herstellung bezieht.",
+      "s2Title": "Gebrauchsspuren beschreiben",
+      "s2Desc": "Sehen Sie sich Glas, Lünette, Schließe und Gehäuse bei Tageslicht an. Beschreiben Sie Kratzer oder Dellen und halten Sie aussagekräftige Fotos für Rückfragen bereit.",
+      "s3Title": "Lieferumfang festhalten",
+      "s3Desc": "Listen Sie Box, Ersatzglieder, datierte Garantiekarte und Servicebelege auf, die Sie mitgeben. Erwähnen Sie fehlende oder nachträglich ersetzte Unterlagen.",
+      "inventoryLink": "Beispiel für eine Liste mit Box, Papieren und Ersatzgliedern ansehen",
+      "formTitle": "Anfrage zum Verkauf oder zur Inzahlungnahme einer Uhr",
+      "formSuccessTitle": "Anfrage gesendet",
+      "formSuccessDesc": "Kariv Glamour hat Ihre Angaben erhalten. Für eine Antwort verwenden wir die von Ihnen angegebene E-Mail-Adresse.",
       "placeholderName": "Ihr Name",
-      "placeholderEmail": "Ihre E-Mail",
+      "placeholderEmail": "E-Mail-Adresse",
       "placeholderBrand": "Marke",
       "placeholderModel": "Modell",
-      "placeholderReference": "Ref.-Nr.",
-      "placeholderYear": "Jahr",
+      "placeholderReference": "Referenznummer",
+      "placeholderYear": "Jahr, falls bekannt",
       "placeholderCondition": "Zustand",
-      "placeholderDetails": "Zusätzliche Details (Box, Papiere, Service-Historie...)",
-      "submit": "Zur Bewertung einreichen"
+      "chooseCondition": "Falls bekannt, bitte auswählen",
+      "placeholderDetails": "Verkauf oder Inzahlungnahme, Gebrauchsspuren, Lieferumfang und Wartung",
+      "submit": "Anfrage senden",
+      "sending": "Anfrage wird gesendet…",
+      "error": "Ihre Anfrage konnte nicht gesendet werden. Versuchen Sie es erneut oder nehmen Sie direkt Kontakt auf.",
+      "contactLink": "Kontaktdaten",
+      "dealerText": "Wer gewerblich Uhren verkauft, kann ein Händlerkonto beantragen.",
+      "dealerLink": "Händlerkonto beantragen"
     },
     "guides": {
       "breadcrumb": "Guides",
@@ -922,7 +927,8 @@
           "Grundfunktionen sorgfältig testen",
           "Nur zur notwendigen Prüfung handhaben; während der Rückgabeüberlegung nicht anpassen oder verändern",
           "Den Kariv Support sofort kontaktieren, wenn etwas nicht stimmt"
-        ]
+        ],
+        "inventoryLink": "Box, Papiere und Ersatzglieder mit der Liste des Verkäufers abgleichen"
       },
       "faq": {
         "title": "Häufig gestellte Fragen",

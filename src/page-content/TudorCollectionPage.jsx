@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ProductCard from '@/components/shared/ProductCard';
 import LocalizedLink from '@/components/LocalizedLink';
 import { dataClient } from '@/lib/dataClient';
-import { asArray } from '@/lib/base44Data';
+import { collectionSelection, getCollectionProducts } from '@/lib/collectionProductSelection';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedField } from '@/lib/localize';
 import { useSEO } from '@/hooks/useSEO';
@@ -12,15 +12,14 @@ import { TUDOR_COLLECTIONS, TUDOR_BLACK_BAY_SUBFAMILIES, TUDOR_QUICK_FILTERS } f
 import TrustBar from '@/components/shared/TrustBar';
 
 const BRAND = 'Tudor';
+const COLLECTIONS = [...TUDOR_COLLECTIONS, ...TUDOR_BLACK_BAY_SUBFAMILIES];
 
 export default function TudorCollectionPage({ slug: slugProp }) {
   const { t } = useTranslation('brandComponents');
   const { localize } = useLocalizedField();
   const slug = slugProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
-  const collection = TUDOR_COLLECTIONS.find(c => c.slug === slug);
-  const blackBaySub = TUDOR_BLACK_BAY_SUBFAMILIES.find(c => c.slug === slug);
-  const effectiveCollection = collection || blackBaySub;
-  const effectiveName = collection ? collection.name : (blackBaySub ? blackBaySub.name : null);
+  const collection = COLLECTIONS.find((item) => item.slug === slug);
+  const effectiveName = collection?.name;
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,18 +32,9 @@ export default function TudorCollectionPage({ slug: slugProp }) {
     const load = async () => {
       setLoading(true);
       try {
-        if (effectiveName) {
-          let data = asArray(await dataClient.entities.Products.filter({ brand: BRAND, collection: effectiveName }, '-created_date', 50));
-          if (data.length === 0 && blackBaySub) {
-            data = asArray(await dataClient.entities.Products.filter({ brand: BRAND, collection: 'Black Bay' }, '-created_date', 50));
-            if (blackBaySub.name !== 'Black Bay') {
-              const sub = blackBaySub.name.toLowerCase();
-              data = data.filter((p) => {
-                const fields = [p.model, p.productTitle, p.collection].filter(Boolean).join(' ').toLowerCase();
-                return fields.includes(sub);
-              });
-            }
-          }
+        if (collection) {
+          const selection = collectionSelection(collection, COLLECTIONS);
+          const data = await getCollectionProducts(dataClient.entities.Products, BRAND, selection, 50);
           setProducts(data);
         }
       } catch (e) { console.error(e); } finally { setLoading(false); }
@@ -53,11 +43,11 @@ export default function TudorCollectionPage({ slug: slugProp }) {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  if (!effectiveCollection) {
+  if (!collection) {
     return (<div className="max-w-4xl mx-auto px-6 py-32 text-center bg-background"><h1 className="font-display text-3xl font-bold mb-4 text-foreground">{t('collectionPage.notFound')}</h1><LocalizedLink to="/brands/tudor" className="text-sm underline text-primary">{t('collectionPage.returnToBrand', { brand: BRAND })}</LocalizedLink></div>);
   }
 
-  const desc = collection ? localize(collection, 'shortDescription') : null;
+  const desc = localize(collection, 'shortDescription');
 
   return (
     <div className="bg-background">

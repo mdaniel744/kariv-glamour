@@ -1,3 +1,4 @@
+import { collectionSelection } from './collectionProductSelection.js';
 import { applyCzechSeoPages, applyCzechBrandContent } from './czechBrandData.js';
 import { applyCzechBrandFaqs } from './czechBrandFaqs.js';
 
@@ -75,35 +76,35 @@ export const OMEGA_HERO_IMAGE = PAGE_IMAGES.hero;
 // Omega Collections (flat list with parentCollection)
 export const OMEGA_COLLECTIONS = [
   // Main collections
-  { id: 'seamaster', name: 'Seamaster', slug: 'seamaster', parentCollection: null, description_en: "Omega's ocean-inspired collection, created for those drawn to dive watches, maritime design and robust everyday performance.", description_de: "Omegas ozean-inspirierte Kollektion, geschaffen für Liebhaber von Taucheruhren, maritimem Design und robuster Alltagsleistung.", image: COLLECTION_IMAGES.seamaster, displayOrder: 1 },
-  { id: 'speedmaster', name: 'Speedmaster', slug: 'speedmaster', parentCollection: null, description_en: "Omega's legendary chronograph family, strongly associated with racing, space exploration and the Moonwatch legacy.", description_de: "Omegas legendäre Chronographen-Familie, stark verbunden mit Motorsport, Weltraumforschung und der Moonwatch-Tradition.", image: COLLECTION_IMAGES.speedmaster, displayOrder: 2 },
+  { id: 'seamaster', name: 'Seamaster', slug: 'seamaster', guideSlug: 'omega-speedmaster-oder-seamaster', parentCollection: null, description_en: "Explore Omega Seamaster Aqua Terra, Diver 300M and Planet Ocean. If you plan to swim with a pre-owned Seamaster, ask for the date and result of its latest pressure test.", description_de: "Entdecken Sie Omega Seamaster Aqua Terra, Diver 300M und Planet Ocean. Möchten Sie mit einer gebrauchten Seamaster schwimmen, fragen Sie nach Datum und Ergebnis der letzten Dichtigkeitsprüfung.", image: COLLECTION_IMAGES.seamaster, displayOrder: 1 },
+  { id: 'speedmaster', name: 'Speedmaster', slug: 'speedmaster', guideSlug: 'omega-speedmaster-oder-seamaster', parentCollection: null, description_en: "Compare the Omega Speedmaster Moonwatch Professional, Speedmaster 38 and Calibre 321. The Moonwatch reference 310.30.42.50.01.002 has a 42 mm case and hand-wound calibre 3861.", description_de: "Vergleichen Sie Omega Speedmaster Moonwatch Professional, Speedmaster 38 und Calibre 321. Die Moonwatch 310.30.42.50.01.002 hat ein 42-mm-Gehäuse und das Handaufzugskaliber 3861.", image: COLLECTION_IMAGES.speedmaster, displayOrder: 2 },
   { id: 'constellation', name: 'Constellation', slug: 'constellation', parentCollection: null, description_en: 'An elegant Omega collection recognized for distinctive case details, integrated bracelet styling and refined daily luxury.', description_de: 'Eine elegante Omega-Kollektion, bekannt für markante Gehäusedetails, integriertes Armband-Styling und verfeinerten alltäglichen Luxus.', image: COLLECTION_IMAGES.constellation, displayOrder: 3 },
   { id: 'de-ville', name: 'De Ville', slug: 'de-ville', parentCollection: null, description_en: "A refined Omega dress-watch family focused on elegance, classic styling and sophisticated watchmaking.", description_de: 'Eine verfeinerte Omega Dress-Watch-Familie mit Fokus auf Eleganz, klassisches Styling und anspruchsvolle Uhrmacherei.', image: COLLECTION_IMAGES.deVille, displayOrder: 4 },
 
   // Seamaster subcollections
-  { id: 'seamaster-aqua-terra', name: 'Seamaster Aqua Terra 150M', slug: 'seamaster-aqua-terra', parentCollection: 'Seamaster', description_en: 'A versatile Seamaster model blending sport, elegance and everyday wearability with a refined nautical character.', description_de: 'Ein vielseitiges Seamaster-Modell, das Sport, Eleganz und alltägliche Tragbarkeit mit einem nautischen Charakter vereint.', image: IMG.watch4, displayOrder: 5 },
-  { id: 'seamaster-diver-300m', name: 'Seamaster Diver 300M', slug: 'seamaster-diver-300m', parentCollection: 'Seamaster', description_en: 'An iconic Omega dive watch known for its distinctive design, professional diving spirit and strong modern appeal.', description_de: 'Eine ikonische Omega-Taucheruhr, bekannt für ihr markantes Design, ihren professionellen Tauchgeist und starken modernen Appeal.', image: UP.seamaster, displayOrder: 6 },
-  { id: 'seamaster-planet-ocean', name: 'Seamaster Planet Ocean', slug: 'seamaster-planet-ocean', parentCollection: 'Seamaster', description_en: 'A powerful dive-watch collection inspired by Omega\u2019s maritime heritage, with strong water resistance, robust construction and modern materials.', description_de: 'Eine kraftvolle Taucheruhren-Kollektion, inspiriert von Omegas maritimer Tradition, mit starker Wasserdichtigkeit, robuster Konstruktion und modernen Materialien.', image: IMG.watch5, displayOrder: 7 },
-  { id: 'seamaster-planet-ocean-gmt', name: 'Seamaster Planet Ocean GMT', slug: 'seamaster-planet-ocean-gmt', parentCollection: 'Seamaster', description_en: 'A travel-ready Planet Ocean model combining dive-watch performance with dual-time-zone functionality.', description_de: 'Ein reisebereites Planet Ocean-Modell, das Taucheruhren-Leistung mit Dual-Zeitzonen-Funktionalität kombiniert.', image: IMG.watch6, displayOrder: 8 },
-  { id: 'seamaster-planet-ocean-worldtimer', name: 'Seamaster Planet Ocean Worldtimer', slug: 'seamaster-planet-ocean-worldtimer', parentCollection: 'Seamaster', description_en: 'A world-time Planet Ocean model designed for global travellers who value both dive capability and multi-zone legibility.', description_de: 'Ein World-Time Planet Ocean-Modell, konzipiert für Weltreisende, die sowohl Tauchfähigkeit als auch Mehrzonen-Ablesbarkeit schätzen.', image: IMG.watch7, displayOrder: 9 },
-  { id: 'seamaster-ultra-deep', name: 'Seamaster Planet Ocean Ultra Deep', slug: 'seamaster-ultra-deep', parentCollection: 'Seamaster', description_en: 'A serious depth-focused Seamaster line built for extreme underwater performance and technical presence.', description_de: 'Eine ernsthafte tiefenorientierte Seamaster-Linie, gebaut für extreme Unterwasserleistung und technische Präsenz.', image: IMG.watch8, displayOrder: 10 },
+  { id: 'seamaster-aqua-terra', name: 'Seamaster Aqua Terra 150M', slug: 'seamaster-aqua-terra', modelAliases: ['Aqua Terra'], parentCollection: 'Seamaster', description_en: 'A versatile Seamaster model blending sport, elegance and everyday wearability with a refined nautical character.', description_de: 'Ein vielseitiges Seamaster-Modell, das Sport, Eleganz und alltägliche Tragbarkeit mit einem nautischen Charakter vereint.', image: IMG.watch4, displayOrder: 5 },
+  { id: 'seamaster-diver-300m', name: 'Seamaster Diver 300M', slug: 'seamaster-diver-300m', modelAliases: ['Diver 300M', 'Diver 300 M'], parentCollection: 'Seamaster', description_en: 'An iconic Omega dive watch known for its distinctive design, professional diving spirit and strong modern appeal.', description_de: 'Eine ikonische Omega-Taucheruhr, bekannt für ihr markantes Design, ihren professionellen Tauchgeist und starken modernen Appeal.', image: UP.seamaster, displayOrder: 6 },
+  { id: 'seamaster-planet-ocean', name: 'Seamaster Planet Ocean', slug: 'seamaster-planet-ocean', modelAliases: ['Planet Ocean'], parentCollection: 'Seamaster', description_en: 'A powerful dive-watch collection inspired by Omega\u2019s maritime heritage, with strong water resistance, robust construction and modern materials.', description_de: 'Eine kraftvolle Taucheruhren-Kollektion, inspiriert von Omegas maritimer Tradition, mit starker Wasserdichtigkeit, robuster Konstruktion und modernen Materialien.', image: IMG.watch5, displayOrder: 7 },
+  { id: 'seamaster-planet-ocean-gmt', name: 'Seamaster Planet Ocean GMT', slug: 'seamaster-planet-ocean-gmt', modelAliases: ['Planet Ocean GMT'], parentCollection: 'Seamaster', description_en: 'A travel-ready Planet Ocean model combining dive-watch performance with dual-time-zone functionality.', description_de: 'Ein reisebereites Planet Ocean-Modell, das Taucheruhren-Leistung mit Dual-Zeitzonen-Funktionalität kombiniert.', image: IMG.watch6, displayOrder: 8 },
+  { id: 'seamaster-planet-ocean-worldtimer', name: 'Seamaster Planet Ocean Worldtimer', slug: 'seamaster-planet-ocean-worldtimer', modelAliases: ['Planet Ocean Worldtimer'], parentCollection: 'Seamaster', description_en: 'A world-time Planet Ocean model designed for global travellers who value both dive capability and multi-zone legibility.', description_de: 'Ein World-Time Planet Ocean-Modell, konzipiert für Weltreisende, die sowohl Tauchfähigkeit als auch Mehrzonen-Ablesbarkeit schätzen.', image: IMG.watch7, displayOrder: 9 },
+  { id: 'seamaster-ultra-deep', name: 'Seamaster Planet Ocean Ultra Deep', slug: 'seamaster-ultra-deep', modelAliases: ['Ultra Deep'], parentCollection: 'Seamaster', description_en: 'A serious depth-focused Seamaster line built for extreme underwater performance and technical presence.', description_de: 'Eine ernsthafte tiefenorientierte Seamaster-Linie, gebaut für extreme Unterwasserleistung und technische Präsenz.', image: IMG.watch8, displayOrder: 10 },
   { id: 'seamaster-heritage', name: 'Seamaster Heritage Models', slug: 'seamaster-heritage', parentCollection: 'Seamaster', description_en: 'Heritage-inspired Seamaster references that pay tribute to Omega\u2019s rich maritime and diving history.', description_de: 'Heritage-inspirierte Seamaster-Referenzen, die Omegas reiche maritime und Tauchgeschichte ehren.', image: IMG.watch1, displayOrder: 11 },
 
   // Speedmaster subcollections
-  { id: 'speedmaster-moonwatch', name: 'Speedmaster Moonwatch Professional', slug: 'speedmaster-moonwatch', parentCollection: 'Speedmaster', description_en: 'The iconic chronograph known for its historic connection to space exploration and timeless tool-watch design.', description_de: 'Der ikonische Chronograph, bekannt für seine historische Verbindung zur Weltraumforschung und sein zeitloses Tool-Watch-Design.', image: UP.speedmaster, displayOrder: 12 },
-  { id: 'speedmaster-dark-side-of-the-moon', name: 'Speedmaster Dark Side of the Moon', slug: 'speedmaster-dark-side-of-the-moon', parentCollection: 'Speedmaster', description_en: 'A bold Speedmaster line with ceramic construction, darker tones and a modern technical personality.', description_de: 'Eine kühne Speedmaster-Linie mit Keramikkonstruktion, dunkleren Tönen und einer modernen technischen Persönlichkeit.', image: IMG.watch2, displayOrder: 13 },
-  { id: 'speedmaster-38', name: 'Speedmaster 38 mm', slug: 'speedmaster-38', parentCollection: 'Speedmaster', description_en: 'A refined Speedmaster interpretation with smaller proportions and versatile everyday appeal.', description_de: 'Eine verfeinerte Speedmaster-Interpretation mit kleineren Proportionen und vielseitigem alltäglichen Appeal.', image: IMG.watch3, displayOrder: 14 },
-  { id: 'speedmaster-two-counters', name: 'Speedmaster Two Counters', slug: 'speedmaster-two-counters', parentCollection: 'Speedmaster', description_en: 'A Speedmaster design family with balanced chronograph styling and a clean two-register layout.', description_de: 'Eine Speedmaster-Designfamilie mit ausgewogenem Chronographen-Styling und einem klaren Zwei-Zähler-Layout.', image: IMG.watch4, displayOrder: 15 },
-  { id: 'speedmaster-calibre-321', name: 'Speedmaster Calibre 321', slug: 'speedmaster-calibre-321', parentCollection: 'Speedmaster', description_en: 'A collector-focused Speedmaster line reviving the historic Calibre 321 movement with period-correct detailing.', description_de: 'Eine sammlerorientierte Speedmaster-Linie, die das historische Kaliber 321-Werk mit zeitgetreuen Details wiederbelebt.', image: IMG.watch5, displayOrder: 16 },
+  { id: 'speedmaster-moonwatch', name: 'Speedmaster Moonwatch Professional', slug: 'speedmaster-moonwatch', modelAliases: ['Moonwatch'], parentCollection: 'Speedmaster', description_en: 'The iconic chronograph known for its historic connection to space exploration and timeless tool-watch design.', description_de: 'Der ikonische Chronograph, bekannt für seine historische Verbindung zur Weltraumforschung und sein zeitloses Tool-Watch-Design.', image: UP.speedmaster, displayOrder: 12 },
+  { id: 'speedmaster-dark-side-of-the-moon', name: 'Speedmaster Dark Side of the Moon', slug: 'speedmaster-dark-side-of-the-moon', modelAliases: ['Dark Side of the Moon'], parentCollection: 'Speedmaster', description_en: 'A bold Speedmaster line with ceramic construction, darker tones and a modern technical personality.', description_de: 'Eine kühne Speedmaster-Linie mit Keramikkonstruktion, dunkleren Tönen und einer modernen technischen Persönlichkeit.', image: IMG.watch2, displayOrder: 13 },
+  { id: 'speedmaster-38', name: 'Speedmaster 38 mm', slug: 'speedmaster-38', modelAliases: ['Speedmaster 38'], parentCollection: 'Speedmaster', description_en: 'A refined Speedmaster interpretation with smaller proportions and versatile everyday appeal.', description_de: 'Eine verfeinerte Speedmaster-Interpretation mit kleineren Proportionen und vielseitigem alltäglichen Appeal.', image: IMG.watch3, displayOrder: 14 },
+  { id: 'speedmaster-two-counters', name: 'Speedmaster Two Counters', slug: 'speedmaster-two-counters', modelAliases: ['Two Counters'], parentCollection: 'Speedmaster', description_en: 'A Speedmaster design family with balanced chronograph styling and a clean two-register layout.', description_de: 'Eine Speedmaster-Designfamilie mit ausgewogenem Chronographen-Styling und einem klaren Zwei-Zähler-Layout.', image: IMG.watch4, displayOrder: 15 },
+  { id: 'speedmaster-calibre-321', name: 'Speedmaster Calibre 321', slug: 'speedmaster-calibre-321', modelAliases: ['Calibre 321', 'Caliber 321'], parentCollection: 'Speedmaster', description_en: 'A collector-focused Speedmaster line reviving the historic Calibre 321 movement with period-correct detailing.', description_de: 'Eine sammlerorientierte Speedmaster-Linie, die das historische Kaliber 321-Werk mit zeitgetreuen Details wiederbelebt.', image: IMG.watch5, displayOrder: 16 },
 
   // Constellation subcollections
   { id: 'globemaster', name: 'Globemaster', slug: 'globemaster', parentCollection: 'Constellation', description_en: 'A sophisticated Omega collection with classic design cues, strong precision identity and elegant finishing.', description_de: 'Eine anspruchsvolle Omega-Kollektion mit klassischen Designelementen, starker Präzisionsidentität und eleganter Verarbeitung.', image: IMG.watch6, displayOrder: 17 },
 
   // De Ville subcollections
-  { id: 'de-ville-ladymatic', name: 'De Ville Ladymatic', slug: 'de-ville-ladymatic', parentCollection: 'De Ville', description_en: 'A feminine Omega collection combining elegance, detail and graceful luxury.', description_de: 'Eine feminine Omega-Kollektion, die Eleganz, Detail und anmutigen Luxus vereint.', image: IMG.watch7, displayOrder: 18 },
-  { id: 'de-ville-tresor', name: 'De Ville Tr\u00e9sor', slug: 'de-ville-tresor', parentCollection: 'De Ville', description_en: 'A slim and elegant De Ville collection with dress-watch character and refined proportions.', description_de: 'Eine schlanke und elegante De Ville-Kollektion mit Dress-Watch-Charakter und verfeinerten Proportionen.', image: UP.deville, displayOrder: 19 },
-  { id: 'de-ville-prestige', name: 'De Ville Prestige', slug: 'de-ville-prestige', parentCollection: 'De Ville', description_en: 'A classic Omega dress-watch line designed for timeless daily elegance.', description_de: 'Eine klassische Omega Dress-Watch-Linie, konzipiert für zeitlose tägliche Eleganz.', image: UP.deville, displayOrder: 20 },
-  { id: 'de-ville-tourbillon', name: 'De Ville Tourbillon', slug: 'de-ville-tourbillon', parentCollection: 'De Ville', description_en: 'A high-watchmaking expression within Omega\u2019s De Ville family, suitable for collector-focused product discovery.', description_de: 'Ein Ausdruck der Haute Horlogerie innerhalb von Omegas De Ville-Familie, geeignet für sammlerorientierte Produktentdeckung.', image: IMG.watch8, displayOrder: 21 },
+  { id: 'de-ville-ladymatic', name: 'De Ville Ladymatic', slug: 'de-ville-ladymatic', modelAliases: ['Ladymatic'], parentCollection: 'De Ville', description_en: 'A feminine Omega collection combining elegance, detail and graceful luxury.', description_de: 'Eine feminine Omega-Kollektion, die Eleganz, Detail und anmutigen Luxus vereint.', image: IMG.watch7, displayOrder: 18 },
+  { id: 'de-ville-tresor', name: 'De Ville Tr\u00e9sor', slug: 'de-ville-tresor', modelAliases: ['Trésor'], parentCollection: 'De Ville', description_en: 'A slim and elegant De Ville collection with dress-watch character and refined proportions.', description_de: 'Eine schlanke und elegante De Ville-Kollektion mit Dress-Watch-Charakter und verfeinerten Proportionen.', image: UP.deville, displayOrder: 19 },
+  { id: 'de-ville-prestige', name: 'De Ville Prestige', slug: 'de-ville-prestige', modelAliases: ['Prestige'], parentCollection: 'De Ville', description_en: 'A classic Omega dress-watch line designed for timeless daily elegance.', description_de: 'Eine klassische Omega Dress-Watch-Linie, konzipiert für zeitlose tägliche Eleganz.', image: UP.deville, displayOrder: 20 },
+  { id: 'de-ville-tourbillon', name: 'De Ville Tourbillon', slug: 'de-ville-tourbillon', modelAliases: ['Tourbillon'], parentCollection: 'De Ville', description_en: 'A high-watchmaking expression within Omega\u2019s De Ville family, suitable for collector-focused product discovery.', description_de: 'Ein Ausdruck der Haute Horlogerie innerhalb von Omegas De Ville-Familie, geeignet für sammlerorientierte Produktentdeckung.', image: IMG.watch8, displayOrder: 21 },
 ];
 
 // Quick filter chips for product grid
@@ -412,6 +413,11 @@ export const OMEGA_TRUST_LINKS = [
 ];
 
 // SEO Landing pages content
+function selectOmegaCollection(slug) {
+  const collection = OMEGA_COLLECTIONS.find((item) => item.slug === slug);
+  return collectionSelection(collection, OMEGA_COLLECTIONS);
+}
+
 export const OMEGA_SEO_PAGES = {
   'omega-kaufen': {
     title_en: 'Buy Omega | New & Pre-Owned Omega Watches | Kariv Glamour', title_de: 'Omega kaufen | Neue & gebrauchte Omega Uhren | Kariv Glamour',
@@ -432,70 +438,70 @@ export const OMEGA_SEO_PAGES = {
     description_en: 'Buy pre-owned Omega at Kariv Glamour. Compare condition, box and papers information and seller details for each listing.', description_de: 'Omega gebraucht kaufen bei Kariv Glamour. Vergleichen Sie Zustand, Angaben zu Box und Papieren sowie Verkäuferinformationen je Angebot.',
     h1_en: 'Buy Pre-Owned Omega', h1_de: 'Omega gebraucht kaufen',
     intro_en: 'If you want to buy a pre-owned Omega, Kariv Glamour offers a curated selection of pre-owned timepieces. Each watch is presented with clear condition grading, box and papers information and reference number visibility.', intro_de: 'Wenn Sie eine Omega gebraucht kaufen möchten, bietet Kariv Glamour eine kuratierte Auswahl an pre-owned Zeitmessern. Jede Uhr wird mit klarer Zustandsbewertung, Box und Papiere Informationen und Referenznummern-Sichtbarkeit präsentiert.',
-    collectionFilter: { isCertifiedPreOwned: true },
+    preOwnedOnly: true,
   },
   'gebrauchte-omega-uhren': {
     title_en: 'Used Omega Watches | Kariv Glamour', title_de: 'Gebrauchte Omega Uhren | Used Omega Watches | Kariv Glamour',
     description_en: 'Browse used Omega watches at Kariv Glamour. Speedmaster, Seamaster, Constellation and De Ville — with transparent condition grading and reference numbers.', description_de: 'Stöbern Sie durch gebrauchte Omega Uhren bei Kariv Glamour. Von der Speedmaster über die Seamaster bis zur Constellation — jede Uhr wird mit transparenter Zustandsbewertung und vollständigen Produktinformationen präsentiert.',
     h1_en: 'Used Omega Watches', h1_de: 'Gebrauchte Omega Uhren',
     intro_en: 'Browse used Omega watches at Kariv Glamour. From Speedmaster to Seamaster to Constellation — each watch is presented with transparent condition grading and complete product information.', intro_de: 'Stöbern Sie durch gebrauchte Omega Uhren bei Kariv Glamour. Von der Speedmaster über die Seamaster bis zur Constellation — jede Uhr wird mit transparenter Zustandsbewertung und vollständigen Produktinformationen präsentiert.',
-    collectionFilter: { isCertifiedPreOwned: true },
+    preOwnedOnly: true,
   },
   'omega-speedmaster-kaufen': {
     title_en: 'Buy Omega Speedmaster | Moonwatch & Chronographs | Kariv Glamour', title_de: 'Omega Speedmaster kaufen | Moonwatch & Chronographen | Kariv Glamour',
     description_en: 'Buy the Omega Speedmaster at Kariv Glamour. Discover the legendary Omega chronograph, associated with motorsport, space exploration and the Moonwatch legacy.', description_de: 'Omega Speedmaster kaufen bei Kariv Glamour. Entdecken Sie den legendären Omega Chronographen, assoziiert mit Motorsport, Weltraumforschung und der Moonwatch-Tradition.',
     h1_en: 'Buy Omega Speedmaster', h1_de: 'Omega Speedmaster kaufen',
     intro_en: 'The Omega Speedmaster is one of the world\u2019s most recognized chronographs. At Kariv Glamour, you can buy the Speedmaster — with transparent product information and clear condition grading.', intro_de: 'Die Omega Speedmaster ist einer der bekanntesten Chronographen der Welt. Bei Kariv Glamour können Sie die Speedmaster kaufen — mit transparenter Produktinformation und klarer Zustandsbewertung.',
-    collectionFilter: { collection: 'Speedmaster' },
+    ...selectOmegaCollection('speedmaster'),
   },
   'omega-moonwatch-kaufen': {
     title_en: 'Buy Omega Moonwatch | Speedmaster Moonwatch | Kariv Glamour', title_de: 'Omega Moonwatch kaufen | Speedmaster Moonwatch | Kariv Glamour',
     description_en: 'Buy the Omega Moonwatch at Kariv Glamour. Discover the Omega Speedmaster Moonwatch, one of the most recognized chronographs in watch history.', description_de: 'Omega Moonwatch kaufen bei Kariv Glamour. Entdecken Sie die Omega Speedmaster Moonwatch, eine der bekanntesten Chronographen der Uhrengeschichte.',
     h1_en: 'Buy Omega Moonwatch', h1_de: 'Omega Moonwatch kaufen',
     intro_en: 'The Omega Speedmaster Moonwatch is one of the most iconic chronographs in watch history. At Kariv Glamour, you can buy the Moonwatch — with transparent product information and clear condition grading.', intro_de: 'Die Omega Speedmaster Moonwatch ist einer der ikonischsten Chronographen der Uhrengeschichte. Bei Kariv Glamour können Sie die Moonwatch kaufen — mit transparenter Produktinformation und klarer Zustandsbewertung.',
-    collectionFilter: { collection: 'Speedmaster' },
+    ...selectOmegaCollection('speedmaster-moonwatch'),
   },
   'omega-seamaster-kaufen': {
     title_en: 'Buy Omega Seamaster | Aqua Terra, Diver 300M & Planet Ocean | Kariv Glamour', title_de: 'Omega Seamaster kaufen | Aqua Terra, Diver 300M & Planet Ocean | Kariv Glamour',
     description_en: 'Buy the Omega Seamaster at Kariv Glamour. Discover Omega Seamaster watches from Aqua Terra and Diver 300M to Planet Ocean and Ultra Deep.', description_de: 'Omega Seamaster kaufen bei Kariv Glamour. Entdecken Sie Omega Seamaster Uhren von Aqua Terra und Diver 300M bis Planet Ocean und Ultra Deep.',
     h1_en: 'Buy Omega Seamaster', h1_de: 'Omega Seamaster kaufen',
     intro_en: 'The Omega Seamaster is an ocean-inspired collection built for dive watches, maritime design and robust everyday performance. At Kariv Glamour, you can buy the Seamaster — with transparent product information.', intro_de: 'Die Omega Seamaster ist eine ozean-inspirierte Kollektion, die für Taucheruhren, maritimes Design und robuste Alltagsleistung steht. Bei Kariv Glamour können Sie die Seamaster kaufen — mit transparenter Produktinformation.',
-    collectionFilter: { collection: 'Seamaster' },
+    ...selectOmegaCollection('seamaster'),
   },
   'omega-seamaster-diver-300m-kaufen': {
     title_en: 'Buy Omega Seamaster Diver 300M | Kariv Glamour', title_de: 'Omega Seamaster Diver 300M kaufen | Kariv Glamour',
     description_en: 'Buy the Omega Seamaster Diver 300M at Kariv Glamour. Shop the Diver 300M with distinctive styling, professional dive-watch character and strong modern appeal.', description_de: 'Omega Seamaster Diver 300M kaufen bei Kariv Glamour. Shoppen Sie die Diver 300M mit markantem Design, professionellem Taucheruhren-Charakter und starkem modernem Appeal.',
     h1_en: 'Buy Omega Seamaster Diver 300M', h1_de: 'Omega Seamaster Diver 300M kaufen',
     intro_en: 'The Omega Seamaster Diver 300M is an iconic dive watch, known for its distinctive design and professional diving spirit. At Kariv Glamour, you can buy the Diver 300M — with transparent product information.', intro_de: 'Die Omega Seamaster Diver 300M ist eine ikonische Taucheruhr, bekannt für ihr markantes Design und ihren professionellen Tauchgeist. Bei Kariv Glamour können Sie die Diver 300M kaufen — mit transparenter Produktinformation.',
-    collectionFilter: { collection: 'Seamaster' },
+    ...selectOmegaCollection('seamaster-diver-300m'),
   },
   'omega-seamaster-planet-ocean-kaufen': {
     title_en: 'Buy Omega Seamaster Planet Ocean | Kariv Glamour', title_de: 'Omega Seamaster Planet Ocean kaufen | Kariv Glamour',
     description_en: 'Buy the Omega Seamaster Planet Ocean at Kariv Glamour. Discover Planet Ocean watches designed for depth, durability and powerful dive-watch presence.', description_de: 'Omega Seamaster Planet Ocean kaufen bei Kariv Glamour. Entdecken Sie Planet Ocean Uhren, konzipiert für Tiefe, Haltbarkeit und kraftvolle Taucheruhren-Präsenz.',
     h1_en: 'Buy Omega Seamaster Planet Ocean', h1_de: 'Omega Seamaster Planet Ocean kaufen',
     intro_en: 'The Omega Seamaster Planet Ocean is a powerful dive-watch collection inspired by Omega\u2019s maritime heritage. At Kariv Glamour, you can buy the Planet Ocean — with transparent product information.', intro_de: 'Die Omega Seamaster Planet Ocean ist eine kraftvolle Taucheruhren-Kollektion, inspiriert von Omegas maritimer Tradition. Bei Kariv Glamour können Sie die Planet Ocean kaufen — mit transparenter Produktinformation.',
-    collectionFilter: { collection: 'Seamaster' },
+    ...selectOmegaCollection('seamaster-planet-ocean'),
   },
   'omega-seamaster-aqua-terra-kaufen': {
     title_en: 'Buy Omega Seamaster Aqua Terra | Kariv Glamour', title_de: 'Omega Seamaster Aqua Terra kaufen | Kariv Glamour',
     description_en: 'Buy the Omega Seamaster Aqua Terra at Kariv Glamour. A versatile Seamaster model line combining sport, elegance and everyday wearability.', description_de: 'Omega Seamaster Aqua Terra kaufen bei Kariv Glamour. Eine vielseitige Seamaster-Modellreihe, die Sport, Eleganz und alltägliche Tragbarkeit vereint.',
     h1_en: 'Buy Omega Seamaster Aqua Terra', h1_de: 'Omega Seamaster Aqua Terra kaufen',
     intro_en: 'The Omega Seamaster Aqua Terra 150M combines sport, elegance and everyday wearability with a nautical character. At Kariv Glamour, you can buy the Aqua Terra — with transparent product information.', intro_de: 'Die Omega Seamaster Aqua Terra 150M vereint Sport, Eleganz und alltägliche Tragbarkeit mit einem nautischen Charakter. Bei Kariv Glamour können Sie die Aqua Terra kaufen — mit transparenter Produktinformation.',
-    collectionFilter: { collection: 'Seamaster' },
+    ...selectOmegaCollection('seamaster-aqua-terra'),
   },
   'omega-constellation-kaufen': {
     title_en: 'Buy Omega Constellation | Kariv Glamour', title_de: 'Omega Constellation kaufen | Kariv Glamour',
     description_en: 'Buy the Omega Constellation at Kariv Glamour. Discover an elegant Omega collection with distinctive case details, integrated bracelet styling and refined luxury.', description_de: 'Omega Constellation kaufen bei Kariv Glamour. Entdecken Sie eine elegante Omega Kollektion mit markanten Gehäusedetails, integriertem Armband-Styling und verfeinertem Luxus.',
     h1_en: 'Buy Omega Constellation', h1_de: 'Omega Constellation kaufen',
     intro_en: 'The Omega Constellation is an elegant collection known for distinctive case details and integrated bracelet styling. At Kariv Glamour, you can buy the Constellation — with transparent product information.', intro_de: 'Die Omega Constellation ist eine elegante Kollektion, die für markante Gehäusedetails und integriertes Armband-Styling steht. Bei Kariv Glamour können Sie die Constellation kaufen — mit transparenter Produktinformation.',
-    collectionFilter: { collection: 'Constellation' },
+    ...selectOmegaCollection('constellation'),
   },
   'omega-de-ville-kaufen': {
     title_en: 'Buy Omega De Ville | Dress Watches | Kariv Glamour', title_de: 'Omega De Ville kaufen | Dress Watches | Kariv Glamour',
     description_en: 'Buy the Omega De Ville at Kariv Glamour. Discover a refined Omega dress-watch family focused on elegance, classic styling and sophisticated watchmaking.', description_de: 'Omega De Ville kaufen bei Kariv Glamour. Entdecken Sie eine verfeinerte Omega Dress-Watch-Familie mit Fokus auf Eleganz, klassisches Styling und anspruchsvolle Uhrmacherei.',
     h1_en: 'Buy Omega De Ville', h1_de: 'Omega De Ville kaufen',
     intro_en: 'The Omega De Ville is a refined dress-watch family known for elegance and sophisticated watchmaking. At Kariv Glamour, you can buy the De Ville — with transparent product information.', intro_de: 'Die Omega De Ville ist eine verfeinerte Dress-Watch-Familie, die für Eleganz und anspruchsvolle Uhrmacherei steht. Bei Kariv Glamour können Sie die De Ville kaufen — mit transparenter Produktinformation.',
-    collectionFilter: { collection: 'De Ville' },
+    ...selectOmegaCollection('de-ville'),
   },
   'omega-herren': {
     title_en: 'Buy Omega for Men | Men\u2019s Omega Watches | Kariv Glamour', title_de: 'Omega für Herren kaufen | Herren Omega Uhren | Kariv Glamour',

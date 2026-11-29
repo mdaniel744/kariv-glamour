@@ -80,7 +80,7 @@ export default function BrandDetail({
         if (brands.length > 0) setBrand(brands[0]);
 
         const brandName = staticBrand?.name || slug;
-        const prods = asArray(await dataClient.entities.Products.filter({ brand: brandName }, '-created_date', 50));
+        const prods = asArray(await dataClient.entities.Products.filter({ brand: brandName, isPublished: true }, '-created_date', 50));
         setProducts(prods);
 
         const cols = asArray(await dataClient.entities.Collections.filter({ brand: brandName }, 'collectionName', 50));

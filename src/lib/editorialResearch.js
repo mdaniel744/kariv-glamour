@@ -57,12 +57,46 @@ for (const [slug, article] of Object.entries(CZECH_RESEARCH)) {
   });
 }
 
+// A sample inventory illustrates the distinction between the watch, its
+// accessories and evidence of work. It is not a marketplace listing.
+const SELLER_INVENTORY = {
+  en: {
+    title: 'Write the list the buyer will unpack',
+    paragraphs: [
+      'Lay the watch and the items that will ship alongside it on a plain surface. Take one photograph of the whole group, then list each item separately. Count loose bracelet links. Identify which box is included, who issued each document and what date it carries. Cover names, addresses, codes and full serial numbers in public photographs.',
+      'For example, “presentation box, two spare links and an independent service invoice dated 2022, original guarantee card missing” tells a buyer exactly what to expect. Check the invoice to see whether it records a battery change, a repair or a full service. If the watch was serviced but the invoice is unavailable, describe the history as unconfirmed. Ask the buyer to check this inventory against the parcel on arrival.',
+    ],
+    linkLabel: 'Use your inventory in a watch sale or trade-in enquiry',
+  },
+  de: {
+    title: 'Den Lieferumfang so festhalten, wie er ankommt',
+    paragraphs: [
+      'Legen Sie die Uhr und alles, was Sie mitschicken, auf eine einfarbige Unterlage. Machen Sie ein gemeinsames Foto und führen Sie die Teile einzeln auf. Zählen Sie lose Bandglieder. Benennen Sie die mitgelieferte Box sowie Aussteller und Datum jedes Belegs. Decken Sie Namen, Anschriften, Codes und vollständige Seriennummern auf öffentlichen Fotos ab.',
+      'Eine Angabe wie „Präsentationsbox, zwei Ersatzglieder und Rechnung einer freien Werkstatt von 2022, ursprüngliche Garantiekarte fehlt“ lässt sich beim Auspacken prüfen. Lesen Sie auf der Rechnung nach, ob ein Batteriewechsel, eine Reparatur oder eine Revision abgerechnet wurde. Fehlt der Beleg für einen früheren Service, kennzeichnen Sie die Angabe als unbestätigt. Geben Sie dem Käufer die Liste zum Abgleich mit der Lieferung.',
+    ],
+    linkLabel: 'Mit dieser Liste einen Verkauf oder eine Inzahlungnahme anfragen',
+  },
+  cs: {
+    title: 'Sepište, co kupující v zásilce najde',
+    paragraphs: [
+      'Položte hodinky i vše, co s nimi odešlete, na jednobarevnou podložku. Vyfoťte celý soubor a pak jednotlivé položky vypište. Spočítejte náhradní články tahu. Uveďte typ krabičky a u každého dokladu jeho vystavitele a datum. Na veřejných fotografiích zakryjte jména, adresy, kódy a úplná sériová čísla.',
+      'Například „prezentační krabička, dva náhradní články a faktura nezávislého hodináře z roku 2022, původní záruční karta chybí“ je popis, který si kupující může po doručení ověřit. Na faktuře zkontrolujte, zda šlo o výměnu baterie, opravu, nebo celkový servis. Pokud doklad chybí, označte údaj o servisu jako nedoložený. Seznam přiložte k zásilce pro kontrolu při převzetí.',
+    ],
+    linkLabel: 'Použít seznam při dotazu na prodej či výměnu hodinek',
+  },
+};
+
 export function enrichEditorialGuide(guide) {
   const research = EDITORIAL_RESEARCH[guide.slug];
   if (!research) return guide;
-  return { ...guide, dateModified: REVIEW_DATE, sources: research.sources,
+  const hasInventoryWorksheet = guide.slug === 'what-box-and-papers-mean-for-luxury-watches';
+  return { ...guide, dateModified: hasInventoryWorksheet ? '2026-11-29' : REVIEW_DATE, sources: research.sources,
     translations: Object.fromEntries(Object.entries(guide.translations).map(([locale, article]) => [locale, {
-      ...article, sections: [...article.sections, { id: 'source-check', title: research.title[locale], paragraphs: research.paragraphs.map((paragraph) => paragraph[locale]), sources: research.sources }],
+      ...article, sections: [
+        ...article.sections,
+        { id: 'source-check', title: research.title[locale], paragraphs: research.paragraphs.map((paragraph) => paragraph[locale]), sources: research.sources },
+        ...(hasInventoryWorksheet ? [{ id: 'seller-inventory', ...SELLER_INVENTORY[locale], linkPath: 'sell-trade' }] : []),
+      ],
     }])),
   };
 }

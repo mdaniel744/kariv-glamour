@@ -6,6 +6,7 @@ import { SEO_LANDING_ROUTES } from '@/lib/brandSeoRegistry';
 import { canonicalSeoSlug, getResearchArticle } from '@/lib/watchResearch/articles';
 import { getGuideMedia } from '@/lib/watchResearch/media';
 import { getPublishedGuides } from '@/lib/publishedGuides';
+import { indexableGuideLocales } from '@/lib/guideIndexing';
 import { localizedMetadata, localizedField, SUPPORTED_LOCALES, getSiteUrl, safeJsonLd } from '@/lib/seo';
 
 export const revalidate = 300;
@@ -23,9 +24,14 @@ export default async function GuidesPage({ params }) {
   if (!SUPPORTED_LOCALES.includes(locale)) notFound();
   const de = locale === 'de';
   const cs = locale === 'cs';
-  const records = await getPublishedGuides();
+  // The researched directory is available from this deployment even when
+  // additional guides from the CMS cannot be loaded during revalidation.
+  const records = await getPublishedGuides().catch((error) => {
+    console.error('Unable to load additional published guides:', error?.message || error);
+    return [];
+  });
   const builtIn = new Set(EDITORIAL_GUIDES.map((guide) => guide.slug));
-  const additional = records.filter((guide) => !builtIn.has(guide.slug) && localizedField(guide, 'content', locale));
+  const additional = records.filter((guide) => !builtIn.has(guide.slug || guide.id) && indexableGuideLocales(guide).includes(locale));
   const routes = SEO_LANDING_ROUTES.filter((route) => route.pageData.isGuide && canonicalSeoSlug(route, SEO_LANDING_ROUTES) === route.slug);
   const groups = [...new Set(routes.map((route) => route.brandName))];
   const site = getSiteUrl();
@@ -33,7 +39,11 @@ export default async function GuidesPage({ params }) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
       '@context': 'https://schema.org', '@type': 'CollectionPage',
       name: cs ? 'Průvodce hodinkami' : de ? 'Uhren-Guides' : 'Watch guides', url: `${site}/${locale}/guides`, inLanguage: locale,
-      hasPart: routes.map((route) => ({ '@type': 'Article', name: getResearchArticle(route, locale).title, url: `${site}/${locale}/${route.slug}` })),
+      hasPart: [
+        ...EDITORIAL_GUIDES.map((guide) => ({ '@type': 'Article', name: localizeEditorialGuide(guide, locale).title, url: `${site}/${locale}/guides/${guide.slug}` })),
+        ...routes.map((route) => ({ '@type': 'Article', name: getResearchArticle(route, locale).title, url: `${site}/${locale}/${route.slug}` })),
+        ...additional.map((guide) => ({ '@type': 'Article', name: localizedField(guide, 'title', locale), url: `${site}/${locale}/guides/${guide.slug || guide.id}` })),
+      ],
     }) }} />
     <header className="mb-8 max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{cs ? 'Poznejte hodinky a vybírejte s jistotou' : de ? 'Uhrenwissen für bessere Kaufentscheidungen' : 'Watch knowledge for better buying decisions'}</h1>
@@ -49,6 +59,12 @@ export default async function GuidesPage({ params }) {
         </Link>;
       })}
     </section>
+    <p className="mt-6 text-base leading-7">
+      {cs ? 'Chystáte hodinky k prodeji? ' : de ? 'Sie möchten Ihre Uhr verkaufen? ' : 'Preparing a watch for sale? '}
+      <Link className="text-primary underline underline-offset-4" href={`/${locale}/guides/what-box-and-papers-mean-for-luxury-watches#seller-inventory`}>
+        {cs ? 'Sepište, co přesně kupující dostane.' : de ? 'So dokumentieren Sie den genauen Lieferumfang.' : 'Build an itemised list of what the buyer will receive.'}
+      </Link>
+    </p>
     <section id="brand-guides" className="mt-12 scroll-mt-32">
       <h2 className="text-2xl font-semibold">{cs ? 'Průvodce podle značky hodinek' : de ? 'Guides nach Uhrenmarke' : 'Guides by watch brand'}</h2>
       <nav aria-label={cs ? 'Značky v přehledu průvodců' : de ? 'Marken im Guide-Verzeichnis' : 'Brands in the guide directory'} className="mt-5 flex gap-3 overflow-x-auto pb-3">{groups.map((name) => {

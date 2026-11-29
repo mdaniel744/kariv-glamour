@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { productSlug } from '@/lib/slug';
-import { Products, Brands, Collections, LegalPages, STORE_ID } from '@/lib/supabaseData';
+import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseConfigured } from '@/lib/supabaseData';
 import { getLegalPageFallback, mergeLegalPageFallbacks, withCzechLegalFallback } from '@/lib/legalPageFallbacks';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { loadIdentities } from '@/lib/orderIdentities';
@@ -23,7 +23,8 @@ export const getProductById = cache(async (id) => {
 // Existing catalog writes invalidate this through revalidatePath('/', 'layout').
 const loadProductBySlug = unstable_cache(
   async (slug) => {
-    const exactMatches = await Products.filter({ slug }, '-created_date', 1, 0);
+    if (!isCatalogDatabaseConfigured) throw new Error('Public product lookup requires a configured catalogue.');
+    const exactMatches = await Products.filter({ slug, isPublished: true }, '-created_date', 1, 0);
     if (exactMatches[0]) return exactMatches[0];
 
     // Fallback to a title-derived slug match for any product still missing
@@ -33,7 +34,7 @@ const loadProductBySlug = unstable_cache(
     const products = await Products.filter({ isPublished: true }, '-updated_date');
     return products.find((p) => productSlug(p) === slug || ['de', 'en', 'cs'].some((locale) => p[`slug_${locale}`] === slug)) || null;
   },
-  ['public-product-by-slug-v4-seo', STORE_ID],
+  ['public-product-by-slug-v5-published', STORE_ID],
   { revalidate: 60 },
 );
 
@@ -105,18 +106,20 @@ const loadBrandCollections = unstable_cache(
 );
 
 // Metadata and page rendering share the same lookup within a request.
-export const getBrandBySlug = cache(async (slug) => {
+export const getBrandBySlug = cache(async (slug, hasStaticBrand = false) => {
   if (!slug) return null;
+  if (isCatalogDatabaseConfigured === false && !hasStaticBrand) throw new Error('Brand catalog is not configured');
   try {
     return await loadBrandBySlug(slug);
   } catch (error) {
     console.error('Unable to load brand from Supabase:', error?.message || error);
+    if (!hasStaticBrand) throw error;
     return null;
   }
 });
 
-export async function getBrandPageData(slug, brandName, locale) {
-  const brand = await getBrandBySlug(slug);
+export const getBrandPageData = cache(async (slug, brandName, locale) => {
+  const brand = await getBrandBySlug(slug, Boolean(brandName));
   const resolvedName = brand?.brandName || brandName;
 
   if (!resolvedName) {
@@ -141,7 +144,7 @@ export async function getBrandPageData(slug, brandName, locale) {
     products: productsResult.status === 'fulfilled' ? productsResult.value : null,
     collections: collectionsResult.status === 'fulfilled' ? collectionsResult.value : null,
   };
-}
+});
 
 // Home page sections previously fetched with dataClient.entities.Products.filter
 // directly from the visitor's own browser to Supabase's cloud servers — every
@@ -151,9 +154,9 @@ export async function getBrandPageData(slug, brandName, locale) {
 // as everything else.
 export async function getHomeFeaturedSections(locale) {
   const sections = await Promise.allSettled([
-    Products.filter({ isFeatured: true }, '-created_date', 4, 0, locale),
-    Products.filter({ isNewArrival: true }, '-created_date', 4, 0, locale),
-    Products.filter({ isCertifiedPreOwned: true }, '-created_date', 4, 0, locale),
+    Products.filter({ isPublished: true, isFeatured: true }, '-created_date', 4, 0, locale),
+    Products.filter({ isPublished: true, isNewArrival: true }, '-created_date', 4, 0, locale),
+    Products.filter({ isPublished: true, isCertifiedPreOwned: true }, '-created_date', 4, 0, locale),
   ]);
   const [featured, newArrivals, certifiedPreOwned] = sections.map((result) => {
     if (result.status === 'rejected') {
@@ -195,24 +198,21 @@ export async function getPublishedProducts(limit) {
   }
 }
 
-export async function getLegalPages(limit = 100) {
-  try {
-    const pages = await LegalPages.list('title', limit, 0);
-    return mergeLegalPageFallbacks(pages);
-  } catch (error) {
-    console.error('Unable to load legal pages from Supabase:', error?.message || error);
-    return mergeLegalPageFallbacks();
-  }
+export async function getLegalPages(limit) {
+  return mergeLegalPageFallbacks(await LegalPages.list('title', limit, 0));
 }
 
 export async function getLegalPageBySlug(slug) {
   if (!slug) return null;
   try {
+    if (isCatalogDatabaseConfigured === false) throw new Error('Legal catalog is not configured');
     const records = await LegalPages.filter({ slug }, '-created_date', 1, 0);
     return records[0] ? withCzechLegalFallback(records[0]) : getLegalPageFallback(slug);
   } catch (error) {
     console.error('Unable to load legal page from Supabase:', error?.message || error);
-    return getLegalPageFallback(slug);
+    const fallback = getLegalPageFallback(slug);
+    if (fallback) return fallback;
+    throw error;
   }
 }
 
@@ -282,7 +282,7 @@ export async function getDealerPageData(userId) {
   }
 
   const [listingsResult, reviewsResult, identitiesResult, profileResult, approvalResult] = await Promise.allSettled([
-    Products.filter({ dealerId: userId }, '-created_date', 100, 0),
+    Products.filter({ dealerId: userId, isPublished: true }, '-created_date', 100, 0),
     loadApprovedDealerReviews(userId, 100),
     loadIdentities([userId]),
     getDealerProfileSummary(userId),

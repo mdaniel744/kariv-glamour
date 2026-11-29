@@ -187,7 +187,7 @@ export const IWC_SEO_PAGES = {
     filter: {},
     clientFilter: (p) => {
       const f = [p.movementType, p.functions, p.model, p.productTitle].filter(Boolean).join(' ').toLowerCase();
-      return f.includes('automatic') || f.includes('self-winding') || f.includes('in-house');
+      return /\b(?:automatic|automatik|self[- ]winding)\b/.test(f);
     },
   },
   'iwc-schaffhausen-gebraucht': {
@@ -197,7 +197,7 @@ export const IWC_SEO_PAGES = {
     description_de: 'Gebrauchte IWC Schaffhausen Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned IWC Schaffhausen watches with clear condition grading, box and papers information and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte IWC Schaffhausen Uhren mit klarer Zustandsbewertung, Box und Papers Informationen und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'iwc-schaffhausen-kaufen': {
     h1_en: 'Buy IWC Schaffhausen', h1_de: 'IWC Schaffhausen kaufen',
@@ -224,7 +224,7 @@ export const IWC_SEO_PAGES = {
     description_de: 'IWC Schaffhausen gebraucht kaufen bei Kariv Glamour mit klarer Zustandsbewertung.',
     intro_en: 'Buy pre-owned IWC Schaffhausen at Kariv Glamour — with condition grading, box and papers and detailed product data.',
     intro_de: 'IWC Schaffhausen gebraucht kaufen bei Kariv Glamour — mit Zustandsbewertung, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'iwc-schaffhausen-pilot-watches-kaufen': {
     h1_en: "Buy IWC Pilot's Watches", h1_de: "IWC Fliegeruhren kaufen",

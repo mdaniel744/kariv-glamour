@@ -1,6 +1,9 @@
 import { localizedField } from './seo.js';
 import { stripHtmlToText } from './sanitize.js';
 import { convertPricing } from './currencyConversion.js';
+import { getProductCondition } from './productCondition.js';
+
+export { getProductCondition };
 
 const SCHEMA = 'https://schema.org/';
 const CURRENCIES = typeof Intl.supportedValuesOf === 'function' ? new Set(Intl.supportedValuesOf('currency')) : null;
@@ -29,7 +32,9 @@ export function productLocalizedText(product, field, locale) {
 }
 
 export function productMetaTitle(product, locale) {
-  return productLocalizedText(product, 'metaTitle', locale) || productLocalizedText(product, 'productTitle', locale);
+  return productLocalizedText(product, 'metaTitle', locale)
+    || productLocalizedText(product, 'productTitle', locale)
+    || (locale === 'de' || locale === 'en' ? merchantPlainText(localizedField(product, 'productTitle', locale)) : '');
 }
 
 export function productMetaDescription(product, locale, maxLength = 320) {
@@ -74,15 +79,6 @@ export function getProductAvailability(product = {}) {
   };
 }
 
-export function getProductCondition(product = {}) {
-  const condition = String(product.condition || '').trim().toLowerCase();
-  if (condition === 'new' || condition === 'neu') return `${SCHEMA}NewCondition`;
-  if (['refurbished', 'generalüberholt'].includes(condition)) return `${SCHEMA}RefurbishedCondition`;
-  if (['excellent', 'very good', 'good', 'vintage', 'used', 'pre-owned', 'gebraucht'].includes(condition)) return `${SCHEMA}UsedCondition`;
-  // Unworn describes wear, not ownership/history. Do not infer a new item.
-  return undefined;
-}
-
 function knownIdentifier(value) {
   const identifier = typeof value === 'string' ? value.trim() : '';
   return identifier && !/^(?:n\/?a|none|unknown|not available|-+)$/i.test(identifier) ? identifier : undefined;
@@ -125,6 +121,7 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
     image: images.length ? images : undefined,
     ...productIdentifiers(product),
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+    model: knownIdentifier(product.model),
     category: 'Luxury Watches',
     ...(product.isPublished === true && pricing.price != null && pricing.currency && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
       offers: {

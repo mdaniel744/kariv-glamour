@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { dataClient } from '@/lib/dataClient';
-import { asArray } from '@/lib/base44Data';
 import { createProduct, updateProduct, deleteProduct } from '@/actions/products';
 import { useTranslation } from 'react-i18next';
 import { formatPrice, BRAND_DATA, CONDITIONS, GENDERS, CASE_MATERIALS, DIAL_COLORS, MOVEMENT_TYPES, WATCH_SHAPES } from '@/lib/constants';
@@ -10,6 +9,10 @@ import BilingualField from '@/components/admin/BilingualField';
 import ProductCategorySidebar from '@/components/admin/ProductCategorySidebar';
 import ImageUploader from '@/components/shared/ImageUploader';
 import { getBrandCollectionsByName } from '@/lib/brandCollectionRegistry';
+import { PRODUCT_SOURCE_LOCALE, SUPPORTED_LOCALES } from '@/lib/locales';
+import { accessoryIncluded, UNAVAILABLE_REASONS } from '@/lib/listingFacts';
+
+const PAGE_SIZE = 50;
 
 export default function AdminProducts() {
   const { t } = useTranslation('admin');
@@ -21,27 +24,40 @@ export default function AdminProducts() {
   const [selectedBrand, setSelectedBrand] = useState(null);
   const [selectedCollection, setSelectedCollection] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [opening, setOpening] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const collectionOptions = getBrandCollectionsByName(form.brand).map((collection) => collection.name);
+  const translationFields = { form, setForm, locales: SUPPORTED_LOCALES, fallbackLocale: PRODUCT_SOURCE_LOCALE };
 
   const loadProducts = async () => {
     setLoading(true);
+    setLoadError('');
     try {
-      const data = asArray(await dataClient.entities.Products.list('-created_date', 200));
-      setProducts(data);
-    } catch (e) { console.error(e); }
+      setProducts(await dataClient.entities.Products.listEditorSummaries());
+    } catch (e) { setLoadError(e.message); }
     finally { setLoading(false); }
   };
 
   useEffect(() => { loadProducts(); }, []);
 
   const openNew = () => {
-    setForm({ brand: '', collection: '', model: '', referenceNumber: '', price: '', condition: 'Excellent', gender: 'Men', caseDiameter: '', caseMaterial: '', dialColor: '', braceletMaterial: '', movementType: '', yearOfProduction: '', availability: 'In Stock', featured: false, isNewArrival: false, isCertifiedPreOwned: false, isVintage: false, authenticationStatus: 'Pending', boxIncluded: false, papersIncluded: false, productTitle_de: '', productTitle_en: '', shortDescription_de: '', shortDescription_en: '', productDescription_de: '', productDescription_en: '' });
+    setForm({ brand: '', collection: '', model: '', referenceNumber: '', price: '', condition: '', gender: '', caseDiameter: '', caseMaterial: '', dialColor: '', braceletMaterial: '', movementType: '', yearOfProduction: '', availability: 'In Stock', featured: false, isNewArrival: false, isCertifiedPreOwned: false, isVintage: false, authenticationStatus: 'Pending', boxIncluded: null, papersIncluded: null, productTitle_de: '', productTitle_en: '', shortDescription_de: '', shortDescription_en: '', productDescription_de: '', productDescription_en: '' });
     setEditing('new');
   };
 
-  const openEdit = (product) => {
-    setForm({ ...product });
-    setEditing(product.id);
+  const openEdit = async (id) => {
+    setOpening(true);
+    try {
+      const product = await dataClient.entities.Products.get(id);
+      if (!product) throw new Error(t('productUnavailable'));
+      setForm({ ...product, featured: product.isFeatured });
+      setEditing(product.id);
+    } catch (e) {
+      toast({ title: t('error'), description: e.message, variant: 'destructive' });
+    } finally {
+      setOpening(false);
+    }
   };
 
   const handleSave = async () => {
@@ -81,7 +97,16 @@ export default function AdminProducts() {
   };
 
   const handleImageUrlChange = (url) => {
-    setForm(prev => ({ ...prev, featuredImage: url, productImages: url ? [url, ...(prev.productImages || []).filter((u) => u !== prev.featuredImage)] : (prev.productImages || []) }));
+    setForm((current) => {
+      const oldImages = current.productImages || [];
+      const productImages = oldImages.filter((image) => image !== current.featuredImage && image !== url);
+      if (url) productImages.unshift(url);
+      const details = {};
+      for (const field of ['imageAlts', 'imageTitles', 'imageDescriptions']) {
+        details[field] = productImages.map((image) => current[field]?.[oldImages.indexOf(image)] || '');
+      }
+      return { ...current, ...details, featuredImage: url || '', productImages };
+    });
   };
 
   const handleBrandChange = (brand) => {
@@ -100,6 +125,12 @@ export default function AdminProducts() {
         <select value={form[name] || ''} onChange={onChange || (e => setForm({...form, [name]: e.target.value}))} className="w-full bg-[#0A0A0B] border border-white/10 text-xs text-[#E5E5E5] px-3 py-2 outline-none focus:border-[#C5A367] disabled:cursor-not-allowed disabled:opacity-50" {...props}>
           <option value="">—</option>
           {options.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
+      ) : type === 'inclusion' ? (
+        <select value={form[name] == null ? '' : String(form[name])} onChange={(e) => setForm({ ...form, [name]: accessoryIncluded(e.target.value) })} className="bg-[#0A0A0B] border border-white/10 px-3 py-2 text-xs text-[#E5E5E5]">
+          <option value="">-</option>
+          <option value="true">{t('products:boolean.yes')}</option>
+          <option value="false">{t('products:boolean.no')}</option>
         </select>
       ) : type === 'checkbox' ? (
         <input type="checkbox" checked={!!form[name]} onChange={onChange || (e => setForm({...form, [name]: e.target.checked}))} className="accent-[#C5A367]" {...props} />
@@ -133,23 +164,26 @@ export default function AdminProducts() {
           <Field label={t('fields.braceletMaterial')} name="braceletMaterial" />
           <Field label={t('fields.movementType')} name="movementType" type="select" options={MOVEMENT_TYPES} />
           <Field label={t('fields.watchShape')} name="watchShape" type="select" options={WATCH_SHAPES} />
-          <Field label={t('fields.availability')} name="availability" type="select" options={['In Stock', 'Sold', 'Reserved', 'Coming Soon']} />
+          <Field label={t('fields.availability')} name="availability" type="select" options={['In Stock', 'Out of Stock', ...UNAVAILABLE_REASONS]} onChange={(event) => {
+            const availability = event.target.value;
+            setForm((current) => ({ ...current, availability, stockQuantity: availability === 'In Stock' ? Math.max(1, current.stockQuantity || 0) : 0 }));
+          }} />
           <Field label={t('fields.authentication')} name="authenticationStatus" type="select" options={['Authenticated', 'Pending', 'Not Verified']} />
         </div>
-        <div className="grid md:grid-cols-2 gap-4 mb-6">
-          <BilingualField label={t('fields.productTitle')} name="productTitle" form={form} setForm={setForm} />
-          <BilingualField label={t('fields.shortDescription')} name="shortDescription" form={form} setForm={setForm} type="textarea" />
-          <div className="md:col-span-2">
-            <BilingualField label={t('fields.fullDescription')} name="productDescription" form={form} setForm={setForm} type="textarea" />
-          </div>
+        <div className="grid gap-4 mb-6">
+          <BilingualField {...translationFields} label={t('fields.productTitle')} name="productTitle" />
+          <BilingualField {...translationFields} label={t('fields.shortDescription')} name="shortDescription" type="textarea" />
+          <BilingualField {...translationFields} label={t('fields.fullDescription')} name="productDescription" type="textarea" />
+          <BilingualField {...translationFields} label={t('fields.seoTitle')} name="metaTitle" />
+          <BilingualField {...translationFields} label={t('fields.seoDescription')} name="metaDescription" type="textarea" />
         </div>
         <div className="flex flex-wrap gap-6 mb-6">
           <Field label={t('fields.featured')} name="featured" type="checkbox" />
           <Field label={t('fields.newArrival')} name="isNewArrival" type="checkbox" />
           <Field label={t('fields.certifiedPreOwned')} name="isCertifiedPreOwned" type="checkbox" />
           <Field label={t('fields.vintage')} name="isVintage" type="checkbox" />
-          <Field label={t('fields.boxIncluded')} name="boxIncluded" type="checkbox" />
-          <Field label={t('fields.papersIncluded')} name="papersIncluded" type="checkbox" />
+          <Field label={t('fields.boxIncluded')} name="boxIncluded" type="inclusion" />
+          <Field label={t('fields.papersIncluded')} name="papersIncluded" type="inclusion" />
         </div>
         <div className="mb-6">
           <label className="text-[10px] tracking-[0.1em] uppercase text-[#8E8E93] block mb-2">{t('fields.productImage')}</label>
@@ -169,20 +203,22 @@ export default function AdminProducts() {
   }
 
   const filtered = products.filter(p => {
-    if (selectedBrand && p.brand !== selectedBrand) return false;
+    if (selectedBrand && (p.brand || '- Unassigned') !== selectedBrand) return false;
     if (selectedCollection && (p.collection || '— Unclassified') !== selectedCollection) return false;
     if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      return (p.productTitle_de || p.productTitle || '').toLowerCase().includes(q) ||
-             (p.referenceNumber || '').toLowerCase().includes(q) ||
-             (p.model || '').toLowerCase().includes(q);
+      const q = searchQuery.trim().toLowerCase();
+      return [p.productTitle, ...SUPPORTED_LOCALES.map((locale) => p[`productTitle_${locale}`]), p.referenceNumber, p.model, p.id, p.slug]
+        .some((value) => String(value || '').toLowerCase().includes(q));
     }
     return true;
   });
 
-  const handleSelectBrand = (brand) => { setSelectedBrand(brand); setSelectedCollection(null); };
-  const handleSelectCollection = (brand, col) => { setSelectedBrand(brand); setSelectedCollection(col); };
-  const handleSelectAll = () => { setSelectedBrand(null); setSelectedCollection(null); };
+  const handleSelectBrand = (brand) => { setPage(1); setSelectedBrand(brand); setSelectedCollection(null); };
+  const handleSelectCollection = (brand, col) => { setPage(1); setSelectedBrand(brand); setSelectedCollection(col); };
+  const handleSelectAll = () => handleSelectBrand(null);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const visibleProducts = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const headerLabel = selectedCollection || selectedBrand || 'All Products';
 
@@ -195,7 +231,7 @@ export default function AdminProducts() {
             <p className="text-[10px] text-[#8E8E93] mt-0.5">{filtered.length} of {products.length} · {headerLabel}</p>
           )}
         </div>
-        <button onClick={openNew} className="flex items-center gap-2 bg-[#C5A367] text-[#0A0A0B] text-[11px] tracking-[0.12em] uppercase font-medium px-4 py-2.5 hover:bg-[#B8944F] transition-colors">
+        <button disabled={opening} onClick={openNew} className="flex items-center gap-2 bg-[#C5A367] text-[#0A0A0B] text-[11px] tracking-[0.12em] uppercase font-medium px-4 py-2.5 hover:bg-[#B8944F] transition-colors">
           <Plus size={14} /> {t('addProduct')}
         </button>
       </div>
@@ -204,13 +240,18 @@ export default function AdminProducts() {
         <div className="space-y-2">
           {[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-[#111] animate-pulse" />)}
         </div>
+      ) : loadError ? (
+        <div role="alert" className="py-8">
+          <p>{t('catalogLoadFailed')}</p>
+          <button onClick={loadProducts} className="underline">{t('retry')}</button>
+        </div>
       ) : products.length === 0 ? (
         <div className="text-center py-16 border border-white/5">
           <p className="text-[#8E8E93] text-sm mb-4">{t('noProducts')}</p>
           <button onClick={openNew} className="text-[#C5A367] text-xs">{t('addFirst')}</button>
         </div>
       ) : (
-        <div className="flex gap-4">
+        <div className="flex flex-col gap-4 md:flex-row">
           <ProductCategorySidebar
             products={products}
             selectedBrand={selectedBrand}
@@ -224,8 +265,9 @@ export default function AdminProducts() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#555]" />
               <input
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by title, reference, or model..."
+                onChange={e => { setPage(1); setSearchQuery(e.target.value); }}
+                aria-label={t('catalogSearch')}
+                placeholder={t('catalogSearch')}
                 className="w-full bg-[#111] border border-white/5 text-xs text-[#E5E5E5] pl-9 pr-3 py-2.5 outline-none focus:border-[#C5A367]"
               />
             </div>
@@ -235,7 +277,7 @@ export default function AdminProducts() {
               </div>
             ) : (
               <div className="space-y-2">
-                {filtered.map(p => (
+                {visibleProducts.map(p => (
                   <div key={p.id} className="flex items-center gap-4 bg-[#111] border border-white/5 p-3">
                     <div className="w-12 h-12 bg-[#1A1A1A] flex-shrink-0 overflow-hidden">
                       {p.featuredImage && <img src={p.featuredImage} alt="" className="w-full h-full object-cover" />}
@@ -246,12 +288,19 @@ export default function AdminProducts() {
                     </div>
                     <span className="text-xs text-[#C5A367] font-medium">{formatPrice(p.price)}</span>
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(p)} className="text-[#8E8E93] hover:text-[#C5A367]"><Pencil size={14} /></button>
-                      <button onClick={() => handleDelete(p.id)} className="text-[#8E8E93] hover:text-red-400"><Trash2 size={14} /></button>
+                      <button disabled={opening} aria-label={`${t('editProduct')} — ${p.productTitle}`} onClick={() => openEdit(p.id)} className="text-[#8E8E93] hover:text-[#C5A367]"><Pencil size={14} /></button>
+                      <button disabled={opening} aria-label={`${t('delete')} — ${p.productTitle}`} onClick={() => handleDelete(p.id)} className="text-[#8E8E93] hover:text-red-400"><Trash2 size={14} /></button>
                     </div>
                   </div>
                 ))}
               </div>
+            )}
+            {totalPages > 1 && (
+              <nav aria-label={t('catalogPages')} className="flex items-center justify-between gap-3 py-4 text-xs">
+                <button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)} className="px-2 py-2 disabled:opacity-40">{t('common:previous')}</button>
+                <span aria-live="polite">{t('common:page')} {currentPage} / {totalPages}</span>
+                <button disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)} className="px-2 py-2 disabled:opacity-40">{t('common:next')}</button>
+              </nav>
             )}
           </div>
         </div>

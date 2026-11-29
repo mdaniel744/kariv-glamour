@@ -59,5 +59,5 @@ export default clerkMiddleware(async (auth, request) => {
 });
 
 export const config = {
-  matcher: ['/((?!_next|.*\\..*).*)', '/robots.txt', '/sitemap.xml'],
+  matcher: ['/((?!_next|.*\\..*).*)'],
 };

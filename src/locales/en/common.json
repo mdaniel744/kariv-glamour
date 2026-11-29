@@ -125,8 +125,8 @@
       "description": "Help and support for all your luxury watch, order, shipping, and return questions. Our expert team is here for you."
     },
     "sellTrade": {
-      "title": "Sell or Trade Luxury Watches",
-      "description": "Sell or trade your luxury watch at Kariv Glamour. Free valuation, competitive pricing, and secure transactions."
+      "title": "Sell or trade in a pre-owned luxury watch",
+      "description": "Prepare your watch for sale or trade-in. Identify the reference, describe wear, list the box and papers, and send Kariv Glamour a watch enquiry."
     },
     "guides": {
       "title": "Watch Guides & Resources",
@@ -176,8 +176,8 @@
         "title2": "your watch —",
         "title3": "fair and",
         "title4": "transparent.",
-        "description": "Get a professional valuation and the best price for your luxury watch. Our team guides you through the entire process.",
-        "cta": "Sell Now"
+        "description": "Prepare your watch reference, condition notes and paperwork, then ask Kariv about selling or trading in your watch.",
+        "cta": "Enquire about your watch"
       },
       "prevSlide": "Previous slide",
       "nextSlide": "Next slide",
@@ -411,30 +411,35 @@
       "faqEmpty": "FAQ content is being prepared. Please contact us directly with any questions."
     },
     "sellTrade": {
-      "breadcrumb": "Sell & Trade",
-      "eyebrow": "Sell or Trade",
-      "heroTitle1": "Your watch deserves",
-      "heroTitle2": "a",
-      "heroTitle3": "new chapter",
-      "heroDesc": "Whether you want to sell directly or trade against your next acquisition — we offer a seamless, transparent process with competitive valuations.",
-      "s1Title": "Submit Your Watch",
-      "s1Desc": "Share details and photos of your timepiece through our submission form.",
-      "s2Title": "Expert Valuation",
-      "s2Desc": "Our horological team evaluates your watch and makes a competitive offer within 48 hours.",
-      "s3Title": "Payment or Trade",
-      "s3Desc": "Accept our offer and receive secure payment, or trade for a new timepiece from our collection.",
-      "formTitle": "Submit a Watch",
-      "formSuccessTitle": "Submission Received",
-      "formSuccessDesc": "Our team will evaluate your watch and respond within 48 hours.",
-      "placeholderName": "Your Name",
-      "placeholderEmail": "Your Email",
+      "breadcrumb": "Sell or trade in a watch",
+      "heroTitle": "Selling or trading in your watch",
+      "heroDesc": "Tell Kariv Glamour which watch you have and whether you want to sell it or put it towards another watch. Use the form below to ask about your options.",
+      "prepareTitle": "What to prepare before you enquire",
+      "s1Title": "Identify the watch",
+      "s1Desc": "Give the brand, model and reference printed on the watch or its paperwork. If the purchase date and production year differ, say which date you know.",
+      "s2Title": "Describe the condition",
+      "s2Desc": "Check the crystal, bezel, clasp and case in daylight. Describe visible scratches or dents and keep clear photographs for follow-up questions.",
+      "s3Title": "Record the contents",
+      "s3Desc": "List the box, spare links, dated warranty card and any service paperwork you will include. Mention which documents are missing or have been replaced.",
+      "inventoryLink": "See a worked example of a box, papers and spare-links inventory",
+      "formTitle": "Watch sale or trade-in enquiry",
+      "formSuccessTitle": "Enquiry sent",
+      "formSuccessDesc": "Your watch details have been sent to Kariv Glamour. Any reply will go to the email address you provided.",
+      "placeholderName": "Your name",
+      "placeholderEmail": "Email address",
       "placeholderBrand": "Brand",
       "placeholderModel": "Model",
-      "placeholderReference": "Ref. No.",
-      "placeholderYear": "Year",
+      "placeholderReference": "Reference number",
+      "placeholderYear": "Year, if known",
       "placeholderCondition": "Condition",
-      "placeholderDetails": "Additional details (box, papers, service history...)",
-      "submit": "Submit for Valuation"
+      "chooseCondition": "Select if known",
+      "placeholderDetails": "Sale or trade-in plans, wear, included items and service history",
+      "submit": "Send watch enquiry",
+      "sending": "Sending enquiry…",
+      "error": "Your enquiry could not be sent. Please try again or contact us directly.",
+      "contactLink": "Contact details",
+      "dealerText": "If you sell watches professionally, you can apply for a dealer account.",
+      "dealerLink": "Dealer application"
     },
     "guides": {
       "breadcrumb": "Guides",
@@ -922,7 +927,8 @@
           "Test basic functionality carefully",
           "Handle only as needed to inspect; avoid resizing or alterations while considering a return",
           "Contact Kariv support immediately if something is wrong"
-        ]
+        ],
+        "inventoryLink": "Compare the box, papers and spare links with the seller’s inventory"
       },
       "faq": {
         "title": "Frequently Asked Questions",

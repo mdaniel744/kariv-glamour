@@ -285,7 +285,7 @@ export const BVLGARI_SEO_PAGES = {
     description_de: 'Gebrauchte Bvlgari Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned Bvlgari watches with clear condition grading, box and papers, and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte Bvlgari Uhren mit klarer Zustandsbewertung, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'bvlgari-gebraucht-kaufen': {
     h1_en: 'Buy Pre-Owned Bvlgari', h1_de: 'Bvlgari gebraucht kaufen',
@@ -294,7 +294,7 @@ export const BVLGARI_SEO_PAGES = {
     description_de: 'Bvlgari gebraucht kaufen bei Kariv Glamour — Zustand und Verkäuferangaben je Angebot vergleichen.',
     intro_en: 'Explore pre-owned Bvlgari listings with condition details. Listing information is reviewed; physical authentication is identified separately when documented for a specific watch.',
     intro_de: 'Entdecken Sie gebrauchte Bvlgari mit Zustandsangaben. Angebotsinformationen werden geprüft; eine physische Echtheitsprüfung wird nur bei Nachweis für die jeweilige Uhr gesondert ausgewiesen.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'gebrauchte-bvlgari-uhren': {
     h1_en: 'Pre-Owned Bvlgari Watches', h1_de: 'Gebrauchte Bvlgari Uhren',
@@ -303,7 +303,7 @@ export const BVLGARI_SEO_PAGES = {
     description_de: 'Gebrauchte Bvlgari Uhren bei Kariv Glamour — Serpenti, Octo und Lvcea mit Zustandsbewertung.',
     intro_en: 'Browse pre-owned Bvlgari watches — from Serpenti to Octo Finissimo to Lvcea.',
     intro_de: 'Stöbern Sie durch gebrauchte Bvlgari Uhren — von der Serpenti über die Octo Finissimo bis zur Lvcea.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'bvlgari-serpenti-watch': {
     h1_en: 'Bvlgari Serpenti Watch', h1_de: 'Bvlgari Serpenti Watch',

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ProductCard from '@/components/shared/ProductCard';
 import LocalizedLink from '@/components/LocalizedLink';
 import { dataClient } from '@/lib/dataClient';
-import { asArray } from '@/lib/base44Data';
+import { getCollectionProducts } from '@/lib/collectionProductSelection';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedField } from '@/lib/localize';
 import { useSEO } from '@/hooks/useSEO';
@@ -31,14 +31,8 @@ export default function IWCSeoLanding({ slug }) {
     const load = async () => {
       setLoading(true);
       try {
-        const query = { brand: BRAND, ...(pageData?.filter || {}) };
-        const data = asArray(await dataClient.entities.Products.filter(query, '-created_date', 50));
-        if (pageData?.clientFilter) {
-          const filtered = data.filter(pageData.clientFilter);
-          setProducts(filtered.length > 0 ? filtered : data);
-        } else {
-          setProducts(data);
-        }
+        const data = await getCollectionProducts(dataClient.entities.Products, BRAND, pageData, 50);
+        setProducts(data);
       } catch (e) { console.error(e); } finally { setLoading(false); }
     };
     if (pageData) load();

@@ -22,12 +22,12 @@ function quotedList(values) {
   return values.map((value) => `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`).join(',');
 }
 
-export async function loadFilteredCatalogRows(client, storeId, table, filters = {}, references = {}) {
+export async function loadFilteredCatalogRows(client, storeId, table, filters = {}, references = {}, columns = '*') {
   if (!client) return [];
   filters ||= {};
   if (Object.values(filters).some((value) => Array.isArray(value) && !value.length)) return [];
 
-  let query = client.from(table).select('*', { count: 'exact' }).eq('store_id', storeId);
+  let query = client.from(table).select(columns, { count: 'exact' }).eq('store_id', storeId);
   for (const [field, column] of Object.entries(COLUMNS[table] || {})) {
     if (!(field in filters)) continue;
     const values = nonEmptyStrings(filters[field]);

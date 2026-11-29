@@ -41,7 +41,7 @@ test('editorial cards link to the article represented by their title', () => {
 test('dedicated guide route exposes article, breadcrumb, and FAQ metadata', () => {
   const route = read('app/[locale]/(public)/guides/[slug]/page.jsx');
   const article = read('src/components/guides/GuideArticle.jsx');
-  const sitemap = read('app/sitemap.js');
+  const sitemap = read('app/sitemap-pages.xml/route.js');
 
   assert.match(route, /getEditorialGuide\(slug\)/);
   assert.match(route, /'@type': 'Article'/);

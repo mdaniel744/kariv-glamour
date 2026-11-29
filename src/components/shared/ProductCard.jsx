@@ -162,7 +162,8 @@ export default function ProductCard({ product, enableGallery = true }) {
           }}
           type="button"
           className="absolute right-3 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white opacity-100 shadow-sm backdrop-blur-sm transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
-          aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-label={t(wishlisted ? 'common:removeFromWishlist' : 'common:addToWishlist')}
+          aria-pressed={wishlisted}
         >
           <Heart size={15} className={wishlisted ? 'fill-primary text-primary' : 'text-white'} />
         </button>
@@ -176,7 +177,7 @@ export default function ProductCard({ product, enableGallery = true }) {
                 event.stopPropagation();
                 showImage(activeImage - 1);
               }}
-              aria-label="Previous product image"
+              aria-label={t('common:pages.productDetail.previousImage')}
               className="absolute left-2 top-1/2 z-40 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground opacity-0 shadow-md backdrop-blur transition-all hover:bg-background group-hover:opacity-100 focus-visible:opacity-100 md:flex"
             >
               <ChevronLeft size={20} />
@@ -188,7 +189,7 @@ export default function ProductCard({ product, enableGallery = true }) {
                 event.stopPropagation();
                 showImage(activeImage + 1);
               }}
-              aria-label="Next product image"
+              aria-label={t('common:pages.productDetail.nextImage')}
               className="absolute right-2 top-1/2 z-40 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground opacity-0 shadow-md backdrop-blur transition-all hover:bg-background group-hover:opacity-100 focus-visible:opacity-100 md:flex"
             >
               <ChevronRight size={20} />

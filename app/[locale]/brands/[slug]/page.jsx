@@ -3,6 +3,7 @@ import BrandRouteClient from '@/components/next-pages/BrandRouteClient';
 import { getBrandBySlug, getBrandPageData } from '@/lib/base44Server';
 import { BRAND_DATA } from '@/lib/constants';
 import { brandCatalogProduct } from '@/lib/brandCatalogProduct';
+import { indexableBrandLocales } from '@/lib/contentIndexing';
 import {
   getSiteUrl,
   localizedArray,
@@ -29,10 +30,15 @@ export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
   if (!SUPPORTED_LOCALES.includes(locale)) return {};
 
-  const [brand, staticBrand] = await Promise.all([
-    getBrandBySlug(slug),
-    Promise.resolve(staticBrandForSlug(slug)),
-  ]);
+  const staticBrand = staticBrandForSlug(slug);
+  const brand = await getBrandBySlug(slug, Boolean(staticBrand));
+  let availableLocales = SUPPORTED_LOCALES;
+  if (!staticBrand) {
+    const { products } = await getBrandPageData(slug, undefined, locale);
+    const translated = indexableBrandLocales(brand, Boolean(products?.length));
+    if (!products && translated.length !== SUPPORTED_LOCALES.length) throw new Error('Brand inventory temporarily unavailable');
+    availableLocales = translated;
+  }
   const name = localizedField(brand, 'brandName', locale) || staticBrand?.name || slug;
   const title =
     (locale === 'cs' && (brand?.seoTitle_cs || `Hodinky ${name}`)) ||
@@ -47,6 +53,8 @@ export async function generateMetadata({ params }) {
   return localizedMetadata({
     locale,
     path: `brands/${slug}`,
+    availableLocales,
+    index: availableLocales.includes(locale),
     title,
     description,
     image: brand?.heroImage || staticBrand?.heroImage,

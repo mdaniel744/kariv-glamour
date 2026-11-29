@@ -31,7 +31,7 @@ export default function RolexCollectionPage({ slug: slugProp }) {
       setLoading(true);
       try {
         if (collection) {
-          const data = asArray(await dataClient.entities.Products.filter({ brand: BRAND, collection: collection.name }, '-created_date', 50));
+          const data = asArray(await dataClient.entities.Products.filter({ brand: BRAND, collection: collection.name, isPublished: true }, '-created_date', 50));
           setProducts(data);
         }
       } catch (e) { console.error(e); } finally { setLoading(false); }

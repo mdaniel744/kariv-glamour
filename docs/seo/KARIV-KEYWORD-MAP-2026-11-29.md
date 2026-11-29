@@ -1,0 +1,120 @@
+# 24kariv search intent and URL map
+
+**29 November 2026 · German, English and Czech storefronts · Baseline commit `0f55027`**
+
+Use the brand directory for choosing a maker, collection pages for choosing a model family, listing pages for an individual watch and guides for questions that precede a purchase. The map identifies a first destination for each query. A shopper can then move from that destination to a narrower family, a relevant guide or an actual listing.
+
+## What the audit established
+
+The desktop browser reached the production shop and XML sitemap on 29 November. The English shop displayed **821 listings**, 24 per page and 35 pages. Clicking Next reached `/en/shop?page=2`; that page showed 24 distinct listing URLs, zero anchor hrefs containing `page=`, and a canonical pointing to `https://24kariv.com/en/shop`. The production sitemap contained **3,612 unique URL entries**, 1,204 for each of DE, EN and CS, including 2,463 product-language URLs. These figures measure URLs published in the sitemap and listings displayed by the shop. Google’s index coverage and impressions require separate evidence. [Production shop](https://24kariv.com/en/shop) · [Second shop page](https://24kariv.com/en/shop?page=2) · [Production sitemap](https://24kariv.com/sitemap.xml)
+
+The class counts below come from enumerating the checkout registries and applying the sitemap’s preferred-slug function before this batch of edits. Public web search did not independently return inspectable responses for the Kariv pages sampled through that channel. Search Console exports, target-country rank tracking, paid keyword volumes, sales conversions and a current database export were unavailable.
+
+| Route class | Per language | Across DE, EN, CS | What the number counts |
+|---|---:|---:|---|
+| Home, shop, brand directory | 3 | 9 | Fixed sitemap destinations |
+| Brand hubs | 15 | 45 | Each entry in `BRAND_DATA` |
+| Named collections and subfamilies | 151 | 453 | Brand-prefixed registry paths, including Tudor subfamilies |
+| Canonical brand shopping landings | 130 | 390 | Preferred slugs within the buying-route registry |
+| Canonical brand editorial landings | 66 | 198 | Preferred slugs within the guide-route registry |
+| Alternative brand-landing slugs | 65 | 195 | Additional accessible spellings or intents consolidated within the registry and omitted from sitemap totals |
+| Information pages and guide hub | 6 | 18 | About, authentication, buyer protection, customer service, selling and guides |
+| Built-in marketplace guides | 3 | 9 | The three authored cross-brand articles |
+| **Known fixed sitemap destinations** | **374** | **1,122** | Sum excluding aliases, before database-backed additions |
+| Listing URLs | Variable by stock and locale eligibility | 2,463 measured live | Observed product-language URLs at verification time. |
+| Legal pages and published CMS guides | Variable | 27 combined by reconciliation | Residual if the deployed sitemap uses the same fixed registry as the checkout. Its split between legal pages and CMS guides was not observed. |
+| Dealer profiles, account and utility routes | Variable | Outside this total | Dealer profiles are reached principally from listings. Account and checkout flows do not belong in a public acquisition forecast. |
+
+The engine defines 261 brand SEO slugs in each language. Its canonical map reduces these to 196 preferred slugs. That map compares pages **within** the SEO-landing registry. It does not establish that a family buying destination and its separate collection page have distinct intent. The September audit’s catalogue and sitemap figures refer to an earlier dataset. [Existing route-by-route inventory](CONTENT-INVENTORY.md) · [September indexing audit](INDEXING-AUDIT-2026-09-16.md)
+
+## What current search examples reveal
+
+| Query examined | Example result and useful information | Implication for Kariv |
+|---|---|---|
+| German, Rolex Submariner gebraucht, ohne Datum, Papiere | A German marketplace listing identifies its exact reference, condition, year, packaging and documentation separately. | Give an individual watch its reference and documented condition. Use the collection page to explain how to compare two listings. [Chrono24 example](https://www.chrono24.de/rolex/submariner--id49268652.htm) |
+| English, pre-owned Omega Speedmaster Moonwatch | A specialist collection displays multiple references within the same Moonwatch family, with year and documents on individual cards. | Keep the collection and individual reference intents separate. Show differences a shopper can verify in each listing. [Watchfinder collection](https://www.watchfinder.ch/en/watches/omega/speedmaster-moonwatch) |
+| Czech, použité hodinky Breitling Navitimer | A Czech marketplace groups subfamilies and lets shoppers distinguish case size, condition and original documents. | Use Czech buyer terms such as *použité hodinky*, *průměr pouzdra* and *doklady* where those properties are supported by the data. [Chrono24 Czech collection](https://www.chrono24.cz/breitling/pouzite-hodinky-navitimer--mod9-used.htm) |
+| Rolex Submariner versus Submariner Date | Rolex groups models by family and identifies the calendar configuration and material on individual examples. | Keep older and newer references distinguishable. The current family page alone cannot establish a vintage listing’s specifications. [Rolex family catalogue](https://www.rolex.com/watches/submariner/all-models) |
+| Patek Philippe Extract from the Archives versus Certificate of Origin | Patek explains precisely what each document represents. | Make the distinction on the archives guide. On listings, say which document the seller actually has. [Patek Philippe FAQ](https://www.patek.com/en/service/frequently-asked-questions/extract-from-the-archives) |
+| Grand Seiko Snowflake reference and Tudor Black Bay 58 sizes | Official product/family pages distinguish a named reference from a broader family. | Cite the exact applicable model source before publishing a movement, dimension or certification claim. [Grand Seiko SBGA211](https://www.grand-seiko.com/us-en/collections/SBGA211G) · [Tudor Black Bay 58](https://www.tudorwatch.com/en/watch-family/black-bay-58) |
+
+These were qualitative search and page-content probes. Their sequence carries no ranking, volume or country-specific demand claim. Competitors’ current prices, inventory, certifications and seller protections cannot be attributed to Kariv.
+
+## Sitewide keyword ownership
+
+Paths in the remaining tables are relative to `/{locale}/`. The order of keyword examples is **DE / EN / CS**. P1 indicates a discovery defect or a priority buyer journey, P2 an existing section suited to an editorial update, and P3 a change dependent on sufficient inventory or query data. Priority is an editorial judgment.
+
+| Page and priority | Primary query examples | Supporting terms and intent | Gap, action and next internal link |
+|---|---|---|---|
+| Home · P1 | Luxusuhren-Marktplatz / luxury watch marketplace / tržiště luxusních hodinek | Compare sellers, brands, new and pre-owned watches. Marketplace discovery. | Explain who lists watches and how to compare offers. Link to `shop`, `brands` and `buyer-protection`. |
+| `shop` · P1 | Luxusuhren kaufen / buy luxury watches / koupit luxusní hodinky | Current watches for sale, condition, price, seller. Transactional catalogue. | Baseline pre-renders products only on unfiltered page one. Give subsequent unfiltered pages real product anchors and a stable URL. Keep sorting and ad hoc combinations out of keyword ownership. |
+| `brands` · P1 | Luxusuhrenmarken / luxury watch brands / značky luxusních hodinek | Browse and compare watchmakers. Navigational. | Link directly to brand hubs. Add distinguishing selection cues where information can be substantiated. |
+| `brands/{brand}` · P1 | Rolex Uhren / Rolex watches / hodinky Rolex | Family names, browsing the maker’s range. Broad brand exploration. | Surface relevant families and a buying guide. Keep a used-only or reference-specific task on its narrower destination. |
+| `{brand}/{collection}` · P1 | Rolex Submariner Modelle / Rolex Submariner models / modely Rolex Submariner | Date, reference, case size, generation. Commercial comparison. | Give exact family and variant distinctions, then link eligible listings. Reserve broader history for guides. |
+| `{buying-slug}` · P1 | gebrauchte Rolex kaufen / buy a pre-owned Rolex / koupit použité Rolex | Shopping under a stated qualifier. Transactional. | Confirm the visible scope and actual listing filter agree. Baseline `rolex-gebraucht-kaufen` uses a certified-pre-owned filter. General used and certified-only inventories represent different scopes. |
+| `product/{slug}` · P1 | [Marke Modell Referenz] gebraucht / [brand model reference] for sale / [značka model reference] použité | Exact reference, condition, year, papers, asking price. Single-offer intent. | Present only that seller’s item and verifiable fields. Link to its collection, its dealer if available, and the documentation guide. |
+| `guides` · P2 | Ratgeber für den Uhrenkauf / watch buying guides / průvodce nákupem hodinek | Compare, inspect, understand documents. Learning. | Group articles by the decision they answer. Lead to the next relevant guide or collection. |
+| `guides/what-box-and-papers-mean-for-luxury-watches` · P1 | Uhr mit Box und Papieren / watch box and papers explained / krabička a doklady k hodinkám | Originals, replacement documents, service paperwork. Informational. | Link to the Patek-specific archive article for that maker and to buyer protection for the transaction. |
+| `guides/how-to-safely-buy-a-pre-owned-luxury-watch` · P1 | gebrauchte Luxusuhr sicher kaufen / how to buy a pre-owned watch / jak bezpečně koupit použité hodinky | Seller identity, photos, documentation, delivery. Pre-purchase evaluation. | Keep the editorial checklist here. Link to `buyer-protection` for Kariv’s actual applicable process. |
+| `guides/are-pre-owned-luxury-watches-a-good-investment` · P2 | Wertentwicklung gebrauchter Luxusuhren / what affects pre-owned watch value / co ovlivňuje hodnotu použitých hodinek | Condition, comparable references, difference between asking and realised price. Research. | Use dated, properly sourced comparisons if added. Avoid return forecasts. Link to listings as examples of asking prices only. |
+| `authentication`, `buyer-protection`, `sell-trade` · P2 | Echtheit prüfen, Käuferschutz, Uhr verkaufen / authenticity, buyer protection, sell a watch / ověření pravosti, ochrana kupujícího, prodej hodinek | Trust, transaction mechanics, selling. Three separate tasks. | Label links by the actual service. Distinguish listing evidence, seller claims and protections applicable to the chosen purchase flow. |
+| `dealer-profile/{id}` · P3 | [Händlername] Bewertungen / [dealer] reviews / recenze prodejce [jméno] | Seller-specific evidence and listings. Navigational. | Link from the seller’s live listings. Verify public identity and approved reviews before making additional profiles indexable or adding them to the sitemap. |
+
+## Brand and collection priorities
+
+Every brand hub follows `brands/{brand}`. The table specifies a narrower first buying destination and one editorial destination for each hub. The query examples express a family-level search. Each proposed comparison fields a question a buyer can use to narrow a shortlist. Check live inventory before moving family pages up the publishing schedule.
+
+| Brand, collection owner and priority | Primary family query DE / EN / CS | Supporting terms, content opportunity and next editorial link |
+|---|---|---|
+| Rolex · `rolex/submariner` · P1 | Rolex Submariner Modelle / Rolex Submariner models / modely Rolex Submariner | Date or no date, reference, generation, documented accessories. Compare individual references and link `rolex-box-papers-guide`. |
+| Omega · `omega/speedmaster-moonwatch` · P1 | Omega Speedmaster Moonwatch gebraucht / pre-owned Omega Speedmaster Moonwatch / použité hodinky Omega Speedmaster Moonwatch | Reference, crystal, supplied accessories, year. Distinguish the Moonwatch subfamily from all Speedmasters. Link `omega-speedmaster-oder-seamaster`. |
+| Cartier · `cartier/tank` · P1 | Cartier Tank Modelle / Cartier Tank models / modely Cartier Tank | Must, Louis Cartier, Française, dimensions. Compare shape and actual case measurements before showing exact listings. Link `cartier/tank-must` and `cartier/tank-louis-cartier`. |
+| Patek Philippe · `patek-philippe/aquanaut` · P1 | Patek Philippe Aquanaut gebraucht / pre-owned Patek Philippe Aquanaut / použité Patek Philippe Aquanaut | Reference, strap configuration, document type. Link `patek-philippe-archives-extract-guide` rather than implying that an extract certifies a listing. |
+| Tudor · `tudor/black-bay-58` · P1 | Tudor Black Bay 58 Modelle / Tudor Black Bay 58 variants / varianty Tudor Black Bay 58 | Specific reference, case material, fit, bracelet, disclosures. Link `tudor-black-bay-vs-pelagos` for a shopper evaluating both families. |
+| Breitling · `breitling/navitimer` · P1 | Breitling Navitimer gebraucht / pre-owned Breitling Navitimer / použité hodinky Breitling Navitimer | Chronograph, case size, reference and scale. Match the B01 claim to the reference. Link `welche-breitling-uhr-kaufen`. |
+| Audemars Piguet · `audemars-piguet/royal-oak` · P2 | Audemars Piguet Royal Oak Modelle / Royal Oak reference comparison / srovnání modelů Royal Oak | Reference, dimensions, material and bracelet condition. Compare with `audemars-piguet/royal-oak-offshore`; put pricing methodology on `audemars-piguet-uhr-preis`. |
+| Grand Seiko · `grand-seiko/heritage` · P2 | Grand Seiko Heritage Modelle / Grand Seiko Heritage models / modely Grand Seiko Heritage | Snowflake, Shunbun, reference and dial. Link `grand-seiko-snowflake-vs-shunbun` for a two-model comparison and the precise reference listing when available. |
+| Hublot · `hublot/big-bang` · P2 | Hublot Big Bang Modelle / Hublot Big Bang models / modely Hublot Big Bang | Original versus Unico, reference, case material and strap condition. Link `hublot/big-bang-unico`; use `hublot-story` for brand history. |
+| IWC Schaffhausen · `iwc-schaffhausen/ingenieur` · P2 | IWC Ingenieur Modelle / IWC Ingenieur references / reference IWC Ingenieur | Generation, bracelet and dimensions. Link `iwc-schaffhausen-ingenieur-guide` and distinguish modern specifications from vintage examples. |
+| Jaeger-LeCoultre · `jaeger-lecoultre/reverso` · P2 | Jaeger-LeCoultre Reverso Modelle / Jaeger-LeCoultre Reverso models / modely Jaeger-LeCoultre Reverso | Monoface or Duoface, case length and width, reference. Link `jaeger-lecoultre-reverso-duoface` when explaining the two-face buying decision. |
+| TAG Heuer · `tag-heuer/carrera` · P2 | TAG Heuer Carrera Modelle / TAG Heuer Carrera models / modely TAG Heuer Carrera | Chronograph versus time-and-date, case size and reference. Link `tag-heuer-carrera-vs-formula-1`; the Connected software guide serves a separate audience. |
+| Panerai · `panerai/luminor` · P2 | Panerai Luminor Modelle / Panerai Luminor references / reference Panerai Luminor | PAM reference, case size, strap, case and crown-guard condition. Link `panerai-luminor-vs-radiomir` or `panerai-luminor-vs-submersible` according to the comparison. |
+| Bvlgari · `bvlgari/serpenti` · P2 | Bulgari Serpenti Modelle / Bulgari Serpenti watches / hodinky Bulgari Serpenti | Bulgari/Bvlgari spelling, bracelet configuration, fit and supplied accessories. Link `bvlgari-serpenti-guide`; keep one family URL for the spelling variants. |
+| Girard-Perregaux · `girard-perregaux/laureato` · P2 | Girard-Perregaux Laureato Modelle / Girard-Perregaux Laureato models / modely Girard-Perregaux Laureato | Case size, dial, bracelet condition, reference. Link `girard-perregaux-laureato-guide` for the comparison and `girard-perregaux-alte-modelle` when discussing older examples. |
+
+### Applying the map to the remaining families
+
+The other registered families inherit the **collection** task in the sitewide table. Start with the maker and family name in the target language, then add a supporting qualifier only when the data and useful visible content support it. An exact reference belongs to a listing, a comparison between two families to a guide, and the broader “which model” task to the parent family. Use the 261-entry inventory to look up existing buying and editorial aliases before proposing another page. [Complete brand-landing inventory](CONTENT-INVENTORY.md)
+
+| Curated shopping cluster | Existing family targets | Reader decision and appropriate cross-link |
+|---|---|---|
+| Dive watches | `rolex/submariner`, `omega/seamaster-diver-300m`, `tudor/pelagos`, `breitling/superocean` | Compare family and reference, bracelet, case and documented condition. Distinguish the reference’s original specification from any dated test record supplied with the watch. |
+| Chronographs | `omega/speedmaster`, `rolex/daytona`, `tag-heuer/carrera`, `breitling/navitimer` | Compare layouts and operation on the offered reference. Cross-link the buying guide and the specific model listing. |
+| Travel and GMT | `rolex/gmt-master-ii`, `tudor/black-bay-gmt`, `omega/seamaster-planet-ocean-gmt`, `grand-seiko-gmt` | Explain the second-time-zone task and link to the handling guidance for the exact movement before purchase. |
+| Dress watches | `cartier/tank`, `patek-philippe/calatrava`, `jaeger-lecoultre/master-ultra-thin`, `iwc-schaffhausen/portofino` | Compare case length and thickness, strap wear and fit. Distinguish a named family collection from a cross-brand style search. |
+| Integrated-bracelet sports watches | `audemars-piguet/royal-oak`, `patek-philippe/nautilus`, `girard-perregaux/laureato`, `iwc-schaffhausen/ingenieur` | Use the exact reference to discuss fit, available links and finishing. Invite buyers to compare the bracelet actually included with each offer. |
+| Complications | `patek-philippe/complications`, `patek-philippe/grand-complications`, `jaeger-lecoultre/master-control` | Identify the function from a matching reference or manual. A model family can include watches with different functions. |
+| Connected watches | `tag-heuer/connected`, `tag-heuer/connected-calibre-e5`, `tag-heuer-connected-calibre-e5-guide` | Match the generation, charging accessories and phone compatibility to the current official support documentation. The technical guide answers a different intent from current offers. |
+| Jewellery and fitted-bracelet watches | `bvlgari/serpenti`, `cartier/panthere-de-cartier`, `patek-philippe/twenty-4` | Prioritise dimensions, sizing, gem or material documentation and supplied bracelet links. Surface these measurements before gender labels. |
+
+## Overlap decisions for existing URLs
+
+| Existing pair or route class | Decision | Evidence required before changing a canonical or redirect |
+|---|---|---|
+| `brands/rolex` and `rolex-kaufen` | Give the hub family navigation. Keep a buying landing only if it helps shoppers compare genuine offers or sellers in a different way. | Compare live visible copy, product sets and 90-day query/page pairs by language. |
+| `rolex/submariner` and `rolex-submariner-kaufen` | Use the collection in broad model-family navigation. For the buying page, measure whether the results and buying task are materially different. | Check both rendered first pages and supplied filters before consolidating. Redirect only if there is enduring equivalence. |
+| `omega/speedmaster-moonwatch` and `omega-moonwatch-kaufen` | The collection owns family navigation and reference comparisons. A transactional page needs purchase information and qualifying inventory to justify a separate destination. | Compare current product anchors, landing-page queries and clicks to listings. |
+| `tudor/black-bay`, `tudor/black-bay-58`, `tudor/black-bay-54` | Keep the broad family and its defined subfamilies distinct. Link the parent to its variants and each child back to the parent. | Match displayed watches to the named subfamily. Never infer a variant solely from a substring or diameter. |
+| `grand-seiko-snowflake` and `grand-seiko-snowflake-vs-shunbun` | Keep a model shopping destination and a comparative article; cross-link once the article explains the decision. | Check whether comparison queries reach the guide and exact-reference queries reach the model or listing. |
+| `shop?search=…` and curated families | Filter URLs help visitors refine results. Internal editorial links should point to curated canonical families when an equivalent family exists. | Expose a new indexable category only with stable inventory, distinct intent and useful maintained copy. |
+| Legacy `collections/dive-watches`, `collections/gmt-watches`, `collections/chronograph-watches` | These currently redirect to searches. Use named existing families such as `omega/seamaster-diver-300m`, `rolex/gmt-master-ii` or `breitling/navitimer` when a specific comparison calls for one. | Measure cross-brand use-case queries and the inventory available for each before creating new evergreen cross-brand pages. |
+
+At baseline, 48 non-guide route definitions have a `collectionFilter` or client-side filter, while the shared SEO route passes only `pageData.filter` into the server-rendered related-product links. For example, the Submariner buying route specifies a collection filter. Its server-side link selection can default to the brand. Sample the **actual anchor destinations** against the named family after any change. A brand match alone cannot prove a collection match.
+
+## Verification and measurement
+
+1. After deployment, fetch production `robots.txt` and parse the production sitemap again. Compare unique URLs by language and route class against the 3,612-entry snapshot. Preserve the date, response status and sample URLs. Account for stock changes. Treat a failed fetch as missing evidence. A successful but partial catalogue response warrants investigation.
+2. Inspect the delivered HTML for home, shop page one and page two, brand, collection, buying landing, guide, product and genuine missing route in each language. Record the final URL, status, robots directive, canonical, hreflang targets, title, first heading and sample internal anchors. Verify that a link to another language returns to its equivalent, including conditional CMS and product translations. [Google pagination guidance](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading) · [Google localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions)
+3. Crawl from each locale homepage with JavaScript disabled first. Record shortest link depth, parent anchor, self-canonical status and reachable product URLs. Compare the crawl with the sitemap by locale. Investigate priority URLs with no internal inbound links, links that redirect and schema that describes an item the page does not show.
+4. Match the proposed phrases to observed Search Console query/page pairs, using country, language, date and device consistently. Capture a 28-day baseline; compare 28 days after deployment and again after enough crawl activity is visible. Allow for seasonality, new stock, sold items and branded versus non-branded demand. Compare organic landing visits and qualifying listing enquiries where analytics consent and event tracking permit.
+5. Use Search Console URL Inspection for representative examples of “crawled” and “discovered” exclusions and Google-selected canonicals. Record crawl date and rendered content. Update the map with the observed query, canonical and recommended next change. A no-data result leaves the ranking and indexing position unknown. [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) · [Google people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)

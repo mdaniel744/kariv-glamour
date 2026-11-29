@@ -1,7 +1,8 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import GuideArticle from '@/components/guides/GuideArticle';
 import PublishedGuideArticle from '@/components/guides/PublishedGuideArticle';
 import { getPublishedGuide } from '@/lib/publishedGuides';
+import { indexableGuideLocales } from '@/lib/guideIndexing';
 import { EDITORIAL_GUIDES, getEditorialGuide, localizeEditorialGuide } from '@/lib/editorialGuides';
 import {
   getSiteUrl,
@@ -21,12 +22,15 @@ export async function generateMetadata({ params }) {
 
   if (!guide && SUPPORTED_LOCALES.includes(locale)) {
     const published = await getPublishedGuide(slug);
-    if (published && localizedField(published, 'content', locale)) return localizedMetadata({
-      locale, path: `guides/${published.slug || published.id}`,
-      title: localizedField(published, 'title', locale),
-      description: localizedField(published, 'excerpt', locale), type: 'article',
-      index: locale !== 'cs' || Boolean(published.title_cs && published.content_cs),
-    });
+    if (published && localizedField(published, 'content', locale)) {
+      const availableLocales = indexableGuideLocales(published);
+      return localizedMetadata({
+        locale, path: `guides/${published.slug || published.id}`,
+        title: localizedField(published, 'title', locale),
+        description: localizedField(published, 'excerpt', locale), type: 'article',
+        availableLocales, index: availableLocales.includes(locale),
+      });
+    }
   }
 
   if (!SUPPORTED_LOCALES.includes(locale) || !guide) {
@@ -58,6 +62,7 @@ export default async function EditorialGuidePage({ params }) {
   if (!guide) {
     const published = await getPublishedGuide(slug);
     if (!published || !localizedField(published, 'content', locale)) notFound();
+    if (published.slug && published.slug !== slug) permanentRedirect(`/${locale}/guides/${published.slug}`);
     return <PublishedGuideArticle guide={published} locale={locale} />;
   }
 

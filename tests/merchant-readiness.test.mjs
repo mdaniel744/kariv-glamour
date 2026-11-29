@@ -49,7 +49,7 @@ test('old category links retain their intended search topic', () => {
 });
 
 test('old shipping and returns URLs no longer send shoppers to customer service', () => {
-  const route = readFileSync(new URL('../app/[locale]/[slug]/page.jsx', import.meta.url), 'utf8');
+  const route = readFileSync(new URL('../next.config.mjs', import.meta.url), 'utf8');
   assert.match(route, /'returns-and-refunds': '\/legal\/returns-refund-policy'/);
   assert.match(route, /'shipping-policy': '\/legal\/shipping-policy'/);
 });

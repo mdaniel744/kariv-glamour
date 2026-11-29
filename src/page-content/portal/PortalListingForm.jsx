@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/languageContext';
 import { useToast } from '@/components/ui/use-toast';
 import { BRAND_DATA, CONDITIONS, GENDERS, CASE_MATERIALS, DIAL_COLORS, MOVEMENT_TYPES, WATCH_SHAPES } from '@/lib/constants';
 import { dealerListingFromProduct, dealerListingPayload, emptyDealerListing, saveDealerListingBatch, validateDealerListing, WATCH_ATTRIBUTE_FIELDS } from '@/lib/dealerListingDraft';
+import { accessoryIncluded } from '@/lib/listingFacts';
 import ImageUploader from '@/components/shared/ImageUploader';
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
@@ -149,12 +150,12 @@ export default function PortalListingForm({ id: providedId }) {
         const shortcut = WATCH_ATTRIBUTE_FIELDS.find(([, name]) => name.toLowerCase() === normalized);
         if (shortcut) next[shortcut[0]] = String(value);
         else if (normalized === 'collection') next.collection = String(value);
-        else if (normalized === 'box included') next.boxIncluded = value === true || String(value).toLowerCase() === 'yes';
-        else if (normalized === 'papers included') next.papersIncluded = value === true || String(value).toLowerCase() === 'yes';
+        else if (normalized === 'box included') next.boxIncluded = accessoryIncluded(value);
+        else if (normalized === 'papers included') next.papersIncluded = accessoryIncluded(value);
         else if (normalized === 'isnewarrival') next.isNewArrival = value === true || String(value).toLowerCase() === 'true';
         else if (normalized === 'iscertifiedpreowned') next.isCertifiedPreOwned = value === true || String(value).toLowerCase() === 'true';
         else if (normalized === 'isvintage') next.isVintage = value === true || String(value).toLowerCase() === 'true';
-        else if (normalized !== 'authentication') custom.set(normalized, { key, value: String(value) });
+        else if (!['authentication', 'availability'].includes(normalized)) custom.set(normalized, { key, value: String(value) });
       }
       next.customAttributes = [...custom.values()];
       return next;
@@ -303,6 +304,14 @@ export default function PortalListingForm({ id: providedId }) {
           <div className="mt-5 flex flex-wrap gap-4">
             {[
               ['boxIncluded', 'Box included'], ['papersIncluded', 'Papers included'],
+            ].map(([key, label]) => (
+              <SelectField key={key} label={label}
+                value={product[key] == null ? '' : String(product[key])}
+                options={[{ value: 'true', label: 'Included' }, { value: 'false', label: 'Not included' }]}
+                onChange={(value) => setField(key, accessoryIncluded(value))}
+                placeholder="Unspecified" />
+            ))}
+            {[
               ['isNewArrival', 'New arrival'], ['isCertifiedPreOwned', 'Selected pre-owned'], ['isVintage', 'Vintage'],
             ].map(([key, label]) => <label key={key} className="inline-flex min-h-10 items-center gap-2 text-sm text-foreground"><input type="checkbox" checked={!!product[key]} onChange={(event) => setField(key, event.target.checked)} /> {label}</label>)}
           </div>
@@ -331,8 +340,8 @@ export default function PortalListingForm({ id: providedId }) {
         <section className={sectionClass}>
           <h2 className="mb-4 text-lg font-semibold text-foreground">Description</h2>
           <div className="space-y-4">
-            <Field label="Short description"><textarea value={product.shortDescription} onChange={(event) => setField('shortDescription', event.target.value)} rows={2} maxLength={500} className={inputClass} /></Field>
-            <Field label="Full description"><textarea value={product.productDescription} onChange={(event) => setField('productDescription', event.target.value)} rows={7} maxLength={10000} className={inputClass} /></Field>
+            <Field label="Short description"><textarea value={product.shortDescription} onChange={(event) => setField('shortDescription', event.target.value)} rows={2} maxLength={500} className={inputClass} placeholder="Identify this watch by reference, dial and case size when known." /></Field>
+            <Field label="Full description"><textarea value={product.productDescription} onChange={(event) => setField('productDescription', event.target.value)} rows={7} maxLength={10000} className={inputClass} placeholder="Describe visible wear, included papers and accessories, and any service history you can document." /></Field>
           </div>
         </section>
 

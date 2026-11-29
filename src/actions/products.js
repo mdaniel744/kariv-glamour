@@ -9,6 +9,7 @@ import { slugify } from '@/lib/slug';
 import { translateMissingProductContent } from '@/lib/productTranslation';
 import { loadCatalogTranslations } from '@/lib/catalogTranslations';
 import { SUPPORTED_LOCALES } from '@/lib/locales';
+import { accessoryIncluded, UNAVAILABLE_REASONS } from '@/lib/listingFacts';
 
 // Called after every product create/update/delete: clears the in-process
 // catalog cache (src/lib/supabaseData.js) and Next's own page cache, so a
@@ -110,7 +111,7 @@ async function assertStoreCategory(categoryId) {
   if (error || !data) throw new Error('Choose a category from this store.');
 }
 
-function buildAttributes(payload, existing = {}) {
+function buildAttributes(payload, existing, stockQuantity) {
   // The Ecom dashboard allows every store-defined attribute, not just the
   // watch shortcuts below. An explicit attributes object replaces the old
   // custom set so dealers can also remove a previously saved attribute.
@@ -129,6 +130,9 @@ function buildAttributes(payload, existing = {}) {
     if (value === '' || value === null) delete attrs[key];
     else attrs[key] = value;
   };
+  // Keep a seller's reason for zero stock until the item returns to stock.
+  const availability = payload.availability ?? attrs.Availability ?? existing.Availability;
+  set('Availability', stockQuantity === 0 && UNAVAILABLE_REASONS.includes(availability) ? availability : null);
   set('Condition', payload.condition);
   set('Case Diameter', payload.caseDiameter);
   set('Case Material', payload.caseMaterial);
@@ -151,8 +155,8 @@ function buildAttributes(payload, existing = {}) {
   set('Warranty Type', payload.warrantyType);
   set('Warranty Duration', payload.warrantyDuration);
   set('Scope of Delivery', payload.scopeOfDelivery);
-  if (payload.boxIncluded !== undefined) attrs['Box Included'] = !!payload.boxIncluded;
-  if (payload.papersIncluded !== undefined) attrs['Papers Included'] = !!payload.papersIncluded;
+  if (payload.boxIncluded !== undefined) set('Box Included', accessoryIncluded(payload.boxIncluded));
+  if (payload.papersIncluded !== undefined) set('Papers Included', accessoryIncluded(payload.papersIncluded));
   if (payload.isNewArrival !== undefined) attrs.isNewArrival = !!payload.isNewArrival;
   if (payload.isCertifiedPreOwned !== undefined) attrs.isCertifiedPreOwned = !!payload.isCertifiedPreOwned;
   if (payload.isVintage !== undefined) attrs.isVintage = !!payload.isVintage;
@@ -199,7 +203,7 @@ async function buildProductRow(payload, existingRow = null) {
       : existingRow?.sale_price ?? null,
     currency: payload.currency || existingRow?.currency || 'EUR',
     sku: payload.sku !== undefined ? payload.sku || null : existingRow?.sku ?? null,
-    mpn: payload.mpn !== undefined ? payload.mpn || payload.referenceNumber || null : existingRow?.mpn ?? payload.referenceNumber ?? null,
+    mpn: payload.mpn !== undefined ? payload.mpn || null : existingRow?.mpn ?? null,
     condition: payload.merchantCondition || existingRow?.condition || 'used',
     badge: payload.badge !== undefined ? payload.badge || null : existingRow?.badge ?? null,
     google_product_category: payload.googleProductCategory !== undefined ? payload.googleProductCategory || null : existingRow?.google_product_category ?? null,
@@ -210,7 +214,7 @@ async function buildProductRow(payload, existingRow = null) {
     image_titles: payload.imageTitles || existingRow?.image_titles || [],
     image_alts: payload.imageAlts || existingRow?.image_alts || [],
     image_descriptions: payload.imageDescriptions || existingRow?.image_descriptions || [],
-    attributes: buildAttributes(payload, existingRow?.attributes || {}),
+    attributes: buildAttributes(payload, existingRow?.attributes || {}, stockQuantity),
     is_featured: payload.featured !== undefined ? !!payload.featured : existingRow?.is_featured,
   };
 }

@@ -9,6 +9,7 @@ import { getMediaVariant } from '@/lib/media';
 
 export default function ProductGallery({
   images,
+  imageAlts,
   title,
   labels,
   wishlisted = false,
@@ -20,6 +21,11 @@ export default function ProductGallery({
   const [loaded, setLoaded] = useState(() => new Set([0, 1]));
   const imageSignature = images.filter(Boolean).join('\n');
   const imageList = useMemo(() => imageSignature.split('\n').filter(Boolean), [imageSignature]);
+  const altList = images.map((_, index) => imageAlts?.[index]).filter((_, index) => images[index]);
+  const imageAlt = (index) => {
+    const saved = altList[index];
+    return (typeof saved === 'string' && saved.trim()) || `${title} - ${labels.imageCount(index + 1, imageList.length)}`;
+  };
 
   useEffect(() => {
     if (!api) return undefined;
@@ -85,7 +91,7 @@ export default function ProductGallery({
                 {loaded.has(index) && (
                   <MediaImage
                     src={getMediaVariant(image, 'display')}
-                    alt={`${title} — ${labels.imageCount(index + 1, imageList.length)}`}
+                    alt={imageAlt(index)}
                     fill
                     priority={index === 0}
                     quality={index === 0 ? 88 : 84}
@@ -169,7 +175,7 @@ export default function ProductGallery({
             <MediaImage
               key={`${imageList[selected]}-zoom`}
               src={getMediaVariant(imageList[selected], 'zoom')}
-              alt={`${title} — ${countLabel}`}
+              alt={imageAlt(selected)}
               fill
               priority
               unoptimized

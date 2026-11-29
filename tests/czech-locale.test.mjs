@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_LOCALE, PRODUCT_SOURCE_LOCALE, SUPPORTED_LOCALES, normalizeLocale, localizedValue } from '../src/lib/locales.js';
 import { localeAlternates, localizedMetadata } from '../src/lib/seo.js';
+import { sitemapUrlsetXml } from '../src/lib/sitemapXml.js';
 import { mergeCatalogTranslations } from '../src/lib/catalogTranslations.js';
 import { selectShopResults } from '../src/lib/shopSearch.js';
 
@@ -24,8 +25,16 @@ test('Czech storefront metadata includes all reciprocal language alternatives', 
   assert.equal(metadata.alternates.canonical, '/cs/shop');
   assert.equal(metadata.openGraph.locale, 'cs_CZ');
   assert.deepEqual(metadata.openGraph.alternateLocale, ['de_DE', 'en_US']);
-  assert.match(read('app/[locale]/layout.jsx'), /subsets: \['latin', 'latin-ext'\]/);
-  assert.match(read('app/sitemap.js'), /cs:.*\/cs\/product\//);
+  const fontCss = read('src/fonts/poppins.css');
+  for (const weight of [400, 500, 600, 700]) {
+    const face = fontCss.split('@font-face').find((block) => block.includes(`/latin-ext-${weight}.`));
+    assert.match(face, /unicode-range: U\+0100-02BA/, `Czech diacritics at weight ${weight}`);
+    const [, fontPath] = face.match(/url\((\/fonts\/[^)]+\.woff2)\)/);
+    assert.equal(readFileSync(new URL(`../public${fontPath}`, import.meta.url)).toString('ascii', 0, 4), 'wOF2');
+  }
+  const xml = sitemapUrlsetXml([{ path: 'product/watch', locales: ['en', 'cs'] }]);
+  assert.match(xml, /hreflang="cs" href="https:\/\/24kariv\.com\/cs\/product\/watch"/);
+  assert.doesNotMatch(xml, /hreflang="de"|hreflang="x-default"/);
 });
 
 test('existing catalog translation rows normalize and select Czech copy', () => {

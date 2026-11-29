@@ -270,7 +270,7 @@ export const PANERAI_SEO_PAGES = {
     description_de: 'Gebrauchte Panerai Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned Panerai watches with clear condition grading, box and papers, and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte Panerai Uhren mit klarer Zustandsbewertung, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'panerai-gebraucht-kaufen': {
     h1_en: 'Buy Pre-Owned Panerai', h1_de: 'Panerai gebraucht kaufen',
@@ -279,7 +279,7 @@ export const PANERAI_SEO_PAGES = {
     description_de: 'Panerai gebraucht kaufen bei Kariv Glamour — Zustand und Verkäuferangaben je Angebot vergleichen.',
     intro_en: 'Explore pre-owned Panerai listings with condition details. Listing information is reviewed; physical authentication is identified separately when documented for a specific watch.',
     intro_de: 'Entdecken Sie gebrauchte Panerai mit Zustandsangaben. Angebotsinformationen werden geprüft; eine physische Echtheitsprüfung wird nur bei Nachweis für die jeweilige Uhr gesondert ausgewiesen.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'gebrauchte-panerai-uhren': {
     h1_en: 'Pre-Owned Panerai Watches', h1_de: 'Gebrauchte Panerai Uhren',
@@ -288,7 +288,7 @@ export const PANERAI_SEO_PAGES = {
     description_de: 'Gebrauchte Panerai Uhren bei Kariv Glamour — Luminor, Radiomir und Submersible mit Zustandsbewertung.',
     intro_en: 'Browse pre-owned Panerai watches — from Luminor to Radiomir to Submersible.',
     intro_de: 'Stöbern Sie durch gebrauchte Panerai Uhren — von der Luminor über die Radiomir bis zur Submersible.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'panerai-luminor-kaufen': {
     h1_en: 'Buy Panerai Luminor', h1_de: 'Panerai Luminor kaufen',
@@ -325,7 +325,7 @@ export const PANERAI_SEO_PAGES = {
     intro_en: 'Discover Panerai Luminor 44mm — the classic case size that delivers bold wrist presence and everyday comfort.',
     intro_de: 'Entdecken Sie Panerai Luminor 44mm — die klassische Gehäusegröße, die für markante Handgelenkspräsenz und Alltagskomfort sorgt.',
     filter: { collection: 'Luminor' },
-    clientFilter: (p) => { const d = p.caseDiameter || ''; return d.includes('44'); },
+    clientFilter: (p) => Number.parseFloat(String(p.caseDiameter).replace(',', '.')) === 44,
   },
   'panerai-submersible-42mm': {
     h1_en: 'Panerai Submersible 42mm', h1_de: 'Panerai Submersible 42mm',
@@ -335,7 +335,7 @@ export const PANERAI_SEO_PAGES = {
     intro_en: 'Discover Panerai Submersible 42mm — a more compact dive watch with rotating bezel, high water resistance and sporty design.',
     intro_de: 'Entdecken Sie Panerai Submersible 42mm — eine kompaktere Tauchuhr mit drehbarer Lünette, hoher Wasserfestigkeit und sportlichem Design.',
     filter: { collection: 'Submersible' },
-    clientFilter: (p) => { const d = p.caseDiameter || ''; return d.includes('42'); },
+    clientFilter: (p) => Number.parseFloat(String(p.caseDiameter).replace(',', '.')) === 42,
   },
   'panerai-radiomir-1940': {
     h1_en: 'Panerai Radiomir 1940', h1_de: 'Panerai Radiomir 1940',

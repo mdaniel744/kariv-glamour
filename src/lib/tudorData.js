@@ -30,7 +30,7 @@ export const TUDOR_HERO_IMAGE = TUDOR_PAGE_IMAGES.hero;
 export const TUDOR_STORY_IMAGE = TUDOR_PAGE_IMAGES.story;
 
 export const TUDOR_COLLECTIONS = [
-  { id: 1, name: 'Black Bay', slug: 'black-bay', image: COLLECTION_IMAGES.blackBay,
+  { id: 1, name: 'Black Bay', slug: 'black-bay', guideSlug: 'tudor-black-bay-guide', image: COLLECTION_IMAGES.blackBay,
     shortDescription_en: "Tudor's most recognizable watch family, known for vintage-inspired dive-watch design, strong daily wearability, GMT models, chronographs and modern tool-watch character.",
     shortDescription_de: "Tudors bekannteste Uhrenfamilie, bekannt für vintage-inspiriertes Tauchuhr-Design, starke Alltagstauglichkeit, GMT-Modelle, Chronographen und modernen Tool-Watch-Charakter." },
   { id: 2, name: 'Pelagos', slug: 'pelagos', image: COLLECTION_IMAGES.pelagos,
@@ -51,13 +51,48 @@ export const TUDOR_COLLECTIONS = [
 ];
 
 export const TUDOR_BLACK_BAY_SUBFAMILIES = [
-  { name: 'Black Bay 54', slug: 'black-bay-54', image: '' },
-  { name: 'Black Bay 58', slug: 'black-bay-58', image: TUDOR_PAGE_IMAGES.blackBay },
-  { name: 'Black Bay Pro', slug: 'black-bay-pro', image: '' },
-  { name: 'Black Bay GMT', slug: 'black-bay-gmt', image: COLLECTION_IMAGES.blackBay },
-  { name: 'Black Bay Chrono', slug: 'black-bay-chrono', image: '' },
-  { name: 'Black Bay Bronze', slug: 'black-bay-bronze', image: '' },
-  { name: 'Black Bay Ceramic', slug: 'black-bay-ceramic', image: '' },
+  {
+    name: 'Black Bay 54', slug: 'black-bay-54', image: '', parentCollection: 'Black Bay',
+    shortDescription_en: "Tudor Black Bay 54 reference 79000N has a 37 mm steel case. Compare its proportions with the 39 mm Black Bay 58 and check the fitted bracelet length.",
+    shortDescription_de: "Die Tudor Black Bay 54 mit Referenz 79000N hat ein 37-mm-Stahlgehäuse. Vergleichen Sie sie mit der 39 mm großen Black Bay 58 und prüfen Sie die Länge des montierten Bands.",
+    shortDescription_cs: "Tudor Black Bay 54 s referencí 79000N má 37mm ocelové pouzdro. Porovnejte ji s 39mm Black Bay 58 a ověřte délku nasazeného náramku.",
+  },
+  {
+    name: 'Black Bay 58', slug: 'black-bay-58', image: TUDOR_PAGE_IMAGES.blackBay, parentCollection: 'Black Bay',
+    shortDescription_en: "Compare the Tudor Black Bay 58 by reference. The 39 mm Black Bay 58 GMT adds a 24-hour hand and a rotating 24-hour bezel for reading time across zones.",
+    shortDescription_de: "Vergleichen Sie die Varianten der Tudor Black Bay 58 anhand der Referenz. Die 39 mm große Black Bay 58 GMT zeigt mit zusätzlichem Zeiger und drehbarer 24-Stunden-Lünette weitere Zeitzonen an.",
+    shortDescription_cs: "Varianty Tudor Black Bay 58 rozlišíte podle reference. Model Black Bay 58 GMT o průměru 39 mm má navíc 24hodinovou ručku a otočnou lunetu pro odečet dalších časových pásem.",
+  },
+  {
+    name: 'Black Bay Pro', slug: 'black-bay-pro', image: '', parentCollection: 'Black Bay',
+    shortDescription_en: "On the Tudor Black Bay Pro, the extra GMT hand reads against a fixed 24-hour steel bezel. Compare the dial and strap options for the reference you are considering.",
+    shortDescription_de: "Der zusätzliche GMT-Zeiger der Tudor Black Bay Pro zeigt die zweite Zeitzone auf einer festen 24-Stunden-Lünette aus Stahl an. Vergleichen Sie Zifferblatt und Band der jeweiligen Referenz.",
+    shortDescription_cs: "Přídavná ručka GMT u Tudor Black Bay Pro ukazuje druhé časové pásmo na pevné ocelové lunetě s 24hodinovou stupnicí. U vybrané reference porovnejte číselník a řemínek.",
+  },
+  {
+    name: 'Black Bay GMT', slug: 'black-bay-gmt', image: COLLECTION_IMAGES.blackBay, parentCollection: 'Black Bay',
+    shortDescription_en: "The Tudor Black Bay GMT uses a rotating 24-hour bezel and an extra GMT hand to show time across zones. Check the reference and compare the case size with the Black Bay 58 GMT.",
+    shortDescription_de: "Die Tudor Black Bay GMT zeigt mit drehbarer 24-Stunden-Lünette und zusätzlichem GMT-Zeiger weitere Zeitzonen an. Vergleichen Sie Referenz und Gehäusegröße mit der Black Bay 58 GMT.",
+    shortDescription_cs: "Tudor Black Bay GMT využívá otočnou 24hodinovou lunetu a přídavnou ručku ke čtení času v dalších pásmech. Porovnejte referenci a velikost pouzdra s modelem Black Bay 58 GMT.",
+  },
+  {
+    name: 'Black Bay Chrono', slug: 'black-bay-chrono', image: '', parentCollection: 'Black Bay',
+    shortDescription_en: "The Tudor Black Bay Chrono pairs a chronograph with a tachymeter bezel. On a pre-owned example, ask for a demonstration of the start, stop and reset functions.",
+    shortDescription_de: "Die Tudor Black Bay Chrono kombiniert einen Chronographen mit einer Tachymeterlünette. Lassen Sie sich bei einer gebrauchten Uhr Start, Stopp und Nullstellung zeigen.",
+    shortDescription_cs: "Tudor Black Bay Chrono spojuje chronograf s tachymetrickou lunetou. U použitých hodinek si nechte předvést spuštění, zastavení a vynulování chronografu.",
+  },
+  {
+    name: 'Black Bay Bronze', slug: 'black-bay-bronze', image: '', parentCollection: 'Black Bay',
+    shortDescription_en: "The bronze case of a Tudor Black Bay Bronze develops a patina with wear. Ask for recent photographs of the actual watch to see how its colour has changed.",
+    shortDescription_de: "Das Gehäuse der Tudor Black Bay Bronze entwickelt beim Tragen eine Patina. Aktuelle Fotos der angebotenen Uhr zeigen, wie sich der Farbton der Bronze verändert hat.",
+    shortDescription_cs: "Bronzové pouzdro Tudor Black Bay Bronze získává nošením patinu. Vyžádejte si aktuální fotografie nabízených hodinek, abyste viděli skutečný odstín bronzu.",
+  },
+  {
+    name: 'Black Bay Ceramic', slug: 'black-bay-ceramic', image: '', parentCollection: 'Black Bay',
+    shortDescription_en: "Tudor Black Bay Ceramic reference 79210CNU has a matt black ceramic case. Close-up photos of the lugs and case edges help you assess a pre-owned example.",
+    shortDescription_de: "Die Tudor Black Bay Ceramic mit Referenz 79210CNU hat ein mattschwarzes Keramikgehäuse. Detailfotos der Bandanstöße und Gehäusekanten helfen bei der Beurteilung einer gebrauchten Uhr.",
+    shortDescription_cs: "Tudor Black Bay Ceramic s referencí 79210CNU má matně černé keramické pouzdro. Stav použitých hodinek posoudíte z detailních fotografií nožek a hran pouzdra.",
+  },
 ];
 
 export const TUDOR_CASE_MATERIALS = ['Stainless Steel', 'Titanium', 'Bronze', 'Ceramic', 'Gold', 'Steel and Gold', 'Two-tone / Bicolor', 'Diamond-set'];
@@ -298,7 +333,7 @@ export const TUDOR_SEO_PAGES = {
     description_de: 'Gebrauchte Tudor Uhren bei Kariv Glamour mit transparenter Zustandsbewertung.',
     intro_en: 'Discover pre-owned Tudor watches with clear condition grading, box and papers, and detailed product data.',
     intro_de: 'Entdecken Sie gebrauchte Tudor Uhren mit klarer Zustandsbewertung, Box und Papers und detaillierten Produktdaten.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'tudor-gebraucht-kaufen': {
     h1_en: 'Buy Pre-Owned Tudor', h1_de: 'Tudor gebraucht kaufen',
@@ -307,7 +342,7 @@ export const TUDOR_SEO_PAGES = {
     description_de: 'Tudor gebraucht kaufen bei Kariv Glamour — Zustand und Verkäuferangaben je Angebot vergleichen.',
     intro_en: 'Explore pre-owned Tudor listings with condition details. Listing information is reviewed; physical authentication is identified separately when documented for a specific watch.',
     intro_de: 'Entdecken Sie gebrauchte Tudor mit Zustandsangaben. Angebotsinformationen werden geprüft; eine physische Echtheitsprüfung wird nur bei Nachweis für die jeweilige Uhr gesondert ausgewiesen.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'gebrauchte-tudor-uhren': {
     h1_en: 'Pre-Owned Tudor Watches', h1_de: 'Gebrauchte Tudor Uhren',
@@ -316,7 +351,7 @@ export const TUDOR_SEO_PAGES = {
     description_de: 'Gebrauchte Tudor Uhren bei Kariv Glamour — Black Bay, Pelagos und mehr mit Zustandsbewertung.',
     intro_en: 'Browse pre-owned Tudor watches — from Black Bay to Pelagos, Tudor Royal and 1926.',
     intro_de: 'Stöbern Sie durch gebrauchte Tudor Uhren — von der Black Bay über die Pelagos bis zum Tudor Royal und 1926.',
-    filter: {},
+    preOwnedOnly: true,
   },
   'tudor-black-bay-uhr': {
     h1_en: 'Tudor Black Bay Watch', h1_de: 'Tudor Black Bay Uhr',

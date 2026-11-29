@@ -1,9 +1,10 @@
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
 import ProductDetailPageClient from '@/components/next-pages/ProductDetailPageClient';
 import { getProductBySlug } from '@/lib/base44Server';
+import { getPublicProductAtRoute } from '@/lib/publicProductRoute';
 import { DealerCustomerReviewsSection, ProductDealerSection, RelatedProductsSection } from '@/components/product/ProductPageSections';
 import { productSlug } from '@/lib/slug';
+import { listingCollectionPath } from '@/lib/brandCollectionRegistry';
 import { buildProductMerchantSchema, productMetaDescription, productMetaTitle } from '@/lib/productMerchant';
 import { isProductIndexable } from '@/lib/productIndexing';
 import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
@@ -25,47 +26,46 @@ export async function generateMetadata({ params }) {
   if (!SUPPORTED_LOCALES.includes(locale)) return {};
 
   const product = await getProductBySlug(slug);
-  if (!product) {
+  if (product?.isPublished !== true) {
     return localizedMetadata({
       locale,
       path: `product/${slug}`,
       title: locale === 'cs' ? 'Hodinky nebyly nalezeny' : locale === 'de' ? 'Uhr nicht gefunden' : 'Watch not found',
       description: '',
       index: false,
+      availableLocales: [],
     });
   }
 
   const title = productMetaTitle(product, locale);
 
-  const metadata = localizedMetadata({
+  const availableLocales = SUPPORTED_LOCALES.filter((candidate) => isProductIndexable(product, candidate));
+  return localizedMetadata({
     locale,
     path: `product/${productSlug(product)}`,
     title,
     description: productMetaDescription(product, locale),
     image: product.featuredImage || product.productImages?.[0],
     type: 'website',
-    index: isProductIndexable(product, locale),
+    index: availableLocales.includes(locale),
+    availableLocales,
   });
-  if (!isProductIndexable(product, 'cs')) delete metadata.alternates.languages.cs;
-  return metadata;
 }
 
 export default async function ProductPage({ params }) {
   const { locale, slug } = await params;
-  if (!SUPPORTED_LOCALES.includes(locale)) notFound();
-
-  const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  const product = await getPublicProductAtRoute(locale, slug);
+  const canonicalSlug = productSlug(product);
   const [rawPurchasePolicy, exchangeRates] = await Promise.all([
     getProductPurchasePolicy(product),
     locale === 'cs' ? getCzkExchangeRates() : Promise.resolve(null),
   ]);
   const purchasePolicy = publicPurchasePolicy(rawPurchasePolicy);
-  const productWithPolicy = { ...product, purchasePolicy };
+  const productWithPolicy = { ...product, purchasePolicy, collectionPath: listingCollectionPath(product) };
 
   const name = localizedField(product, 'productTitle', locale);
   const siteUrl = getSiteUrl();
-  const productUrl = `${siteUrl}/${locale}/product/${productSlug(product)}`;
+  const productUrl = `${siteUrl}/${locale}/product/${canonicalSlug}`;
 
   const jsonLd = [
     buildProductMerchantSchema(product, { locale, url: productUrl, exchangeRates }),
@@ -75,7 +75,10 @@ export default async function ProductPage({ params }) {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/${locale}` },
         { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Obchod' : 'Shop', item: `${siteUrl}/${locale}/shop` },
-        { '@type': 'ListItem', position: 3, name, item: productUrl },
+        ...(product.brand && product.brandSlug ? [{
+          '@type': 'ListItem', position: 3, name: product.brand, item: `${siteUrl}/${locale}/brands/${encodeURIComponent(product.brandSlug)}`,
+        }] : []),
+        { '@type': 'ListItem', position: product.brand && product.brandSlug ? 4 : 3, name, item: productUrl },
       ],
     },
   ];

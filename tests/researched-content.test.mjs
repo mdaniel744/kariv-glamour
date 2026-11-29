@@ -85,11 +85,11 @@ test('canonical identity stays on 24kariv despite old environment values and kee
 });
 
 test('sitemap removes aliases and false freshness and no longer limits public products to 500', () => {
-  const sitemap = read('app/sitemap.js');
+  const sitemap = read('app/sitemap-pages.xml/route.js');
   assert.match(sitemap, /canonicalSeoSlug\(route, SEO_LANDING_ROUTES\) !== route.slug/);
   assert.doesNotMatch(sitemap, /new Date\(/);
   assert.doesNotMatch(read('src/lib/base44Server.js'), /getPublishedProducts\(limit = 500\)/);
-  assert.match(sitemap, /getPublishedGuides/);
+  assert.match(read('src/lib/sitemapCatalog.js'), /getPublishedGuides/);
 });
 
 test('guides render research on the server, preserve legacy aliases and avoid unnecessary product loading', () => {
@@ -116,7 +116,8 @@ test('primary citations, comparison tables and existing editorial guides are com
     for (const id of comparison.sources) assert.ok(SOURCES[id]);
   }
   for (const guide of EDITORIAL_GUIDES) {
-    assert.equal(guide.dateModified, REVIEW_DATE);
+    const revised = guide.translations.en.sections.some((section) => section.id === 'seller-inventory');
+    assert.equal(guide.dateModified, revised ? '2026-11-29' : REVIEW_DATE);
     assert.ok(guide.sources.length);
     for (const locale of ['en', 'de']) assert.ok(guide.translations[locale].sections.find((section) => section.id === 'source-check'));
   }

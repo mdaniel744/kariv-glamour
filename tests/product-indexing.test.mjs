@@ -13,12 +13,22 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   fileName: 'page.jsx',
 });
+const helper = ts.transpileModule(readFileSync(new URL('../src/lib/publicProductRoute.js', import.meta.url), 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const layout = ts.transpileModule(readFileSync(new URL('../app/[locale]/product/[slug]/layout.jsx', import.meta.url), 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
 
 function productRoute(getProductBySlug) {
   const imports = {
-    react: {}, 'react/jsx-runtime': {},
-    'next/navigation': { notFound() { throw new Error('HTTP_404'); } },
+    react: {}, 'react/jsx-runtime': {}, 'server-only': {},
+    'next/navigation': {
+      notFound() { throw new Error('HTTP_404'); },
+      permanentRedirect(path) { throw new Error(`HTTP_308 ${path}`); },
+    },
     '@/lib/base44Server': { getProductBySlug },
+    '@/lib/brandCollectionRegistry': { listingCollectionPath: () => null },
     '@/lib/seo': seo, '@/lib/productMerchant': merchant, '@/lib/productIndexing': indexing, '@/lib/slug': slug,
     '@/lib/exchangeRatesServer': {}, '@/lib/currencyContext': {},
     '@/lib/purchasePolicyServer': { getProductPurchasePolicy: async () => null },
@@ -26,12 +36,16 @@ function productRoute(getProductBySlug) {
     '@/components/product/ProductPageSections': {},
     '@/components/next-pages/ProductDetailPageClient': {},
   };
-  const module = { exports: {} };
-  compileFunction(outputText, ['require', 'module', 'exports'])((specifier) => {
-    assert.ok(specifier in imports, `Unexpected dependency: ${specifier}`);
-    return imports[specifier];
-  }, module, module.exports);
-  return module.exports;
+  function load(code) {
+    const module = { exports: {} };
+    compileFunction(code, ['require', 'module', 'exports'])((specifier) => {
+      assert.ok(specifier in imports, `Unexpected dependency: ${specifier}`);
+      return imports[specifier];
+    }, module, module.exports);
+    return module.exports;
+  }
+  imports['@/lib/publicProductRoute'] = load(helper);
+  return { ...load(outputText), layout: load(layout).default };
 }
 
 const watch = {
@@ -50,6 +64,8 @@ test('published translated products explicitly allow indexing in all three store
     assert.equal(metadata.robots.googleBot.index, true);
     assert.equal(metadata.alternates.canonical, `/${locale}/product/test-watch`);
     assert.equal(metadata.alternates.languages.cs, '/cs/product/test-watch');
+    assert.deepEqual(Object.keys(metadata.alternates.languages).sort(), ['cs', 'de', 'en', 'x-default']);
+    assert.equal(metadata.alternates.languages['x-default'], '/de/product/test-watch');
   }
 });
 
@@ -60,6 +76,19 @@ test('a genuinely missing Czech description excludes only the incomplete Czech p
     assert.equal(metadata.robots.index, locale !== 'cs');
     assert.equal(metadata.robots.googleBot.index, locale !== 'cs');
     assert.equal(metadata.alternates.languages.cs, undefined);
+    assert.ok(!metadata.openGraph.alternateLocale.includes('cs_CZ'));
+    assert.deepEqual(Object.keys(metadata.alternates.languages).sort(), ['de', 'en', 'x-default']);
+  }
+});
+
+test('legacy English and German URLs retain their displayed watch name and existing eligibility', async () => {
+  const product = { isPublished: true, productTitle: 'Rolex 126234', slug: watch.slug };
+  const route = productRoute(async () => product);
+  for (const locale of ['de', 'en']) {
+    const metadata = await route.generateMetadata(params(locale));
+    assert.equal(metadata.title, product.productTitle);
+    assert.equal(metadata.robots.index, true);
+    assert.deepEqual(Object.keys(metadata.alternates.languages).sort(), ['de', 'en', 'x-default']);
   }
 });
 
@@ -97,22 +126,37 @@ test('empty markup is not mistaken for an untranslated description or a meaningf
 });
 
 test('the sitemap uses the same Search eligibility helper as product metadata', () => {
-  const sitemap = readFileSync(new URL('../app/sitemap.js', import.meta.url), 'utf8');
-  assert.match(sitemap, /if \(!isProductIndexable\(product, locale\)\) continue/);
-  assert.match(sitemap, /isProductIndexable\(product, 'cs'\) \? \{ cs:/);
+  const sitemap = readFileSync(new URL('../src/lib/sitemapCatalog.js', import.meta.url), 'utf8');
+  assert.match(sitemap, /SUPPORTED_LOCALES\.filter\(\(locale\) => isProductIndexable\(product, locale\)\)/);
   assert.doesNotMatch(sitemap, /hasCzechProductCopy/);
 });
 
-test('unpublished products never become indexable through their metadata', async () => {
+test('unpublished products return the same metadata and 404 as an absent item', async () => {
   const route = productRoute(async () => ({ ...watch, isPublished: false }));
+  const missing = productRoute(async () => null);
   for (const locale of ['en', 'de', 'cs']) {
-    assert.equal((await route.generateMetadata(params(locale))).robots.index, false);
+    assert.deepEqual(await route.generateMetadata(params(locale)), await missing.generateMetadata(params(locale)));
+    await assert.rejects(route.layout(params(locale)), /HTTP_404/);
+    await assert.rejects(route.default(params(locale)), /HTTP_404/);
+  }
+});
+
+test('aliases permanently redirect to the listed canonical URL in the requested language', async () => {
+  const route = productRoute(async () => watch);
+  for (const locale of ['en', 'de', 'cs']) {
+    const alias = { params: Promise.resolve({ locale, slug: 'translated-title' }) };
+    assert.equal((await route.generateMetadata(alias)).alternates.canonical, `/${locale}/product/${watch.slug}`);
+    await assert.rejects(route.layout(alias), new Error(`HTTP_308 /${locale}/product/${watch.slug}`));
+    await assert.rejects(route.default(alias), new Error(`HTTP_308 /${locale}/product/${watch.slug}`));
   }
 });
 
 test('confirmed missing products remain not-found and noindex', async () => {
   const route = productRoute(async () => null);
-  assert.equal((await route.generateMetadata(params())).robots.index, false);
+  const metadata = await route.generateMetadata(params());
+  assert.equal(metadata.robots.index, false);
+  assert.deepEqual(metadata.alternates.languages, {});
+  await assert.rejects(route.layout(params()), /HTTP_404/);
   await assert.rejects(route.default(params()), /HTTP_404/);
 });
 
