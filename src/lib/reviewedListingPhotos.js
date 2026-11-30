@@ -1,3 +1,5 @@
+import { reviewedLeadViews } from './reviewedListingLeadViews.js';
+
 // Reviewed photo text is scoped to both the listing and the original storage asset.
 // Source fields are captured so that a subsequent dealer edit takes precedence.
 const storage = 'https://wizrktgdocaemfkzlkxp.supabase.co/storage/v1/object/public/store-images/7efd71bc-0287-4f40-8a2f-1de330c49522/products/';
@@ -918,3 +920,13 @@ export const reviewedListingPhotos = {
     },
   },
 };
+
+for (const [id, filename, source, name, en, de, cs, keepEnglishAlt] of reviewedLeadViews) {
+  reviewedListingPhotos[id] ??= {};
+  reviewedListingPhotos[id][storage + filename] = {
+    source,
+    en: { title: source.title || name, alt: keepEnglishAlt ? source.alt : `${name}, ${en}.` },
+    de: { title: name, alt: `${name}, ${de}.` },
+    cs: { title: name, alt: `${name}, ${cs}.` },
+  };
+}

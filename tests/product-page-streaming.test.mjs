@@ -14,6 +14,7 @@ import * as slugs from '../src/lib/slug.js';
 import * as productMerchant from '../src/lib/productMerchant.js';
 import * as productIndexing from '../src/lib/productIndexing.js';
 import * as editorial from '../src/lib/listingEditorial.js';
+import { laterListingTranslations } from '../src/data/laterListingTranslations.js';
 import * as locales from '../src/lib/locales.js';
 import { attributeLabel } from '../src/lib/attributeLabels.js';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
@@ -162,7 +163,7 @@ test('product route sends only the requested photo language and keeps the source
   assert.deepEqual(product.imageAlts, ['']);
 });
 
-test('reviewed public routes render the localized heading, unchanged dealer body, metadata and matching Product schema', {
+test('reviewed public routes render the localized heading, seller description, metadata and matching Product schema', {
   skip: !process.env.KARIV_EDITORIAL_QA_RECORDS,
 }, async () => {
   const products = JSON.parse(readFileSync(process.env.KARIV_EDITORIAL_QA_RECORDS, 'utf8'));
@@ -184,8 +185,47 @@ test('reviewed public routes render the localized heading, unchanged dealer body
       assert.equal(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1], escaped(h1));
       assert.ok(html.includes(escaped(summary)));
       assert.ok(html.includes(escaped(display.reviewedBuyingNote)));
-      const originalBody = sanitize.sanitizeHtml(publicSeo.localizedField(product, 'productDescription', locale));
-      if (originalBody) assert.ok(html.includes(originalBody));
+      const originalBody = publicSeo.localizedField(product, 'productDescription', locale);
+      let expectedBody = originalBody;
+      const translation = laterListingTranslations[product.id]?.[locale];
+      if (translation && !product['productDescription_' + locale]) {
+        expectedBody = translation;
+        assert.match(expectedBody, locale === 'cs' ? /záruční karta chybí/ : /Garantiekarte fehlt/);
+        assert.equal(display['productDescription_' + locale], product['productDescription_' + locale]);
+        assert.equal(meta.robots.index, true);
+        assert.equal(meta.alternates.languages.cs, '/cs/product/' + params.slug);
+        if (locale === 'cs') {
+          assert.equal(productIndexing.isProductIndexable(product, 'cs'), true);
+          assert.equal(productIndexing.isProductIndexable({ ...product, dealerId: 'different seller' }, 'cs'), false);
+        }
+      } else if (product.id === '93a147b6-3226-4203-9b0b-97b69a337265') {
+        assert.match(originalBody, /Speedmaster/i);
+        expectedBody = '';
+      } else if (product.id === '95ef78ec-3b2a-4e8f-94e8-3d2b46df42e9' && locale === 'en') {
+        const end = originalBody.indexOf('</p><p>Unworn<br>LONGINES');
+        assert.ok(end > 0);
+        expectedBody = originalBody.slice(0, end) + '</p>';
+      } else if (product.id === 'ec0ba229-942f-41dd-8585-9b14e851f112' && locale === 'en') {
+        assert.match(originalBody, /This beautiful Rolex/);
+        expectedBody = product.productDescription;
+        assert.match(expectedBody, /Patek Philippe Nautilus/);
+      }
+      if (expectedBody !== originalBody) {
+        assert.deepEqual(display.reviewedSellerDescription, { [locale]: expectedBody });
+        assert.ok(!html.includes(sanitize.sanitizeHtml(originalBody)));
+        const replacement = '<p>Dealer revision for ' + product.id + ' in ' + locale + '.</p>';
+        const edited = { ...product, ['productDescription_' + locale]: replacement };
+        const revised = fixture({ selectedProduct: edited, productionSeo: true });
+        revised.setLocale(locale);
+        const updated = clientElement(await revised.route.default({ params }));
+        assert.equal(updated.props.product.reviewedSellerDescription, undefined);
+        const updatedHtml = renderToStaticMarkup(React.cloneElement(updated, { relatedSlot: null, dealerSlot: null, dealerReviewSlot: null }));
+        assert.ok(updatedHtml.includes(replacement));
+      } else {
+        assert.equal(display.reviewedSellerDescription, undefined);
+      }
+      if (expectedBody) assert.ok(html.includes(sanitize.sanitizeHtml(expectedBody)));
+      else assert.doesNotMatch(html, /class="product-description\b/);
       assert.equal(meta.title, productMerchant.productMetaTitle(display, locale));
       assert.equal(meta.description, productMerchant.productMetaDescription(display, locale));
       assert.equal(meta.alternates.canonical, canonical);
@@ -195,12 +235,34 @@ test('reviewed public routes render the localized heading, unchanged dealer body
       const watchSchema = schema.find((node) => node['@type'] === 'Product');
       assert.equal(watchSchema.name, h1);
       assert.equal(watchSchema.description, summary);
+      if (translation && locale === 'cs') {
+        assert.equal(watchSchema.offers?.availability, productMerchant.getProductAvailability(product).schema);
+      }
       assert.equal(watchSchema['@id'], publicSeo.getSiteUrl() + canonical + '#product');
       const breadcrumb = schema.find((node) => node['@type'] === 'BreadcrumbList').itemListElement.at(-1);
       assert.equal(breadcrumb.name, h1);
       assert.equal(breadcrumb.item, publicSeo.getSiteUrl() + canonical);
     }
   }
+});
+
+test('a seller description override applies only to the current language and can hide the body without hiding the buying note', () => {
+  const { Detail, setLocale } = fixture({ productionSeo: true });
+  const product = {
+    ...watch,
+    productDescription_en: '<p>Unrelated English description</p>',
+    productDescription_de: '<p>Beschreibung des Verkäufers</p>',
+    reviewedSellerDescription: { en: '' },
+    reviewedBuyingNote: 'Read this buying note.',
+  };
+  setLocale('en');
+  const english = renderToStaticMarkup(React.createElement(Detail, { initialProduct: product }));
+  assert.ok(english.includes(product.reviewedBuyingNote));
+  assert.ok(!english.includes(product.productDescription_en));
+  assert.doesNotMatch(english, /class="product-description\b/);
+  setLocale('de');
+  const german = renderToStaticMarkup(React.createElement(Detail, { initialProduct: product }));
+  assert.ok(german.includes(product.productDescription_de));
 });
 
 test('product route returns the selected watch before unresolved dealer and related reads', async () => {

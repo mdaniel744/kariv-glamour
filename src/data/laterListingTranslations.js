@@ -1,0 +1,8 @@
+// Storefront translations of the dealer's English account. The recorded
+// revision is checked before either translation is displayed or indexed.
+export const laterListingTranslations = {
+  '575c93e1-daf8-4351-aa77-c3a3cd1c7c49': {
+    de: '<p>Diese Daytona hat ein weißes Zifferblatt mit schwarzen Zählerringen, eine schwarze Cerachrom Lünette und ein 40 mm großes Oystersteel Gehäuse. Der automatische Chronograph wird vom Kaliber 4130 angetrieben. Zum dreireihigen Oyster Band mit Oysterlock Schließe gehören laut Verkäufer alle zwölf Glieder.</p><p>Der Verkäufer beschreibt nur geringe Tragespuren. Er hat die Uhr nach eigenen Angaben auf einer Zeitwaage und über mehrere Tage am Handgelenk geprüft. Einen Messwert nennt er nicht.</p><p>Die ursprüngliche Garantiekarte fehlt. Nach Aussage des Verkäufers wurde ihm anhand der Seriennummer der 5. April 2018 als Datum des Erstkaufs genannt. Welche Unterlagen heute beiliegen, sollte er einzeln bestätigen.</p>',
+    cs: '<p>Tato Daytona má bílý ciferník s černými obrubami sčítačů, černou keramickou lunetu Cerachrom a 40mm pouzdro z oceli Oystersteel. Automatický chronograf pohání kalibr 4130. Třířadý tah Oyster se sponou Oysterlock má podle prodejce všech dvanáct článků.</p><p>Prodejce popisuje mírné stopy nošení. Uvádí, že chod zkontroloval na měřicím přístroji a několik dní hodinky nosil na zápěstí. Konkrétní hodnotu odchylky neuvádí.</p><p>Původní záruční karta chybí. Podle prodejce bylo ze sériového čísla potvrzeno datum prvního nákupu 5. dubna 2018. Před koupí si nechte jednotlivě vyjmenovat doklady, které jsou k hodinkám k dispozici.</p>',
+  },
+};

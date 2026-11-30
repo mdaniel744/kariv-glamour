@@ -48,7 +48,8 @@ export function productMetaDescription(product, locale, maxLength = 320) {
 }
 
 export function hasCzechProductCopy(product = {}) {
-  return Boolean(merchantPlainText(product.productTitle_cs) && merchantPlainText(product.productDescription_cs));
+  const body = merchantPlainText(product.productDescription_cs) || merchantPlainText(product.reviewedSellerDescription?.cs);
+  return Boolean(merchantPlainText(product.productTitle_cs) && body);
 }
 
 function positiveAmount(value) {

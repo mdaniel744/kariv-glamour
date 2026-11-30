@@ -565,6 +565,7 @@
       "nextImage": "Next product image",
       "viewImage": "View product image {{number}}",
       "imageCount": "{{current}} of {{total}}",
+      "photoPosition": "Photo {{current}} of {{total}}",
       "specs": {
         "brand": "Brand",
         "collection": "Collection",

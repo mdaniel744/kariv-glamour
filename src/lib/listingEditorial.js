@@ -1,5 +1,6 @@
 import { productLocalizedText, merchantPlainText } from './productMerchant.js';
 import { matchesReviewedLocale } from './listingEditorialEvidence.js';
+import { laterListingTranslations } from '../data/laterListingTranslations.js';
 import milgauss from '../data/listing-editorial/milgauss.js';
 import moonwatch from '../data/listing-editorial/moonwatch.js';
 import specialist from '../data/listing-editorial/specialist.js';
@@ -29,6 +30,14 @@ import cartierReferenceOffers from '../data/listing-editorial/cartierReferenceOf
 import breitlingReferenceOffers from '../data/listing-editorial/breitlingReferenceOffers.js';
 import sportReferenceOffers from '../data/listing-editorial/sportReferenceOffers.js';
 import patekReferenceOffers from '../data/listing-editorial/patekReferenceOffers.js';
+import rolexFinalA from '../data/listing-editorial/rolexFinalA.js';
+import rolexFinalB from '../data/listing-editorial/rolexFinalB.js';
+import rolexFinalC from '../data/listing-editorial/rolexFinalC.js';
+import omegaFinal from '../data/listing-editorial/omegaFinal.js';
+import patekFinal from '../data/listing-editorial/patekFinal.js';
+import cartierHublotFinal from '../data/listing-editorial/cartierHublotFinal.js';
+import remainingDealerOffers from '../data/listing-editorial/remainingDealerOffers.js';
+import laterDealerOffers from '../data/listing-editorial/laterDealerOffers.js';
 
 const reviewedOffers = {
   ...milgauss, ...moonwatch, ...specialist, ...chronographs, ...cartier, ...preowned, ...mixedFirstEditions,
@@ -39,6 +48,8 @@ const reviewedOffers = {
   ...sportCollectorOffers, ...patekCollectorOffers, ...rolexConditionNotes, ...omegaConditionNotes,
   ...rolexReferenceOffers, ...omegaReferenceOffers, ...cartierReferenceOffers, ...breitlingReferenceOffers,
   ...sportReferenceOffers, ...patekReferenceOffers,
+  ...rolexFinalA, ...rolexFinalB, ...rolexFinalC, ...omegaFinal, ...patekFinal,
+  ...cartierHublotFinal, ...remainingDealerOffers, ...laterDealerOffers,
 };
 
 // When the seller hasn't written a summary, quote a complete, watch-specific
@@ -85,11 +96,32 @@ export function withReviewedCardTitle(product, locale) {
   return { ...product, reviewedCardTitle: { [locale]: title } };
 }
 
+// These seller descriptions contain unrelated watch listings. Keep their raw
+// fields intact and project a correction only for the matching source revision.
+function reviewedSellerDescription(product, locale) {
+  const translation = laterListingTranslations[product.id]?.[locale];
+  if (translation && !merchantPlainText(product[`productDescription_${locale}`])) return { [locale]: translation };
+  switch (product.id) {
+    case '93a147b6-3226-4203-9b0b-97b69a337265':
+      return { [locale]: '' };
+    case '95ef78ec-3b2a-4e8f-94e8-3d2b46df42e9': {
+      if (locale !== 'en') return;
+      const description = product.productDescription_en;
+      const nextListing = description.indexOf("<p>Unworn<br>LONGINES Men's Wristwatch<br>Flagship Automatic Moonphase 38.5mm<br>Ref. L4.815.4.52.2");
+      if (nextListing > 0) return { en: description.slice(0, nextListing) };
+      return;
+    }
+    case 'ec0ba229-942f-41dd-8585-9b14e851f112':
+      if (locale === 'en') return { en: product.productDescription };
+  }
+}
+
 export function applyListingEditorial(product, locale) {
   if (!product || !Object.hasOwn(watchDetail, locale) || product.isPublished !== true) return product;
   const review = reviewedOffers[product.id]?.[locale];
   if (review) {
     if (!matchesReviewedLocale(product, locale)) return product;
+    const sellerDescription = reviewedSellerDescription(product, locale);
     return {
       ...product,
       [`productTitle_${locale}`]: review.title,
@@ -97,6 +129,7 @@ export function applyListingEditorial(product, locale) {
       [`metaTitle_${locale}`]: review.metaTitle,
       [`metaDescription_${locale}`]: review.metaDescription,
       reviewedBuyingNote: review.detail,
+      ...(sellerDescription && { reviewedSellerDescription: sellerDescription }),
     };
   }
   const hasShort = productLocalizedText(product, 'shortDescription', locale);

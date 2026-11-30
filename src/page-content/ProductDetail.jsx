@@ -111,6 +111,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
   const images = product.productImages?.length > 0 ? product.productImages :
   product.featuredImage ? [product.featuredImage] : [];
+  const sellerDescription = product.reviewedSellerDescription?.[locale] ?? localize(product, 'productDescription');
   const wishlisted = isInWishlist(product.id);
   const pricing = getPricing(product);
   const availability = getProductAvailability(product);
@@ -203,6 +204,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 next: t('pages.productDetail.nextImage'),
                 view: (number) => t('pages.productDetail.viewImage', { number }),
                 imageCount: (current, total) => t('pages.productDetail.imageCount', { current, total }),
+                photoPosition: (current, total) => t('pages.productDetail.photoPosition', { current, total }),
                 openZoom: locale === 'cs' ? 'Zvětšit obrázek' : locale === 'de' ? 'Bild vergrößern' : 'Enlarge image',
                 zoom: locale === 'cs' ? 'Zvětšený obrázek produktu' : locale === 'de' ? 'Produktbild vergrößert' : 'Enlarged product image',
                 closeZoom: locale === 'cs' ? 'Zavřít zvětšený obrázek' : locale === 'de' ? 'Vergrößerte Ansicht schließen' : 'Close enlarged view',
@@ -347,7 +349,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
         {/* Description & Specs */}
         <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-2 md:gap-16">
-          {(localize(product, 'productDescription') || product.reviewedBuyingNote) &&
+          {(sellerDescription || product.reviewedBuyingNote) &&
           <div>
               <h2 className="font-display text-2xl text-foreground font-light mb-6">{t('pages.productDetail.aboutTitle')}</h2>
               {product.reviewedBuyingNote && (
@@ -355,11 +357,11 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                   {product.reviewedBuyingNote}
                 </p>
               )}
-              <SafeHtml
+              {sellerDescription && <SafeHtml
                 as="div"
-                html={localize(product, 'productDescription')}
+                html={sellerDescription}
                 className="product-description text-sm text-muted-foreground leading-relaxed"
-              />
+              />}
             </div>
           }
           <div>

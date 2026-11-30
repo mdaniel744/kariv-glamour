@@ -19,7 +19,11 @@ export function listingPhotoText({ productId, src, locale, alt, title, descripti
 // Project only this offer's selected locale into the existing gallery fields.
 // The other languages and the full asset registry stay on the server.
 export function projectListingPhotoFields(product, locale) {
-  if (!reviewedListingPhotos[product.id] || !product.productImages?.length) return {};
+  if (!product.productImages?.length) return {};
+  const sourceNames = new Set([product.productTitle, product.productTitle_en, product.productTitle_de,
+    product.productTitle_cs].map(plainText).filter(Boolean).map((name) => name.toLowerCase()));
+  const isListingName = (alt) => sourceNames.has(plainText(alt).toLowerCase());
+  if (!reviewedListingPhotos[product.id] && !product.imageAlts?.some(isListingName)) return {};
   const photos = product.productImages.map((src, index) => listingPhotoText({
     productId: product.id,
     src,
@@ -29,7 +33,9 @@ export function projectListingPhotoFields(product, locale) {
     description: product.imageDescriptions?.[index],
   }));
   return {
-    imageAlts: photos.map((photo) => photo.alt),
+    // An alt copied from the listing name has no view-specific detail. Let the
+    // gallery supply the displayed product name and this photo's current position.
+    imageAlts: photos.map((photo) => isListingName(photo.alt) ? '' : photo.alt),
     imageTitles: photos.map((photo) => photo.title),
     imageDescriptions: photos.map((photo) => photo.description),
   };

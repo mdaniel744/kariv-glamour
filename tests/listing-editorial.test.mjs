@@ -124,6 +124,11 @@ test('reviewed source records use unique public copy and keep dealer facts and c
 
       const edit = { ...product, ['productDescription_' + locale]: '<p>A dealer supplied new details about this watch.</p>' };
       assert.equal(applyListingEditorial(edit, locale), edit);
+      if (result.reviewedSellerDescription) {
+        assert.equal(applyListingEditorial(edit, locale).reviewedSellerDescription, undefined);
+        const baseEdit = { ...product, productDescription: '<p>The dealer updated the original description.</p>' };
+        assert.equal(applyListingEditorial(baseEdit, locale), baseEdit);
+      }
       assert.ok(matchesReviewedLocale(edit, languages.find(other => other !== locale)));
       for (const change of [
         { dealerId: 'reassigned' }, { productTitle: 'Updated listing' }, { referenceNumber: 'Updated reference' },

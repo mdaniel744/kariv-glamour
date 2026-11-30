@@ -33,7 +33,9 @@ export default function ProductGallery({
     description: photoField(imageDescriptions?.[index]),
   }] : []);
   const imageAlt = (index) => {
-    return photoText[index]?.alt || `${title} - ${labels.imageCount(index + 1, imageList.length)}`;
+    if (photoText[index]?.alt && photoText[index].alt !== title) return photoText[index].alt;
+    const position = labels.photoPosition || labels.imageCount;
+    return `${title} - ${position(index + 1, imageList.length)}`;
   };
 
   useEffect(() => {
