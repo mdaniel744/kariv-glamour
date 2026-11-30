@@ -15,12 +15,22 @@ import independentSportWatches from '../data/listing-editorial/independentSportW
 import breitlingHighlights from '../data/listing-editorial/breitlingHighlights.js';
 import patekAdditionalOffers from '../data/listing-editorial/patekAdditionalOffers.js';
 import cartierAdditionalOffers from '../data/listing-editorial/cartierAdditionalOffers.js';
+import rolexCollectorOffers from '../data/listing-editorial/rolexCollectorOffers.js';
+import omegaCollectorOffers from '../data/listing-editorial/omegaCollectorOffers.js';
+import cartierCollectorOffers from '../data/listing-editorial/cartierCollectorOffers.js';
+import breitlingCollectorOffers from '../data/listing-editorial/breitlingCollectorOffers.js';
+import sportCollectorOffers from '../data/listing-editorial/sportCollectorOffers.js';
+import patekCollectorOffers from '../data/listing-editorial/patekCollectorOffers.js';
+import rolexConditionNotes from '../data/listing-editorial/rolexConditionNotes.js';
+import omegaConditionNotes from '../data/listing-editorial/omegaConditionNotes.js';
 
 const reviewedOffers = {
   ...milgauss, ...moonwatch, ...specialist, ...chronographs, ...cartier, ...preowned, ...mixedFirstEditions,
   ...rolexDealerOffers, ...omegaDealerOffers, ...cartierDealerOffers, ...patekDealerOffers,
   ...independentSportWatches, ...breitlingHighlights, ...patekAdditionalOffers,
   ...cartierAdditionalOffers,
+  ...rolexCollectorOffers, ...omegaCollectorOffers, ...cartierCollectorOffers, ...breitlingCollectorOffers,
+  ...sportCollectorOffers, ...patekCollectorOffers, ...rolexConditionNotes, ...omegaConditionNotes,
 };
 
 // When the seller hasn't written a summary, quote a complete, watch-specific

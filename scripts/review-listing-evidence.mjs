@@ -4,6 +4,7 @@
 // The second form prints evidence rows for an editor to compare after reviewing
 // the source text. Neither form writes to the catalogue or the evidence file.
 import { readFile, readdir } from 'node:fs/promises';
+import { applyListingEditorial } from '../src/lib/listingEditorial.js';
 import { matchesReviewedLocale, photoFingerprint, reviewedPhotoFingerprint, sourceFingerprint } from '../src/lib/listingEditorialEvidence.js';
 
 const [fixturePath, option, ...ids] = process.argv.slice(2);
@@ -32,7 +33,7 @@ for (const file of (await readdir(directory)).filter(name => name.endsWith('.js'
         if (!translations[locale]?.[field]?.trim()) throw new Error([file, id, locale, field].join(' ') + ' is missing');
       }
     }
-    authored.set(id, translations.sourcePhoto || '');
+    authored.set(id, translations);
   }
 }
 
@@ -43,7 +44,8 @@ for (const id of selected) {
   if (!product?.attributes || !requiredFields.every(key => Object.hasOwn(product, key))) {
     throw new Error('Missing or incomplete mapped source for ' + id);
   }
-  const photo = authored.get(id);
+  const translations = authored.get(id);
+  const photo = translations.sourcePhoto;
   let photoSignature;
   if (photo) {
     const index = product.productImages?.findIndex(src => src.split('/').pop() === photo) ?? -1;
@@ -60,6 +62,18 @@ for (const id of selected) {
     if (stale.length) {
       console.error(id + ' has missing or changed evidence for ' + stale.join(', '));
       process.exitCode = 1;
+    } else if (product.isPublished) {
+      for (const locale of languages) {
+        const view = applyListingEditorial(product, locale);
+        const copy = translations[locale];
+        if (view['productTitle_' + locale] !== copy.title ||
+            view['shortDescription_' + locale] !== copy.introduction ||
+            view['metaTitle_' + locale] !== copy.metaTitle ||
+            view['metaDescription_' + locale] !== copy.metaDescription ||
+            view.reviewedBuyingNote !== copy.detail) {
+          throw new Error(id + ' has reviewed ' + locale + ' copy missing from the storefront');
+        }
+      }
     }
   }
 }

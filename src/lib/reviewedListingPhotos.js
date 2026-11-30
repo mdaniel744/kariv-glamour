@@ -3,6 +3,198 @@
 const storage = 'https://wizrktgdocaemfkzlkxp.supabase.co/storage/v1/object/public/store-images/7efd71bc-0287-4f40-8a2f-1de330c49522/products/';
 
 export const reviewedListingPhotos = {
+  '07cde3db-1169-494f-b9fe-783efd6517b0': {
+    [storage + '13d48930-1c93-4d99-9731-6cf23c07f2b1.jpg']: {
+      source: {"title":"Omega Ladymatic Türler Womens Watch 1960s (11)"},
+      en: {"title":"Ladymatic on the wrist","alt":"Small Omega Ladymatic on a black strap, worn beside a fine bracelet and pink cuff."},
+      de: {"title":"Ladymatic am Handgelenk","alt":"Kleine Omega Ladymatic am schwarzen Band neben einem zarten Armband und einer rosa Manschette."},
+      cs: {"title":"Ladymatic na zápěstí","alt":"Drobné Omega Ladymatic na černém řemínku vedle jemného náramku a růžové manžety."},
+    },
+  },
+  '0eecc57e-8c11-4846-8e29-145a0589381a': {
+    [storage + 'da22a899-4f9f-45cd-a770-96952cd3df99.jpg']: {
+      source: {},
+      en: {"title":"Black Explorer II dial","alt":"Rolex Explorer II photographed head on against white fabric, with a black dial, red GMT hand and steel 24 hour bezel."},
+      de: {"title":"Schwarzes Zifferblatt der Explorer II","alt":"Rolex Explorer II frontal vor weißem Stoff mit schwarzem Blatt, rotem GMT Zeiger und stählerner 24 Stunden Lünette."},
+      cs: {"title":"Černý ciferník Explorer II","alt":"Rolex Explorer II zepředu na bílé látce s černým ciferníkem, červenou ručkou GMT a ocelovou lunetou s 24hodinovou stupnicí."},
+    },
+  },
+  '19e39e3b-38bc-4653-bc7d-f2fed05786a4': {
+    [storage + '5f3eb27f-87bb-41c1-8ac3-2640ebb48056.jpg']: {
+      source: {"alt":"Breitling Chronomat GMT 40mm stainless steel watch with green dial and automatic movement, like-new condition","title":"Breitling Chronomat GMT New Condition (5)"},
+      en: {"title":"Green Chronomat GMT in sunlight","alt":"Breitling Chronomat GMT on stone in direct sunlight, with a green dial and horizontally rounded bracelet links."},
+      de: {"title":"Grüne Chronomat GMT im Sonnenlicht","alt":"Breitling Chronomat GMT im direkten Sonnenlicht auf Stein mit grünem Zifferblatt und quer verlaufenden, gerundeten Armbandgliedern."},
+      cs: {"title":"Zelený Chronomat GMT na slunci","alt":"Breitling Chronomat GMT na kameni v přímém slunečním světle, se zeleným ciferníkem a příčně zaoblenými články náramku."},
+    },
+  },
+  '1f8af993-bddd-4783-b93d-a0a301a9f8d9': {
+    [storage + 'bf5b53ef-34c5-4a79-9e4d-1edbc661c130.jpg']: {
+      source: {},
+      en: {"title":"White Daytona dial","alt":"Rolex Daytona on a pale cushion with a white dial, three contrasting counters and green glowing markers."},
+      de: {"title":"Weißes Daytona Zifferblatt","alt":"Rolex Daytona auf hellem Kissen mit weißem Zifferblatt, drei abgesetzten Hilfszifferblättern und grün leuchtenden Markierungen."},
+      cs: {"title":"Bílý ciferník Daytona","alt":"Rolex Daytona na světlém polštářku s bílým ciferníkem, třemi kontrastními sčítači a zeleně svítícími indexy."},
+    },
+  },
+  '21183441-a310-44b0-a535-be8f725aaecd': {
+    [storage + '23239266-34c2-4bbe-afee-979042f03c15.jpg']: {
+      source: {"alt":"Breitling Aerospace F65062 Repetition Minutes titanium watch with blue dial, gray bezel, and two-tone titanium gold bracelet.","title":"Breitling Aerospace Repetition Minutes Titanium Blue (2)"},
+      en: {"title":"Blue Aerospace display","alt":"Breitling Aerospace laid flat on dark fabric, with two digital windows in the blue dial and gold toned accents on the bracelet."},
+      de: {"title":"Blaues Zifferblatt der Aerospace","alt":"Breitling Aerospace auf dunklem Stoff mit zwei Digitalanzeigen im blauen Blatt und goldfarbenen Akzenten am Armband."},
+      cs: {"title":"Modrý ciferník Aerospace","alt":"Breitling Aerospace na tmavé látce se dvěma digitálními okénky na modrém ciferníku a zlatavými prvky na náramku."},
+    },
+  },
+  '2bbfd126-609f-41d9-a07f-d05f71028174': {
+    [storage + '9ad1e11c-e828-4f33-8b2d-9695722dc8fe.jpg']: {
+      source: {},
+      en: {"title":"Explorer II in hand","alt":"Black dial Rolex Explorer II held in a hand against a blue background, with the date magnifier and steel bracelet in view."},
+      de: {"title":"Explorer II in der Hand","alt":"Schwarze Rolex Explorer II in einer Hand vor blauem Hintergrund mit Datumslupe und Stahlarmband."},
+      cs: {"title":"Explorer II v ruce","alt":"Rolex Explorer II s černým ciferníkem v ruce na modrém pozadí, s lupou nad datem a ocelovým náramkem."},
+    },
+  },
+  '343ff185-65ae-4511-9ffb-310c2295ca03': {
+    [storage + '34fc5e7d-13a7-4730-b9a3-ea605cbe7fcc.jpg']: {
+      source: {"alt":"Breitling Chronomat A13050.1 39mm watch with mother-of-pearl dial and generic strap, preowned condition","title":"Breitling Chronomat (2)"},
+      en: {"title":"Chronomat with blue strap","alt":"Light dial Breitling Chronomat on a textured blue strap, resting diagonally on a dark cushion."},
+      de: {"title":"Chronomat mit blauem Band","alt":"Breitling Chronomat mit hellem Zifferblatt und strukturiertem blauem Band schräg auf einem dunklen Kissen."},
+      cs: {"title":"Chronomat na modrém řemínku","alt":"Breitling Chronomat se světlým ciferníkem a modrým strukturovaným řemínkem položené šikmo na tmavém polštářku."},
+    },
+  },
+  '36a76dce-839e-43ec-9e24-1f278e32879a': {
+    [storage + 'de565804-8127-4fa5-ad52-b43ca7323145.jpg']: {
+      source: {},
+      en: {"title":"Striped Lady Datejust dial","alt":"Gold toned Rolex Lady Datejust on a red background with vertical dial stripes, a fluted bezel and magnified date."},
+      de: {"title":"Gestreiftes Zifferblatt der Lady Datejust","alt":"Goldfarbene Rolex Lady Datejust vor rotem Hintergrund mit senkrecht gestreiftem Blatt, geriffelter Lünette und Datumslupe."},
+      cs: {"title":"Pruhovaný ciferník Lady Datejust","alt":"Zlatavé Rolex Lady Datejust na červeném pozadí se svisle proužkovaným ciferníkem, vroubkovanou lunetou a lupou nad datem."},
+    },
+  },
+  '62c47051-94ae-4bde-9744-c4f5804ba337': {
+    [storage + 'f19e2f90-4b7f-4a78-80bc-0c5ac751b42f.jpg']: {
+      source: {},
+      en: {"title":"Deepsea dial and bezel","alt":"Rolex Deepsea shown in a white glove with a black dive bezel, black dial and steel bracelet."},
+      de: {"title":"Zifferblatt und Lünette der Deepsea","alt":"Rolex Deepsea in einem weißen Handschuh mit schwarzer Taucherlünette, schwarzem Blatt und Stahlband."},
+      cs: {"title":"Ciferník a luneta Deepsea","alt":"Rolex Deepsea v bílé rukavici s černou potápěčskou lunetou, černým ciferníkem a ocelovým náramkem."},
+    },
+  },
+  '95e97d43-d95d-4d5a-8d44-da88634f4139': {
+    [storage + 'f7e239ec-2afa-4660-94a0-5480428b2e01.jpg']: {
+      source: {},
+      en: {"title":"Explorer II with bracelet extended","alt":"Rolex Explorer II on a dark textured surface with the bracelet extended vertically and the black dial facing the camera."},
+      de: {"title":"Explorer II mit ausgestrecktem Band","alt":"Rolex Explorer II auf dunkler, strukturierter Unterlage, das Band senkrecht ausgestreckt und das schwarze Blatt zur Kamera gerichtet."},
+      cs: {"title":"Explorer II s rozloženým náramkem","alt":"Rolex Explorer II na tmavém členitém podkladu s náramkem rozloženým svisle a černým ciferníkem otočeným ke kameře."},
+    },
+  },
+  'a26fedfa-caaf-45ac-b009-cc4d4c962f0f': {
+    [storage + 'aae03560-9de3-4e49-9d7a-0befaa63df61.jpg']: {
+      source: {},
+      en: {"title":"Blue gradient Deepsea dial","alt":"Rolex Deepsea photographed head on against white with a blue dial fading to black and green Deepsea lettering."},
+      de: {"title":"Blauer Farbverlauf der Deepsea","alt":"Rolex Deepsea frontal vor weißem Hintergrund mit blauem, ins Schwarze übergehendem Blatt und grünem Deepsea Schriftzug."},
+      cs: {"title":"Modrý přechod ciferníku Deepsea","alt":"Rolex Deepsea zepředu na bílém pozadí s ciferníkem přecházejícím z modré do černé a zeleným nápisem Deepsea."},
+    },
+  },
+  'af2f6410-592b-4eff-a117-09e50142fdaa': {
+    [storage + '457d8478-798f-4e8e-b6a8-1336bd7cf890.jpg']: {
+      source: {},
+      en: {"title":"White Polar dial","alt":"White dial Rolex Explorer II facing forward against a dark red background, with a red GMT hand and steel bracelet."},
+      de: {"title":"Weißes Polar Zifferblatt","alt":"Rolex Explorer II frontal vor dunkelrotem Hintergrund mit weißem Zifferblatt, rotem GMT Zeiger und Stahlband."},
+      cs: {"title":"Bílý ciferník Polar","alt":"Rolex Explorer II zepředu na tmavě červeném pozadí s bílým ciferníkem, červenou ručkou GMT a ocelovým náramkem."},
+    },
+  },
+  'b971b4a8-2e50-4314-bab9-f6655546c9e8': {
+    [storage + '2c6fddc7-e33a-450e-a3e1-c81db8cd3dfb.jpg']: {
+      source: {"alt":"Breitling Superocean Automatic 42 bronze case with green dial and bezel, side profile view","title":"Breitling Superocean Automatic 42 Bronze Green Brand New Unworn Full Set Breitling Warranty 2026 (4)"},
+      en: {"title":"Superocean in a gloved hand","alt":"Breitling Superocean on a green strap held in a white glove, with the broad dial markers and bronze toned bezel visible."},
+      de: {"title":"Superocean in behandschuhter Hand","alt":"Breitling Superocean am grünen Band in einem weißen Handschuh mit breiten Stundenmarkierungen und bronzefarbener Lünette."},
+      cs: {"title":"Superocean v ruce v rukavici","alt":"Breitling Superocean na zeleném řemínku v bílé rukavici, s širokými hodinovými indexy a lunetou v bronzovém odstínu."},
+    },
+  },
+  'be70d41e-93b0-438f-b26e-63e29e2b9af1': {
+    [storage + '08946a3f-6fca-43d3-b175-c121650f2e3c.jpg']: {
+      source: {},
+      en: {"title":"Blue lapis dial","alt":"Gold Lady Datejust in close view, with a deep blue lapis dial, fluted bezel and magnified date reading nineteen."},
+      de: {"title":"Blaues Lapislazuli Zifferblatt","alt":"Goldene Lady Datejust in Nahansicht mit tiefblauem Lapislazuliblatt, geriffelter Lünette und einer Neunzehn im vergrößerten Datumsfenster."},
+      cs: {"title":"Modrý lapisový ciferník","alt":"Zlaté Lady Datejust v detailu se sytě modrým lapisovým ciferníkem, vroubkovanou lunetou a devatenáctkou v datovém okénku pod lupou."},
+    },
+  },
+  'c1c90156-3b84-4a94-8325-1cdae4baa8ca': {
+    [storage + '9814f2e1-fe03-4df8-81df-2a6cabb45d25.jpg']: {
+      source: {},
+      en: {"title":"Lady Datejust in a red box","alt":"Gold toned Lady Datejust placed upright in a bright red presentation box with the bracelet running down the cushion."},
+      de: {"title":"Lady Datejust in roter Box","alt":"Goldfarbene Lady Datejust aufrecht in einer leuchtend roten Box, das Armband verläuft am Kissen nach unten."},
+      cs: {"title":"Lady Datejust v červené krabičce","alt":"Zlatavé Lady Datejust postavené ve výrazně červené krabičce s náramkem spuštěným dolů po polštářku."},
+    },
+  },
+  'd98e5992-22a7-42da-95e8-c50a4750778c': {
+    [storage + 'e2373bf2-19c9-434d-ac3a-35a69b0fd103.jpg']: {
+      source: {"title":"Omega Seamaster Professional Diver 300M James Bond Style (6)"},
+      en: {"title":"Blue Seamaster on its stand","alt":"Omega Seamaster upright on a black watch stand, showing its blue dial, blue dive bezel and steel bracelet."},
+      de: {"title":"Blaue Seamaster auf dem Uhrenständer","alt":"Omega Seamaster aufrecht auf einem schwarzen Ständer mit blauem Zifferblatt, blauer Taucherlünette und Stahlband."},
+      cs: {"title":"Modré Seamaster na stojánku","alt":"Omega Seamaster na černém stojánku s modrým ciferníkem, modrou potápěčskou lunetou a ocelovým náramkem."},
+    },
+  },
+  'da84ac07-d576-41c2-ba30-7438b3b34db8': {
+    [storage + '3581f6eb-ac8c-49e8-aa7d-b70a2d6293d7.jpg']: {
+      source: {},
+      en: {"title":"Day Date with dark dial","alt":"Rolex Day Date on a gold bracelet against a patterned background, with its dark dial and date magnifier facing forward."},
+      de: {"title":"Day Date mit dunklem Zifferblatt","alt":"Rolex Day Date am Goldband vor gemustertem Hintergrund, dunkles Blatt und Datumslupe zeigen nach vorn."},
+      cs: {"title":"Day Date s tmavým ciferníkem","alt":"Rolex Day Date na zlatém náramku před vzorovaným pozadím, s tmavým ciferníkem a datovou lupou obrácenými dopředu."},
+    },
+  },
+  'e1f799a3-f879-4ebb-b863-4aac576d9cb8': {
+    [storage + 'c09192c5-708c-4e47-bbf2-2431b39ec839.jpg']: {
+      source: {"alt":"Vintage 1967 Breitling Top Time Ref. 2011 with reverse panda dial and 37mm stainless steel cushion case","title":"Breitling Top Time (12)"},
+      en: {"title":"Top Time chronograph dial","alt":"Breitling Top Time with two light counters against a dark dial, photographed on a playing card illustration."},
+      de: {"title":"Chronographenzifferblatt der Top Time","alt":"Breitling Top Time mit zwei hellen Hilfszifferblättern auf dunklem Blatt, fotografiert auf einem Spielkartenmotiv."},
+      cs: {"title":"Ciferník chronografu Top Time","alt":"Breitling Top Time se dvěma světlými sčítači na tmavém ciferníku, na podkladu s motivem hracích karet."},
+    },
+  },
+  'e3b13f45-4412-40d4-830a-efc09333575e': {
+    [storage + '6d8b4fea-2c89-4ac1-88b2-104e0a189720.jpg']: {
+      source: {},
+      en: {"title":"Black onyx Day Date dial","alt":"Dark onyx dial of a yellow gold Rolex Day Date on a pale cushion, with an uncluttered face, day aperture and date magnifier."},
+      de: {"title":"Schwarzes Onyxblatt der Day Date","alt":"Dunkles Onyxblatt einer gelbgoldenen Rolex Day Date auf hellem Kissen mit ruhiger Zifferblattfläche, Wochentagsfenster und Datumslupe."},
+      cs: {"title":"Černý onyxový ciferník Day Date","alt":"Tmavý onyxový ciferník zlatých Rolex Day Date na světlém polštářku, s čistou plochou, okénkem dne a lupou nad datem."},
+    },
+  },
+  'e5a25d16-23e0-4dcb-9113-4ba50a5b47a1': {
+    [storage + 'a774c5fc-ca24-4103-b409-c42f62e0b87f.jpg']: {
+      source: {"alt":"Breitling Super Chronomat B01 44mm two-tone watch with black dial, red gold bezel, and black rubber strap, angled view.","title":"Breitling Super Chronomat B01 44mm Two Tone Black Dial 2023 (2)"},
+      en: {"title":"Super Chronomat on a cushion","alt":"Black dial Breitling Super Chronomat on a pale cushion with gold toned pushers, a numbered bezel and a black strap."},
+      de: {"title":"Super Chronomat auf dem Kissen","alt":"Schwarze Breitling Super Chronomat auf hellem Kissen mit goldfarbenen Drückern, bezifferter Lünette und schwarzem Band."},
+      cs: {"title":"Super Chronomat na polštářku","alt":"Breitling Super Chronomat s černým ciferníkem na světlém polštářku, se zlatavými tlačítky, číslovanou lunetou a černým řemínkem."},
+    },
+  },
+  'e665ffe1-dbea-41c0-9a4b-b6b07c18af31': {
+    [storage + '426004be-3cb6-4e37-9f7d-edbab47e053e.jpg']: {
+      source: {},
+      en: {"title":"Black Daytona chronograph dial","alt":"Rolex Daytona against a dark background with three silver rimmed counters in the black dial and chronograph pushers beside the crown."},
+      de: {"title":"Schwarzes Chronographenzifferblatt der Daytona","alt":"Rolex Daytona vor dunklem Hintergrund mit drei silberfarben umrandeten Hilfszifferblättern im schwarzen Blatt und Drückern neben der Krone."},
+      cs: {"title":"Černý ciferník chronografu Daytona","alt":"Rolex Daytona na tmavém pozadí se třemi stříbřitě orámovanými sčítači na černém ciferníku a tlačítky vedle korunky."},
+    },
+  },
+  'f1dc8327-e693-4f8c-9170-82542fb82321': {
+    [storage + '8857dea3-1ac9-4101-bdcf-84affeb7e08a.jpg']: {
+      source: {},
+      en: {"title":"Deepsea held in a black glove","alt":"Steel Rolex Deepsea held upright in a black glove with black dial, black bezel and bracelet in view."},
+      de: {"title":"Deepsea in schwarzem Handschuh","alt":"Stählerne Rolex Deepsea aufrecht in einem schwarzen Handschuh mit schwarzem Zifferblatt, schwarzer Lünette und Armband."},
+      cs: {"title":"Deepsea v černé rukavici","alt":"Ocelové Rolex Deepsea držené ve svislé poloze v černé rukavici, s černým ciferníkem, černou lunetou a náramkem."},
+    },
+  },
+  'f512db1a-32bd-41a8-aee1-f8fad360e494': {
+    [storage + '11db1143-b0b6-4348-bd34-5731bbea3773.jpg']: {
+      source: {},
+      en: {"title":"Day Date with Roman numerals","alt":"Gold Rolex Day Date photographed against a light glove with Roman dial numerals and a fluted bezel."},
+      de: {"title":"Day Date mit römischen Ziffern","alt":"Goldene Rolex Day Date vor einem hellen Handschuh mit römischen Ziffern auf dem Blatt und geriffelter Lünette."},
+      cs: {"title":"Day Date s římskými číslicemi","alt":"Zlaté Rolex Day Date na světlé rukavici s římskými číslicemi na ciferníku a vroubkovanou lunetou."},
+    },
+  },
+  'f9df5a42-6ff2-42ff-8b4c-6fbd9d4079c0': {
+    [storage + '824f506d-7bc6-4a1c-982d-890c75c778fe.jpg']: {
+      source: {},
+      en: {"title":"Gold Day Date in hand","alt":"Rolex Day Date held in a bare hand with a gold toned dial and President bracelet hanging below the case."},
+      de: {"title":"Goldene Day Date in der Hand","alt":"Rolex Day Date in einer Hand mit goldfarbenem Zifferblatt und unter dem Gehäuse hängendem Präsidentarmband."},
+      cs: {"title":"Zlaté Day Date v ruce","alt":"Rolex Day Date v ruce se zlatavým ciferníkem a náramkem President spuštěným pod pouzdrem."},
+    },
+  },
   '0f361a3e-9dfd-4b8f-8877-7821418b3540': {
     [storage + 'db3bf39b-ef0b-412b-b27c-a9787a03b1b5.jpg']: {
       source: {},
