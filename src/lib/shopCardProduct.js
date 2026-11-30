@@ -9,6 +9,7 @@ export function shopCardProduct(product) {
     productTitle_en: product.productTitle_en,
     productTitle_de: product.productTitle_de,
     productTitle_cs: product.productTitle_cs,
+    reviewedCardTitle: product.reviewedCardTitle,
     brand: product.brand,
     featuredImage: product.featuredImage,
     productImages: product.productImages,

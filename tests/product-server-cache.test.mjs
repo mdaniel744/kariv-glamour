@@ -5,6 +5,8 @@ import { compileFunction } from 'node:vm';
 import ts from 'typescript';
 import * as slugHelpers from '../src/lib/slug.js';
 import * as relatedProducts from '../src/lib/relatedProducts.js';
+import { resolveProductLocale } from '../src/lib/supabaseData.js';
+import { withReviewedCardTitle } from '../src/lib/listingEditorial.js';
 
 const source = readFileSync(new URL('../src/lib/base44Server.js', import.meta.url), 'utf8');
 const { outputText } = ts.transpileModule(source, {
@@ -15,6 +17,7 @@ const { outputText } = ts.transpileModule(source, {
 function createFixture(initialProducts = [], {
   filter,
   get,
+  projectCard = withReviewedCardTitle,
   mode = 'production',
   configured = true,
   maxCacheBytes = Number.POSITIVE_INFINITY,
@@ -56,7 +59,9 @@ function createFixture(initialProducts = [], {
     },
     '@/lib/slug': slugHelpers,
     '@/lib/relatedProducts': relatedProducts,
+    '@/lib/listingEditorial': { withReviewedCardTitle: projectCard },
     '@/lib/supabaseData': {
+      resolveProductLocale,
       STORE_ID: 'test-store',
       isCatalogDatabaseConfigured: configured,
       Products: {
@@ -102,6 +107,26 @@ test('every public homepage section excludes draft listings even when they carry
     assert.deepEqual(products.map((product) => product.id), ['published']);
   }
 });
+
+if (process.env.KARIV_EDITORIAL_QA_RECORDS) {
+  test('homepage cards show the reviewed language and fall back after the dealer edits their listing', async () => {
+    const [source] = JSON.parse(readFileSync(process.env.KARIV_EDITORIAL_QA_RECORDS, 'utf8'));
+    const product = { ...source, isFeatured: true, isNewArrival: true, isCertifiedPreOwned: true };
+    const catalog = createFixture([product]);
+    for (const locale of ['en', 'de', 'cs']) {
+      const sections = await catalog.getHomeFeaturedSections(locale);
+      for (const [card] of Object.values(sections)) {
+        assert.ok(card.reviewedCardTitle[locale]);
+        assert.deepEqual(Object.keys(card.reviewedCardTitle), [locale]);
+        assert.equal(card.slug, slugHelpers.productSlug(product));
+        assert.equal(card.price, product.price);
+      }
+    }
+    catalog.setProducts([{ ...product, productDescription: 'Updated dealer description' }]);
+    const { featured: [updated] } = await catalog.getHomeFeaturedSections('de');
+    assert.equal(updated.reviewedCardTitle, undefined);
+  });
+}
 
 const watch = {
   id: 'watch-1', slug: 'rolex-datejust', brand: 'Rolex', isPublished: true,
@@ -242,7 +267,25 @@ test('related products reuse the live brand catalog and rank individual offers b
   assert.equal(first.slug, 'black');
   assert.equal(first.comparisonFacts, undefined);
   assert.equal(fixture.filterCalls.length, 1);
-  assert.deepEqual(fixture.filterCalls[0], [{ brand: 'Rolex', isPublished: true }, '-created_date', undefined, 0, undefined]);
+  assert.deepEqual(fixture.filterCalls[0], [{ brand: 'Rolex', isPublished: true }, '-created_date']);
+});
+
+test('brand and related cards project reviewed titles before locale trimming and retain title-derived URLs', async () => {
+  const origin = { ...watch, slug: '', stockQuantity: 1, availability: 'In Stock' };
+  const fixture = createFixture([origin], { projectCard(product, locale) {
+    assert.equal(product.productTitle, watch.productTitle);
+    assert.equal(product.productDescription_de, watch.productDescription_de);
+    return { ...product, reviewedCardTitle: { [locale]: 'Geprüfter Angebotstitel' } };
+  } });
+  const { products: [card] } = await fixture.getBrandPageData('rolex', 'Rolex', 'de');
+  assert.equal(card.reviewedCardTitle.de, 'Geprüfter Angebotstitel');
+  assert.equal(card.productTitle, watch.productTitle_de);
+  assert.equal(card.productDescription_de, undefined);
+  assert.equal(card.slug, slugHelpers.productSlug(origin));
+  assert.equal(card.price, watch.price);
+  const related = await fixture.getRelatedProducts({ ...origin, id: 'another', slug: 'another' }, 4, 'de');
+  assert.deepEqual(related, [card]);
+  assert.equal(fixture.filterCalls.length, 1);
 });
 
 test('development brand reads bypass the 2 MB persistent-cache limit without losing product data', async () => {

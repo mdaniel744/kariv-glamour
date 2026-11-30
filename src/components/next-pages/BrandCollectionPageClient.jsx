@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { readPublicCollectionCards } from '@/actions/publicCollectionCards';
 
 const COLLECTION_PAGES = {
   rolex: dynamic(() => import('@/page-content/RolexCollectionPage')),
@@ -21,7 +22,27 @@ const COLLECTION_PAGES = {
   girardPerregaux: dynamic(() => import('@/page-content/GirardPerregauxCollectionPage')),
 };
 
-export default function BrandCollectionPageClient({ pageKey, slug }) {
+export default function BrandCollectionPageClient({ pageKey, slug, locale, initialProducts }) {
+  const [recoveredProducts, setRecoveredProducts] = useState(null);
+  const retry = useRef(null);
+  useEffect(() => { window.scrollTo(0, 0); }, [slug]);
+
+  // The route keys this component by URL. Retry only a failed server read, and
+  // share the pending request if React runs this effect again before it settles.
+  useEffect(() => {
+    if (initialProducts != null) return;
+    let current = true;
+    retry.current ??= readPublicCollectionCards(pageKey, slug, locale).catch((error) => {
+      console.error('Unable to retry collection cards:', error);
+      return [];
+    });
+    retry.current.then((products) => {
+      if (current) setRecoveredProducts(products);
+    });
+    return () => { current = false; };
+  }, [initialProducts, pageKey, slug, locale]);
+
   const Page = COLLECTION_PAGES[pageKey];
-  return Page ? <Page slug={slug} /> : null;
+  const products = initialProducts ?? recoveredProducts;
+  return Page ? <Page slug={slug} products={products ?? []} loading={products == null} /> : null;
 }

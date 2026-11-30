@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import LocalizedLink from '@/components/LocalizedLink';
 import { dataClient } from '@/lib/dataClient';
+import { readPublicBrandCards } from '@/actions/publicBrandCards';
 import { asArray } from '@/lib/base44Data';
 import { useCart } from '@/lib/cartContext';
 import { useAuth } from '@/lib/AuthContext';
@@ -68,7 +69,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
         // Show the selected watch before waiting for optional recommendations.
         setLoading(false);
         if (!data) return;
-        const rel = asArray(await dataClient.entities.Products.filter({ brand: data.brand, isPublished: true }, '-created_date', 5));
+        const rel = await readPublicBrandCards(data.brand, locale, 5);
         if (mounted) setRelated(rel.filter((p) => p.id !== data.id).slice(0, 4));
       } catch (e) {
         console.error(e);
@@ -82,7 +83,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
     return () => {
       mounted = false;
     };
-  }, [id, initialProduct, initialRelated]);
+  }, [id, locale, initialProduct, initialRelated]);
 
   if (loading) {
     return (

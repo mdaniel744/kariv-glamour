@@ -98,6 +98,9 @@ function resolveLocale(record, fields, locale) {
 }
 
 const PRODUCT_LOCALE_FIELDS = ['productTitle', 'productDescription', 'shortDescription'];
+export function resolveProductLocale(product, locale) {
+  return resolveLocale(product, PRODUCT_LOCALE_FIELDS, locale);
+}
 const BRAND_LOCALE_FIELDS = ['brandName', 'brandDisclaimer', 'shortDescription'];
 const COLLECTION_LOCALE_FIELDS = ['collectionName', 'description'];
 
@@ -272,7 +275,7 @@ export async function loadAllProductsShaped(query = {}, locale) {
   ]);
   const translationsById = await fetchTranslationsById('product', (products || []).map((p) => p.id));
   return (products || []).map((row) =>
-    resolveLocale(mapProduct(row, brandsById, collectionsById, translationsById), PRODUCT_LOCALE_FIELDS, locale));
+    resolveProductLocale(mapProduct(row, brandsById, collectionsById, translationsById), locale));
 }
 
 export async function loadAllBrandsShaped(query = {}, locale) {

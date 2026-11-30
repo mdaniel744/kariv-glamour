@@ -23,6 +23,12 @@ import sportCollectorOffers from '../data/listing-editorial/sportCollectorOffers
 import patekCollectorOffers from '../data/listing-editorial/patekCollectorOffers.js';
 import rolexConditionNotes from '../data/listing-editorial/rolexConditionNotes.js';
 import omegaConditionNotes from '../data/listing-editorial/omegaConditionNotes.js';
+import rolexReferenceOffers from '../data/listing-editorial/rolexReferenceOffers.js';
+import omegaReferenceOffers from '../data/listing-editorial/omegaReferenceOffers.js';
+import cartierReferenceOffers from '../data/listing-editorial/cartierReferenceOffers.js';
+import breitlingReferenceOffers from '../data/listing-editorial/breitlingReferenceOffers.js';
+import sportReferenceOffers from '../data/listing-editorial/sportReferenceOffers.js';
+import patekReferenceOffers from '../data/listing-editorial/patekReferenceOffers.js';
 
 const reviewedOffers = {
   ...milgauss, ...moonwatch, ...specialist, ...chronographs, ...cartier, ...preowned, ...mixedFirstEditions,
@@ -31,6 +37,8 @@ const reviewedOffers = {
   ...cartierAdditionalOffers,
   ...rolexCollectorOffers, ...omegaCollectorOffers, ...cartierCollectorOffers, ...breitlingCollectorOffers,
   ...sportCollectorOffers, ...patekCollectorOffers, ...rolexConditionNotes, ...omegaConditionNotes,
+  ...rolexReferenceOffers, ...omegaReferenceOffers, ...cartierReferenceOffers, ...breitlingReferenceOffers,
+  ...sportReferenceOffers, ...patekReferenceOffers,
 };
 
 // When the seller hasn't written a summary, quote a complete, watch-specific
@@ -71,6 +79,12 @@ function sellerExcerpt(product, locale) {
 
 // A storefront projection only. Never write these fields back to a dealer row.
 // Pass the original record to index eligibility, routing and purchase logic.
+export function withReviewedCardTitle(product, locale) {
+  const title = reviewedOffers[product?.id]?.[locale]?.title;
+  if (!title || product.isPublished !== true || !matchesReviewedLocale(product, locale)) return product;
+  return { ...product, reviewedCardTitle: { [locale]: title } };
+}
+
 export function applyListingEditorial(product, locale) {
   if (!product || !Object.hasOwn(watchDetail, locale) || product.isPublished !== true) return product;
   const review = reviewedOffers[product.id]?.[locale];

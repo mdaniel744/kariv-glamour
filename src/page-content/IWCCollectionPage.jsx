@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import ProductCard from '@/components/shared/ProductCard';
 import LocalizedLink from '@/components/LocalizedLink';
-import { dataClient } from '@/lib/dataClient';
-import { asArray } from '@/lib/base44Data';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedField } from '@/lib/localize';
 import { useSEO } from '@/hooks/useSEO';
@@ -13,32 +11,16 @@ import TrustBar from '@/components/shared/TrustBar';
 
 const BRAND = 'IWC Schaffhausen';
 
-export default function IWCCollectionPage({ slug: slugProp }) {
+export default function IWCCollectionPage({ slug: slugProp, products, loading }) {
   const { t } = useTranslation('brandComponents');
   const { localize } = useLocalizedField();
   const slug = slugProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
   const collection = IWC_COLLECTIONS.find(c => c.slug === slug);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   useSEO({
     title: collection ? `${BRAND} ${collection.name}` : '',
     description: collection ? localize(collection, 'shortDescription') : ''
   });
-
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      try {
-        if (collection) {
-          const data = asArray(await dataClient.entities.Products.filter({ brand: BRAND, collection: collection.name, isPublished: true }, '-created_date', 50));
-          setProducts(data);
-        }
-      } catch (e) { console.error(e); } finally { setLoading(false); }
-    };
-    load();
-    window.scrollTo(0, 0);
-  }, [slug]);
 
   if (!collection) {
     return (<div className="max-w-4xl mx-auto px-6 py-32 text-center bg-background"><h1 className="font-display text-3xl font-bold mb-4 text-foreground">{t('collectionPage.notFound')}</h1><LocalizedLink to="/brands/iwc-schaffhausen" className="text-sm underline text-primary">{t('collectionPage.returnToBrand', { brand: BRAND })}</LocalizedLink></div>);

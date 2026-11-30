@@ -3,7 +3,8 @@ import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { productSlug } from '@/lib/slug';
 import { selectRelatedProducts } from '@/lib/relatedProducts';
-import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseConfigured } from '@/lib/supabaseData';
+import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseConfigured, resolveProductLocale } from '@/lib/supabaseData';
+import { withReviewedCardTitle } from '@/lib/listingEditorial';
 import { getLegalPageFallback, mergeLegalPageFallbacks, withCzechLegalFallback } from '@/lib/legalPageFallbacks';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { loadIdentities } from '@/lib/orderIdentities';
@@ -79,13 +80,20 @@ const loadBrandBySlug = unstable_cache(
   ['public-brand-v2', STORE_ID],
   { revalidate: 300 },
 );
-const fetchBrandProducts = (brandName, locale) => Products.filter(
-  { brand: brandName, isPublished: true },
-  '-created_date',
-  undefined,
-  0,
-  locale,
-);
+function localizeProductCards(products, locale) {
+  // The guard needs both source and translated copy. Project first, then trim the cached record.
+  return products.map((product) => {
+    const card = withReviewedCardTitle(product, locale);
+    // A title-derived legacy URL is based on the original name, before localization.
+    const canonical = !product.slug && locale ? { ...card, slug: productSlug(product) } : card;
+    return resolveProductLocale(canonical, locale);
+  });
+}
+
+const fetchBrandProducts = async (brandName, locale) => {
+  const products = await Products.filter({ brand: brandName, isPublished: true }, '-created_date');
+  return localizeProductCards(products, locale);
+};
 
 // Next's development data cache rejects individual values larger than 2 MB.
 // Large brands can exceed that once their image galleries and translations are
@@ -93,11 +101,11 @@ const fetchBrandProducts = (brandName, locale) => Products.filter(
 // memoization keeps duplicate reads out of a render in development. In
 // production, locale stays in the call signature so each language's shaped
 // result receives its own persistent cache entry.
-const loadBrandProducts = process.env.NODE_ENV === 'development'
+export const loadBrandProducts = process.env.NODE_ENV === 'development'
   ? cache(fetchBrandProducts)
   : unstable_cache(
       fetchBrandProducts,
-      ['public-brand-products-v3', STORE_ID],
+      ['public-brand-products-v4', STORE_ID],
       { revalidate: 60 },
     );
 const loadBrandCollections = unstable_cache(
@@ -155,15 +163,15 @@ export const getBrandPageData = cache(async (slug, brandName, locale) => {
 // as everything else.
 export async function getHomeFeaturedSections(locale) {
   const sections = await Promise.allSettled([
-    Products.filter({ isPublished: true, isFeatured: true }, '-created_date', 4, 0, locale),
-    Products.filter({ isPublished: true, isNewArrival: true }, '-created_date', 4, 0, locale),
-    Products.filter({ isPublished: true, isCertifiedPreOwned: true }, '-created_date', 4, 0, locale),
+    Products.filter({ isPublished: true, isFeatured: true }, '-created_date', 4),
+    Products.filter({ isPublished: true, isNewArrival: true }, '-created_date', 4),
+    Products.filter({ isPublished: true, isCertifiedPreOwned: true }, '-created_date', 4),
   ]);
   const [featured, newArrivals, certifiedPreOwned] = sections.map((result) => {
     if (result.status === 'rejected') {
       console.error('Unable to load home page section from Supabase:', result.reason?.message || result.reason);
     }
-    return result.status === 'fulfilled' ? result.value : [];
+    return result.status === 'fulfilled' ? localizeProductCards(result.value, locale) : [];
   });
   return { featured, newArrivals, certifiedPreOwned };
 }

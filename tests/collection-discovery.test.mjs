@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { BRAND_COLLECTION_ROUTES, collectionDescription, getBrandCollection, relatedCollections } from '../src/lib/brandCollectionRegistry.js';
 import { SEO_LANDING_ROUTES, getSeoLandingRoute } from '../src/lib/brandSeoRegistry.js';
 import { collectionSelection, getCollectionProducts } from '../src/lib/collectionProductSelection.js';
+import { selectCollectionPageProducts } from '../src/lib/collectionPageProducts.js';
 import { canonicalSeoSlug } from '../src/lib/watchResearch/articles.js';
 
 test('every collection has its own localized description and all family and guide links resolve', () => {
@@ -76,4 +77,41 @@ test('parent and child assignments are supported without showing sibling models'
   assert.deepEqual(await getCollectionProducts(catalog(rows), 'Omega', selection, 5), [legacy, exact]);
   assert.deepEqual(await landing('omega-seamaster-aqua-terra-kaufen', rows), [legacy, exact]);
   assert.deepEqual(await landing('omega-seamaster-kaufen', rows), rows);
+});
+
+test('collection cards and localized related links share one sorted read with independent limits', async () => {
+  const route = getBrandCollection('omega', 'seamaster-aqua-terra');
+  const eligible = Array.from({ length: 57 }, (_, index) => watch('Omega', {
+    id: `offer-${index}`,
+    collection: 'Seamaster Aqua Terra 150M',
+    productTitle: index < 51 ? 'Different dealer brand' : `Omega Aqua Terra ${index}`,
+    productTitle_de: `Händlerangebot ${index}`,
+    slug: `offer-${index}`,
+    price: 3850,
+    salePrice: 3590,
+    currency: 'EUR',
+    productImages: ['/front.jpeg'],
+    productDescription: 'Full dealer description',
+  }));
+  const store = catalog([
+    { ...eligible[51], isPublished: false },
+    { ...eligible[51], brand: 'Rolex' },
+    { ...eligible[51], collection: 'Seamaster', productTitle: 'Planet Ocean' },
+    ...eligible,
+  ]);
+  let reads = 0;
+  const entity = { filter(query, sort, limit) {
+    reads++;
+    assert.equal(sort, '-created_date');
+    assert.equal(limit, undefined);
+    return store.filter(query, sort, limit);
+  } };
+  const { cards, links } = await selectCollectionPageProducts(entity, route, 'de');
+  assert.equal(reads, 1);
+  assert.deepEqual(cards.map((item) => item.id), eligible.slice(0, 50).map((item) => item.id));
+  assert.deepEqual(links, eligible.slice(51, 55).map((item) => ({ slug: item.slug, title: item.productTitle_de })));
+  assert.deepEqual([cards[0].price, cards[0].salePrice, cards[0].currency], [3850, 3590, 'EUR']);
+  assert.deepEqual(cards[0].productImages, ['/front.jpeg']);
+  assert.ok(!('productDescription' in cards[0]));
+  assert.deepEqual(await selectCollectionPageProducts(catalog([]), route, 'de'), { cards: [], links: [] });
 });

@@ -7,6 +7,7 @@ import * as jsxRuntime from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { mergeCatalogTranslations } from '../src/lib/catalogTranslations.js';
+import { brandCatalogProduct } from '../src/lib/brandCatalogProduct.js';
 import * as publicSeo from '../src/lib/seo.js';
 import * as sanitize from '../src/lib/sanitize.js';
 import * as slugs from '../src/lib/slug.js';
@@ -52,7 +53,9 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     'react-i18next': { useTranslation: () => ({ t: (key) => key }) },
     'lucide-react': Object.fromEntries(['Heart', 'ShieldCheck', 'Truck', 'RotateCcw', 'Award', 'ChevronLeft', 'ChevronRight', 'MessageCircle', 'Lock', 'ShoppingBag', 'Store'].map((key) => [key, icon])),
     '@/components/LocalizedLink': ({ to, children, ...props }) => React.createElement('a', { ...props, href: to }, children),
-    '@/lib/dataClient': { dataClient: { entities: { Products: { get: async () => watch, filter: related } } } },
+    '@/lib/dataClient': { dataClient: { entities: { Products: {
+      filter: async ({ id, isPublished }) => id === selectedProduct.id && isPublished ? [selectedProduct] : [],
+    } } } },
     '@/lib/base44Data': { asArray: (rows) => rows || [] },
     '@/lib/cartContext': { useCart: () => ({ addToCart() {}, toggleWishlist() {}, isInCart: () => false, isInWishlist: () => false }) },
     '@/lib/AuthContext': { useAuth: () => ({ isAuthenticated: false }) },
@@ -96,7 +99,11 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     '@/components/shared/MediaImage': ({ src }) => React.createElement('img', { src }),
     '@/lib/media': { getMediaVariant: (src) => src },
     '@/actions/dealerReviews': { getDealerRatingSummary: async () => null },
-    '@/lib/base44Server': { getProductBySlug: async () => selectedProduct, getRelatedProducts: related, getDealerProfileSummary: dealer },
+    '@/lib/base44Server': {
+      getProductBySlug: async () => selectedProduct, getRelatedProducts: related, getDealerProfileSummary: dealer,
+      loadBrandProducts: async (brand) => brand === selectedProduct.brand ? [selectedProduct] : [],
+    },
+    '@/lib/brandCatalogProduct': { brandCatalogProduct },
     '@/lib/brandCollectionRegistry': { listingCollectionPath },
     '@/lib/productDealerPreviewServer': { getProductDealerPreviewData: dealerPreview },
     '@/lib/slug': { productSlug: (product) => product.slug },
@@ -112,6 +119,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     imports['@/components/shared/SafeHtml'] = loadSource('src/components/shared/SafeHtml.jsx', imports);
   }
   for (const [specifier, path] of [
+    ['@/actions/publicBrandCards', 'src/actions/publicBrandCards.js'],
     ['@/lib/publicProductRoute', 'src/lib/publicProductRoute.js'],
     ['@/lib/localize', 'src/lib/localize.jsx'],
     ['@/components/shared/ProductCard', 'src/components/shared/ProductCard.jsx'],

@@ -3,6 +3,214 @@
 const storage = 'https://wizrktgdocaemfkzlkxp.supabase.co/storage/v1/object/public/store-images/7efd71bc-0287-4f40-8a2f-1de330c49522/products/';
 
 export const reviewedListingPhotos = {
+  '0477399b-20bc-490d-9e6b-e8352f7fd691': {
+    [storage + '73f3b120-f53b-4689-996f-215448ec679c.jpg']: {
+      source: {"alt":"Breitling Superocean A17360 42mm automatic dive watch with blue dial and stainless steel bracelet, angled view.","title":"Breitling Superocean A17360 Blue Dial 42mm Automatic (8)"},
+      en: {"title":"Blue Superocean on steel","alt":"Blue dial Breitling Superocean lying across a dark glove, with its numbered bezel and steel bracelet visible."},
+      de: {"title":"Blaue Superocean am Stahlband","alt":"Breitling Superocean mit blauem Zifferblatt quer auf einem dunklen Handschuh, mit bezifferter Lünette und Stahlband."},
+      cs: {"title":"Modrý Superocean na oceli","alt":"Breitling Superocean s modrým ciferníkem položené přes tmavou rukavici, s číslovanou lunetou a ocelovým náramkem."},
+    },
+  },
+  '0ac2f339-1599-447d-9e53-ee62252859ac': {
+    [storage + '34b1da4d-6a69-45d7-8781-66ac1bd6251d.jpg']: {
+      source: {},
+      en: {"title":"Black Air King dial","alt":"Rolex Air King on a grey cushion with large white numerals and green lettering across its black dial."},
+      de: {"title":"Schwarzes Air King Zifferblatt","alt":"Rolex Air King auf grauem Kissen mit großen weißen Ziffern und grünem Schriftzug auf schwarzem Blatt."},
+      cs: {"title":"Černý ciferník Air King","alt":"Rolex Air King na šedém polštářku s velkými bílými číslicemi a zeleným nápisem na černém ciferníku."},
+    },
+  },
+  '0e39eadf-160a-4942-8da7-06158e862b97': {
+    [storage + '46e7df05-9d83-4158-8b86-ce72a676cf0e.jpg']: {
+      source: {},
+      en: {"title":"Oyster Perpetual Date with tag","alt":"Light dial Oyster Perpetual Date on a green cushion, with steel bracelet and a hang tag above the case."},
+      de: {"title":"Oyster Perpetual Date mit Anhänger","alt":"Oyster Perpetual Date mit hellem Blatt und Stahlarmband auf einem grünen Kissen, über dem Gehäuse ein Anhänger."},
+      cs: {"title":"Oyster Perpetual Date se štítkem","alt":"Oyster Perpetual Date se světlým ciferníkem a ocelovým náramkem na zeleném polštářku, se štítkem nad pouzdrem."},
+    },
+  },
+  '0fb42973-dadf-4fc2-8070-ea1046069df3': {
+    [storage + '33384d3a-f961-44ec-84f0-05bacdd47ae1.jpg']: {
+      source: {"alt":"Breitling Superocean Heritage II B20 42mm with green sunburst dial and black rubber strap, angled view","title":"Breitling Superocean Heritage II B20 42mm 2023 Green Sunburst Dial 8.5 out of 10 Condition (7)"},
+      en: {"title":"Green Heritage dial","alt":"Close front view of the green Superocean Heritage dial and date at six against a softly blurred green background."},
+      de: {"title":"Grünes Zifferblatt der Heritage","alt":"Grünes Zifferblatt der Superocean Heritage mit Datum bei sechs Uhr in Frontalansicht vor unscharfem grünem Hintergrund."},
+      cs: {"title":"Zelený ciferník modelu Heritage","alt":"Čelní detail zeleného ciferníku Superocean Heritage s datem u šesté hodiny na rozostřeném zeleném pozadí."},
+    },
+  },
+  '2b4cdb50-7223-46a2-803e-066dd9dafece': {
+    [storage + 'e8d1cd04-2e20-4a13-8d6b-dd0932d3bbbf.jpg']: {
+      source: {"alt":"Breitling Super Avenger II A1337111 with black dial and steel bracelet, angled view showing normal wear","title":"Breitling Super Avenger II (8)"},
+      en: {"title":"Super Avenger chronograph dial","alt":"Breitling Super Avenger II upright on a dark surface with three light counters against its blue dial."},
+      de: {"title":"Chronographenzifferblatt der Super Avenger","alt":"Breitling Super Avenger II auf dunkler Unterlage mit drei hellen Hilfszifferblättern auf dem blauen Blatt."},
+      cs: {"title":"Ciferník chronografu Super Avenger","alt":"Breitling Super Avenger II na tmavém podkladu se třemi světlými sčítači na modrém ciferníku."},
+    },
+  },
+  '3107c974-b6a0-4d0b-8caf-7d420bb0a3a3': {
+    [storage + '1688fdef-130b-4da3-9af8-26403ebab262.jpg']: {
+      source: {"title":"Omega De Ville Prestige Nice Condition Bank Version (4)"},
+      en: {"title":"De Ville on the wrist","alt":"Light dial Omega De Ville worn on a dark strap beside a denim cuff, photographed outdoors."},
+      de: {"title":"De Ville am Handgelenk","alt":"Omega De Ville mit hellem Blatt am dunklen Band, im Freien am Handgelenk neben einer Jeansmanschette fotografiert."},
+      cs: {"title":"De Ville na zápěstí","alt":"Omega De Ville se světlým ciferníkem na tmavém řemínku, vyfotografované venku na zápěstí vedle džínové manžety."},
+    },
+  },
+  '388c45ca-bbb3-4054-8b2f-d4ef7e6e2f49': {
+    [storage + '9902afce-5f62-415b-a2a4-b94baf2cde99.jpg']: {
+      source: {"alt":"Breitling Chronomat B01 42 stainless steel watch with silver dial, complete set with box and papers","title":"Breitling Chronomat B01 42 (5)"},
+      en: {"title":"Light Chronomat dial","alt":"Steel Breitling Chronomat on a black cushion with three dark counters and a red hand across the light dial."},
+      de: {"title":"Helles Zifferblatt der Chronomat","alt":"Stählerne Breitling Chronomat auf schwarzem Kissen mit drei dunklen Hilfszifferblättern und rotem Zeiger auf hellem Blatt."},
+      cs: {"title":"Světlý ciferník modelu Chronomat","alt":"Ocelové Breitling Chronomat na černém polštářku se třemi tmavými sčítači a červenou ručkou na světlém ciferníku."},
+    },
+  },
+  '3cbfcb24-ae95-4be7-99f1-531afdd68f66': {
+    [storage + 'e0cac1f8-d57a-437f-a05a-78494ac106ad.jpg']: {
+      source: {"alt":"Audemars Piguet Royal Oak Offshore Diver 15703ST with black Méga Tapisserie dial, octagonal bezel, and rubber strap","title":"Audemars Piguet Royal Oak Offshore Diver Box and Papers (7)"},
+      en: {"title":"Royal Oak Offshore Diver dial","alt":"Dark textured dial of the Royal Oak Offshore Diver inside an octagonal steel bezel, photographed on orange fabric."},
+      de: {"title":"Zifferblatt der Royal Oak Offshore Diver","alt":"Dunkles, strukturiertes Blatt der Royal Oak Offshore Diver in einer achteckigen Stahllünette, fotografiert auf orangefarbenem Stoff."},
+      cs: {"title":"Ciferník Royal Oak Offshore Diver","alt":"Tmavý strukturovaný ciferník Royal Oak Offshore Diver v osmihranné ocelové lunetě, na oranžové látce."},
+    },
+  },
+  '3d9f588c-a065-4ba5-8279-8e70117bd085': {
+    [storage + '775e9651-f14a-4502-b582-8fd3e88420b3.jpg']: {
+      source: {"alt":"Breitling Super Chronomat B01 44 USA Limited Edition 18K red gold watch, 44mm case, black dial, side profile view.","title":"Breitling Super Chronomat B01 44 18K Red Gold USA Limited Edition (2)"},
+      en: {"title":"Red gold Super Chronomat","alt":"Red gold Breitling Super Chronomat on a light cushion, with dark dial, dark strap and pushers beside the crown."},
+      de: {"title":"Super Chronomat in Rotgold","alt":"Rotgoldene Breitling Super Chronomat auf hellem Kissen mit dunklem Blatt, dunklem Band und Drückern neben der Krone."},
+      cs: {"title":"Super Chronomat z červeného zlata","alt":"Breitling Super Chronomat z červeného zlata na světlém polštářku, s tmavým ciferníkem, tmavým řemínkem a tlačítky vedle korunky."},
+    },
+  },
+  '499151e6-ff6e-4f5a-9cda-53788c5b0020': {
+    [storage + 'af01ba00-8d6e-49a3-9484-3164d2f536e6.jpg']: {
+      source: {"alt":"Omega De Ville Prestige Two Tone 4310.31.00 men's watch with silver dial and steel-gold bracelet","title":"Omega De Ville Prestige Two tone (8)"},
+      en: {"title":"Two tone De Ville","alt":"Omega De Ville at an angle with a light dial, gold toned bezel and two tone bracelet on a white stand."},
+      de: {"title":"Zweifarbige De Ville","alt":"Omega De Ville in Schrägansicht mit hellem Zifferblatt, goldfarbener Lünette und zweifarbigem Band auf einem weißen Ständer."},
+      cs: {"title":"Dvoubarevné De Ville","alt":"Omega De Ville z úhlu se světlým ciferníkem, zlatavou lunetou a dvoubarevným náramkem na bílém stojánku."},
+    },
+  },
+  '59b3ff77-aefe-4d88-b579-91ecf83c0d9b': {
+    [storage + 'cc4d2308-ffd6-492e-a1c1-1463c739f924.jpg']: {
+      source: {},
+      en: {"title":"Oyster Perpetual in its box","alt":"Rolex Oyster Perpetual with a dark dial set upright against the pale lining of an open green box."},
+      de: {"title":"Oyster Perpetual in der Box","alt":"Rolex Oyster Perpetual mit dunklem Blatt aufrecht vor der hellen Innenverkleidung einer geöffneten grünen Box."},
+      cs: {"title":"Oyster Perpetual v krabičce","alt":"Rolex Oyster Perpetual s tmavým ciferníkem ve svislé poloze před světlou výstelkou otevřené zelené krabičky."},
+    },
+  },
+  '5e403e9b-3694-4ab8-906b-2607e522dde3': {
+    [storage + 'aa890ff4-ad77-4f5e-834f-8a013534a432.jpg']: {
+      source: {"title":"Breitling Superocean Automatic 46 Black Steel Complete Set Blue Dial (6)"},
+      en: {"title":"Superocean with strap extended","alt":"Dark cased Superocean with a blue dial and strap laid out horizontally in front of blue packaging."},
+      de: {"title":"Superocean mit ausgestrecktem Band","alt":"Superocean mit dunklem Gehäuse und blauem Blatt, das Band liegt waagerecht vor blauer Verpackung."},
+      cs: {"title":"Superocean s rozloženým řemínkem","alt":"Superocean s tmavým pouzdrem a modrým ciferníkem, s řemínkem rozloženým vodorovně před modrým obalem."},
+    },
+  },
+  '61b5dc73-97cc-424b-b6ac-a2176f195839': {
+    [storage + 'ce3f0700-cfed-4564-b3f9-d8d4d631db00.jpg']: {
+      source: {"alt":"Omega Seamaster Aqua Terra 2517.30.00 stainless steel case and bracelet, blue dial with horizontal teak stripes, date window at 3 o'clock, side view showing crown and polished links.","title":"Omega Seamaster Aqua Terra (4)"},
+      en: {"title":"Aqua Terra on a dark surface","alt":"Light dial Omega Aqua Terra and steel bracelet on a dark surface, with the date window and baton markers visible."},
+      de: {"title":"Aqua Terra auf dunkler Unterlage","alt":"Omega Aqua Terra mit hellem Blatt und Stahlband auf dunkler Unterlage, mit sichtbarem Datumsfenster und Stabindizes."},
+      cs: {"title":"Aqua Terra na tmavém podkladu","alt":"Omega Aqua Terra se světlým ciferníkem a ocelovým náramkem na tmavém podkladu, s viditelným datovým okénkem a tyčinkovými indexy."},
+    },
+  },
+  '6c5fb6e7-11ce-403b-a6cf-259f72964d19': {
+    [storage + '713efb76-cd01-43ac-a7e4-3a64c3b43ad5.jpg']: {
+      source: {"alt":"Breitling Chronomat Automatic 36 watch, A10380, stainless steel case and bracelet, side profile view","title":"Breitling Chronomat Automatic 36 Great Condition with Papers (7)"},
+      en: {"title":"Blue Chronomat 36 dial","alt":"Blue dial Breitling Chronomat 36 face up on a black pad, with the steel bracelet extended above it."},
+      de: {"title":"Blaues Blatt der Chronomat 36","alt":"Breitling Chronomat 36 mit blauem Blatt auf einer schwarzen Unterlage, das Stahlarmband nach oben ausgestreckt."},
+      cs: {"title":"Modrý ciferník Chronomat 36","alt":"Breitling Chronomat 36 s modrým ciferníkem na černé podložce a s ocelovým náramkem rozloženým nad hodinkami."},
+    },
+  },
+  '7c56b74e-c73e-48d4-8d35-5577dbd54baa': {
+    [storage + '5205eebb-6f2d-418e-90d1-1350c4eb662f.jpg']: {
+      source: {},
+      en: {"title":"Champagne Date dial","alt":"Champagne dial Rolex Oyster Perpetual Date with a gold toned case, brown strap and date magnifier reading twenty three."},
+      de: {"title":"Champagnerfarbenes Zifferblatt der Date","alt":"Rolex Oyster Perpetual Date mit champagnerfarbenem Blatt, goldfarbenem Gehäuse, braunem Band und einer Dreiundzwanzig unter der Datumslupe."},
+      cs: {"title":"Ciferník Date v odstínu šampaňského","alt":"Rolex Oyster Perpetual Date s ciferníkem v odstínu šampaňského, zlatavým pouzdrem, hnědým řemínkem a třiadvacítkou pod datovou lupou."},
+    },
+  },
+  '7ceacce8-3522-4e1e-b743-0af6a748d65c': {
+    [storage + '51598e2a-99c8-42d1-a539-425a49b41fc1.jpg']: {
+      source: {},
+      en: {"title":"Grey Oyster Perpetual Date dial","alt":"Grey dial Rolex Oyster Perpetual Date and a grey textured strap shown head on against white."},
+      de: {"title":"Graues Blatt der Oyster Perpetual Date","alt":"Rolex Oyster Perpetual Date mit grauem Blatt und grauem strukturiertem Band frontal vor weißem Hintergrund."},
+      cs: {"title":"Šedý ciferník Oyster Perpetual Date","alt":"Rolex Oyster Perpetual Date se šedým ciferníkem a šedým strukturovaným řemínkem zepředu na bílém pozadí."},
+    },
+  },
+  '8842a1a9-efaa-4453-9c99-3ebd548aff67': {
+    [storage + '644a0cb1-7a4f-44cd-b81a-faa6d826bf0f.jpg']: {
+      source: {"alt":"Breitling Superocean Outerknown 44mm dive watch with khaki-green dial and matching green bezel insert, angled view.","title":"Breitling Superocean Green Dial Outerknown Full Set (8)"},
+      en: {"title":"Green Superocean Outerknown","alt":"Front view of the green Superocean Outerknown with broad white markers, a yellow tipped hand and a green strap."},
+      de: {"title":"Grüne Superocean Outerknown","alt":"Superocean Outerknown von vorn mit breiten weißen Indizes auf grünem Blatt, gelber Zeigerspitze und grünem Band."},
+      cs: {"title":"Zelený Superocean Outerknown","alt":"Superocean Outerknown zepředu s širokými bílými indexy na zeleném ciferníku, žlutou špičkou ručky a zeleným řemínkem."},
+    },
+  },
+  '8bb94693-3d2f-4691-af88-8b317d468a62': {
+    [storage + '78644fd0-bf68-4b4f-8f4b-22c764435cbe.jpg']: {
+      source: {},
+      en: {"title":"Oysterdate Precision dial","alt":"Close angled view of the dark Oysterdate Precision dial with slender markers, central hands and magnified date."},
+      de: {"title":"Zifferblatt der Oysterdate Precision","alt":"Schräge Nahaufnahme des dunklen Oysterdate Precision Blatts mit schmalen Indizes, zentralen Zeigern und Datumslupe."},
+      cs: {"title":"Ciferník Oysterdate Precision","alt":"Detail tmavého ciferníku Oysterdate Precision z úhlu s úzkými indexy, centrálními ručkami a lupou nad datem."},
+    },
+  },
+  'a62b0380-7ceb-4c9e-bf14-b5c1c963e5d2': {
+    [storage + '3ff3f58b-14cb-466f-b438-e05caf4621ee.jpg']: {
+      source: {"alt":"Omega De Ville Ladymatic 18k Yellow Gold Ref. 511.023, 1966, side view showing slim profile and gold case details.","title":"Omega De Ville Ladymatic (4)"},
+      en: {"title":"Ladymatic on black leather","alt":"Small gold toned Omega Ladymatic on a stitched black strap shown diagonally against a light background."},
+      de: {"title":"Ladymatic am schwarzen Lederband","alt":"Kleine goldfarbene Omega Ladymatic mit schwarzem abgestepptem Band diagonal vor hellem Hintergrund."},
+      cs: {"title":"Ladymatic na černé kůži","alt":"Drobné zlatavé Omega Ladymatic na černém prošitém řemínku úhlopříčně na světlém pozadí."},
+    },
+  },
+  'c0799259-bfcc-49ef-b749-83f7d7a70fc3': {
+    [storage + '50d37061-0196-4e1e-8651-c808efad5e44.jpg']: {
+      source: {"title":"Breitling Chronomat B01 Chronograph 42 Salmon Dial (6)"},
+      en: {"title":"Salmon Chronomat dial","alt":"Salmon dial Breitling Chronomat with three black counters, upright on a pale cushion with its bracelet folded around it."},
+      de: {"title":"Lachsfarbenes Chronomat Zifferblatt","alt":"Breitling Chronomat mit lachsfarbenem Blatt und drei schwarzen Hilfszifferblättern aufrecht auf einem hellen Kissen."},
+      cs: {"title":"Lososový ciferník Chronomat","alt":"Breitling Chronomat s lososovým ciferníkem a třemi černými sčítači postavené na světlém polštářku, kolem nějž vede náramek."},
+    },
+  },
+  'd142dd0d-ad90-42ca-a31a-15dc82c78ef8': {
+    [storage + '4d285a9e-9277-4506-89f1-27063095f3b2.jpg']: {
+      source: {"alt":"Breitling Superocean 36 A17316D81C1A1 wristwatch in mint condition with full set, side profile view.","title":"Breitling Superocean 36 Full Set Mint Condition (8)"},
+      en: {"title":"Blue Superocean on a cushion","alt":"Small blue dial Superocean with a blue bezel and steel bracelet around a brown cushion held in a hand."},
+      de: {"title":"Blaue Superocean auf dem Kissen","alt":"Kleine Superocean mit blauem Blatt, blauer Lünette und Stahlband auf einem braunen Kissen in einer Hand."},
+      cs: {"title":"Modrý Superocean na polštářku","alt":"Menší Superocean s modrým ciferníkem, modrou lunetou a ocelovým náramkem na hnědém polštářku drženém v ruce."},
+    },
+  },
+  'e9534d24-89fc-48ab-bf9b-9adf7a5ca0b3': {
+    [storage + '79aefba2-475f-4f72-bc00-a3114964db77.jpg']: {
+      source: {"alt":"Breitling Super Chronomat 38mm steel ladies watch with ice blue dial, diamond bezel, and steel bracelet, unworn","title":"Breitling Super Chronomat Blue Dial Steel Diamond Ladies Watch Unworn (10)"},
+      en: {"title":"Pale blue Breitling dial","alt":"Pale blue Breitling dial with a date at six, a diamond set bezel and blue crown detail on a white background."},
+      de: {"title":"Hellblaues Breitling Zifferblatt","alt":"Hellblaues Breitling Blatt mit Datum bei sechs Uhr, Diamantbesatz auf der Lünette und blauem Kronendetail vor weißem Hintergrund."},
+      cs: {"title":"Světle modrý ciferník Breitling","alt":"Světle modrý ciferník Breitling s datem u šesté hodiny, diamantovým osazením lunety a modrým prvkem na korunce na bílém pozadí."},
+    },
+  },
+  'f3ec1f88-300d-450d-87a4-8feae838c565': {
+    [storage + '80fad495-9a30-4ad0-8342-aa062519ffb2.jpg']: {
+      source: {"title":"Patek Philippe Golden Ellipse Yellow Gold 27 x 32mm Champagne Dial Pre Owned (1)"},
+      en: {"title":"Gold Golden Ellipse dial","alt":"Patek Philippe Golden Ellipse with a slim gold toned dial and textured gold bracelet laid diagonally on white."},
+      de: {"title":"Goldfarbenes Zifferblatt der Golden Ellipse","alt":"Patek Philippe Golden Ellipse mit schmalem goldfarbenem Blatt und strukturiertem Goldarmband diagonal auf weißer Fläche."},
+      cs: {"title":"Zlatavý ciferník Golden Ellipse","alt":"Patek Philippe Golden Ellipse s úzkým zlatavým ciferníkem a strukturovaným zlatým náramkem úhlopříčně na bílém podkladu."},
+    },
+  },
+  'f61ad713-2cb2-47a6-83ab-aaf8d615d105': {
+    [storage + '7fe67d36-3a59-48da-b748-309882641dba.jpg']: {
+      source: {},
+      en: {"title":"Turquoise Oyster Perpetual dial","alt":"Close frontal view of the turquoise Rolex Oyster Perpetual dial with baton hour markers and a smooth steel bezel."},
+      de: {"title":"Türkisfarbenes Oyster Perpetual Zifferblatt","alt":"Frontale Nahaufnahme des türkisfarbenen Oyster Perpetual Blatts mit Stabindizes und glatter Stahllünette."},
+      cs: {"title":"Tyrkysový ciferník Oyster Perpetual","alt":"Čelní detail tyrkysového ciferníku Rolex Oyster Perpetual s tyčinkovými indexy a hladkou ocelovou lunetou."},
+    },
+  },
+  'fc479656-df73-4134-aa59-56e009e4b9c6': {
+    [storage + 'a0f51b3d-d638-43f9-a348-18e82cd1aa32.jpg']: {
+      source: {"alt":"Breitling Superocean Aeromarine Professional yellow dial watch with black bezel, side profile view","title":"Breitling Superocean Aeromarine Professional Yellow (2)"},
+      en: {"title":"Yellow Superocean dial","alt":"Breitling Superocean with a bright yellow dial, Arabic numerals and a broad numbered bezel on a dark cushion."},
+      de: {"title":"Gelbes Superocean Zifferblatt","alt":"Breitling Superocean mit leuchtend gelbem Blatt, arabischen Ziffern und breiter, bezifferter Lünette auf dunklem Kissen."},
+      cs: {"title":"Žlutý ciferník Superocean","alt":"Breitling Superocean s výrazně žlutým ciferníkem, arabskými číslicemi a širokou číslovanou lunetou na tmavém polštářku."},
+    },
+  },
+  'ff393278-674b-4c87-a55a-381065b5d8f2': {
+    [storage + '2e7c19ca-d7eb-435a-8676-224eb3698a5d.jpg']: {
+      source: {},
+      en: {"title":"Oyster Perpetual Date on green","alt":"Black dial Rolex Oyster Perpetual Date on a green background with steel bracelet and magnified date at three."},
+      de: {"title":"Oyster Perpetual Date vor grünem Hintergrund","alt":"Rolex Oyster Perpetual Date mit schwarzem Blatt vor grünem Hintergrund, mit Stahlband und Datumslupe bei drei Uhr."},
+      cs: {"title":"Oyster Perpetual Date na zeleném pozadí","alt":"Rolex Oyster Perpetual Date s černým ciferníkem na zeleném pozadí, s ocelovým náramkem a datovou lupou u třetí hodiny."},
+    },
+  },
   '07cde3db-1169-494f-b9fe-783efd6517b0': {
     [storage + '13d48930-1c93-4d99-9731-6cf23c07f2b1.jpg']: {
       source: {"title":"Omega Ladymatic Türler Womens Watch 1960s (11)"},

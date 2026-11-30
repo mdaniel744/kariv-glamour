@@ -1,10 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { compileFunction } from 'node:vm';
+import ts from 'typescript';
+import { shopCardProduct } from '../src/lib/shopCardProduct.js';
 import { createInstance } from 'i18next';
 import { positivePage, searchShopProducts, selectShopResults } from '../src/lib/shopSearch.js';
 
 import { buildSearchPayload, parseShopRequest, shopPath } from '../src/lib/shopQuery.js';
+
+test('the shop action applies reviewed display names only to the returned filtered page', async () => {
+  const fixture = ['a', 'b', 'c'].map((id, i) => ({
+    id, slug: `watch-${id}`, isPublished: true, brand: i === 2 ? 'Omega' : 'Rolex',
+    productTitle: `Seller ${id}`, productTitle_de: `Original ${id}`, price: (i + 1) * 100,
+  }));
+  const projected = [];
+  const imports = {
+    '@/lib/supabaseData': { Products: { listPublished: async () => fixture } },
+    '@/lib/shopSearch': { searchShopProducts },
+    '@/lib/listingEditorial': { withReviewedCardTitle: (product, locale) => {
+      projected.push([product.id, locale]);
+      return { ...product, reviewedCardTitle: { [locale]: 'Angebot B' } };
+    } },
+  };
+  const source = readFileSync(new URL('../src/actions/shopSearch.js', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
+  const exports = {};
+  compileFunction(outputText, ['require', 'exports'])((name) => imports[name], exports);
+  const result = await exports.searchShopProductsAction({ brands: ['Rolex'], page: 2, pageSize: 1, sort: 'name_asc', locale: 'de' });
+  assert.equal(result.totalCount, 2);
+  assert.deepEqual(projected, [['b', 'de']]);
+  const card = shopCardProduct(result.items[0]);
+  assert.deepEqual(card.reviewedCardTitle, { de: 'Angebot B' });
+  assert.equal(card.productTitle_de, 'Original b');
+  assert.equal(card.slug, 'watch-b');
+  assert.equal(card.price, 200);
+});
 
 test('pagination normalizes tracking and default parameters while preserving distinct catalogue pages', () => {
   const first = parseShopRequest({ page: '1', sort: 'newest', utm_source: 'email' });

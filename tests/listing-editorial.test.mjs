@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { applyListingEditorial } from '../src/lib/listingEditorial.js';
+import { applyListingEditorial, withReviewedCardTitle } from '../src/lib/listingEditorial.js';
 import { matchesReviewedLocale, photoFingerprint, reviewedPhotoFingerprint } from '../src/lib/listingEditorialEvidence.js';
 import { isProductIndexable } from '../src/lib/productIndexing.js';
 import { productMetaDescription, productMetaTitle } from '../src/lib/productMerchant.js';
@@ -83,6 +83,7 @@ test('revised content on a previously reviewed watch is never overwritten by sta
   for (const locale of languages) {
     assert.equal(matchesReviewedLocale(record, locale), false);
     assert.equal(applyListingEditorial(record, locale), record);
+    assert.equal(withReviewedCardTitle(record, locale), record);
   }
 });
 
@@ -101,6 +102,7 @@ test('reviewed source records use unique public copy and keep dealer facts and c
       assert.equal(matchesReviewedLocale(product, locale), true);
       assert.ok(result.reviewedBuyingNote, product.id + ' ' + locale);
       const heading = result['productTitle_' + locale];
+      assert.deepEqual(withReviewedCardTitle(product, locale), { ...product, reviewedCardTitle: { [locale]: heading } });
       assert.ok(heading && !/[-–—]/.test(heading));
       for (const [field, text] of Object.entries({
         heading,
