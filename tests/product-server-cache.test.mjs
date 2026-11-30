@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { compileFunction } from 'node:vm';
 import ts from 'typescript';
 import * as slugHelpers from '../src/lib/slug.js';
+import * as relatedProducts from '../src/lib/relatedProducts.js';
 
 const source = readFileSync(new URL('../src/lib/base44Server.js', import.meta.url), 'utf8');
 const { outputText } = ts.transpileModule(source, {
@@ -54,6 +55,7 @@ function createFixture(initialProducts = [], {
       },
     },
     '@/lib/slug': slugHelpers,
+    '@/lib/relatedProducts': relatedProducts,
     '@/lib/supabaseData': {
       STORE_ID: 'test-store',
       isCatalogDatabaseConfigured: configured,
@@ -216,17 +218,29 @@ test('a successfully loaded empty catalogue remains valid for the sitemap', asyn
   assert.deepEqual(await fixture.getPublishedProducts(), []);
 });
 
-test('related products reuse the published brand catalog, newest first, excluding the current watch', async () => {
+test('related products reuse the live brand catalog and rank individual offers by reference, family, then brand', async () => {
+  const unit = { ...watch, stockQuantity: 1, availability: 'In Stock', referenceNumber: '116400', collection: 'Milgauss', dialColor: 'Black', boxIncluded: false };
   const fixture = createFixture([
-    watch,
-    { ...watch, id: 'older', slug: 'older', created_date: '2025-01-01' },
-    { ...watch, id: 'newer', slug: 'newer', created_date: '2026-03-01' },
-    { ...watch, id: 'draft', slug: 'draft', isPublished: false, created_date: '2026-04-01' },
-    { ...watch, id: 'omega', slug: 'omega', brand: 'Omega', created_date: '2026-05-01' },
+    unit,
+    { ...unit, id: 'white', slug: 'white', dialColor: 'White', boxIncluded: 'Yes', papersIncluded: 'Yes', created_date: '2025-01-01' },
+    { ...unit, id: 'black', slug: 'black', created_date: '2025-02-01' },
+    { ...unit, id: 'family', slug: 'family', referenceNumber: '1019', created_date: '2026-03-01' },
+    { ...unit, id: 'brand', slug: 'brand', referenceNumber: '16234', collection: 'Datejust', created_date: '2026-04-01' },
+    { ...unit, id: 'draft', slug: 'draft', isPublished: false },
+    { ...unit, id: 'reserved', slug: 'reserved', availability: 'Reserved' },
+    { ...unit, id: 'empty', slug: 'empty', stockQuantity: 0 },
+    { ...unit, id: 'omega', slug: 'omega', brand: 'Omega' },
+    { ...unit, id: 'duplicate-url' },
   ]);
   await fixture.getBrandPageData('rolex', 'Rolex');
-  assert.deepEqual((await fixture.getRelatedProducts(watch)).map((product) => product.id), ['newer', 'older']);
-  assert.deepEqual((await fixture.getRelatedProducts(watch, 1)).map((product) => product.id), ['newer']);
+  const related = await fixture.getRelatedProducts(unit, 10);
+  assert.deepEqual(related.map((product) => product.id), ['black', 'white', 'family', 'brand']);
+  assert.deepEqual(related[1].comparisonFacts, [{ key: 'dialColor', value: 'White' }, { key: 'boxIncluded', value: true }]);
+  assert.deepEqual(related[0].comparisonFacts, [{ key: 'dialColor', value: 'Black' }, { key: 'boxIncluded', value: false }]);
+  assert.equal(related[2].comparisonFacts, undefined);
+  const [first] = await fixture.getRelatedProducts(unit, 1);
+  assert.equal(first.slug, 'black');
+  assert.equal(first.comparisonFacts, undefined);
   assert.equal(fixture.filterCalls.length, 1);
   assert.deepEqual(fixture.filterCalls[0], [{ brand: 'Rolex', isPublished: true }, '-created_date', undefined, 0, undefined]);
 });

@@ -7,6 +7,8 @@ import { productSlug } from '@/lib/slug';
 import { listingCollectionPath } from '@/lib/brandCollectionRegistry';
 import { buildProductMerchantSchema, productMetaDescription, productMetaTitle } from '@/lib/productMerchant';
 import { isProductIndexable } from '@/lib/productIndexing';
+import { applyListingEditorial } from '@/lib/listingEditorial';
+import { projectListingPhotoFields } from '@/lib/listingPhotoText';
 import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { CurrencyProvider } from '@/lib/currencyContext';
 import { getProductPurchasePolicy } from '@/lib/purchasePolicyServer';
@@ -37,14 +39,15 @@ export async function generateMetadata({ params }) {
     });
   }
 
-  const title = productMetaTitle(product, locale);
+  const displayProduct = applyListingEditorial(product, locale);
+  const title = productMetaTitle(displayProduct, locale);
 
   const availableLocales = SUPPORTED_LOCALES.filter((candidate) => isProductIndexable(product, candidate));
   return localizedMetadata({
     locale,
     path: `product/${productSlug(product)}`,
     title,
-    description: productMetaDescription(product, locale),
+    description: productMetaDescription(displayProduct, locale),
     image: product.featuredImage || product.productImages?.[0],
     type: 'website',
     index: availableLocales.includes(locale),
@@ -61,14 +64,20 @@ export default async function ProductPage({ params }) {
     locale === 'cs' ? getCzkExchangeRates() : Promise.resolve(null),
   ]);
   const purchasePolicy = publicPurchasePolicy(rawPurchasePolicy);
-  const productWithPolicy = { ...product, purchasePolicy, collectionPath: listingCollectionPath(product) };
+  const displayProduct = applyListingEditorial(product, locale);
+  const productWithPolicy = {
+    ...displayProduct,
+    ...projectListingPhotoFields(product, locale),
+    purchasePolicy,
+    collectionPath: listingCollectionPath(product),
+  };
 
-  const name = localizedField(product, 'productTitle', locale);
+  const name = localizedField(displayProduct, 'productTitle', locale);
   const siteUrl = getSiteUrl();
   const productUrl = `${siteUrl}/${locale}/product/${canonicalSlug}`;
 
   const jsonLd = [
-    buildProductMerchantSchema(product, { locale, url: productUrl, exchangeRates }),
+    buildProductMerchantSchema(displayProduct, { locale, url: productUrl, exchangeRates }),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',

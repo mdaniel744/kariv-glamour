@@ -6,6 +6,8 @@ import ts from 'typescript';
 import * as seo from '../src/lib/seo.js';
 import * as merchant from '../src/lib/productMerchant.js';
 import * as indexing from '../src/lib/productIndexing.js';
+import * as editorial from '../src/lib/listingEditorial.js';
+import { projectListingPhotoFields } from '../src/lib/listingPhotoText.js';
 import * as slug from '../src/lib/slug.js';
 
 const source = readFileSync(new URL('../app/[locale]/product/[slug]/page.jsx', import.meta.url), 'utf8');
@@ -29,6 +31,8 @@ function productRoute(getProductBySlug) {
     },
     '@/lib/base44Server': { getProductBySlug },
     '@/lib/brandCollectionRegistry': { listingCollectionPath: () => null },
+    '@/lib/listingEditorial': editorial,
+    '@/lib/listingPhotoText': { projectListingPhotoFields },
     '@/lib/seo': seo, '@/lib/productMerchant': merchant, '@/lib/productIndexing': indexing, '@/lib/slug': slug,
     '@/lib/exchangeRatesServer': {}, '@/lib/currencyContext': {},
     '@/lib/purchasePolicyServer': { getProductPurchasePolicy: async () => null },

@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { productSlug } from '@/lib/slug';
+import { selectRelatedProducts } from '@/lib/relatedProducts';
 import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseConfigured } from '@/lib/supabaseData';
 import { getLegalPageFallback, mergeLegalPageFallbacks, withCzechLegalFallback } from '@/lib/legalPageFallbacks';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
@@ -55,7 +56,7 @@ export async function getRelatedProducts(product, limit = 4, locale) {
   try {
     // Reuse the catalog already loaded while browsing this brand.
     const records = await loadBrandProducts(product.brand, locale);
-    return records.filter((record) => record.id !== product.id).slice(0, limit);
+    return selectRelatedProducts(product, records, limit);
   } catch (error) {
     console.error('Unable to load related products from Supabase:', error?.message || error);
     return [];

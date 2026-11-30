@@ -7,13 +7,17 @@ import * as jsxRuntime from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { mergeCatalogTranslations } from '../src/lib/catalogTranslations.js';
-import { localizedField } from '../src/lib/seo.js';
+import * as publicSeo from '../src/lib/seo.js';
+import * as sanitize from '../src/lib/sanitize.js';
+import * as slugs from '../src/lib/slug.js';
 import * as productMerchant from '../src/lib/productMerchant.js';
 import * as productIndexing from '../src/lib/productIndexing.js';
+import * as editorial from '../src/lib/listingEditorial.js';
 import * as locales from '../src/lib/locales.js';
 import { attributeLabel } from '../src/lib/attributeLabels.js';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
 import { listingCollectionPath } from '../src/lib/brandCollectionRegistry.js';
+import { projectListingPhotoFields } from '../src/lib/listingPhotoText.js';
 
 const exchangeRates = { source: 'CNB', date: new Date().toISOString().slice(0, 10), rates: { EUR: 24.26, CZK: 1 } };
 
@@ -36,7 +40,7 @@ const watch = {
   productImages: ['/watch.webp'], productDescription: 'Watch description',
 };
 
-function fixture({ related = async () => [], dealer = async () => null, dealerPreview = dealer, selectedProduct = watch } = {}) {
+function fixture({ related = async () => [], dealer = async () => null, dealerPreview = dealer, selectedProduct = watch, productionSeo = false } = {}) {
   const effects = [];
   const icon = () => null;
   let locale = 'en';
@@ -63,6 +67,8 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     },
     '@/lib/productMerchant': productMerchant,
     '@/lib/productIndexing': productIndexing,
+    '@/lib/listingEditorial': editorial,
+    '@/lib/listingPhotoText': { projectListingPhotoFields },
     '@/lib/purchasePolicyUi': purchasePolicyUi,
     '@/lib/purchasePolicyServer': {
       getProductPurchasePolicy: async (product) => ({
@@ -99,6 +105,12 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
       localizedMetadata: (data) => data, safeJsonLd: JSON.stringify, SUPPORTED_LOCALES: ['en', 'de', 'cs'],
     },
   };
+  if (productionSeo) {
+    imports['@/lib/seo'] = publicSeo;
+    imports['@/lib/slug'] = slugs;
+    imports['@/lib/sanitize'] = sanitize;
+    imports['@/components/shared/SafeHtml'] = loadSource('src/components/shared/SafeHtml.jsx', imports);
+  }
   for (const [specifier, path] of [
     ['@/lib/publicProductRoute', 'src/lib/publicProductRoute.js'],
     ['@/lib/localize', 'src/lib/localize.jsx'],
@@ -121,6 +133,67 @@ function clientElement(tree) {
   const provider = React.Children.toArray(tree.props.children).find((element) => typeof element.type === 'function');
   return provider.props.children;
 }
+
+test('product route sends only the requested photo language and keeps the source record intact', async () => {
+  const product = {
+    ...watch,
+    id: '530e0505-7c11-4e14-a128-72cbba7f9b6f',
+    productImages: ['https://wizrktgdocaemfkzlkxp.supabase.co/storage/v1/object/public/store-images/7efd71bc-0287-4f40-8a2f-1de330c49522/products/31d9aff9-e911-4466-9d81-d65935489fc7.jpg'],
+    imageAlts: [''],
+  };
+  const { route } = fixture({ selectedProduct: product });
+  const rendered = [];
+  for (const locale of ['de', 'cs']) {
+    const tree = await route.default({ params: { locale, slug: product.slug } });
+    rendered.push(clientElement(tree).props.product);
+  }
+  assert.match(rendered[0].imageAlts[0], /schwarzem Zifferblatt/);
+  assert.match(rendered[1].imageAlts[0], /černým ciferníkem/);
+  assert.equal(rendered[0].imageAlts.length, 1);
+  assert.ok(!JSON.stringify(rendered[0]).includes(rendered[1].imageAlts[0]));
+  assert.deepEqual(product.imageAlts, ['']);
+});
+
+test('reviewed public routes render the localized heading, unchanged dealer body, metadata and matching Product schema', {
+  skip: !process.env.KARIV_EDITORIAL_QA_RECORDS,
+}, async () => {
+  const products = JSON.parse(readFileSync(process.env.KARIV_EDITORIAL_QA_RECORDS, 'utf8'));
+  assert.ok(products.length);
+  for (const product of products) {
+    const { route, setLocale } = fixture({ selectedProduct: product, productionSeo: true });
+    for (const locale of ['de', 'en', 'cs']) {
+      setLocale(locale);
+      const params = { locale, slug: slugs.productSlug(product) };
+      const canonical = '/' + locale + '/product/' + params.slug;
+      const [tree, meta] = await Promise.all([route.default({ params }), route.generateMetadata({ params })]);
+      const client = clientElement(tree);
+      const display = client.props.product;
+      const h1 = publicSeo.localizedField(display, 'productTitle', locale);
+      const summary = publicSeo.localizedField(display, 'shortDescription', locale);
+      const html = renderToStaticMarkup(React.cloneElement(client, { relatedSlot: null, dealerSlot: null, dealerReviewSlot: null }));
+      const escaped = (text) => renderToStaticMarkup(React.createElement('span', null, text)).slice(6, -7);
+      assert.ok(display.reviewedBuyingNote, product.id);
+      assert.equal(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1], escaped(h1));
+      assert.ok(html.includes(escaped(summary)));
+      assert.ok(html.includes(escaped(display.reviewedBuyingNote)));
+      const originalBody = sanitize.sanitizeHtml(publicSeo.localizedField(product, 'productDescription', locale));
+      if (originalBody) assert.ok(html.includes(originalBody));
+      assert.equal(meta.title, productMerchant.productMetaTitle(display, locale));
+      assert.equal(meta.description, productMerchant.productMetaDescription(display, locale));
+      assert.equal(meta.alternates.canonical, canonical);
+
+      const script = React.Children.toArray(tree.props.children).find((element) => element.type === 'script');
+      const schema = JSON.parse(script.props.dangerouslySetInnerHTML.__html);
+      const watchSchema = schema.find((node) => node['@type'] === 'Product');
+      assert.equal(watchSchema.name, h1);
+      assert.equal(watchSchema.description, summary);
+      assert.equal(watchSchema['@id'], publicSeo.getSiteUrl() + canonical + '#product');
+      const breadcrumb = schema.find((node) => node['@type'] === 'BreadcrumbList').itemListElement.at(-1);
+      assert.equal(breadcrumb.name, h1);
+      assert.equal(breadcrumb.item, publicSeo.getSiteUrl() + canonical);
+    }
+  }
+});
 
 test('product route returns the selected watch before unresolved dealer and related reads', async () => {
   const never = new Promise(() => {});
@@ -188,7 +261,7 @@ test('optional dealer/related failures leave the main details and dealer fallbac
 test('resolved dealer company name/logo and related cards preserve their existing display', async () => {
   const { route } = fixture({
     dealer: async () => ({ displayName: 'Example Watches s.r.o.', logoImage: '/dealer-logo.webp' }),
-    related: async () => [{ id: 'watch-2', productTitle: 'Related Rolex Watch' }],
+    related: async () => [{ id: 'watch-2', slug: 'individual-watch', productTitle: 'Related Rolex Watch', comparisonFacts: [{ key: 'boxIncluded', value: false }] }],
   });
   const client = clientElement(await route.default({ params: { locale: 'en', slug: watch.slug } }));
   const dealerSection = client.props.dealerSlot.props.children;
@@ -202,6 +275,9 @@ test('resolved dealer company name/logo and related cards preserve their existin
   assert.match(html, /Example Watches s\.r\.o\./);
   assert.match(html, /dealer-logo\.webp/);
   assert.match(html, /Related Rolex Watch/);
+  assert.match(html, /href="\/product\/individual-watch"/);
+  assert.match(html, /href="\/brands\/catalogue-rolex"[^>]*>pages\.productDetail\.viewAll Rolex/);
+  assert.match(html, /<dt>pages\.productDetail\.box<\/dt><dd[^>]*>no<\/dd>/);
 });
 
 test('legacy detail props still render recommendations without server slots', () => {
@@ -245,14 +321,17 @@ test('gallery markup uses the saved description for each image and a localized f
   const Gallery = loadSource('src/components/product/ProductGallery.jsx', {
     react: React, 'react/jsx-runtime': jsxRuntime, 'lucide-react': { Expand: () => null, ChevronLeft: () => null, ChevronRight: () => null },
     '@/components/ui/carousel': { Carousel: childrenOnly, CarouselContent: childrenOnly, CarouselItem: childrenOnly },
-    '@/components/shared/MediaImage': ({ src, alt }) => React.createElement('img', { src, alt }),
+    '@/components/shared/MediaImage': ({ src, alt, title }) => React.createElement('img', { src, alt, title }),
     '@/lib/media': { getMediaVariant: (url) => url },
   }).default;
   const html = renderToStaticMarkup(React.createElement(Gallery, {
     images: ['', 'dial.webp', 'back.webp'], imageAlts: ['No associated photo', ' Blue dial ', ' '], title: 'Watch',
+    imageTitles: ['', 'The blue dial'], imageDescriptions: ['', 'Minute track around the dial.'],
     labels: { imageCount: (n, total) => `Photo ${n} of ${total}`, view: (n) => `View ${n}` },
   }));
   assert.match(html, /src="dial.webp" alt="Blue dial"/);
+  assert.match(html, /title="The blue dial"/);
+  assert.match(html, />Minute track around the dial\.<\/p>/);
   assert.match(html, /src="back.webp" alt="Watch - Photo 2 of 2"/);
   assert.ok(!html.includes('No associated photo'));
 });
@@ -289,7 +368,7 @@ test('storefront cards, detail headings, descriptions and metadata follow the se
     assert.ok(detailHtml.includes(locale === 'cs' ? 'CZK 291120' : 'EUR 12000'));
     assert.ok(!cardHtml.includes(otherTitle));
     assert.ok(!detailHtml.includes(otherTitle));
-    assert.equal(localizedField(product, 'productTitle', locale), title);
-    assert.equal(localizedField(product, 'productDescription', locale), `<p>${description}</p>`);
+    assert.equal(publicSeo.localizedField(product, 'productTitle', locale), title);
+    assert.equal(publicSeo.localizedField(product, 'productDescription', locale), `<p>${description}</p>`);
   }
 });

@@ -140,6 +140,6 @@ test('visible product and card prices use the same helpers as structured data an
   assert.match(detail, /disabled=\{!canPurchase\}/);
   assert.match(detail, /if \(!canPurchase\) return/);
   const route = readFileSync(new URL('../app/[locale]/product/[slug]/page.jsx', import.meta.url), 'utf8');
-  assert.match(route, /buildProductMerchantSchema\(product, \{ locale, url: productUrl, exchangeRates \}\)/);
+  assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, exchangeRates \}\)/);
   assert.doesNotMatch(route, /PreOrder|referenceNumber \|\| undefined|salePrice \|\| product\.price/);
 });

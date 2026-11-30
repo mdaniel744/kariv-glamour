@@ -190,6 +190,8 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               key={product.id}
               images={images}
               imageAlts={product.productImages?.length ? product.imageAlts : undefined}
+              imageTitles={product.productImages?.length ? product.imageTitles : undefined}
+              imageDescriptions={product.productImages?.length ? product.imageDescriptions : undefined}
               title={localize(product, 'productTitle')}
               wishlisted={wishlisted}
               onToggleWishlist={() => toggleWishlist(product)}
@@ -344,9 +346,14 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
         {/* Description & Specs */}
         <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-2 md:gap-16">
-          {localize(product, 'productDescription') &&
+          {(localize(product, 'productDescription') || product.reviewedBuyingNote) &&
           <div>
               <h2 className="font-display text-2xl text-foreground font-light mb-6">{t('pages.productDetail.aboutTitle')}</h2>
+              {product.reviewedBuyingNote && (
+                <p className="mb-4 text-sm leading-relaxed text-muted-foreground" data-product-buying-note>
+                  {product.reviewedBuyingNote}
+                </p>
+              )}
               <SafeHtml
                 as="div"
                 html={localize(product, 'productDescription')}

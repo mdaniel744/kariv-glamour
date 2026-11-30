@@ -113,7 +113,9 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
       return ['https:', 'http:'].includes(resolved.protocol) ? resolved.href : null;
     } catch { return null; }
   }).filter(Boolean))];
-  const description = merchantPlainText(localizedField(product, 'productDescription', locale) || localizedField(product, 'shortDescription', locale));
+  const description = product.reviewedBuyingNote
+    ? productLocalizedText(product, 'shortDescription', locale)
+    : merchantPlainText(localizedField(product, 'productDescription', locale) || localizedField(product, 'shortDescription', locale));
   return {
     '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`,
     name: merchantPlainText(localizedField(product, 'productTitle', locale)),
