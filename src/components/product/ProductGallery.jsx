@@ -7,9 +7,15 @@ import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carouse
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
 
+function photoField(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 export default function ProductGallery({
   images,
   imageAlts,
+  imageTitles,
+  imageDescriptions,
   title,
   labels,
   wishlisted = false,
@@ -21,10 +27,15 @@ export default function ProductGallery({
   const [loaded, setLoaded] = useState(() => new Set([0, 1]));
   const imageSignature = images.filter(Boolean).join('\n');
   const imageList = useMemo(() => imageSignature.split('\n').filter(Boolean), [imageSignature]);
-  const altList = images.map((_, index) => imageAlts?.[index]).filter((_, index) => images[index]);
+  const photoText = images.flatMap((src, index) => src ? [{
+    alt: photoField(imageAlts?.[index]),
+    title: photoField(imageTitles?.[index]),
+    description: photoField(imageDescriptions?.[index]),
+  }] : []);
   const imageAlt = (index) => {
-    const saved = altList[index];
-    return (typeof saved === 'string' && saved.trim()) || `${title} - ${labels.imageCount(index + 1, imageList.length)}`;
+    if (photoText[index]?.alt && photoText[index].alt !== title) return photoText[index].alt;
+    const position = labels.photoPosition || labels.imageCount;
+    return `${title} - ${position(index + 1, imageList.length)}`;
   };
 
   useEffect(() => {
@@ -92,6 +103,7 @@ export default function ProductGallery({
                   <MediaImage
                     src={getMediaVariant(image, 'display')}
                     alt={imageAlt(index)}
+                    title={photoText[index]?.title || undefined}
                     fill
                     priority={index === 0}
                     quality={index === 0 ? 88 : 84}
@@ -146,6 +158,10 @@ export default function ProductGallery({
         )}
       </Carousel>
 
+      {photoText[selected]?.description && (
+        <p className="mb-3 text-sm text-muted-foreground">{photoText[selected].description}</p>
+      )}
+
       {imageList.length > 1 && (
         <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
           {imageList.map((image, index) => (
@@ -176,6 +192,7 @@ export default function ProductGallery({
               key={`${imageList[selected]}-zoom`}
               src={getMediaVariant(imageList[selected], 'zoom')}
               alt={imageAlt(selected)}
+              title={photoText[selected]?.title || undefined}
               fill
               priority
               unoptimized

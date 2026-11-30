@@ -49,7 +49,7 @@ export default function AdminProducts() {
   const openEdit = async (id) => {
     setOpening(true);
     try {
-      const product = await dataClient.entities.Products.get(id);
+      const product = await dataClient.entities.Products.getForEditor(id);
       if (!product) throw new Error(t('productUnavailable'));
       setForm({ ...product, featured: product.isFeatured });
       setEditing(product.id);

@@ -562,6 +562,7 @@
       "nextImage": "Další fotografie produktu",
       "viewImage": "Zobrazit fotografii produktu {{number}}",
       "imageCount": "{{current}} z {{total}}",
+      "photoPosition": "Fotografie {{current}} z {{total}}",
       "specs": {
         "brand": "Značka",
         "collection": "Kolekce",

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import LocalizedLink from '@/components/LocalizedLink';
 import { dataClient } from '@/lib/dataClient';
+import { readPublicBrandCards } from '@/actions/publicBrandCards';
 import { asArray } from '@/lib/base44Data';
 import { useCart } from '@/lib/cartContext';
 import { useAuth } from '@/lib/AuthContext';
@@ -68,7 +69,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
         // Show the selected watch before waiting for optional recommendations.
         setLoading(false);
         if (!data) return;
-        const rel = asArray(await dataClient.entities.Products.filter({ brand: data.brand, isPublished: true }, '-created_date', 5));
+        const rel = await readPublicBrandCards(data.brand, locale, 5);
         if (mounted) setRelated(rel.filter((p) => p.id !== data.id).slice(0, 4));
       } catch (e) {
         console.error(e);
@@ -82,7 +83,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
     return () => {
       mounted = false;
     };
-  }, [id, initialProduct, initialRelated]);
+  }, [id, locale, initialProduct, initialRelated]);
 
   if (loading) {
     return (
@@ -110,6 +111,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
   const images = product.productImages?.length > 0 ? product.productImages :
   product.featuredImage ? [product.featuredImage] : [];
+  const sellerDescription = product.reviewedSellerDescription?.[locale] ?? localize(product, 'productDescription');
   const wishlisted = isInWishlist(product.id);
   const pricing = getPricing(product);
   const availability = getProductAvailability(product);
@@ -190,6 +192,8 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               key={product.id}
               images={images}
               imageAlts={product.productImages?.length ? product.imageAlts : undefined}
+              imageTitles={product.productImages?.length ? product.imageTitles : undefined}
+              imageDescriptions={product.productImages?.length ? product.imageDescriptions : undefined}
               title={localize(product, 'productTitle')}
               wishlisted={wishlisted}
               onToggleWishlist={() => toggleWishlist(product)}
@@ -200,6 +204,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 next: t('pages.productDetail.nextImage'),
                 view: (number) => t('pages.productDetail.viewImage', { number }),
                 imageCount: (current, total) => t('pages.productDetail.imageCount', { current, total }),
+                photoPosition: (current, total) => t('pages.productDetail.photoPosition', { current, total }),
                 openZoom: locale === 'cs' ? 'Zvětšit obrázek' : locale === 'de' ? 'Bild vergrößern' : 'Enlarge image',
                 zoom: locale === 'cs' ? 'Zvětšený obrázek produktu' : locale === 'de' ? 'Produktbild vergrößert' : 'Enlarged product image',
                 closeZoom: locale === 'cs' ? 'Zavřít zvětšený obrázek' : locale === 'de' ? 'Vergrößerte Ansicht schließen' : 'Close enlarged view',
@@ -344,14 +349,19 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
         {/* Description & Specs */}
         <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-2 md:gap-16">
-          {localize(product, 'productDescription') &&
+          {(sellerDescription || product.reviewedBuyingNote) &&
           <div>
               <h2 className="font-display text-2xl text-foreground font-light mb-6">{t('pages.productDetail.aboutTitle')}</h2>
-              <SafeHtml
+              {product.reviewedBuyingNote && (
+                <p className="mb-4 text-sm leading-relaxed text-muted-foreground" data-product-buying-note>
+                  {product.reviewedBuyingNote}
+                </p>
+              )}
+              {sellerDescription && <SafeHtml
                 as="div"
-                html={localize(product, 'productDescription')}
+                html={sellerDescription}
                 className="product-description text-sm text-muted-foreground leading-relaxed"
-              />
+              />}
             </div>
           }
           <div>

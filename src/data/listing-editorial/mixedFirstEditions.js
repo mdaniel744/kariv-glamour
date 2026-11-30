@@ -1,0 +1,117 @@
+export default {
+  '015a3aea-51dc-4a74-bfb4-56f3aaf7d7ae': {
+    en: {
+      title: 'Breitling Chronomat 81950 on a suede strap',
+      metaTitle: 'Vintage Breitling Chronomat 81950 on suede',
+      metaDescription: 'Inspect this 39 mm Chronomat 81950 on an aftermarket suede strap. The seller points out a missing bezel screw at one o’clock and wear on the case.',
+      introduction: 'Look at the one o’clock position on the rotating bezel of this 39 mm Chronomat. One of the decorative screws is missing there. The seller also points out wear on the bezel and case, and describes the black dial and crystal as clean.',
+      detail: 'The chronograph hand resets to zero according to the seller. The watch comes on an aftermarket suede strap, without its original box or papers. Its production year and service history are unknown.',
+    },
+    de: {
+      title: 'Breitling Chronomat 81950 am Velourslederband',
+      metaTitle: 'Vintage Breitling Chronomat 81950 am Velourslederband',
+      metaDescription: 'Dieser 39 mm große Chronomat 81950 trägt ein Velourslederband eines Drittanbieters. Der Verkäufer nennt eine fehlende Lünettenschraube bei ein Uhr.',
+      introduction: 'An der Drehlünette dieses Chronomat fehlt bei ein Uhr eine Zierschraube. Auch am Gehäuse und an der Lünette sind laut Verkäufer Tragespuren zu sehen. Das schwarze Blatt und das Glas beschreibt er als sauber.',
+      detail: 'Der Chronographenzeiger springt nach Aussage des Verkäufers genau auf null zurück. Die 39 mm große Uhr kommt an einem Velourslederband eines Drittanbieters. Originalbox und Originalpapiere fehlen. Baujahr und Wartungshistorie sind unbekannt.',
+    },
+    cs: {
+      title: 'Breitling Chronomat 81950 na semišovém řemínku',
+      metaTitle: 'Vintage Breitling Chronomat 81950 na semišovém řemínku',
+      metaDescription: 'Chronomat 81950 o průměru 39 mm na semišovém řemínku od jiného výrobce. Prodejce upozorňuje na chybějící šroubek lunety na pozici jedné hodiny.',
+      introduction: 'Na otočné lunetě těchto hodinek Chronomat chybí ozdobný šroubek na pozici jedné hodiny. Prodejce zmiňuje také stopy nošení na pouzdru a lunetě. Černý číselník a sklíčko jsou podle něj čisté.',
+      detail: 'Ručička chronografu se podle prodejce při nulování vrací přesně na nulu. Hodinky mají průměr 39 mm a semišový řemínek od jiného výrobce. Původní krabička ani doklady nejsou součástí nabídky. Rok výroby a servisní historie nejsou známy.',
+    },
+  },
+  '26487d34-a109-4288-a381-4fc6eefa9749': {
+    en: {
+      title: 'Rolex Datejust 36 16018 with Buick award engraving',
+      metaTitle: '1985 Rolex Datejust 16018 with Buick award engraving',
+      metaDescription: 'A Buick service award engraving distinguishes this yellow gold Datejust 16018 from 1985. See the seller’s notes on the Jubilee bracelet and fluted bezel.',
+      introduction: 'Turn this Datejust over and the case back shows a Buick logo and a service award engraving. From the front, the champagne dial picks up the tone of the fluted gold bezel and Jubilee bracelet. The seller dates the 36 mm watch to 1985.',
+      detail: 'The seller notes some stretch in the gold bracelet and light wear on the bezel and case. The watch comes without its original box or papers. Close views of the engraving and bracelet will be especially useful if you collect award watches.',
+    },
+    de: {
+      title: 'Rolex Datejust 36 16018 mit Buick Ehrengravur',
+      metaTitle: 'Rolex Datejust 16018 von 1985 mit Buick Gravur',
+      metaDescription: 'Eine Buick Gravur auf dem Boden kennzeichnet diese Datejust 16018 von 1985. Der Händler beschreibt die Tragespuren und das Spiel im Jubilee Band aus Gelbgold.',
+      introduction: 'Auf dem Boden dieser Datejust sind das Buick Logo und eine Gravur zu einer Dienstauszeichnung zu sehen. Auf der Vorderseite treffen ein champagnerfarbenes Blatt und eine geriffelte Lünette auf ein Jubilee Band aus Gelbgold. Der Händler datiert die 36 mm große Uhr auf 1985.',
+      detail: 'Der Händler weist auf etwas Spiel im Goldband und leichte Tragespuren an Lünette und Gehäuse hin. Originalbox und Originalpapiere fehlen. Wer solche Auszeichnungsuhren sammelt, kann sich vor dem Kauf Nahaufnahmen der Gravur und der Bandglieder zeigen lassen.',
+    },
+    cs: {
+      title: 'Rolex Datejust 36 16018 s věnováním a logem Buick',
+      metaTitle: 'Rolex Datejust 16018 z roku 1985 s rytinou Buick',
+      metaDescription: 'Zlaté Datejust 16018 z roku 1985 mají na dýnku rytinu s logem Buick a firemním věnováním. Prodejce popisuje stav náramku Jubilee i vroubkované lunety.',
+      introduction: 'Na dýnku těchto hodinek Datejust je vyryté firemní ocenění s logem Buick. Zepředu vyniká číselník v barvě šampaňského, vroubkovaná luneta a náramek Jubilee ze žlutého zlata. Tento 36mm exemplář prodejce datuje do roku 1985.',
+      detail: 'Prodejce upozorňuje na určitou vůli v náramku a lehké stopy nošení na lunetě a pouzdru. Původní krabička a doklady chybějí. Pokud vás zajímají hodinky s firemním věnováním, vyžádejte si detailní snímky rytiny i jednotlivých článků.',
+    },
+  },
+  '00d80d17-a831-4c41-89c8-fcd115b06ae4': {
+    en: {
+      title: '1971 Rolex Explorer 1016 with early tritium service dial',
+      metaTitle: '1971 Rolex Explorer 1016 with tritium service dial',
+      metaDescription: 'Compare this vintage Explorer 1016 with a tritium service dial, yellowed lume and a 12 link Oyster bracelet. The seller discloses earlier case polishing.',
+      introduction: 'The yellow lume on this Explorer belongs to what the seller identifies as an early tritium service dial. The hands have a similar tone. The seller dates the watch itself to 1971 from its serial number.',
+      detail: 'The steel case has been polished in the past. The seller describes the numbers between the lugs as faint and the 12 link Oyster bracelet as showing little stretch. Those details make the lug and bracelet photographs worth a closer look before buying.',
+    },
+    de: {
+      title: 'Rolex Explorer 1016 von 1971 mit Tritium Serviceblatt',
+      metaTitle: 'Rolex Explorer 1016 von 1971 mit Tritium Serviceblatt',
+      metaDescription: 'Explorer 1016 mit gelb gealterter Leuchtmasse und einem Oyster Band mit zwölf Gliedern. Der Verkäufer nennt ein Serviceblatt und eine frühere Politur.',
+      introduction: 'Die gelb gealterte Leuchtmasse sitzt laut Verkäufer auf einem frühen Serviceblatt mit Tritium. Die Zeiger haben einen ähnlichen Farbton. Anhand der Seriennummer datiert der Verkäufer die Uhr auf 1971.',
+      detail: 'Das Stahlgehäuse wurde bereits poliert. Die Nummern zwischen den Bandanstößen sind laut Verkäufer nur schwach zu lesen. Für das Oyster Band nennt er zwölf Glieder und wenig Spiel. Beim Vergleich mit anderen Exemplaren der 1016 lohnen sich Detailfotos dieser Stellen.',
+    },
+    cs: {
+      title: 'Rolex Explorer 1016 z roku 1971 s tritiovým servisním číselníkem',
+      metaTitle: 'Rolex Explorer 1016 z roku 1971 s tritiovým servisním číselníkem',
+      metaDescription: 'Explorer 1016 s nažloutlou luminiscencí a dvanáctičlánkovým náramkem Oyster. Prodejce uvádí servisní číselník a dřívější leštění ocelového pouzdra.',
+      introduction: 'Nažloutlá luminiscence je podle prodejce na dobovém servisním číselníku s tritiem. Ručky mají podobný odstín. Rok 1971 odvozuje prodejce ze sériového čísla hodinek.',
+      detail: 'Ocelové pouzdro bylo v minulosti leštěné a čísla mezi nožkami jsou podle prodejce hůře čitelná. Náramek Oyster má dvanáct článků a jen malou vůli. Při porovnávání více exemplářů reference 1016 proto stojí za pozornost detailní snímky nožek a náramku.',
+    },
+  },
+  '2f00efbf-076b-4f11-a145-583c5c8e3310': {
+    en: {
+      title: 'Audemars Piguet Code 11.59 chronograph with green dial in 41 mm steel',
+      metaTitle: 'Audemars Piguet Code 11.59 green dial chronograph in steel',
+      metaDescription: 'Shop this 41 mm Code 11.59 chronograph with green dial, original box and papers. The seller notes a slight bend in the strap buckle.',
+      introduction: 'The seller singles out one detail on this green dial Code 11.59. The leather side of the strap is described as being in excellent condition, while its buckle has a slight bend from use.',
+      detail: 'Reference 26393ST.OO.A056KB.01 has a 41 mm steel case and a selfwinding chronograph. The original box and papers accompany the watch. A side view of the buckle is worth requesting if you plan to wear it on the supplied strap.',
+    },
+    de: {
+      title: 'Audemars Piguet Code 11.59 Chronograph in Stahl mit grünem Zifferblatt',
+      metaTitle: 'Audemars Piguet Code 11.59 Chronograph in Stahl mit grünem Blatt',
+      metaDescription: 'Grüner Code 11.59 Chronograph in 41 mm mit Originalbox und Originalpapieren. Der Verkäufer weist auf eine leicht verbogene Schließe hin.',
+      introduction: 'Beim Band dieses grünen Code 11.59 macht der Verkäufer eine genaue Unterscheidung. Die Lederseite sei sehr gut erhalten, die Schließe vom Tragen jedoch leicht verbogen.',
+      detail: 'Die Referenz 26393ST.OO.A056KB.01 hat ein 41 mm großes Stahlgehäuse und ein automatisches Chronographenwerk. Originalbox und Originalpapiere sind dabei. Wer das mitgelieferte Band tragen möchte, kann sich die Schließe vor dem Kauf von der Seite zeigen lassen.',
+    },
+    cs: {
+      title: 'Ocelový chronograf Audemars Piguet Code 11.59 se zeleným číselníkem',
+      metaTitle: 'Ocelový chronograf Audemars Piguet Code 11.59 se zeleným číselníkem',
+      metaDescription: 'Zelený chronograf Code 11.59 o průměru 41 mm s původní krabičkou a doklady. Prodejce upozorňuje na mírně ohnutou sponu řemínku.',
+      introduction: 'U těchto zelených Code 11.59 prodejce popisuje zvlášť stav řemínku a spony. Kožená strana řemínku je podle něj ve výborném stavu, spona je nošením mírně ohnutá.',
+      detail: 'Reference 26393ST.OO.A056KB.01 má ocelové pouzdro o průměru 41 mm a automatický strojek s chronografem. Součástí nabídky je původní krabička i doklady. Pokud chcete hodinky nosit na dodaném řemínku, vyžádejte si před koupí boční snímek spony.',
+    },
+  },
+  '5d1f745d-8a6f-4a55-9292-3861f1c3a41b': {
+    en: {
+      title: 'Breitling Superocean 42 with steel bracelet and Breitling rubber strap',
+      metaTitle: 'Breitling Superocean 42 A17366021B1A1 with two bands',
+      metaDescription: 'This 2020 Superocean 42 comes with a steel bracelet and black Breitling rubber strap with pin buckle. Compare the set and the seller’s notes on the bezel.',
+      introduction: 'You can wear this 2020 Superocean on its steel bracelet or switch to the black Breitling rubber strap with pin buckle. Both come with the 42 mm watch, along with its original box and papers.',
+      detail: 'The seller especially likes the grip and feel of the timing bezel. Arabic numerals at 12, 6 and 9 leave room for the date at 3. If bracelet fit is the deciding factor, ask how many links are fitted before placing an order.',
+    },
+    de: {
+      title: 'Breitling Superocean 42 mit Stahlband und zusätzlichem Kautschukband',
+      metaTitle: 'Breitling Superocean 42 A17366021B1A1 mit zwei Bändern',
+      metaDescription: 'Superocean 42 von 2020 am Stahlband. Zum Angebot gehören ein schwarzes Breitling Kautschukband mit Dornschließe, die Originalbox und die Originalpapiere.',
+      introduction: 'Für diese Superocean von 2020 stehen zwei Bänder zur Wahl. Neben dem Stahlband gehört ein schwarzes Breitling Kautschukband mit Dornschließe zum Lieferumfang. Auch Originalbox und Originalpapiere liegen bei.',
+      detail: 'An der 42 mm großen Uhr schätzt der Verkäufer besonders die griffige Drehlünette. Bei 12, 6 und 9 stehen arabische Ziffern, bei 3 sitzt das Datum. Wer sie am Stahlband tragen möchte, kann vor dem Kauf die Zahl der montierten Glieder erfragen.',
+    },
+    cs: {
+      title: 'Breitling Superocean 42 s ocelovým náramkem a kaučukovým řemínkem Breitling',
+      metaTitle: 'Breitling Superocean 42 A17366021B1A1 s řemínkem navíc',
+      metaDescription: 'Superocean 42 z roku 2020 s ocelovým náramkem a černým kaučukovým řemínkem Breitling s trnovou sponou. K hodinkám patří původní krabička i doklady.',
+      introduction: 'K těmto hodinkám Superocean z roku 2020 dostanete ocelový náramek i černý kaučukový řemínek Breitling s trnovou sponou. V nabídce je zahrnuta také původní krabička a doklady.',
+      detail: 'Prodejce u tohoto 42mm modelu oceňuje zejména jistý úchop otočné lunety. Na pozicích 12, 6 a 9 jsou arabské číslice, na třetí hodině datum. Pokud chcete nosit ocelový náramek, vyplatí se před objednáním ověřit počet nasazených článků.',
+    },
+  },
+};

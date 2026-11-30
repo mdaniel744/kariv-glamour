@@ -1,3 +1,5 @@
+import { matchesPublicCollectionName, relationshipCandidateIds } from './reviewedCatalogRelationships.js';
+
 // Narrow catalog reads before loading images, descriptions and translations.
 // Shaped-record matching still runs afterwards, so fallback/default fields and
 // unsupported filters keep the existing exact-match behavior.
@@ -22,6 +24,11 @@ function quotedList(values) {
   return values.map((value) => `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`).join(',');
 }
 
+function includeReviewedProducts(storeId, table, column, ids) {
+  const candidates = table === 'products' ? relationshipCandidateIds(storeId, column, ids) : [];
+  return candidates.length ? `id.in.(${quotedList(candidates)})` : '';
+}
+
 export async function loadFilteredCatalogRows(client, storeId, table, filters = {}, references = {}, columns = '*') {
   if (!client) return [];
   filters ||= {};
@@ -31,7 +38,10 @@ export async function loadFilteredCatalogRows(client, storeId, table, filters = 
   for (const [field, column] of Object.entries(COLUMNS[table] || {})) {
     if (!(field in filters)) continue;
     const values = nonEmptyStrings(filters[field]);
-    if (values) query = values.length === 1 ? query.eq(column, values[0]) : query.in(column, values);
+    if (!values) continue;
+    const candidates = includeReviewedProducts(storeId, table, column, values);
+    if (candidates) query = query.or(`${column}.in.(${quotedList(values)}),${candidates}`);
+    else query = values.length === 1 ? query.eq(column, values[0]) : query.in(column, values);
   }
 
   if ((table === 'products' || table === 'collections') && 'brand' in filters) {
@@ -40,7 +50,8 @@ export async function loadFilteredCatalogRows(client, storeId, table, filters = 
       const brands = Object.values(await references.brands());
       const ids = brands.filter((brand) => names.includes(brand.name)).map((brand) => brand.id);
       if (!ids.length) return [];
-      query = query.in('brand_id', ids);
+      const candidates = includeReviewedProducts(storeId, table, 'brand_id', ids);
+      query = candidates ? query.or(`brand_id.in.(${quotedList(ids)}),${candidates}`) : query.in('brand_id', ids);
     }
   }
 
@@ -59,12 +70,15 @@ export async function loadFilteredCatalogRows(client, storeId, table, filters = 
       const names = nonEmptyStrings(filters.collection);
       if (names) {
         const collections = Object.values(await references.collections());
-        const ids = collections.filter((collection) => names.includes(collection.name)).map((collection) => collection.id);
+        const ids = collections.filter((collection) =>
+          names.includes(collection.name) || matchesPublicCollectionName(storeId, collection, names)
+        ).map((collection) => collection.id);
         // Some older products carry Collection only in attributes. Include
         // both sources, then let shaped matching remove any conflicting name.
         const attributeFilter = `attributes->>Collection.in.(${quotedList(names)})`;
+        const candidates = includeReviewedProducts(storeId, table, 'collection_id', ids);
         query = ids.length
-          ? query.or(`collection_id.in.(${quotedList(ids)}),${attributeFilter}`)
+          ? query.or([`collection_id.in.(${quotedList(ids)})`, attributeFilter, candidates].filter(Boolean).join(','))
           : query.in('attributes->>Collection', names);
       }
     }

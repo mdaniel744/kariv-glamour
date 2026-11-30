@@ -31,7 +31,7 @@ const loadProducts = unstable_cache(async () => {
     if (locales.length) records.push({ path: `brands/${brand.slug}`, locales });
   }
   return records;
-}, ['sitemap-products-v1', STORE_ID], { revalidate: 3600 });
+}, ['sitemap-products-v2', STORE_ID], { revalidate: 3600 });
 
 const loadContent = unstable_cache(async () => {
   const [legal, guides] = await Promise.all([getLegalPages(), getPublishedGuides()]);

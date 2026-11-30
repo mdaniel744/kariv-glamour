@@ -13,7 +13,7 @@ export function collectionSelection(collection, collections) {
   const terms = [collection.name, ...(collection.modelAliases || [])].map(normalizeCollectionKey);
   return {
     filter: { collection: [collection.name, collection.parentCollection] },
-    clientFilter: (product) => product.collection === collection.name ||
+    clientFilter: (product) => product.collection === collection.name || product.collectionRouteName === collection.name ||
       [product.model, product.productTitle, product.productTitle_en].some((value) => {
         const field = `-${normalizeCollectionKey(value)}-`;
         return terms.some((term) => field.includes(`-${term}-`));

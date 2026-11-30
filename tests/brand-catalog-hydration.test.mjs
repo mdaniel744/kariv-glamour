@@ -27,11 +27,20 @@ function loadSource(path, imports) {
 function createFixture(brandName = 'Rolex') {
   const effects = [];
   let reads = 0;
+  let cardReads = 0;
   let observed;
   const imports = {
     react: { ...React, useEffect: (effect) => effects.push(effect) },
     '@/lib/collectionOrdering': ordering,
     '@/lib/base44Data': base44Data,
+    '@/lib/languageContext': { useLanguage: () => ({ locale: 'de' }) },
+    '@/actions/publicBrandCards': { readPublicBrandCards: async (brand, locale) => {
+      assert.equal(brand, brandName);
+      assert.equal(locale, 'de');
+      cardReads += 1;
+      reads += 1;
+      return [];
+    } },
     '@/lib/supabaseData': { isCatalogDatabaseConfigured: true },
     '@/lib/dataClient': {
       dataClient: {
@@ -67,6 +76,7 @@ function createFixture(brandName = 'Rolex') {
     mount: () => effects.forEach((effect) => effect()),
     get observed() { return observed; },
     get reads() { return reads; },
+    get cardReads() { return cardReads; },
   };
 }
 
@@ -109,6 +119,8 @@ test('absent server data stays distinguishable from an empty loaded catalog', ()
   assert.equal(fixture.observed.products.loading, true);
   assert.equal(fixture.observed.collections.loading, true);
   assert.deepEqual(fixture.observed.products.products, []);
+  fixture.mount();
+  assert.equal(fixture.cardReads, 1);
 });
 
 test('a nested consumer never receives products for another brand', () => {

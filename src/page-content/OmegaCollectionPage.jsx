@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import ProductCard from '@/components/shared/ProductCard';
 import LocalizedLink from '@/components/LocalizedLink';
-import { dataClient } from '@/lib/dataClient';
-import { collectionSelection, getCollectionProducts } from '@/lib/collectionProductSelection';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedField } from '@/lib/localize';
 import { useSEO } from '@/hooks/useSEO';
@@ -13,33 +11,16 @@ import TrustBar from '@/components/shared/TrustBar';
 
 const BRAND = 'Omega';
 
-export default function OmegaCollectionPage({ slug: slugProp }) {
+export default function OmegaCollectionPage({ slug: slugProp, products, loading }) {
   const { t } = useTranslation('brandComponents');
   const { localize } = useLocalizedField();
   const slug = slugProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
   const collection = OMEGA_COLLECTIONS.find(c => c.slug === slug);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   useSEO({
     title: collection ? localize(collection, 'description').slice(0, 60) : '',
     description: collection ? localize(collection, 'description') : ''
   });
-
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      try {
-        if (collection) {
-          const selection = collectionSelection(collection, OMEGA_COLLECTIONS);
-          const data = await getCollectionProducts(dataClient.entities.Products, BRAND, selection, 50);
-          setProducts(data);
-        }
-      } catch (e) { console.error(e); } finally { setLoading(false); }
-    };
-    load();
-    window.scrollTo(0, 0);
-  }, [slug]);
 
   if (!collection) {
     return (<div className="max-w-4xl mx-auto px-6 py-32 text-center bg-background"><h1 className="font-display text-3xl font-light mb-4 text-foreground">{t('collectionPage.notFound')}</h1><LocalizedLink to="/brands/omega" className="text-sm underline text-primary">{t('collectionPage.returnToBrand', { brand: BRAND })}</LocalizedLink></div>);

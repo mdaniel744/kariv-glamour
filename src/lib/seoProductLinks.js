@@ -4,6 +4,16 @@ import { productSlug } from './slug.js';
 import { localizedField } from './seo.js';
 import { matchesBrandIdentity } from './seoProductIdentity.js';
 import { getCollectionProducts } from './collectionProductSelection.js';
+import { selectCollectionPageProducts } from './collectionPageProducts.js';
+
+export async function loadCollectionPageProducts(route, locale) {
+  try {
+    return await selectCollectionPageProducts(Products, route, locale);
+  } catch (error) {
+    console.error('Unable to load collection page products:', error);
+    return { cards: null, links: [] };
+  }
+}
 
 export async function getSeoProductLinks(brand, selection, locale, limit = 4) {
   if (!brand) return [];

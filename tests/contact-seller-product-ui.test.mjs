@@ -81,7 +81,10 @@ function renderProduct(product) {
   );
 
   Object.assign(imports, {
-    '@/lib/dataClient': { dataClient: { entities: { Products: {} } } },
+    '@/lib/dataClient': { dataClient: { entities: { Products: {
+      filter: async ({ id, isPublished }) => id === product.id && isPublished ? [product] : [],
+    } } } },
+    '@/actions/publicBrandCards': { readPublicBrandCards: async () => [] },
     '@/lib/base44Data': { asArray: (rows) => rows || [] },
     '@/lib/cartContext': {
       useCart: () => ({

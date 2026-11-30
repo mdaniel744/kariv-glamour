@@ -48,7 +48,8 @@ export function productMetaDescription(product, locale, maxLength = 320) {
 }
 
 export function hasCzechProductCopy(product = {}) {
-  return Boolean(merchantPlainText(product.productTitle_cs) && merchantPlainText(product.productDescription_cs));
+  const body = merchantPlainText(product.productDescription_cs) || merchantPlainText(product.reviewedSellerDescription?.cs);
+  return Boolean(merchantPlainText(product.productTitle_cs) && body);
 }
 
 function positiveAmount(value) {
@@ -113,7 +114,9 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
       return ['https:', 'http:'].includes(resolved.protocol) ? resolved.href : null;
     } catch { return null; }
   }).filter(Boolean))];
-  const description = merchantPlainText(localizedField(product, 'productDescription', locale) || localizedField(product, 'shortDescription', locale));
+  const description = product.reviewedBuyingNote
+    ? productLocalizedText(product, 'shortDescription', locale)
+    : merchantPlainText(localizedField(product, 'productDescription', locale) || localizedField(product, 'shortDescription', locale));
   return {
     '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`,
     name: merchantPlainText(localizedField(product, 'productTitle', locale)),

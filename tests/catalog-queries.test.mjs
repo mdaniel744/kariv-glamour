@@ -480,3 +480,132 @@ test('failed or incomplete catalogue pages reject the count rather than returnin
   useFixtureEndpoint(t, { rowLimit: 2, emptyProductOffset: 2 });
   await assert.rejects(searchShopProducts(Products, {}), /catalogue response was incomplete/);
 });
+
+test('public catalog repairs only reviewed offers in named and ID filters before the database migration', async (t) => {
+  const storeId = '7efd71bc-0287-4f40-8a2f-1de330c49522';
+  const oldBrand = '916661e8-4543-4297-9d95-9cb98a79d0aa';
+  const oldCollection = '24868ca9-6ddf-46da-b699-97cbcbda859b';
+  const newBrand = 'e48abfd6-6dd0-49f7-b4f4-385ea83d35d5';
+  const newCollection = 'da4dbcdc-3a5a-429a-81e4-82e1cfc31f6d';
+  const offer = {
+    id: 'a1ab8d57-7066-4897-9180-626b786dd2a2', store_id: storeId, status: 'active',
+    name: 'Breitling Top Time B01 Cobra Shelby, AB01763A1C1X1',
+    slug: 'breitling-top-time-b01-cobra-shelby-ab01763a1c1x1', reference_number: 'AB01763A1C1X1',
+    brand: 'Breitling', brand_id: oldBrand, collection_id: oldCollection,
+    sku: null, dealer_id: null, family_id: null,
+  };
+  const catalog = {
+    brands: [
+      { id: oldBrand, store_id: storeId, name: 'Audemars Piguet', slug: 'audemars-piguet' },
+      { id: newBrand, store_id: storeId, name: 'Breitling', slug: 'breitling' },
+    ],
+    collections: [
+      { id: oldCollection, store_id: storeId, brand_id: oldBrand, name: 'Code 11.59', slug: 'code-1159' },
+      { id: newCollection, store_id: storeId, brand_id: newBrand, name: 'Top Time', slug: 'top-time' },
+    ],
+    products: [offer], translations: [],
+  };
+  const saved = envNames.map((name) => process.env[name]);
+  const config = ['https://catalog.test', 'catalog-test-anon-key', storeId];
+  envNames.forEach((name, index) => { process.env[name] = config[index]; });
+  let adapter;
+  try {
+    adapter = await import('../src/lib/supabaseData.js?reviewed-relationships');
+  } finally {
+    envNames.forEach((name, index) => {
+      if (saved[index] === undefined) delete process.env[name];
+      else process.env[name] = saved[index];
+    });
+  }
+  useFixtureEndpoint(t, { catalog });
+  const { sourceFingerprint } = await import('../src/lib/listingEditorialEvidence.js');
+
+  for (const filters of [
+    { brand: 'Breitling' }, { collection: 'Top Time' },
+    { brandId: newBrand, collectionId: newCollection }, { slug: offer.slug },
+  ]) {
+    const [product] = await adapter.Products.filter(filters);
+    assert.equal(product.id, offer.id);
+    assert.equal(product.brandSlug, 'breitling');
+    assert.equal(product.collectionSlug, 'top-time');
+    assert.equal(product.brandId, newBrand);
+    assert.equal(product.collectionId, newCollection);
+  }
+  assert.deepEqual(await adapter.Products.filter({ brand: 'Audemars Piguet' }), []);
+  assert.deepEqual(await adapter.Products.filter({ collection: 'Code 11.59' }), []);
+  const [previous] = await adapter.shapeProductRows([offer]);
+  assert.equal(previous.brandId, oldBrand, 'dealer editors read the stored relationship');
+  assert.deepEqual(await adapter.Products.getForEditor(offer.id), previous);
+  const [publicProduct] = await adapter.Products.listPublished();
+  for (const locale of ['en', 'de', 'cs']) {
+    const signature = sourceFingerprint(previous, locale);
+    assert.equal(sourceFingerprint(publicProduct, locale), signature);
+    assert.notEqual(sourceFingerprint({ ...publicProduct, collectionId: oldCollection }, locale), signature);
+    assert.notEqual(sourceFingerprint({ ...publicProduct, productDescription: 'Updated account' }, locale), signature);
+  }
+  Object.assign(offer, { brand_id: newBrand, collection_id: newCollection });
+  assert.deepEqual(await adapter.Products.get(offer.id), publicProduct);
+
+  Object.assign(offer, { brand_id: oldBrand, collection_id: oldCollection, reference_number: 'changed' });
+  assert.deepEqual(await adapter.Products.filter({ brand: 'Breitling' }), []);
+  assert.equal((await adapter.Products.get(offer.id)).brandId, oldBrand);
+
+  const rolex = '4e231d0c-5e3e-4f64-aaa8-b383cafcb675';
+  const yacht = 'ebcace9a-5507-43b6-add7-5a8178eae89f';
+  const yachtII = '2fccbd08-e0f3-4d16-b127-4d92e4fd538b';
+  const regatta = {
+    ...offer, id: '9264d965-cbbb-4336-871e-790898579110', brand: 'Rolex', brand_id: rolex, collection_id: yacht,
+    name: 'Rolex Yacht Master II Oyster 18K Yellow Gold White Dial Automatic Mens Watch 44mm, 116688',
+    slug: 'rolex-yacht-master-ii-oyster-18k-yellow-gold-white-dial-automatic-mens-watch-44m', reference_number: '116688',
+  };
+  catalog.brands.push({ id: rolex, store_id: storeId, name: 'Rolex', slug: 'rolex' });
+  catalog.collections.push(
+    { id: yacht, store_id: storeId, brand_id: rolex, name: 'Yacht Master', slug: 'yacht-master' },
+    { id: yachtII, store_id: storeId, brand_id: rolex, name: 'Yacht Master ii', slug: 'yacht-master' },
+  );
+  catalog.products.push(regatta);
+  adapter.Products.invalidate();
+  const { listingCollectionPath } = await import('../src/lib/brandCollectionRegistry.js');
+  for (const storedCollection of [yacht, yachtII]) {
+    regatta.collection_id = storedCollection;
+    const [product] = await adapter.Products.filter({ brand: 'Rolex', collection: 'Yacht-Master II' });
+    assert.equal(product.id, regatta.id);
+    assert.equal(listingCollectionPath(product), '/rolex/yacht-master-ii');
+    assert.deepEqual(await adapter.Products.filter({ brand: 'Rolex', collection: 'Yacht-Master' }), []);
+  }
+});
+
+test('reviewed null relationships only apply to the matching store, offer and destination', async () => {
+  const { withReviewedCatalogRelationship } = await import('../src/lib/reviewedCatalogRelationships.js');
+  const storeId = '7efd71bc-0287-4f40-8a2f-1de330c49522';
+  const brandId = '4e231d0c-5e3e-4f64-aaa8-b383cafcb675';
+  const datejust = '040bc1a1-cc60-4649-b46e-2448ecc06a81';
+  const brands = { [brandId]: { id: brandId, name: 'Rolex' } };
+  const collections = { [datejust]: { id: datejust, name: 'Datejust', brand_id: brandId } };
+  const unassigned = {
+    id: 'd47b6f39-913e-494d-b1de-aa68170da304', store_id: storeId, status: 'active',
+    name: 'Rolex Datejust 41 Silver Index Dial Oyster 2021, 126334', reference_number: '126334',
+    slug: 'rolex-datejust-41-silver-index-dial-oyster-2021-126334',
+    sku: null, family_id: null, dealer_id: null, brand: null, brand_id: null, collection_id: null,
+  };
+  assert.deepEqual(withReviewedCatalogRelationship(unassigned, brands, collections), {
+    ...unassigned, brand_id: brandId, collection_id: datejust,
+  });
+  for (const changes of [
+    { store_id: 'another-store' }, { name: 'replacement' }, { reference_number: 'updated' },
+    { family_id: 'new-family' }, { dealer_id: 'seller' }, { sku: 'new' },
+    { brand_id: brandId }, { collection_id: datejust }, { attributes: { Collection: 'new' } },
+  ]) {
+    const row = { ...unassigned, ...changes };
+    assert.equal(withReviewedCatalogRelationship(row, brands, collections), row);
+  }
+  const wrongParent = { [datejust]: { ...collections[datejust], brand_id: 'different-brand' } };
+  assert.equal(withReviewedCatalogRelationship(unassigned, brands, wrongParent).collection_id, null);
+
+  const vintage = {
+    ...unassigned, id: '4e831ef5-1b93-4d21-bd05-4e0f6139c360', brand: 'Rolex', brand_id: brandId,
+    name: 'Rolex GMT Master Vintage Pepsi, 1675', reference_number: '1675',
+    slug: 'rolex-gmt-master-vintage-pepsi-1675', collection_id: 'f0c5ad7c-ae58-45b4-a449-36ad72a52349',
+  };
+  assert.deepEqual(withReviewedCatalogRelationship(vintage, brands, collections), { ...vintage, collection_id: null });
+});

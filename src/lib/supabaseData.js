@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createPublicReferenceLoader, loadFilteredCatalogRows } from './catalogQueries.js';
 import { loadCatalogTranslations } from './catalogTranslations.js';
 import { accessoryIncluded, UNAVAILABLE_REASONS } from './listingFacts.js';
+import { publicCollectionRoute, withReviewedCatalogRelationship } from './reviewedCatalogRelationships.js';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -98,6 +99,9 @@ function resolveLocale(record, fields, locale) {
 }
 
 const PRODUCT_LOCALE_FIELDS = ['productTitle', 'productDescription', 'shortDescription'];
+export function resolveProductLocale(product, locale) {
+  return resolveLocale(product, PRODUCT_LOCALE_FIELDS, locale);
+}
 const BRAND_LOCALE_FIELDS = ['brandName', 'brandDisclaimer', 'shortDescription'];
 const COLLECTION_LOCALE_FIELDS = ['collectionName', 'description'];
 
@@ -271,8 +275,16 @@ export async function loadAllProductsShaped(query = {}, locale) {
     loadCollectionsById(),
   ]);
   const translationsById = await fetchTranslationsById('product', (products || []).map((p) => p.id));
-  return (products || []).map((row) =>
-    resolveLocale(mapProduct(row, brandsById, collectionsById, translationsById), PRODUCT_LOCALE_FIELDS, locale));
+  return (products || []).map((row) => {
+    const publicRow = withReviewedCatalogRelationship(row, brandsById, collectionsById);
+    const product = mapProduct(publicRow, brandsById, collectionsById, translationsById);
+    const route = publicCollectionRoute(product);
+    if (route) {
+      product.collectionRouteName = route.name;
+      product.collectionSlug = route.slug;
+    }
+    return resolveProductLocale(product, locale);
+  });
 }
 
 export async function loadAllBrandsShaped(query = {}, locale) {
@@ -311,6 +323,8 @@ function applySort(rows, sort) {
 
 function matchesQuery(row, query) {
   return Object.entries(query || {}).every(([key, value]) => {
+    if (key === 'collection' && row.collectionRouteName
+        && (Array.isArray(value) ? value.includes(row.collectionRouteName) : value === row.collectionRouteName)) return true;
     if (Array.isArray(value)) return value.includes(row[key]);
     return row[key] === value;
   });
@@ -361,6 +375,12 @@ const loadPublishedProductList = createPublicReferenceLoader(() => loadAllProduc
 publicCatalogCaches.add(loadPublishedProductList);
 export const Products = {
   ...makeEntity(loadAllProductsShaped, true),
+  async getForEditor(id) {
+    if (typeof id !== 'string' || !id) return null;
+    const rows = await loadFilteredCatalogRows(requireSupabase(), STORE_ID, 'products', { id });
+    const [product] = await shapeProductRows(rows);
+    return product || null;
+  },
   async listEditorSummaries() {
     const client = requireSupabase();
     const columns = 'id,slug,name,brand_id,collection_id,reference_number,price,stock_quantity,images,created_at,model:attributes->>Model,condition:attributes->>Condition,availability:attributes->>Availability,collection_name:attributes->>Collection';
