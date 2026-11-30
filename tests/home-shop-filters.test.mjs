@@ -6,6 +6,7 @@ import {
   HOME_MODEL_LINKS,
 } from '../src/lib/homeShopLinks.js';
 import { productMatchesSearchPayload } from '../src/lib/productFilters.js';
+import { BRAND_COLLECTION_ROUTES } from '../src/lib/brandCollectionRegistry.js';
 
 const basePayload = {
   search: '',
@@ -111,7 +112,17 @@ const modelExamples = {
   'Tudor Black Bay': { collection: 'Black Bay 58', model: 'Black Bay Fifty-Eight' },
 };
 
-test('every displayed model sends brand and model attributes and excludes other brands', () => {
+test('every home model links to its registered canonical brand family', () => {
+  assert.equal(HOME_MODEL_LINKS.length, 8);
+  for (const item of HOME_MODEL_LINKS) {
+    const route = BRAND_COLLECTION_ROUTES.find((entry) =>
+      entry.brandName === item.brand && entry.collection.name === item.model);
+    assert.ok(route, item.model);
+    assert.equal(item.path, `/${route.pathPrefix}/${route.collection.slug}`);
+  }
+});
+
+test('saved brand and model shop filters continue to exclude other brands', () => {
   assert.equal(HOME_MODEL_LINKS.length, 8);
 
   HOME_MODEL_LINKS.forEach((item) => {

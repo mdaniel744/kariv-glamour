@@ -10,6 +10,8 @@ import { SEO_LANDING_ROUTES as routes } from '../src/lib/brandSeoRegistry.js';
 import { getResearchArticle, canonicalSeoSlug } from '../src/lib/watchResearch/articles.js';
 import { SOURCES, REVIEW_DATE } from '../src/lib/watchResearch/sources.js';
 import { COMPARISONS } from '../src/lib/watchResearch/comparisons.js';
+import { guideCollectionLinks, landingCollectionLink } from '../src/lib/watchResearch/guideCollections.js';
+import { BRAND_COLLECTION_ROUTES } from '../src/lib/brandCollectionRegistry.js';
 import { BRAND_RESEARCH } from '../src/lib/watchResearch/brands.js';
 import { CZECH_BRAND_PROFILES } from '../src/lib/watchResearch/czech.js';
 import { EDITORIAL_GUIDES } from '../src/lib/editorialGuides.js';
@@ -131,6 +133,7 @@ test('every brand guide server-renders one heading, meaningful content and click
     '@/lib/watchResearch/articles': { getResearchArticle, canonicalSeoSlug },
     '@/lib/watchResearch/sources': { SOURCES, REVIEW_DATE },
     '@/lib/watchResearch/comparisons': { COMPARISONS },
+    '@/lib/watchResearch/guideCollections': { guideCollectionLinks, landingCollectionLink },
     '@/lib/watchResearch/brands': { BRAND_RESEARCH },
     '@/lib/watchResearch/czech': { CZECH_BRAND_PROFILES },
     '@/lib/watchResearch/media': { getGuideMedia },
@@ -139,13 +142,32 @@ test('every brand guide server-renders one heading, meaningful content and click
   imports['./GuideFigure'] = loadSource('src/components/guides/GuideFigure.jsx', imports);
   imports['./ResearchSources'] = loadSource('src/components/guides/ResearchSources.jsx', imports);
   const Article = loadSource('src/components/guides/BrandResearchArticle.jsx', imports).default;
+  const commercial = routes.find((route) => route.slug === 'rolex-submariner-kaufen');
+  const mixed = { ...commercial, pageData: { filter: { collection: ['Submariner', 'Daytona'] } } };
+  assert.equal(landingCollectionLink(mixed), null);
+  for (const [slug, path] of [
+    ['rolex-submariner-kaufen', '/rolex/submariner'], ['rolex-daytona-kaufen', '/rolex/daytona'],
+    ['omega-seamaster-kaufen', '/omega/seamaster'], ['omega-moonwatch-kaufen', '/omega/speedmaster-moonwatch'],
+    ['rolex-damen', '/brands/rolex'],
+  ]) for (const locale of ['de', 'en', 'cs']) {
+    const route = routes.find((item) => item.slug === slug);
+    const html = renderToStaticMarkup(React.createElement(Article, { route, locale, compact: true }));
+    assert.ok(html.includes(`href="/${locale}${path}"`), `${locale}/${slug} should link to ${path}`);
+  }
   const knownPaths = new Set([
     '/en', '/de', '/cs', '/en/guides', '/de/guides', '/cs/guides',
+    ...BRAND_COLLECTION_ROUTES.flatMap((route) => ['en', 'de', 'cs'].map((locale) => `/${locale}/${route.pathPrefix}/${route.collection.slug}`)),
     ...routes.flatMap((route) => ['en', 'de', 'cs'].flatMap((locale) => ['/' + locale + '/' + route.slug, '/' + locale + '/brands/' + route.brandSlug])),
     ...EDITORIAL_GUIDES.flatMap((guide) => ['en', 'de', 'cs'].map((locale) => '/' + locale + '/guides/' + guide.slug)),
   ]);
   for (const route of routes.filter((item) => item.pageData.isGuide)) for (const locale of ['en', 'de', 'cs']) {
     const html = renderToStaticMarkup(React.createElement(Article, { route, locale }));
+    if (route.slug === 'omega-speedmaster-oder-seamaster') {
+      for (const slug of ['speedmaster', 'seamaster']) assert.ok(html.includes(`href="/${locale}/omega/${slug}"`));
+    }
+    if (route.slug === 'grand-seiko-snowflake-vs-shunbun') {
+      for (const slug of ['grand-seiko-snowflake', 'grand-seiko-shunbun']) assert.ok(html.includes(`href="/${locale}/${slug}"`));
+    }
     assert.equal((html.match(/<h1\b/g) || []).length, 1, route.slug);
     assert.doesNotMatch(html, /<time\b|min read|Min\. Lesezeit|Sources checked on/);
     assert.ok(html.includes(locale === 'cs' ? 'Zdroje a další čtení' : locale === 'de' ? 'Quellen zum Weiterlesen' : 'References and further reading'));

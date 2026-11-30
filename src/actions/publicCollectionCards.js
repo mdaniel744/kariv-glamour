@@ -4,12 +4,13 @@ import { BRAND_COLLECTION_GROUPS, getBrandCollection } from '@/lib/brandCollecti
 import { SUPPORTED_LOCALES } from '@/lib/locales';
 import { loadCollectionPageProducts } from '@/lib/seoProductLinks';
 
-export async function readPublicCollectionCards(pageKey, slug, locale) {
+export async function readPublicCollectionInventory(pageKey, slug, locale) {
+  const empty = { cards: [], links: [] };
   if (!SUPPORTED_LOCALES.includes(locale) || typeof pageKey !== 'string' ||
-    !Object.hasOwn(BRAND_COLLECTION_GROUPS, pageKey) || typeof slug !== 'string') return [];
+    !Object.hasOwn(BRAND_COLLECTION_GROUPS, pageKey) || typeof slug !== 'string') return empty;
   const route = getBrandCollection(pageKey, slug);
-  if (!route) return [];
+  if (!route) return empty;
 
-  const { cards } = await loadCollectionPageProducts(route, locale);
-  return cards ?? [];
+  const inventory = await loadCollectionPageProducts(route, locale);
+  return inventory.cards == null ? empty : inventory;
 }

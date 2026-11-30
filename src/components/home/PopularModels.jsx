@@ -3,7 +3,7 @@ import LocalizedLink from '@/components/LocalizedLink';
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SectionHeading from '@/components/shared/SectionHeading';
-import { buildHomeShopHref, HOME_MODEL_LINKS } from '@/lib/homeShopLinks';
+import { HOME_MODEL_LINKS } from '@/lib/homeShopLinks';
 import MediaImage from '@/components/shared/MediaImage';
 
 export default function PopularModels() {
@@ -21,7 +21,7 @@ export default function PopularModels() {
           {HOME_MODEL_LINKS.map((item) => (
             <LocalizedLink
               key={`${item.brand}-${item.model}`}
-              to={buildHomeShopHref({ brand: item.brand, model: item.model })}
+              to={item.path}
               className="group relative overflow-hidden border border-border bg-background transition-colors hover:border-primary/50"
             >
               <div className="relative aspect-square overflow-hidden bg-[radial-gradient(circle_at_center,hsl(var(--muted))_0%,hsl(var(--background))_68%)]">

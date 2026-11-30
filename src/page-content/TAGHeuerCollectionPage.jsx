@@ -11,7 +11,7 @@ import TrustBar from '@/components/shared/TrustBar';
 
 const BRAND = 'TAG Heuer';
 
-export default function TAGHeuerCollectionPage({ slug: slugProp, products, loading }) {
+export default function TAGHeuerCollectionPage({ slug: slugProp, products, total, loading, children }) {
   const { t } = useTranslation('brandComponents');
   const { localize } = useLocalizedField();
   const slug = slugProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
@@ -65,7 +65,7 @@ export default function TAGHeuerCollectionPage({ slug: slugProp, products, loadi
           <div className="flex items-end justify-between mb-10">
             <div>
               <h2 className="font-display text-2xl font-semibold text-foreground">{t('collectionPage.watchesTitle', { brand: BRAND, collection: collection.name })}</h2>
-              <p className="text-xs mt-1 text-muted-foreground">{t('collectionPage.watchesAvailable', { count: products.length })}</p>
+              <p className="text-xs mt-1 text-muted-foreground">{t('collectionPage.watchesAvailable', { count: total })}</p>
             </div>
             <LocalizedLink to="/brands/tag-heuer" className="text-[10px] tracking-[0.12em] uppercase text-primary hover:opacity-70">{t('collectionPage.allBrand', { brand: BRAND })} &rarr;</LocalizedLink>
           </div>
@@ -81,6 +81,7 @@ export default function TAGHeuerCollectionPage({ slug: slugProp, products, loadi
               <LocalizedLink to="/brands/tag-heuer" className="text-[11px] tracking-[0.12em] uppercase underline text-primary">{t('collectionPage.viewAll', { brand: BRAND })}</LocalizedLink>
             </div>
           )}
+          {children}
         </div>
       </section>
 

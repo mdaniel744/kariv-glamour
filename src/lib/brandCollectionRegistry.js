@@ -13,6 +13,7 @@ import { TUDOR_BLACK_BAY_SUBFAMILIES, TUDOR_COLLECTIONS } from './tudorData.js';
 import { PANERAI_COLLECTIONS } from './paneraiData.js';
 import { BVLGARI_COLLECTIONS } from './bvlgariData.js';
 import { GP_COLLECTIONS } from './girardPerregauxData.js';
+import { normalizeCollectionKey } from './collectionOrdering.js';
 
 export const BRAND_COLLECTION_GROUPS = {
   rolex: { pageKey: 'rolex', brandName: 'Rolex', brandSlug: 'rolex', pathPrefix: 'rolex', collections: ROLEX_COLLECTIONS },
@@ -64,14 +65,48 @@ export function relatedCollections(route) {
   );
 }
 
-// Use only an existing route for the watch's own brand and named family.
-// Computing this on the server keeps the collection registry out of the gallery.
-export function listingCollectionPath(product) {
-  const group = Object.values(BRAND_COLLECTION_GROUPS).find((entry) =>
-    entry.brandName === product.brand && (!product.brandSlug || entry.brandSlug === product.brandSlug));
+export function listingBrandGroup(product) {
+  const name = normalizeCollectionKey(product.brand);
+  return Object.values(BRAND_COLLECTION_GROUPS).find((group) =>
+    normalizeCollectionKey(group.brandName) === name && (!product.brandSlug || group.brandSlug === product.brandSlug));
+}
+
+function modelCollection(collections, model) {
+  const value = normalizeCollectionKey(model);
+  if (!value) return null;
+  const matches = [];
+  for (const collection of collections) {
+    const terms = [collection.name, collection.slug, ...(collection.modelAliases || [])].map(normalizeCollectionKey);
+    for (const term of terms) {
+      if (term && `-${value}-`.includes(`-${term}-`)) matches.push({ term, collection });
+    }
+  }
+  // "Planet Ocean GMT" also contains "Planet Ocean". Prefer the specific
+  // family only when it accounts for every match; ambiguous siblings stay unlinked.
+  const strongest = matches.sort((a, b) => b.term.length - a.term.length)[0];
+  if (!strongest || matches.some(({ collection, term }) => collection !== strongest.collection &&
+    (term === strongest.term || !`-${strongest.term}-`.includes(`-${term}-`)))) return null;
+  return strongest.collection;
+}
+
+export function listingCollection(product, group = listingBrandGroup(product)) {
   if (!group) return null;
-  const collection = group.collections.find((entry) => product.collectionSlug
-    ? entry.slug === product.collectionSlug
-    : entry.name === product.collection);
+  const name = normalizeCollectionKey(product.collection);
+  const named = name && group.collections.find((item) =>
+    [item.name, item.slug, ...(item.catalogNames || [])].some((value) => normalizeCollectionKey(value) === name));
+  const slug = product.collectionSlug;
+  const assigned = slug && slug !== name ? group.collections.find((item) => item.slug === slug) :
+    named || group.collections.find((item) => item.slug === slug);
+  if ((product.collectionSlug || product.collection) && !assigned) return null;
+  if (named && assigned !== named) return null;
+  if (assigned?.parentCollection) return assigned;
+  const candidates = assigned ? relatedCollections({ collection: assigned, collections: group.collections }) : group.collections;
+  const model = product.model || (assigned && (product.productTitle_en || product.productTitle));
+  return modelCollection(candidates, model) || assigned || null;
+}
+
+export function listingCollectionPath(product) {
+  const group = listingBrandGroup(product);
+  const collection = listingCollection(product, group);
   return collection ? `/${group.pathPrefix}/${collection.slug}` : null;
 }

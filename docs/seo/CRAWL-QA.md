@@ -36,3 +36,28 @@ python -B -m unittest discover -s tests -p test_crawl_seo.py -v
 ```
 
 The deterministic fixture has five sitemap URLs. With a three-page cap, the crawl fetched the three homepages and queued five discovered links. With a 60-page cap it fetched all 11 reachable fixture URLs, followed shop pagination to a product at depth three, recorded two redirect responses and one 404, and left one sitemap-only URL undiscovered. These figures describe the test fixture.
+
+## Listing editorial coverage
+
+Export the complete current Kariv inventory using the storefront's mapped product shape, before applying editorial copy. Include publication status, listing IDs, slugs, saved fields for all three languages, original attributes and ordered image data. A capped export, filtered shop response or older snapshot measures only that selection. Record the export time and compare its published count with the source inventory before claiming catalog-wide coverage.
+
+```sh
+node scripts/review-listing-evidence.mjs /path/to/mapped-catalog.json --coverage > editorial-coverage.json
+```
+
+Read `published`, `fullyReviewed` and the per-language counts first. The command exits with status 1 when there are no published records or any published listing lacks active reviewed copy in a locale. It excludes unpublished rows. The JSON report identifies the supplied input path and can be retained for comparisons.
+
+| Field | Interpretation |
+| --- | --- |
+| `currentReview` | The published listing displays all five fields of its authored review in this language, including the buyer note. |
+| `unreviewed` / `staleReview` | The listing lacks an authored review, or a previous review no longer appears in full for the supplied source. Ordinary metadata and factual fallbacks do not count as a review. |
+| `reviewQueue` | IDs, slugs and affected locales for new or stale reviews. Recheck the current seller information and photographs for these listings. |
+| `savedSeoPair` | The input has both an explicit SEO title and SEO description in that language. The primary product fields can supply English. |
+| `sourceTitleAndCopy` / `sourceGaps` | Counts records with a saved local title and a nonempty summary or description. The gap list gives affected IDs, slugs, locales and missing fields. This checks text presence only. |
+
+The original release check still validates every authored review against an export. Use its fingerprint mode after reviewing changed source records.
+
+```sh
+node scripts/review-listing-evidence.mjs /path/to/mapped-catalog.json
+node scripts/review-listing-evidence.mjs /path/to/mapped-catalog.json --fingerprints REVIEWED_PRODUCT_ID
+```

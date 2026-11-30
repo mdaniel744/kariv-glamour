@@ -1,6 +1,7 @@
 import { accessoryIncluded } from './listingFacts.js';
 import { getProductAvailability } from './productMerchant.js';
 import { productSlug } from './slug.js';
+import { isRouteSegment } from './sitemapXml.js';
 
 function knownText(value) {
   if (typeof value !== 'string') return '';
@@ -44,7 +45,7 @@ export function selectRelatedProducts(product, records, limit = 4) {
     if (!candidate?.id || seenIds.has(candidate.id) || !matches(product.brand, candidate.brand)) continue;
     if (!getProductAvailability(candidate).inStock) continue;
     const slug = productSlug(candidate);
-    if (!slug || seenSlugs.has(slug)) continue;
+    if (!isRouteSegment(slug) || seenSlugs.has(slug)) continue;
     seenIds.add(candidate.id);
     seenSlugs.add(slug);
     if (matches(product.referenceNumber, candidate.referenceNumber)) exact.push(candidate);

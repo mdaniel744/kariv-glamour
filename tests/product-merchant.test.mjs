@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   buildProductMerchantSchema, getProductAvailability, getProductCondition, getProductPricing,
   merchantPlainText, productIdentifiers, productMetaDescription,
-  productMetaTitle, productLocalizedText,
+  productMetaTitle, productLocalizedText, productListingFacts,
 } from '../src/lib/productMerchant.js';
 import { selectShopResults } from '../src/lib/shopSearch.js';
 
@@ -30,6 +30,41 @@ test('translated SEO fields win and untranslated English SEO never outranks loca
     assert.equal(productLocalizedText({ shortDescription: 'English summary' }, 'shortDescription', locale), '');
   }
   assert.equal(productMetaTitle({ metaTitle: 'English SEO title' }, 'en'), 'English SEO title');
+});
+
+test('an unreviewed watch can be described in all locales from its seller-entered facts', () => {
+  const watch = { productTitle: 'Tudor Black Bay', productTitle_de: 'Tudor Black Bay', productTitle_cs: 'Tudor Black Bay',
+    yearOfProduction: 2020, referenceNumber: 'M79030N', caseDiameter: '39.5 mm', condition: 'Very Good',
+    boxIncluded: true, papersIncluded: false, sku: 'DEALER-481' };
+  const expected = {
+    en: ['39.5 mm', 'very good', 'includes a box', 'without papers'],
+    de: ['39,5 mm', 'sehr gut', 'Box gehört', 'ohne Papiere'],
+    cs: ['39,5 mm', 'velmi dobrý', 'krabička', 'bez dokladů'],
+  };
+  for (const [locale, words] of Object.entries(expected)) {
+    const summary = productListingFacts(watch, locale);
+    for (const word of ['M79030N', '2020', 'DEALER-481', ...words]) assert.ok(summary.includes(word), locale + ': ' + word);
+    assert.equal(productMetaDescription(watch, locale), summary);
+    assert.ok(productMetaTitle(watch, locale).includes('M79030N'));
+    assert.notEqual(productMetaTitle({ ...watch, referenceNumber: 'M79030B' }, locale), productMetaTitle(watch, locale));
+    assert.notEqual(productMetaTitle({ ...watch, sku: 'DEALER-482' }, locale), productMetaTitle(watch, locale));
+    assert.notEqual(productListingFacts({ ...watch, sku: 'DEALER-482' }, locale), summary);
+    assert.doesNotMatch(summary, /certif|authentic|warrant|garant|záruk|skladem|in stock/i);
+  }
+  assert.equal((productMetaTitle({ ...watch, productTitle: 'Tudor M79030N from 2020' }, 'en').match(/M79030N/g) || []).length, 1);
+  assert.equal(productMetaDescription({ ...watch, metaDescription_cs: 'Vlastní popis prodejce' }, 'cs'), 'Vlastní popis prodejce');
+});
+
+test('sparse facts and missing translations never manufacture product details', () => {
+  const empty = { productTitle: 'Unspecific English name', referenceNumber: 'N/A', sku: '—', condition: 'unknown',
+    merchantCondition: 'used', yearOfProduction: 'unknown', caseDiameter: '40', boxIncluded: null, papersIncluded: null };
+  for (const locale of ['en', 'de', 'cs']) assert.equal(productListingFacts(empty, locale), '');
+  const translated = { ...empty, brand: 'Tudor', model: 'Tudor Black Bay', caseDiameter: '39 mm' };
+  const summary = productListingFacts(translated, 'cs');
+  assert.ok(summary.startsWith('Tudor Black Bay.'));
+  assert.ok(summary.includes('39 mm'));
+  assert.ok(!summary.includes(empty.productTitle));
+  assert.equal(buildProductMerchantSchema({ ...translated, productDescription: 'English body' }, { ...options, locale: 'cs' }).description, summary);
 });
 
 test('active price only uses a positive saved sale below a valid regular price', () => {

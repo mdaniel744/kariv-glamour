@@ -1,7 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import BrandCollectionPageClient from '@/components/next-pages/BrandCollectionPageClient';
-import RelatedProductLinks from '@/components/seo/RelatedProductLinks';
 import { loadCollectionPageProducts } from '@/lib/seoProductLinks';
 import { collectionDescription, getBrandCollection, relatedCollections } from '@/lib/brandCollectionRegistry';
 import { getSeoLandingRoute, getSeoLandingRouteForBrandPath, SEO_LANDING_ROUTES } from '@/lib/brandSeoRegistry';
@@ -65,7 +64,7 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
   const family = relatedCollections(route);
   const guide = getSeoLandingRoute(route.collection.guideSlug);
   const navigationTitle = { en: `Explore ${name}`, de: `${name} entdecken`, cs: `Více o kolekci ${name}` }[locale];
-  const { cards, links } = await loadCollectionPageProducts(route, locale);
+  const inventory = await loadCollectionPageProducts(route, locale);
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -91,8 +90,7 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
-      <BrandCollectionPageClient key={url} pageKey={route.pageKey} slug={slug} locale={locale} initialProducts={cards} />
-      <RelatedProductLinks locale={locale} products={links} />
+      <BrandCollectionPageClient key={url} pageKey={route.pageKey} slug={slug} locale={locale} initialInventory={inventory} />
       {(family.length > 0 || guide) && (
         <nav aria-label={navigationTitle} className="mx-auto max-w-6xl px-5 pb-10 sm:px-7">
           <h2 className="mb-3 text-sm font-semibold text-foreground">{navigationTitle}</h2>

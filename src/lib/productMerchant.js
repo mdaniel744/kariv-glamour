@@ -31,16 +31,118 @@ export function productLocalizedText(product, field, locale) {
   return translated || (locale === 'en' ? merchantPlainText(product?.[field]) : '');
 }
 
+const LISTING_LABELS = {
+  en: {
+    reference: 'ref.', sku: 'Listing SKU', year: year => `Year of production ${year}`,
+    diameter: size => `The case measures ${size} across`,
+    condition: grade => `The seller describes its condition as “${grade}”`,
+  },
+  de: {
+    reference: 'Ref.', sku: 'Artikelnummer', year: year => `Baujahr ${year}`,
+    diameter: size => `Das Gehäuse misst ${size} im Durchmesser`,
+    condition: grade => `Der Verkäufer gibt den Zustand mit „${grade}“ an`,
+  },
+  cs: {
+    reference: 'ref.', sku: 'Kód nabídky', year: year => `Rok výroby ${year}`,
+    diameter: size => `Pouzdro má průměr ${size}`,
+    condition: grade => `Prodejce uvádí stav „${grade}“`,
+  },
+};
+
+const INCLUDED = {
+  en: {
+    both: 'The listing includes a box and papers', neither: 'The watch is offered without a box or papers',
+    box: 'The listing includes a box', papers: 'The listing includes papers',
+    noBox: 'The watch is offered without a box', noPapers: 'The watch is offered without papers',
+  },
+  de: {
+    both: 'Zum Lieferumfang gehören Box und Papiere', neither: 'Die Uhr wird ohne Box und Papiere angeboten',
+    box: 'Eine Box gehört zum Lieferumfang', papers: 'Papiere gehören zum Lieferumfang',
+    noBox: 'Die Uhr wird ohne Box angeboten', noPapers: 'Die Uhr wird ohne Papiere angeboten',
+  },
+  cs: {
+    both: 'Součástí nabídky jsou krabička i doklady', neither: 'Hodinky se nabízejí bez krabičky a dokladů',
+    box: 'Součástí nabídky je krabička', papers: 'Součástí nabídky jsou doklady',
+    noBox: 'Hodinky se nabízejí bez krabičky', noPapers: 'Hodinky se nabízejí bez dokladů',
+  },
+};
+
+const CONDITIONS = {
+  new: ['new', 'neu', 'nové'], unworn: ['unworn', 'ungetragen', 'nenošené'],
+  excellent: ['excellent', 'ausgezeichnet', 'výborný'], 'very good': ['very good', 'sehr gut', 'velmi dobrý'],
+  good: ['good', 'gut', 'dobrý'], used: ['used', 'gebraucht', 'použité'],
+  'pre-owned': ['pre-owned', 'gebraucht', 'použité'], refurbished: ['refurbished', 'überholt', 'repasované'],
+};
+const LANGUAGE_POSITION = { en: 0, de: 1, cs: 2 };
+
+function containsListingValue(name, value) {
+  const words = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return Boolean(value) && ` ${words(name)} `.includes(` ${words(value)} `);
+}
+
+function listingName(product, locale) {
+  const title = productLocalizedText(product, 'productTitle', locale);
+  if (title) return title;
+  const brand = knownIdentifier(product?.brand);
+  const model = knownIdentifier(product?.model);
+  if (brand && model) return containsListingValue(model, brand) ? model : `${brand} ${model}`;
+  return '';
+}
+
+function listingDetails(product, locale) {
+  const name = listingName(product, locale);
+  const labels = LISTING_LABELS[locale];
+  if (!name || !labels) return { title: name, summary: '' };
+  const reference = knownIdentifier(product?.referenceNumber);
+  const sku = knownIdentifier(product?.sku);
+  const yearValue = String(product?.yearOfProduction ?? '').trim();
+  const year = /^(?:1[5-9]|20)\d{2}$/.test(yearValue) ? yearValue : '';
+  const measurement = /^(\d{1,3}(?:[.,]\d{1,2})?)\s*mm$/i.exec(String(product?.caseDiameter ?? '').trim());
+  const diameter = measurement && Number(measurement[1].replace(',', '.')) > 0
+    ? `${measurement[1].replace(/[.,]/, locale === 'en' ? '.' : ',')} mm` : '';
+  const condition = CONDITIONS[String(product?.condition || '').trim().toLowerCase()]?.[LANGUAGE_POSITION[locale]];
+  const titleHasReference = containsListingValue(name, reference);
+  const title = [name];
+  if (reference && !titleHasReference) title.push(`${labels.reference} ${reference}`);
+  if (year && !containsListingValue(name, year)) title.push(year);
+  if (title.length === 1 && diameter && !containsListingValue(name, diameter)) title.push(diameter);
+  // Multiple dealers can list the same reference and production year. A short
+  // public stock code distinguishes individual examples without exposing a row ID.
+  const distinctSku = sku && sku.toLowerCase() !== reference?.toLowerCase();
+  if (distinctSku && /^[\p{L}\d][\p{L}\d._/-]{1,23}$/u.test(sku) && !containsListingValue(name, sku)) title.push(sku);
+  const facts = [];
+  if (year) facts.push(labels.year(year));
+  if (diameter) facts.push(labels.diameter(diameter));
+  if (condition) facts.push(labels.condition(condition));
+  const included = INCLUDED[locale];
+  if (product.boxIncluded === true && product.papersIncluded === true) facts.push(included.both);
+  else if (product.boxIncluded === false && product.papersIncluded === false) facts.push(included.neither);
+  else {
+    if (typeof product.boxIncluded === 'boolean') facts.push(product.boxIncluded ? included.box : included.noBox);
+    if (typeof product.papersIncluded === 'boolean') facts.push(product.papersIncluded ? included.papers : included.noPapers);
+  }
+  if (distinctSku) facts.push(`${labels.sku} ${sku}`);
+  const identity = reference && !titleHasReference ? `${name}, ${labels.reference} ${reference}` : name;
+  // A second copy of the headline alone adds no information to the page.
+  const summary = facts.length || (reference && !titleHasReference)
+    ? [identity.replace(/[.!?]$/, ''), ...facts].join('. ') + '.' : '';
+  return { title: title.join(' · '), summary };
+}
+
+export function productListingFacts(product, locale) {
+  return listingDetails(product, locale).summary;
+}
+
 export function productMetaTitle(product, locale) {
-  return productLocalizedText(product, 'metaTitle', locale)
-    || productLocalizedText(product, 'productTitle', locale)
+  return productLocalizedText(product, 'metaTitle', locale) || listingDetails(product, locale).title
     || (locale === 'de' || locale === 'en' ? merchantPlainText(localizedField(product, 'productTitle', locale)) : '');
 }
 
 export function productMetaDescription(product, locale, maxLength = 320) {
   const text = productLocalizedText(product, 'metaDescription', locale)
     || productLocalizedText(product, 'shortDescription', locale)
-    || productLocalizedText(product, 'productDescription', locale);
+    || productLocalizedText(product, 'productDescription', locale)
+    || productListingFacts(product, locale);
   if (text.length <= maxLength) return text;
   const excerpt = text.slice(0, maxLength - 1);
   const wordEnd = excerpt.lastIndexOf(' ');
@@ -82,7 +184,9 @@ export function getProductAvailability(product = {}) {
 
 function knownIdentifier(value) {
   const identifier = typeof value === 'string' ? value.trim() : '';
-  return identifier && !/^(?:n\/?a|none|unknown|not available|-+)$/i.test(identifier) ? identifier : undefined;
+  return identifier && !/[<>\u0000-\u001f]/u.test(identifier)
+    && !/^(?:n[/.]?a\.?|none|unknown|not (?:available|specified)|tbd|unbekannt|neuvedeno|[.?–—-]+)$/i.test(identifier)
+    ? identifier : undefined;
 }
 
 export function productIdentifiers(product = {}) {
@@ -114,11 +218,11 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
       return ['https:', 'http:'].includes(resolved.protocol) ? resolved.href : null;
     } catch { return null; }
   }).filter(Boolean))];
-  const description = product.reviewedBuyingNote
-    ? productLocalizedText(product, 'shortDescription', locale)
-    : merchantPlainText(localizedField(product, 'productDescription', locale) || localizedField(product, 'shortDescription', locale));
+  const summary = productLocalizedText(product, 'shortDescription', locale);
+  const description = product.reviewedBuyingNote ? summary
+    : productLocalizedText(product, 'productDescription', locale) || summary || productListingFacts(product, locale);
   return {
-    '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`,
+    '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`, url,
     name: merchantPlainText(localizedField(product, 'productTitle', locale)),
     description: description || undefined,
     image: images.length ? images : undefined,

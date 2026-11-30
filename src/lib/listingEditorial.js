@@ -1,4 +1,4 @@
-import { productLocalizedText, merchantPlainText } from './productMerchant.js';
+import { productListingFacts, productLocalizedText, merchantPlainText } from './productMerchant.js';
 import { matchesReviewedLocale } from './listingEditorialEvidence.js';
 import { laterListingTranslations } from '../data/laterListingTranslations.js';
 import milgauss from '../data/listing-editorial/milgauss.js';
@@ -119,8 +119,7 @@ function reviewedSellerDescription(product, locale) {
 export function applyListingEditorial(product, locale) {
   if (!product || !Object.hasOwn(watchDetail, locale) || product.isPublished !== true) return product;
   const review = reviewedOffers[product.id]?.[locale];
-  if (review) {
-    if (!matchesReviewedLocale(product, locale)) return product;
+  if (review && matchesReviewedLocale(product, locale)) {
     const sellerDescription = reviewedSellerDescription(product, locale);
     return {
       ...product,
@@ -133,9 +132,12 @@ export function applyListingEditorial(product, locale) {
     };
   }
   const hasShort = productLocalizedText(product, 'shortDescription', locale);
-  const hasMeta = productLocalizedText(product, 'metaDescription', locale);
-  if (hasShort || hasMeta || !productLocalizedText(product, 'productTitle', locale)) return product;
-  const excerpt = sellerExcerpt(product, locale);
+  if (hasShort) return product;
+  // A stale review may have corrected an error in the old seller prose.
+  // For these rows use only the current structured facts as the fallback.
+  const canQuoteSeller = !review && productLocalizedText(product, 'productTitle', locale)
+    && !productLocalizedText(product, 'metaDescription', locale);
+  const excerpt = (canQuoteSeller && sellerExcerpt(product, locale)) || productListingFacts(product, locale);
   if (!excerpt) return product;
   return { ...product, [`shortDescription_${locale}`]: excerpt };
 }

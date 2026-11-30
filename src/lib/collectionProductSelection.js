@@ -5,15 +5,18 @@ import { getProductCondition } from './productCondition.js';
 // A parent-tagged listing may belong on a child page only when its title or
 // model identifies that child. An exact catalogue assignment is sufficient.
 export function collectionSelection(collection, collections) {
+  const names = (family) => [family.name, ...(family.catalogNames || [])];
   if (!collection.parentCollection) {
     const children = collections.filter((item) => item.parentCollection === collection.name);
-    const names = [collection.name, ...children.map((item) => item.name)];
-    return { filter: { collection: names.length === 1 ? collection.name : names } };
+    const assignments = [collection, ...children].flatMap(names);
+    return { filter: { collection: assignments.length === 1 ? collection.name : assignments } };
   }
+  const exact = names(collection);
+  const parent = collections.find((item) => item.name === collection.parentCollection);
   const terms = [collection.name, ...(collection.modelAliases || [])].map(normalizeCollectionKey);
   return {
-    filter: { collection: [collection.name, collection.parentCollection] },
-    clientFilter: (product) => product.collection === collection.name || product.collectionRouteName === collection.name ||
+    filter: { collection: [...exact, ...(parent ? names(parent) : [collection.parentCollection])] },
+    clientFilter: (product) => exact.includes(product.collection) || product.collectionRouteName === collection.name ||
       [product.model, product.productTitle, product.productTitle_en].some((value) => {
         const field = `-${normalizeCollectionKey(value)}-`;
         return terms.some((term) => field.includes(`-${term}-`));

@@ -7,14 +7,21 @@ import { collectionSelection, getCollectionProducts } from './collectionProductS
 
 export async function selectCollectionPageProducts(entity, route, locale) {
   const selection = collectionSelection(route.collection, route.collections);
-  // A valid related link can appear after the first 50 grid items.
   const products = await getCollectionProducts(entity, route.brandName, selection);
   const cards = products.slice(0, 50).map((product) =>
     shopCardProduct(withReviewedCardTitle(product, locale))
   );
-  const links = products.filter((product) => matchesBrandIdentity(product, route.brandName)).slice(0, 4).map((product) => ({
-    slug: productSlug(product),
-    title: withReviewedCardTitle(product, locale).reviewedCardTitle?.[locale] || localizedField(product, 'productTitle', locale),
-  })).filter((link) => link.slug && link.title);
+  // Keep galleries and client payloads bounded. Older offers have ordinary
+  // links in the same collection section, without repeating the card URLs.
+  const seen = new Set(cards.map(productSlug));
+  const links = [];
+  for (const product of products.slice(cards.length)) {
+    const slug = productSlug(product);
+    if (!slug || seen.has(slug) || !matchesBrandIdentity(product, route.brandName)) continue;
+    const title = withReviewedCardTitle(product, locale).reviewedCardTitle?.[locale] || localizedField(product, 'productTitle', locale);
+    if (!title) continue;
+    links.push({ slug, title });
+    seen.add(slug);
+  }
   return { cards, links };
 }

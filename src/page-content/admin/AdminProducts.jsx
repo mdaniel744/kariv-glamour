@@ -11,6 +11,7 @@ import ImageUploader from '@/components/shared/ImageUploader';
 import { getBrandCollectionsByName } from '@/lib/brandCollectionRegistry';
 import { PRODUCT_SOURCE_LOCALE, SUPPORTED_LOCALES } from '@/lib/locales';
 import { accessoryIncluded, UNAVAILABLE_REASONS } from '@/lib/listingFacts';
+import { suggestListingCopy } from '@/lib/listingCopyDraft';
 
 const PAGE_SIZE = 50;
 
@@ -29,6 +30,7 @@ export default function AdminProducts() {
   const [loadError, setLoadError] = useState('');
   const collectionOptions = getBrandCollectionsByName(form.brand).map((collection) => collection.name);
   const translationFields = { form, setForm, locales: SUPPORTED_LOCALES, fallbackLocale: PRODUCT_SOURCE_LOCALE };
+  const copySuggestions = editing === 'new' && form.productTitle_en?.trim() ? suggestListingCopy(form) : {};
 
   const loadProducts = async () => {
     setLoading(true);
@@ -172,6 +174,14 @@ export default function AdminProducts() {
         </div>
         <div className="grid gap-4 mb-6">
           <BilingualField {...translationFields} label={t('fields.productTitle')} name="productTitle" />
+          {Object.keys(copySuggestions).length > 0 && (
+            <button type="button" className="justify-self-start min-h-10 border border-white/20 px-3 text-xs text-[#E5E5E5]"
+              onClick={() => setForm((current) => ({
+                ...current, ...Object.fromEntries(Object.entries(copySuggestions).map(([field, value]) => [`${field}_en`, value])),
+              }))}>
+              {t('draftListingCopy')}
+            </button>
+          )}
           <BilingualField {...translationFields} label={t('fields.shortDescription')} name="shortDescription" type="textarea" />
           <BilingualField {...translationFields} label={t('fields.fullDescription')} name="productDescription" type="textarea" />
           <BilingualField {...translationFields} label={t('fields.seoTitle')} name="metaTitle" />

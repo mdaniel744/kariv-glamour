@@ -4,7 +4,7 @@ import test from 'node:test';
 import { applyListingEditorial, withReviewedCardTitle } from '../src/lib/listingEditorial.js';
 import { matchesReviewedLocale, photoFingerprint, reviewedPhotoFingerprint } from '../src/lib/listingEditorialEvidence.js';
 import { isProductIndexable } from '../src/lib/productIndexing.js';
-import { productMetaDescription, productMetaTitle } from '../src/lib/productMerchant.js';
+import { productListingFacts, productLocalizedText, productMetaDescription, productMetaTitle } from '../src/lib/productMerchant.js';
 import { productSlug } from '../src/lib/slug.js';
 
 const languages = ['de', 'en', 'cs'];
@@ -84,11 +84,33 @@ test('revised content on a previously reviewed watch is never overwritten by sta
     assert.equal(matchesReviewedLocale(record, locale), false);
     assert.equal(applyListingEditorial(record, locale), record);
     assert.equal(withReviewedCardTitle(record, locale), record);
+    const updated = { ...record, referenceNumber: 'CURRENT-39', caseDiameter: '39 mm' };
+    const projected = applyListingEditorial(updated, locale);
+    assert.ok(projected['shortDescription_' + locale].includes('CURRENT-39'));
+    assert.ok(projected['shortDescription_' + locale].includes('39 mm'));
+    assert.equal(projected['productDescription_' + locale], updated['productDescription_' + locale]);
+    assert.equal(projected.reviewedBuyingNote, undefined);
   }
 });
 
 // An optional export allows the release check to replay the reviewed records
 // exactly as mapProduct presents them. Dealer HTML stays outside the repo.
+function assertStaleReviewUsesCurrentFacts(record, locale) {
+  const original = structuredClone(record);
+  const facts = productLocalizedText(original, 'shortDescription', locale) ? '' : productListingFacts(original, locale);
+  const result = applyListingEditorial(record, locale);
+  if (facts) {
+    // The only allowed difference is a missing introduction supplied entirely
+    // by the current seller fields. A stale title, snippet, buying note or
+    // correction to seller HTML would all make this comparison fail.
+    assert.deepEqual(result, { ...original, ['shortDescription_' + locale]: facts });
+  } else {
+    assert.equal(result, record);
+  }
+  assert.deepEqual(record, original);
+  return result;
+}
+
 test('reviewed source records use unique public copy and keep dealer facts and canonical paths', {
   skip: !process.env.KARIV_EDITORIAL_QA_RECORDS,
 }, () => {
@@ -123,11 +145,11 @@ test('reviewed source records use unique public copy and keep dealer facts and c
       assert.deepEqual(product, source);
 
       const edit = { ...product, ['productDescription_' + locale]: '<p>A dealer supplied new details about this watch.</p>' };
-      assert.equal(applyListingEditorial(edit, locale), edit);
+      const current = assertStaleReviewUsesCurrentFacts(edit, locale);
       if (result.reviewedSellerDescription) {
-        assert.equal(applyListingEditorial(edit, locale).reviewedSellerDescription, undefined);
+        assert.equal(current.reviewedSellerDescription, undefined);
         const baseEdit = { ...product, productDescription: '<p>The dealer updated the original description.</p>' };
-        assert.equal(applyListingEditorial(baseEdit, locale), baseEdit);
+        assertStaleReviewUsesCurrentFacts(baseEdit, locale);
       }
       assert.ok(matchesReviewedLocale(edit, languages.find(other => other !== locale)));
       for (const change of [
@@ -137,7 +159,7 @@ test('reviewed source records use unique public copy and keep dealer facts and c
         { attributes: { ...product.attributes, 'Box Included': 'Updated answer' } },
       ]) {
         const modified = { ...product, ...change };
-        assert.equal(applyListingEditorial(modified, locale), modified);
+        assertStaleReviewUsesCurrentFacts(modified, locale);
       }
       const photo = reviewedPhotoFingerprint(product.id);
       if (photo) {
@@ -151,7 +173,9 @@ test('reviewed source records use unique public copy and keep dealer facts and c
         for (const key of ['productImages', 'imageAlts', 'imageTitles', 'imageDescriptions']) {
           const changed = [...(product[key] || [])];
           changed[index] = 'Changed accompanying photo or saved caption';
-          assert.equal(matchesReviewedLocale({ ...product, [key]: changed }, locale), false);
+          const photoEdit = { ...product, [key]: changed };
+          assert.equal(matchesReviewedLocale(photoEdit, locale), false);
+          assertStaleReviewUsesCurrentFacts(photoEdit, locale);
         }
       } else {
         assert.ok(matchesReviewedLocale({ ...product, productImages: [] }, locale));

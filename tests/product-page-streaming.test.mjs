@@ -19,6 +19,7 @@ import * as locales from '../src/lib/locales.js';
 import { attributeLabel } from '../src/lib/attributeLabels.js';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
 import { listingCollectionPath } from '../src/lib/brandCollectionRegistry.js';
+import { listingNavigation } from '../src/lib/listingNavigation.js';
 import { projectListingPhotoFields } from '../src/lib/listingPhotoText.js';
 
 const exchangeRates = { source: 'CNB', date: new Date().toISOString().slice(0, 10), rates: { EUR: 24.26, CZK: 1 } };
@@ -42,7 +43,7 @@ const watch = {
   productImages: ['/watch.webp'], productDescription: 'Watch description',
 };
 
-function fixture({ related = async () => [], dealer = async () => null, dealerPreview = dealer, selectedProduct = watch, productionSeo = false } = {}) {
+function fixture({ related = async () => [], dealer = async () => null, dealerPreview = dealer, selectedProduct = watch, productionSeo = false, localizedLinks = false } = {}) {
   const effects = [];
   const icon = () => null;
   let locale = 'en';
@@ -105,7 +106,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
       loadBrandProducts: async (brand) => brand === selectedProduct.brand ? [selectedProduct] : [],
     },
     '@/lib/brandCatalogProduct': { brandCatalogProduct },
-    '@/lib/brandCollectionRegistry': { listingCollectionPath },
+    '@/lib/listingNavigation': { listingNavigation },
     '@/lib/productDealerPreviewServer': { getProductDealerPreviewData: dealerPreview },
     '@/lib/slug': { productSlug: (product) => product.slug },
     '@/lib/seo': {
@@ -113,6 +114,10 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
       localizedMetadata: (data) => data, safeJsonLd: JSON.stringify, SUPPORTED_LOCALES: ['en', 'de', 'cs'],
     },
   };
+  if (localizedLinks) {
+    imports['next/link'] = ({ children, ...props }) => React.createElement('a', props, children);
+    imports['@/components/LocalizedLink'] = loadSource('src/components/LocalizedLink.jsx', imports).default;
+  }
   if (productionSeo) {
     imports['@/lib/seo'] = publicSeo;
     imports['@/lib/slug'] = slugs;
@@ -345,7 +350,7 @@ test('resolved dealer company name/logo and related cards preserve their existin
   assert.match(html, /Example Watches s\.r\.o\./);
   assert.match(html, /dealer-logo\.webp/);
   assert.match(html, /Related Rolex Watch/);
-  assert.match(html, /href="\/product\/individual-watch"/);
+  assert.match(html, /<h3[^>]*><a[^>]*href="\/product\/individual-watch"[^>]*><span[^>]*>Related Rolex Watch<\/span><\/a><\/h3>/);
   assert.match(html, /href="\/brands\/catalogue-rolex"[^>]*>pages\.productDetail\.viewAll Rolex/);
   assert.match(html, /<dt>pages\.productDetail\.box<\/dt><dd[^>]*>no<\/dd>/);
 });
@@ -380,10 +385,25 @@ test('a listing links to its registered collection using the saved slug or a mat
   const tree = await route.default({ params: Promise.resolve({ locale: 'en', slug: product.slug }) });
   const selected = clientElement(tree).props.product;
   const html = renderToStaticMarkup(React.createElement(Detail, { id: selected.id, initialProduct: selected }));
-  assert.match(html, /href="\/rolex\/daytona">Daytona<\/a>/);
+  assert.match(html, /href="\/rolex\/daytona">Browse Rolex Cosmograph Daytona watches<\/a>/);
   assert.equal(listingCollectionPath({ ...product, collection: 'Datejust', collectionSlug: '' }), '/rolex/datejust');
   assert.equal(listingCollectionPath({ ...product, collection: 'Unmapped collection', collectionSlug: '' }), null);
   assert.equal(listingCollectionPath({ ...product, brandSlug: 'another-brand' }), null);
+});
+
+test('the initial HTML links to the registered brand, specific family and its guide in each storefront language', async () => {
+  const product = { ...watch, brand: 'Tudor', brandSlug: '', collection: 'Black Bay', model: 'Black Bay 58' };
+  const { route, Detail, setLocale } = fixture({ selectedProduct: product, localizedLinks: true });
+  for (const [locale, label] of Object.entries({
+    en: 'Browse Tudor Black Bay 58 watches', de: 'Tudor Black Bay 58 Uhren ansehen', cs: 'Prohlédnout hodinky Tudor Black Bay 58',
+  })) {
+    setLocale(locale);
+    const selected = clientElement(await route.default({ params: { locale, slug: product.slug } })).props.product;
+    const html = renderToStaticMarkup(React.createElement(Detail, { initialProduct: selected }));
+    assert.ok(html.includes(`href="/${locale}/brands/tudor"`));
+    assert.match(html, new RegExp(`<a[^>]*href="/${locale}/tudor/black-bay-58"[^>]*>${label}</a>`));
+    assert.match(html, new RegExp(`<a[^>]*href="/${locale}/tudor-black-bay-guide"[^>]*>[^<]+</a>`));
+  }
 });
 
 test('gallery markup uses the saved description for each image and a localized fallback for missing alts', () => {
