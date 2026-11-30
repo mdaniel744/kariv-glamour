@@ -89,13 +89,6 @@ export default function ProductCard({ product, enableGallery = true }) {
     <article
       className="group relative h-full min-w-0 cursor-pointer"
     >
-      {/* This stretched link makes every non-control part of the tile navigable. */}
-      <LocalizedLink
-        to={productPath}
-        aria-label={title}
-        className="absolute inset-0 z-10 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      />
-
       <div className="product-image-grid relative z-20 mb-3 md:mb-4">
         {images.length > 0 ? (
           <div
@@ -211,10 +204,13 @@ export default function ProductCard({ product, enableGallery = true }) {
         </div>
       </div>
 
-      {/* Info remains above the link visually while clicks pass through to it. */}
-      <div className="pointer-events-none relative z-20 space-y-1.5">
+      <div className="space-y-1.5">
         <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-primary">{product.brand}</p>
-        <h3 className="line-clamp-2 text-sm font-body leading-tight text-foreground">{title}</h3>
+        <h3 className="text-sm font-body leading-tight text-foreground">
+          <LocalizedLink to={productPath} className="block outline-none after:absolute after:inset-0 after:z-10 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-offset-2">
+            <span className="line-clamp-2">{title}</span>
+          </LocalizedLink>
+        </h3>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {pricing.salePrice != null && pricing.currency ? (
             <>

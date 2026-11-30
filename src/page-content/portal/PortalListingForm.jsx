@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { BRAND_DATA, CONDITIONS, GENDERS, CASE_MATERIALS, DIAL_COLORS, MOVEMENT_TYPES, WATCH_SHAPES } from '@/lib/constants';
 import { dealerListingFromProduct, dealerListingPayload, emptyDealerListing, saveDealerListingBatch, validateDealerListing, WATCH_ATTRIBUTE_FIELDS } from '@/lib/dealerListingDraft';
 import { accessoryIncluded } from '@/lib/listingFacts';
+import { suggestListingCopy } from '@/lib/listingCopyDraft';
 import ImageUploader from '@/components/shared/ImageUploader';
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
@@ -49,6 +50,7 @@ export default function PortalListingForm({ id: providedId }) {
   const [uploadingImages, setUploadingImages] = useState(false);
   const [progress, setProgress] = useState('');
   const product = drafts[activeIndex] || drafts[0];
+  const copySuggestions = isEdit ? {} : suggestListingCopy(product);
 
   useEffect(() => {
     let cancelled = false;
@@ -338,7 +340,14 @@ export default function PortalListingForm({ id: providedId }) {
         </section>
 
         <section className={sectionClass}>
-          <h2 className="mb-4 text-lg font-semibold text-foreground">Description</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-foreground">Description</h2>
+            {Object.keys(copySuggestions).length > 0 && (
+              <button type="button" onClick={() => setProduct(copySuggestions)} className="min-h-11 rounded-full border border-border px-4 text-sm font-medium">
+                Draft missing listing and search text
+              </button>
+            )}
+          </div>
           <div className="space-y-4">
             <Field label="Short description"><textarea value={product.shortDescription} onChange={(event) => setField('shortDescription', event.target.value)} rows={2} maxLength={500} className={inputClass} placeholder="Identify this watch by reference, dial and case size when known." /></Field>
             <Field label="Full description"><textarea value={product.productDescription} onChange={(event) => setField('productDescription', event.target.value)} rows={7} maxLength={10000} className={inputClass} placeholder="Describe visible wear, included papers and accessories, and any service history you can document." /></Field>

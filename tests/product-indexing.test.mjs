@@ -30,7 +30,7 @@ function productRoute(getProductBySlug) {
       permanentRedirect(path) { throw new Error(`HTTP_308 ${path}`); },
     },
     '@/lib/base44Server': { getProductBySlug },
-    '@/lib/brandCollectionRegistry': { listingCollectionPath: () => null },
+    '@/lib/listingNavigation': { listingNavigation: () => ({ links: [] }) },
     '@/lib/listingEditorial': editorial,
     '@/lib/listingPhotoText': { projectListingPhotoFields },
     '@/lib/seo': seo, '@/lib/productMerchant': merchant, '@/lib/productIndexing': indexing, '@/lib/slug': slug,
@@ -59,6 +59,26 @@ const watch = {
   productTitle_cs: 'České hodinky', productDescription_cs: '<p>Český popis hodinek.</p>',
 };
 const params = (locale = 'en') => ({ params: Promise.resolve({ locale, slug: watch.slug }) });
+
+test('new listings return product-specific localized metadata before hydration', async () => {
+  const product = { ...watch, referenceNumber: 'ABC-42', yearOfProduction: 2019, caseDiameter: '40 mm', sku: 'ONE-WATCH',
+    productDescription: '', productDescription_en: '', productDescription_de: '', productDescription_cs: '' };
+  for (const locale of ['en', 'de', 'cs']) {
+    const metadata = await productRoute(async () => product).generateMetadata(params(locale));
+    assert.ok(metadata.title.includes('ABC-42'));
+    assert.ok(metadata.title.includes('2019'));
+    assert.ok(metadata.description.includes('40 mm'));
+    assert.ok(metadata.description.includes('ONE-WATCH'));
+    assert.equal(metadata.openGraph.description, metadata.description);
+    assert.equal(metadata.twitter.title, metadata.title);
+    const projected = editorial.applyListingEditorial(product, locale);
+    assert.equal(projected['shortDescription_' + locale], metadata.description);
+    const schema = merchant.buildProductMerchantSchema(projected, { locale, url: 'https://24kariv.com/' + locale + '/product/test-watch' });
+    assert.equal(schema.description, metadata.description);
+    assert.equal(schema.offers, undefined);
+    assert.equal(product['shortDescription_' + locale], undefined);
+  }
+});
 
 test('published translated products explicitly allow indexing in all three storefront languages', async () => {
   const route = productRoute(async () => watch);

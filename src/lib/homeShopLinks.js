@@ -44,14 +44,14 @@ export const HOME_CATEGORY_LINKS = [
 ];
 
 export const HOME_MODEL_LINKS = [
-  { brand: 'Rolex', model: 'Datejust', image: '/media/home/rolex-datejust.webp' },
-  { brand: 'Rolex', model: 'Submariner', image: '/media/home/rolex-submariner.webp' },
-  { brand: 'Rolex', model: 'Cosmograph Daytona', image: '/media/home/rolex-daytona.webp' },
-  { brand: 'Omega', model: 'Speedmaster', image: '/media/home/omega-speedmaster.webp' },
-  { brand: 'Audemars Piguet', model: 'Royal Oak', image: '/media/home/ap-royal-oak.webp' },
-  { brand: 'Patek Philippe', model: 'Nautilus', image: '/media/home/patek-nautilus.webp' },
-  { brand: 'Cartier', model: 'Santos de Cartier', image: '/media/home/cartier-santos.webp' },
-  { brand: 'Tudor', model: 'Black Bay', image: '/media/home/tudor-black-bay.webp' },
+  { brand: 'Rolex', model: 'Datejust', path: '/rolex/datejust', image: '/media/home/rolex-datejust.webp' },
+  { brand: 'Rolex', model: 'Submariner', path: '/rolex/submariner', image: '/media/home/rolex-submariner.webp' },
+  { brand: 'Rolex', model: 'Cosmograph Daytona', path: '/rolex/daytona', image: '/media/home/rolex-daytona.webp' },
+  { brand: 'Omega', model: 'Speedmaster', path: '/omega/speedmaster', image: '/media/home/omega-speedmaster.webp' },
+  { brand: 'Audemars Piguet', model: 'Royal Oak', path: '/audemars-piguet/royal-oak', image: '/media/home/ap-royal-oak.webp' },
+  { brand: 'Patek Philippe', model: 'Nautilus', path: '/patek-philippe/nautilus', image: '/media/home/patek-nautilus.webp' },
+  { brand: 'Cartier', model: 'Santos de Cartier', path: '/cartier/santos-de-cartier', image: '/media/home/cartier-santos.webp' },
+  { brand: 'Tudor', model: 'Black Bay', path: '/tudor/black-bay', image: '/media/home/tudor-black-bay.webp' },
 ];
 
 export function buildHomeShopHref(query) {

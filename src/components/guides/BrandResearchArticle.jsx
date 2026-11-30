@@ -4,6 +4,7 @@ import { canonicalSeoSlug, getResearchArticle } from '@/lib/watchResearch/articl
 import { BRAND_RESEARCH } from '@/lib/watchResearch/brands';
 import ResearchSources, { SourceLinks } from './ResearchSources';
 import { COMPARISONS } from '@/lib/watchResearch/comparisons';
+import { guideCollectionLinks, landingCollectionLink } from '@/lib/watchResearch/guideCollections';
 import { getGuideMedia } from '@/lib/watchResearch/media';
 import GuideFigure from './GuideFigure';
 import { CZECH_BRAND_PROFILES } from '@/lib/watchResearch/czech';
@@ -22,6 +23,9 @@ export default function BrandResearchArticle({ route, locale, compact = false })
   ];
   const brand = BRAND_RESEARCH[route.pageKey];
   const comparison = !compact && COMPARISONS[article.topic];
+  const collectionLinks = compact ? [] : guideCollectionLinks(route, article.topic);
+  const landingFamily = compact && landingCollectionLink(route);
+  const browse = landingFamily || { path: `/brands/${route.brandSlug}`, label: route.brandName };
   const sections = compact ? [
     { id: 'buying-context', title: cs ? 'Vyberte správnou referenci' : de ? 'Die passende Referenz finden' : 'Find the right reference', paragraphs: [cs ? CZECH_BRAND_PROFILES[route.pageKey].choose : brand.choose[locale]], sources: [] },
     { id: 'buying-checks', title: cs ? 'Porovnejte stav a příslušenství' : de ? 'Zustand und Lieferumfang vergleichen' : 'Compare condition and what is included', paragraphs: [cs ? CZECH_BRAND_PROFILES[route.pageKey].inspect : brand.inspect[locale]], sources: [] },
@@ -68,10 +72,18 @@ export default function BrandResearchArticle({ route, locale, compact = false })
               {index === 1 && media?.supporting && <GuideFigure media={media.supporting} locale={locale} className="mt-8" />}
             </section>)}
           </div>
+          {collectionLinks.length > 0 && <nav aria-labelledby="guide-models-heading" className="mt-9 border-t border-border pt-6">
+            <h2 id="guide-models-heading" className="text-xl font-semibold">{cs ? 'Prohlédnout modely z průvodce' : de ? 'Modelle aus dem Guide ansehen' : 'Browse the models in this guide'}</h2>
+            <ul className="mt-3 flex flex-wrap gap-3">
+              {collectionLinks.map(({ path, label }) => <li key={path}>
+                <Link href={`/${locale}${path}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-primary hover:border-primary">{label}</Link>
+              </li>)}
+            </ul>
+          </nav>}
           <nav aria-label={cs ? 'Další průvodce nákupem' : de ? 'Weiterführende Kaufleitfäden' : 'Further buying guides'} className="mt-9 border-t border-border pt-6">
             <h2 className="text-xl font-semibold">{cs ? 'Před dalším krokem' : de ? 'Für den nächsten Schritt' : 'For your next step'}</h2>
             <ul className="mt-4 space-y-3">{editorialLinks.map(([slug, title]) => <li key={slug}><Link className="text-primary underline underline-offset-4" href={`/${locale}/guides/${slug}`}>{title}</Link></li>)}</ul>
-            <Link href={`/${locale}/brands/${route.brandSlug}`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground">{cs ? `Prohlédnout hodinky ${route.brandName}` : de ? `${route.brandName}-Uhren ansehen` : `Browse ${route.brandName} watches`}</Link>
+            <Link href={`/${locale}${browse.path}`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground">{cs ? `Prohlédnout hodinky ${browse.label}` : de ? `Uhren von ${browse.label} ansehen` : `Browse ${browse.label} watches`}</Link>
           </nav>
           {!compact && <ResearchSources ids={article.sources} locale={locale} />}
         </div>

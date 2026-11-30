@@ -11,7 +11,7 @@ import TrustBar from '@/components/shared/TrustBar';
 
 const BRAND = 'Patek Philippe';
 
-export default function PatekPhilippeCollectionPage({ slug: slugProp, products, loading }) {
+export default function PatekPhilippeCollectionPage({ slug: slugProp, products, total, loading, children }) {
   const { t } = useTranslation('brandComponents');
   const { localize } = useLocalizedField();
   const slug = slugProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
@@ -64,7 +64,7 @@ export default function PatekPhilippeCollectionPage({ slug: slugProp, products, 
           <div className="flex items-end justify-between mb-10">
             <div>
               <h2 className="font-display text-2xl font-light text-foreground">{t('collectionPage.watchesTitle', { brand: BRAND, collection: collection.name })}</h2>
-              <p className="text-xs mt-1 text-muted-foreground">{t('collectionPage.watchesAvailable', { count: products.length })}</p>
+              <p className="text-xs mt-1 text-muted-foreground">{t('collectionPage.watchesAvailable', { count: total })}</p>
             </div>
             <LocalizedLink to="/brands/patek-philippe" className="text-[10px] tracking-[0.12em] uppercase text-primary hover:opacity-70">{t('collectionPage.allBrand', { brand: BRAND })} →</LocalizedLink>
           </div>
@@ -81,6 +81,7 @@ export default function PatekPhilippeCollectionPage({ slug: slugProp, products, 
               <LocalizedLink to="/brands/patek-philippe" className="text-[11px] tracking-[0.12em] uppercase underline text-primary">{t('collectionPage.viewAll', { brand: BRAND })}</LocalizedLink>
             </div>
           )}
+          {children}
         </div>
       </section>
 

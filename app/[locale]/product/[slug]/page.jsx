@@ -4,7 +4,7 @@ import { getProductBySlug } from '@/lib/base44Server';
 import { getPublicProductAtRoute } from '@/lib/publicProductRoute';
 import { DealerCustomerReviewsSection, ProductDealerSection, RelatedProductsSection } from '@/components/product/ProductPageSections';
 import { productSlug } from '@/lib/slug';
-import { listingCollectionPath } from '@/lib/brandCollectionRegistry';
+import { listingNavigation } from '@/lib/listingNavigation';
 import { buildProductMerchantSchema, productMetaDescription, productMetaTitle } from '@/lib/productMerchant';
 import { isProductIndexable } from '@/lib/productIndexing';
 import { applyListingEditorial } from '@/lib/listingEditorial';
@@ -65,11 +65,13 @@ export default async function ProductPage({ params }) {
   ]);
   const purchasePolicy = publicPurchasePolicy(rawPurchasePolicy);
   const displayProduct = applyListingEditorial(product, locale);
+  const navigation = listingNavigation(product, locale);
   const productWithPolicy = {
     ...displayProduct,
     ...projectListingPhotoFields(product, locale),
     purchasePolicy,
-    collectionPath: listingCollectionPath(product),
+    brandSlug: navigation.brandSlug,
+    discoveryLinks: navigation.links,
   };
 
   const name = localizedField(displayProduct, 'productTitle', locale);
@@ -84,10 +86,10 @@ export default async function ProductPage({ params }) {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/${locale}` },
         { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Obchod' : 'Shop', item: `${siteUrl}/${locale}/shop` },
-        ...(product.brand && product.brandSlug ? [{
-          '@type': 'ListItem', position: 3, name: product.brand, item: `${siteUrl}/${locale}/brands/${encodeURIComponent(product.brandSlug)}`,
+        ...(product.brand && navigation.brandSlug ? [{
+          '@type': 'ListItem', position: 3, name: product.brand, item: `${siteUrl}/${locale}/brands/${encodeURIComponent(navigation.brandSlug)}`,
         }] : []),
-        { '@type': 'ListItem', position: product.brand && product.brandSlug ? 4 : 3, name, item: productUrl },
+        { '@type': 'ListItem', position: product.brand && navigation.brandSlug ? 4 : 3, name, item: productUrl },
       ],
     },
   ];
@@ -108,7 +110,7 @@ export default async function ProductPage({ params }) {
         ) : null}
         relatedSlot={(
           <Suspense fallback={null}>
-            <RelatedProductsSection product={product} locale={locale} />
+            <RelatedProductsSection product={{ ...product, brandSlug: navigation.brandSlug }} locale={locale} />
           </Suspense>
         )}
         dealerReviewSlot={product.dealerId ? (

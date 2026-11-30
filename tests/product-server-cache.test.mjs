@@ -255,6 +255,7 @@ test('related products reuse the live brand catalog and rank individual offers b
     { ...unit, id: 'reserved', slug: 'reserved', availability: 'Reserved' },
     { ...unit, id: 'empty', slug: 'empty', stockQuantity: 0 },
     { ...unit, id: 'omega', slug: 'omega', brand: 'Omega' },
+    { ...unit, id: 'invalid-path', slug: '../invalid' },
     { ...unit, id: 'duplicate-url' },
   ]);
   await fixture.getBrandPageData('rolex', 'Rolex');

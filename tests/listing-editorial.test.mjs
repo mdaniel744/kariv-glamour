@@ -84,6 +84,12 @@ test('revised content on a previously reviewed watch is never overwritten by sta
     assert.equal(matchesReviewedLocale(record, locale), false);
     assert.equal(applyListingEditorial(record, locale), record);
     assert.equal(withReviewedCardTitle(record, locale), record);
+    const updated = { ...record, referenceNumber: 'CURRENT-39', caseDiameter: '39 mm' };
+    const projected = applyListingEditorial(updated, locale);
+    assert.ok(projected['shortDescription_' + locale].includes('CURRENT-39'));
+    assert.ok(projected['shortDescription_' + locale].includes('39 mm'));
+    assert.equal(projected['productDescription_' + locale], updated['productDescription_' + locale]);
+    assert.equal(projected.reviewedBuyingNote, undefined);
   }
 });
 

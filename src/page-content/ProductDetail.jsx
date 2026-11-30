@@ -143,7 +143,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
   const specs = [
   { label: t('pages.productDetail.specs.brand'), value: product.brand },
-  { label: t('pages.productDetail.specs.collection'), value: product.collection, path: product.collectionPath },
+  { label: t('pages.productDetail.specs.collection'), value: product.collection },
   { label: t('pages.productDetail.specs.model'), value: product.model },
   { label: t('pages.productDetail.specs.reference'), value: product.referenceNumber },
   { label: t('pages.productDetail.specs.year'), value: product.yearOfProduction },
@@ -370,9 +370,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               {specs.map((spec, i) =>
               <div key={i} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-4 border-b border-border py-3">
                   <span className="text-[10px] tracking-[0.12em] uppercase leading-snug text-muted-foreground">{spec.label}</span>
-                  <span className="min-w-0 break-words text-right text-xs text-foreground">{spec.path
-                    ? <LocalizedLink to={spec.path} className="text-primary underline underline-offset-2">{spec.value}</LocalizedLink>
-                    : spec.value}</span>
+                  <span className="min-w-0 break-words text-right text-xs text-foreground">{spec.value}</span>
                 </div>
               )}
             </div>
@@ -381,6 +379,16 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
       </div>
 
       {/* Related */}
+      {product.discoveryLinks?.length > 0 && (
+        <nav aria-label={t('pages.productDetail.exploreWatch')} className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
+          <h2 className="mb-3 font-display text-xl text-foreground">{t('pages.productDetail.exploreWatch')}</h2>
+          <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            {product.discoveryLinks.map((link) => (
+              <li key={link.path}><LocalizedLink to={link.path} className="text-primary underline underline-offset-4">{link.label}</LocalizedLink></li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {relatedSlot !== undefined ? relatedSlot : <RelatedProducts product={product} products={related} />}
 
       <TrustBar />

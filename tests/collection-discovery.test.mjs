@@ -79,12 +79,24 @@ test('parent and child assignments are supported without showing sibling models'
   assert.deepEqual(await landing('omega-seamaster-kaufen', rows), rows);
 });
 
-test('collection cards and localized related links share one sorted read with independent limits', async () => {
+test('dealer family assignments reach the right parent and subfamily, without leaking siblings or other brands', async () => {
+  const moonwatch = watch('Omega', { collection: 'Moonwatch Professional', productTitle: 'Omega 145.022' });
+  const aquaTerra = watch('Omega', { collection: 'Aqua Terra', productTitle: 'Omega 220.10' });
+  const shared = watch('Omega', { collection: 'Heritage Models', productTitle: 'Omega Heritage' });
+  const mixed = catalog([moonwatch, aquaTerra, shared, { ...moonwatch, brand: 'Rolex' }, { ...moonwatch, isPublished: false }]);
+  for (const [slug, expected] of [['speedmaster', [moonwatch]], ['speedmaster-moonwatch', [moonwatch]], ['seamaster', [aquaTerra]], ['seamaster-aqua-terra', [aquaTerra]], ['seamaster-heritage', []]]) {
+    const route = getBrandCollection('omega', slug);
+    assert.deepEqual(await getCollectionProducts(mixed, route.brandName, collectionSelection(route.collection, route.collections)), expected, slug);
+  }
+  assert.deepEqual(await landing('omega-speedmaster-kaufen', [aquaTerra, moonwatch]), [moonwatch]);
+});
+
+test('collection cards and all verified overflow offers share one read and never repeat a card URL', async () => {
   const route = getBrandCollection('omega', 'seamaster-aqua-terra');
   const eligible = Array.from({ length: 57 }, (_, index) => watch('Omega', {
     id: `offer-${index}`,
     collection: 'Seamaster Aqua Terra 150M',
-    productTitle: index < 51 ? 'Different dealer brand' : `Omega Aqua Terra ${index}`,
+    productTitle: index === 50 ? 'Different dealer brand' : `Omega Aqua Terra ${index}`,
     productTitle_de: `Händlerangebot ${index}`,
     slug: `offer-${index}`,
     price: 3850,
@@ -98,6 +110,8 @@ test('collection cards and localized related links share one sorted read with in
     { ...eligible[51], brand: 'Rolex' },
     { ...eligible[51], collection: 'Seamaster', productTitle: 'Planet Ocean' },
     ...eligible,
+    { ...eligible[0], id: 'duplicate-first-card' },
+    { ...eligible[56], id: 'duplicate-overflow-link' },
   ]);
   let reads = 0;
   const entity = { filter(query, sort, limit) {
@@ -109,7 +123,8 @@ test('collection cards and localized related links share one sorted read with in
   const { cards, links } = await selectCollectionPageProducts(entity, route, 'de');
   assert.equal(reads, 1);
   assert.deepEqual(cards.map((item) => item.id), eligible.slice(0, 50).map((item) => item.id));
-  assert.deepEqual(links, eligible.slice(51, 55).map((item) => ({ slug: item.slug, title: item.productTitle_de })));
+  assert.deepEqual(links, eligible.slice(51).map((item) => ({ slug: item.slug, title: item.productTitle_de })));
+  assert.deepEqual((await selectCollectionPageProducts(catalog(eligible.slice(0, 4)), route, 'de')).links, []);
   assert.deepEqual([cards[0].price, cards[0].salePrice, cards[0].currency], [3850, 3590, 'EUR']);
   assert.deepEqual(cards[0].productImages, ['/front.jpeg']);
   assert.ok(!('productDescription' in cards[0]));

@@ -12,7 +12,7 @@ import TrustBar from '@/components/shared/TrustBar';
 const BRAND = 'Tudor';
 const COLLECTIONS = [...TUDOR_COLLECTIONS, ...TUDOR_BLACK_BAY_SUBFAMILIES];
 
-export default function TudorCollectionPage({ slug: slugProp, products, loading }) {
+export default function TudorCollectionPage({ slug: slugProp, products, total, loading, children }) {
   const { t } = useTranslation('brandComponents');
   const { localize } = useLocalizedField();
   const slug = slugProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
@@ -69,7 +69,7 @@ export default function TudorCollectionPage({ slug: slugProp, products, loading 
           <div className="flex items-end justify-between mb-10">
             <div>
               <h2 className="font-display text-2xl font-semibold text-foreground">{BRAND} {effectiveName}</h2>
-              <p className="text-xs mt-1 text-muted-foreground">{t('collectionPage.watchesAvailable', { count: products.length })}</p>
+              <p className="text-xs mt-1 text-muted-foreground">{t('collectionPage.watchesAvailable', { count: total })}</p>
             </div>
             <LocalizedLink to="/brands/tudor" className="text-[10px] tracking-[0.12em] uppercase text-primary hover:opacity-70">{t('collectionPage.allBrand', { brand: BRAND })} &rarr;</LocalizedLink>
           </div>
@@ -85,6 +85,7 @@ export default function TudorCollectionPage({ slug: slugProp, products, loading 
               <LocalizedLink to="/brands/tudor" className="text-[11px] tracking-[0.12em] uppercase underline text-primary">{t('collectionPage.viewAll', { brand: BRAND })}</LocalizedLink>
             </div>
           )}
+          {children}
         </div>
       </section>
 
