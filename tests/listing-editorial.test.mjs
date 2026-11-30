@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { applyListingEditorial } from '../src/lib/listingEditorial.js';
-import { matchesReviewedLocale } from '../src/lib/listingEditorialEvidence.js';
+import { matchesReviewedLocale, photoFingerprint, reviewedPhotoFingerprint } from '../src/lib/listingEditorialEvidence.js';
 import { isProductIndexable } from '../src/lib/productIndexing.js';
 import { productMetaDescription, productMetaTitle } from '../src/lib/productMerchant.js';
 import { productSlug } from '../src/lib/slug.js';
@@ -94,21 +94,24 @@ test('reviewed source records use unique public copy and keep dealer facts and c
   const products = JSON.parse(readFileSync(process.env.KARIV_EDITORIAL_QA_RECORDS, 'utf8'));
   assert.ok(products.length > 0);
   for (const locale of languages) {
-    const seenMeta = new Set();
-    const seenHeadings = new Set();
+    const seen = Object.fromEntries(['heading', 'title', 'snippet', 'introduction', 'detail'].map(field => [field, new Set()]));
     for (const product of products) {
       const source = structuredClone(product);
       const result = applyListingEditorial(product, locale);
       assert.equal(matchesReviewedLocale(product, locale), true);
       assert.ok(result.reviewedBuyingNote, product.id + ' ' + locale);
       const heading = result['productTitle_' + locale];
-      const meta = productMetaDescription(result, locale);
       assert.ok(heading && !/[-–—]/.test(heading));
-      assert.ok(productMetaTitle(result, locale));
-      assert.ok(meta && !seenMeta.has(meta));
-      assert.ok(!seenHeadings.has(heading));
-      seenHeadings.add(heading);
-      seenMeta.add(meta);
+      for (const [field, text] of Object.entries({
+        heading,
+        title: productMetaTitle(result, locale),
+        snippet: productMetaDescription(result, locale),
+        introduction: result['shortDescription_' + locale],
+        detail: result.reviewedBuyingNote,
+      })) {
+        assert.ok(text && !seen[field].has(text), 'Empty or duplicate ' + field + ' for ' + product.id + ' ' + locale);
+        seen[field].add(text);
+      }
       assert.equal(productSlug(result), productSlug(product));
       assert.equal(isProductIndexable(result, locale), isProductIndexable(product, locale));
       assert.deepEqual(applyListingEditorial(result, locale), result);
@@ -120,6 +123,32 @@ test('reviewed source records use unique public copy and keep dealer facts and c
       const edit = { ...product, ['productDescription_' + locale]: '<p>A dealer supplied new details about this watch.</p>' };
       assert.equal(applyListingEditorial(edit, locale), edit);
       assert.ok(matchesReviewedLocale(edit, languages.find(other => other !== locale)));
+      for (const change of [
+        { dealerId: 'reassigned' }, { productTitle: 'Updated listing' }, { referenceNumber: 'Updated reference' },
+        { caseMaterial: 'Updated case' }, { condition: 'Updated grade' }, { scopeOfDelivery: 'Updated delivery contents' },
+        { attributes: { ...product.attributes, 'Papers Included': 'Updated answer' } },
+        { attributes: { ...product.attributes, 'Box Included': 'Updated answer' } },
+      ]) {
+        const modified = { ...product, ...change };
+        assert.equal(applyListingEditorial(modified, locale), modified);
+      }
+      const photo = reviewedPhotoFingerprint(product.id);
+      if (photo) {
+        const index = product.productImages.findIndex((_, position) => photoFingerprint(product, position) === photo);
+        assert.notEqual(index, -1);
+        const reordered = { ...product };
+        for (const key of ['productImages', 'imageAlts', 'imageTitles', 'imageDescriptions']) {
+          reordered[key] = ['Unrelated new photo', ...(product[key] || [])];
+        }
+        assert.ok(matchesReviewedLocale(reordered, locale));
+        for (const key of ['productImages', 'imageAlts', 'imageTitles', 'imageDescriptions']) {
+          const changed = [...(product[key] || [])];
+          changed[index] = 'Changed accompanying photo or saved caption';
+          assert.equal(matchesReviewedLocale({ ...product, [key]: changed }, locale), false);
+        }
+      } else {
+        assert.ok(matchesReviewedLocale({ ...product, productImages: [] }, locale));
+      }
       assert.ok(matchesReviewedLocale({ ...product, price: 1, stockQuantity: 0 }, locale));
     }
   }

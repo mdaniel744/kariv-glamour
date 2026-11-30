@@ -3,6 +3,178 @@
 const storage = 'https://wizrktgdocaemfkzlkxp.supabase.co/storage/v1/object/public/store-images/7efd71bc-0287-4f40-8a2f-1de330c49522/products/';
 
 export const reviewedListingPhotos = {
+  '0f361a3e-9dfd-4b8f-8877-7821418b3540': {
+    [storage + 'db3bf39b-ef0b-412b-b27c-a9787a03b1b5.jpg']: {
+      source: {},
+      en: {"title":"Submariner dial in daylight","alt":"Rolex Submariner 14060 on an open hand outdoors, with the black dial, dive bezel and steel bracelet visible."},
+      de: {"title":"Zifferblatt der Submariner bei Tageslicht","alt":"Rolex Submariner 14060 im Freien auf einer offenen Hand mit schwarzem Zifferblatt, Taucherlünette und Stahlband."},
+      cs: {"title":"Ciferník Submariner na denním světle","alt":"Rolex Submariner 14060 venku na otevřené dlani, s černým ciferníkem, potápěčskou lunetou a ocelovým náramkem."},
+    },
+  },
+  '307c6c76-688a-4dca-8d30-dbc35a467c96': {
+    [storage + '380976ef-82c0-4017-8550-89ca95229982.jpg']: {
+      source: {},
+      en: {"title":"Day Date dial detail","alt":"Front view of the white gold Rolex Day Date 40 with angular patterns across the meteorite dial and the day window at twelve."},
+      de: {"title":"Zifferblatt der Day Date im Detail","alt":"Weißgoldene Rolex Day Date 40 von vorn mit kantigen Mustern auf dem Meteoritenblatt und Wochentagsfenster bei zwölf Uhr."},
+      cs: {"title":"Detail ciferníku modelu Day Date","alt":"Rolex Day Date 40 z bílého zlata zepředu, s hranatou kresbou meteoritového ciferníku a okénkem dne u dvanácté hodiny."},
+    },
+  },
+  '4706100c-4f92-40b8-bc7c-2b53da071207': {
+    [storage + 'f5fe37ba-1ae9-43a0-9ae4-f814b6c380a7.jpg']: {
+      source: {},
+      en: {"title":"GMT Master II in its box","alt":"The Rolex GMT Master II in its open green box with tags, green booklets and a card displayed around the watch."},
+      de: {"title":"GMT Master II in der Box","alt":"Die Rolex GMT Master II in der geöffneten grünen Box mit Anhängern, grünen Heften und einer Karte rund um die Uhr."},
+      cs: {"title":"GMT Master II v krabičce","alt":"Rolex GMT Master II v otevřené zelené krabičce, se štítky, zelenými brožurami a kartou kolem hodinek."},
+    },
+  },
+  '5d7da7a9-a4ce-466e-8291-0c32f1f7cd6f': {
+    [storage + '349f432c-4532-409f-a2e8-de23b9de5330.jpg']: {
+      source: {},
+      en: {"title":"Green Oyster Perpetual dial","alt":"The green dial of a Rolex Oyster Perpetual 36 seen head on, with steel hour markers and the bracelet on a pale cushion."},
+      de: {"title":"Grünes Zifferblatt der Oyster Perpetual","alt":"Grünes Zifferblatt der Rolex Oyster Perpetual 36 von vorn mit stahlfarbenen Stundenmarkierungen, das Armband liegt auf hellem Kissen."},
+      cs: {"title":"Zelený ciferník Oyster Perpetual","alt":"Zelený ciferník Rolex Oyster Perpetual 36 zepředu, s hodinovými indexy v barvě oceli a náramkem na světlém polštářku."},
+    },
+  },
+  '60568c6e-a772-4f27-a83d-8faf979d9586': {
+    [storage + '95a97803-e7c9-42eb-bb4c-aac04bfb8a57.jpg']: {
+      source: {},
+      en: {"title":"GMT Master II held upright","alt":"A hand holds the Rolex GMT Master II with its dark dial and linked bracelet in front of a green booklet."},
+      de: {"title":"GMT Master II aufrecht gehalten","alt":"Eine Hand hält die Rolex GMT Master II mit dunklem Zifferblatt und Gliederband vor ein grünes Heft."},
+      cs: {"title":"GMT Master II ve svislé poloze","alt":"Rolex GMT Master II s tmavým ciferníkem a článkovým náramkem v ruce před zelenou brožurou."},
+    },
+  },
+  '61f7b509-99c4-4683-9645-c94308bd7d4c': {
+    [storage + 'c10c6632-0745-4210-90a2-72cad24b6e86.jpg']: {
+      source: {},
+      en: {"title":"Explorer with booklets","alt":"Rolex Explorer upright in a green box, with green booklets on either side of the black dial watch."},
+      de: {"title":"Explorer mit Begleitheften","alt":"Rolex Explorer mit schwarzem Blatt aufrecht in einer grünen Box, grüne Hefte liegen zu beiden Seiten der Uhr."},
+      cs: {"title":"Explorer s brožurami","alt":"Rolex Explorer s černým ciferníkem stojí v zelené krabičce se zelenými brožurami po obou stranách hodinek."},
+    },
+  },
+  'a1791ff5-042c-4c02-810a-4cca7b91663c': {
+    [storage + '5d477dc8-c885-48e9-acd4-f9a82bcc75a3.jpg']: {
+      source: {},
+      en: {"title":"Datejust black dial","alt":"Close view of the black Rolex Datejust dial with baton markers, a fluted bezel and the magnified date showing eight."},
+      de: {"title":"Schwarzes Zifferblatt der Datejust","alt":"Nahaufnahme des schwarzen Datejust Blatts mit Stabindizes, geriffelter Lünette und einer Acht im vergrößerten Datumsfenster."},
+      cs: {"title":"Černý ciferník Datejust","alt":"Detail černého ciferníku Rolex Datejust s tyčinkovými indexy, vroubkovanou lunetou a osmičkou v datovém okénku pod lupou."},
+    },
+  },
+  'a83a2230-cccf-4468-a18d-53dd026ca393': {
+    [storage + '93ee6b0e-deb2-49f0-ad59-830ccb4ce2a2.jpg']: {
+      source: {},
+      en: {"title":"Gold Day Date dial","alt":"The gold toned Rolex Day Date photographed upright, with the day window at twelve and gold toned bracelet links above and below the case."},
+      de: {"title":"Goldfarbenes Zifferblatt der Day Date","alt":"Goldfarbene Rolex Day Date aufrecht fotografiert, mit Wochentagsfenster bei zwölf Uhr und goldfarbenen Armbandgliedern oberhalb und unterhalb des Gehäuses."},
+      cs: {"title":"Zlatavý ciferník Day Date","alt":"Zlatavé Rolex Day Date ve svislé poloze s okénkem dne u dvanácté hodiny a zlatavými články náramku nad i pod pouzdrem."},
+    },
+  },
+  'd434410f-6d2c-451b-9c44-dc8073ad018e': {
+    [storage + '40dcd499-81da-41af-96b8-f4fa25f759d7.jpg']: {
+      source: {},
+      en: {"title":"White Datejust dial","alt":"Close frontal view of the white Rolex Datejust dial with slim baton markers, minute divisions and a date window reading five."},
+      de: {"title":"Weißes Zifferblatt der Datejust","alt":"Weiße Rolex Datejust in frontaler Nahaufnahme mit schlanken Stabindizes, Minutenteilung und einer Fünf im Datumsfenster."},
+      cs: {"title":"Bílý ciferník Datejust","alt":"Čelní detail bílého ciferníku Rolex Datejust s úzkými tyčinkovými indexy, minutovou stupnicí a pětkou v datovém okénku."},
+    },
+  },
+  'fa1c5671-ab17-4f88-9c2b-9f2a6544a033': {
+    [storage + '6380f60b-d4c0-49d8-b6bf-51fe74fc12ed.jpg']: {
+      source: {},
+      en: {"title":"Yacht Master 37 in its box","alt":"Two tone Rolex Yacht Master 37 on a pale cushion with its dark dial and numbered bezel facing the camera."},
+      de: {"title":"Yacht Master 37 in der Box","alt":"Zweifarbige Rolex Yacht Master 37 auf hellem Kissen, dunkles Zifferblatt und bezifferte Lünette zeigen zur Kamera."},
+      cs: {"title":"Yacht Master 37 v krabičce","alt":"Dvoubarevné Rolex Yacht Master 37 na světlém polštářku s tmavým ciferníkem a číslovanou lunetou otočenými ke kameře."},
+    },
+  },
+  'cbb84437-105b-4eb0-a7f6-2baef6b95f73': {
+    [storage + '2f91cadc-d00c-4d31-a815-d680662f6cc1.jpg']: {
+      source: {"title":"Omega Seamaster Diver 300M Professional Mid Size Quartz (9)"},
+      en: {"title":"Blue Seamaster on the wrist","alt":"Omega Seamaster Diver 300M worn outdoors, showing the blue dial, matching blue dive bezel and steel bracelet."},
+      de: {"title":"Blaue Seamaster am Handgelenk","alt":"Omega Seamaster Diver 300M bei Tageslicht am Handgelenk mit blauem Zifferblatt, blauer Taucherlünette und Stahlband."},
+      cs: {"title":"Modré Seamaster na zápěstí","alt":"Omega Seamaster Diver 300M na zápěstí venku, s modrým ciferníkem, modrou potápěčskou lunetou a ocelovým náramkem."},
+    },
+  },
+  '77e5fb5a-7248-46f8-9ca1-623d2a8e7435': {
+    [storage + '92147aec-a089-4b52-97b8-5cc8d54b3a50.jpg']: {
+      source: {"alt":"Cartier Santos de Cartier WGSA0019 18K rose gold square case with white dial and gray leather strap, side view","title":"Cartier Santos de Cartier White Dial 18K Rose Gold Gray Leather Strap Mint Complete Set (14)"},
+      en: {"title":"Rose gold Santos dial","alt":"Angled close view of the rose gold Cartier Santos with a silvered dial, dark Roman numerals and a date window at six."},
+      de: {"title":"Zifferblatt der Santos in Roségold","alt":"Schräge Nahaufnahme der Santos aus Roségold mit versilbertem Zifferblatt, dunklen römischen Ziffern und Datum bei sechs Uhr."},
+      cs: {"title":"Ciferník modelu Santos z růžového zlata","alt":"Detail hodinek Santos z růžového zlata z úhlu, s postříbřeným ciferníkem, tmavými římskými číslicemi a datovým okénkem u šesté hodiny."},
+    },
+    [storage + 'bee10830-9cd1-4109-9ee5-8e397261d9e8.jpg']: {
+      source: {"alt":"Cartier Santos de Cartier WGSA0019 18K rose gold square case, white dial, gray leather strap, front view","title":"Cartier Santos de Cartier White Dial 18K Rose Gold Gray Leather Strap Mint Complete Set (1)"},
+      en: {"title":"Grey strap and buckle","alt":"Grey stitched leather strap stretched out on green fabric, with the case at one end and folding buckle at the other."},
+      de: {"title":"Graues Band mit Schließe","alt":"Graues, abgestepptes Lederband auf grünem Stoff, an einem Ende das Gehäuse, am anderen die Faltschließe."},
+      cs: {"title":"Šedý řemínek se sponou","alt":"Šedý prošitý kožený řemínek na zelené látce, s pouzdrem na jednom konci a překlápěcí sponou na druhém."},
+    },
+  },
+  '7a1e4ae7-e165-4843-8732-5cdc297ad74d': {
+    [storage + '4c4db891-c0f1-4d23-a93b-a5ec703173a1.jpg']: {
+      source: {"alt":"Cartier Baignoire WB5096D8 18K gold oval watch with diamond bezel, side profile view","title":"Cartier Baignoire 18K Gold With Diamonds (9)"},
+      en: {"title":"Baignoire on the wrist","alt":"Cartier Baignoire on the wrist showing the oval diamond bezel, white dial and curved yellow gold bracelet links."},
+      de: {"title":"Baignoire am Handgelenk","alt":"Cartier Baignoire am Handgelenk mit ovaler Diamantlünette, weißem Zifferblatt und gerundeten Armbandgliedern aus Gelbgold."},
+      cs: {"title":"Baignoire na zápěstí","alt":"Cartier Baignoire na zápěstí s oválnou diamantovou lunetou, bílým ciferníkem a zaoblenými články náramku ze žlutého zlata."},
+    },
+    [storage + '9762874c-5421-4036-8dac-5df78de70939.jpg']: {
+      source: {"alt":"Cartier Baignoire 18K gold oval watch with diamond bezel, WB5096D8","title":"Cartier Baignoire 18K Gold With Diamonds (1)"},
+      en: {"title":"Case and bracelet at an angle","alt":"The Baignoire resting on checked fabric with the bracelet forming an oval behind its diamond rimmed dial."},
+      de: {"title":"Gehäuse und Armband in Schrägansicht","alt":"Die Baignoire auf kariertem Stoff. Das Armband liegt in einem Oval hinter dem von Diamanten eingefassten Zifferblatt."},
+      cs: {"title":"Pouzdro a náramek z úhlu","alt":"Baignoire na kostkované látce, s náramkem tvořícím ovál za ciferníkem lemovaným diamanty."},
+    },
+  },
+  '8bed5021-b5b5-4f03-800c-7bd8ab35383a': {
+    [storage + '7479eb14-9995-4664-9658-e78107b659d6.jpg']: {
+      source: {"alt":"Cartier Santos Skeleton men's watch in 18K white gold with diamond bezel, diamond bracelet, and skeleton dial with Roman numerals.","title":"Cartier Santos de Cartier Skeleton 18K Gold Chandelier Diamonds (3)"},
+      en: {"title":"Santos Skeleton face","alt":"Face of the white gold Santos Skeleton with dark hands against the open dial and rows of aftermarket diamonds on the case and bracelet."},
+      de: {"title":"Santos Skeleton von vorn","alt":"Weißgoldene Santos Skeleton von vorn. Dunkle Zeiger heben sich vom offenen Blatt ab, Gehäuse und Band sind nachträglich mit Diamanten besetzt."},
+      cs: {"title":"Santos Skeleton zepředu","alt":"Čelní pohled na Santos Skeleton z bílého zlata s tmavými ručkami na otevřeném ciferníku a dodatečně osazenými diamanty na pouzdře i náramku."},
+    },
+    [storage + '7d0c6789-622d-4510-b355-48fbd419d333.jpg']: {
+      source: {"alt":"Cartier Santos de Cartier Skeleton 18K white gold watch with diamond chandelier bezel and bracelet, front view.","title":"Cartier Santos de Cartier Skeleton 18K Gold Chandelier Diamonds (1)"},
+      en: {"title":"Bracelet in profile","alt":"Side profile of the closed Santos bracelet and the stone setting along the edge of the case."},
+      de: {"title":"Armband im Profil","alt":"Geschlossenes Armband der Santos im Profil, seitlich ist der Steinbesatz am Gehäuserand sichtbar."},
+      cs: {"title":"Profil náramku","alt":"Boční profil zapnutého náramku hodinek Santos s osazením kameny podél hrany pouzdra."},
+    },
+  },
+  'b299e8b0-73f4-44f1-b2f6-3cf5e7fffa8f': {
+    [storage + '4ba75adf-05de-432b-a152-578ef6e1bc07.jpg']: {
+      source: {"alt":"Cartier Tank Solo Steel Anniversary Dial Vintage 2716 with red leather strap and white spinel crown, side view showing slim rectangular case.","title":"Cartier Tank Solo Steel Anniversary Dial Vintage (6)"},
+      en: {"title":"Tank anniversary dial in the light","alt":"The steel Cartier Tank 2716 held in the light with its repeated silver dial motif and bright red strap."},
+      de: {"title":"Jubiläumsblatt der Tank im Licht","alt":"Die stählerne Tank 2716 im Licht mit wiederkehrendem silbernem Motiv auf dem Zifferblatt und leuchtend rotem Band."},
+      cs: {"title":"Výroční ciferník Tank na světle","alt":"Ocelové Cartier Tank 2716 na světle, s opakujícím se stříbřitým motivem na ciferníku a jasně červeným řemínkem."},
+    },
+    [storage + 'd35c38c4-9774-48e9-b4a7-48df07107119.jpg']: {
+      source: {"alt":"Cartier Tank Solo Steel Anniversary Dial Vintage 2716 with red leather strap and white spinel crown.","title":"Cartier Tank Solo Steel Anniversary Dial Vintage (1)"},
+      en: {"title":"Front of the Tank","alt":"Cartier Tank held upright against a pink background, showing the rectangular case and red leather strap."},
+      de: {"title":"Tank in Frontalansicht","alt":"Cartier Tank aufrecht vor rosa Hintergrund mit rechteckigem Gehäuse und rotem Lederband."},
+      cs: {"title":"Čelní pohled na Tank","alt":"Cartier Tank ve svislé poloze na růžovém pozadí, s obdélníkovým pouzdrem a červeným koženým řemínkem."},
+    },
+  },
+  'cf42f5d1-8ab0-4bc9-8b9a-c768e5d19c89': {
+    [storage + '3c3e06ca-8d6d-4cfc-b3a5-ae3cfeda23c2.jpg']: {
+      source: {"alt":"Cartier Santos de Cartier WSSA0064 large model with tobacco brown dial and brushed steel bracelet, full set","title":"Cartier Santos de Cartier Large Tobacco Brown Dial Bracelet Full Set (10)"},
+      en: {"title":"Tobacco brown Santos dial","alt":"Front view of the Santos Large with its brown gradient dial, Roman numerals and date at six against a black background."},
+      de: {"title":"Tabakbraunes Zifferblatt der Santos","alt":"Santos Large von vorn vor schwarzem Hintergrund mit braunem Farbverlaufsblatt, römischen Ziffern und Datum bei sechs Uhr."},
+      cs: {"title":"Tabákově hnědý ciferník Santos","alt":"Santos Large zepředu na černém pozadí s hnědým odstupňovaným ciferníkem, římskými číslicemi a datem u šesté hodiny."},
+    },
+    [storage + '965182b1-c759-4145-a40f-e01443fc7477.jpg']: {
+      source: {"alt":"Cartier Santos de Cartier Large WSSA0064 with tobacco brown dial and brushed steel bracelet, full set","title":"Cartier Santos de Cartier Large Tobacco Brown Dial Bracelet Full Set (3)"},
+      en: {"title":"Santos in its red box","alt":"The brown dial Santos on a black cushion inside an open red Cartier presentation box."},
+      de: {"title":"Santos im roten Etui","alt":"Die Santos mit braunem Zifferblatt liegt auf schwarzem Kissen im geöffneten roten Cartier Etui."},
+      cs: {"title":"Santos v červené krabičce","alt":"Santos s hnědým ciferníkem na černém polštářku v otevřené červené krabičce Cartier."},
+    },
+  },
+  'd436ee49-8556-48aa-a7e8-b705ea055ff3': {
+    [storage + '82728772-69aa-4415-a5b4-368538e2d75f.jpg']: {
+      source: {"title":"Cartier Panthère de Cartier Small 30.3 x 22mm White Dial Diamond Bezel Diamond Bracelet Unworn (7)"},
+      en: {"title":"Panthère with diamond bezel","alt":"Cartier Panthère Small at an angle with a white Roman numeral dial and diamond rows across the bezel and bracelet."},
+      de: {"title":"Panthère mit Diamantlünette","alt":"Panthère Small in Schrägansicht mit weißem Blatt, römischen Ziffern und Diamantreihen auf Lünette und Armband."},
+      cs: {"title":"Panthère s diamantovou lunetou","alt":"Panthère Small pod úhlem, s bílým ciferníkem, římskými číslicemi a řadami diamantů na lunetě a náramku."},
+    },
+    [storage + '4ef92307-4910-4016-a219-9a0e47bbc2d3.jpg']: {
+      source: {"title":"Cartier Panthère de Cartier Small 30.3 x 22mm White Dial Diamond Bezel Diamond Bracelet Unworn (8)"},
+      en: {"title":"Diamond bracelet links","alt":"Close view along the yellow gold Panthère bracelet, showing polished links beside rows of diamonds."},
+      de: {"title":"Armbandglieder mit Diamantbesatz","alt":"Nahaufnahme entlang des Gelbgoldarmbands der Panthère mit polierten Gliedern neben den Diamantreihen."},
+      cs: {"title":"Články náramku s diamanty","alt":"Detail náramku hodinek Panthère ze žlutého zlata s leštěnými články vedle řad diamantů."},
+    },
+  },
   '00d80d17-a831-4c41-89c8-fcd115b06ae4': {
     [storage + '4d802aba-23c9-4fd9-8303-0ddba4a3b357.jpg']: {
       source: {},

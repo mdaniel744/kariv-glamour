@@ -7,9 +7,20 @@ import chronographs from '../data/listing-editorial/chronographs.js';
 import cartier from '../data/listing-editorial/cartier.js';
 import preowned from '../data/listing-editorial/preowned.js';
 import mixedFirstEditions from '../data/listing-editorial/mixedFirstEditions.js';
+import rolexDealerOffers from '../data/listing-editorial/rolexDealerOffers.js';
+import omegaDealerOffers from '../data/listing-editorial/omegaDealerOffers.js';
+import cartierDealerOffers from '../data/listing-editorial/cartierDealerOffers.js';
+import patekDealerOffers from '../data/listing-editorial/patekDealerOffers.js';
+import independentSportWatches from '../data/listing-editorial/independentSportWatches.js';
+import breitlingHighlights from '../data/listing-editorial/breitlingHighlights.js';
+import patekAdditionalOffers from '../data/listing-editorial/patekAdditionalOffers.js';
+import cartierAdditionalOffers from '../data/listing-editorial/cartierAdditionalOffers.js';
 
 const reviewedOffers = {
   ...milgauss, ...moonwatch, ...specialist, ...chronographs, ...cartier, ...preowned, ...mixedFirstEditions,
+  ...rolexDealerOffers, ...omegaDealerOffers, ...cartierDealerOffers, ...patekDealerOffers,
+  ...independentSportWatches, ...breitlingHighlights, ...patekAdditionalOffers,
+  ...cartierAdditionalOffers,
 };
 
 // When the seller hasn't written a summary, quote a complete, watch-specific
