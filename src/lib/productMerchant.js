@@ -1,4 +1,4 @@
-import { localizedField } from './seo.js';
+import { dealerProfileUrl, localizedField } from './seo.js';
 import { stripHtmlToText } from './sanitize.js';
 import { convertPricing } from './currencyConversion.js';
 import { getProductCondition } from './productCondition.js';
@@ -206,7 +206,7 @@ export function productIdentifiers(product = {}) {
   return result;
 }
 
-export function buildProductMerchantSchema(product, { locale, url, exchangeRates }) {
+export function buildProductMerchantSchema(product, { locale, url, exchangeRates, purchasePolicy }) {
   const pricing = getProductPricing(product, { locale, exchangeRates });
   const availability = getProductAvailability(product);
   const images = [...new Set([
@@ -221,6 +221,9 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
   const summary = productLocalizedText(product, 'shortDescription', locale);
   const description = product.reviewedBuyingNote ? summary
     : productLocalizedText(product, 'productDescription', locale) || summary || productListingFacts(product, locale);
+  const dealerId = product.dealerId;
+  const approvedSeller = dealerId && purchasePolicy?.dealerId === dealerId && purchasePolicy.sellerApproved === true;
+  const sellerName = approvedSeller ? knownIdentifier(purchasePolicy.sellerName) : undefined;
   return {
     '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`, url,
     name: merchantPlainText(localizedField(product, 'productTitle', locale)),
@@ -230,10 +233,16 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     model: knownIdentifier(product.model),
     category: 'Luxury Watches',
-    ...(product.isPublished === true && pricing.price != null && pricing.currency && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
+    ...(approvedSeller && product.isPublished === true && pricing.price != null && pricing.currency && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
       offers: {
         '@type': 'Offer', url, price: pricing.price, priceCurrency: pricing.currency,
         availability: availability.schema, itemCondition: getProductCondition(product),
+        seller: {
+          '@type': 'Organization',
+          '@id': `${dealerProfileUrl(dealerId)}#dealer`,
+          url: dealerProfileUrl(dealerId, locale),
+          ...(sellerName && sellerName !== 'Dealer' ? { name: sellerName } : {}),
+        },
       },
     } : {}),
   };

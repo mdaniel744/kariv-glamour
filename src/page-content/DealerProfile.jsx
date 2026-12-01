@@ -10,14 +10,6 @@ import ProductCard from '@/components/shared/ProductCard';
 import { BadgeCheck, MapPin, Clock, Globe, ShieldCheck, Star, Package } from 'lucide-react';
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
-import { useLanguage } from '@/lib/languageContext';
-
-const PURCHASE_ROUTE_NOTE = {
-  en: 'Payment and protection options are shown separately on each listing and at checkout. Eligible purchases can use Kariv Protected Payment; other purchases are paid directly to the clearly identified seller.',
-  de: 'Zahlungs- und Schutzoptionen werden bei jedem Angebot und an der Kasse separat angezeigt. Berechtigte Käufe können die geschützte Kariv-Zahlung nutzen; andere Käufe werden direkt an den eindeutig ausgewiesenen Verkäufer bezahlt.',
-  cs: 'Možnosti platby a ochrany jsou uvedeny samostatně u každé nabídky a při dokončení objednávky. Způsobilé nákupy mohou využít chráněnou platbu Kariv; ostatní jsou placeny přímo jasně označenému prodejci.',
-};
-
 export default function DealerProfile({
   id: idProp,
   initialProfile = null,
@@ -25,7 +17,6 @@ export default function DealerProfile({
   initialReviews = [],
 }) {
   const { t } = useTranslation();
-  const { locale } = useLanguage();
   const id = idProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
   const { user } = useAuth();
   const [profile, setProfile] = useState(initialProfile);
@@ -69,7 +60,7 @@ export default function DealerProfile({
     );
   }
 
-  const displayName = profile?.displayName || listings[0]?.dealerName || 'Dealer';
+  const displayName = profile?.displayName || listings[0]?.dealerName || t('components.productCard.verifiedDealer');
   const avgRating = profile?.averageRating || (reviews.length > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0);
   const totalReviews = profile?.totalReviews || reviews.length;
   const activeListings = listings.filter(p => p.availability === 'In Stock');
@@ -86,7 +77,7 @@ export default function DealerProfile({
       {/* Banner */}
       <div className="relative h-48 md:h-64 bg-card overflow-hidden">
         {profile?.bannerImage ? (
-          <MediaImage src={getMediaVariant(profile.bannerImage, 'display')} alt={`${displayName} dealer banner`} fill priority quality={84} sizes="100vw" className="object-cover" />
+          <MediaImage src={getMediaVariant(profile.bannerImage, 'display')} alt="" fill priority quality={84} sizes="100vw" className="object-cover" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary/10 via-card to-muted" />
         )}
@@ -109,7 +100,7 @@ export default function DealerProfile({
               <h1 className="text-2xl md:text-3xl font-display font-light text-foreground">{displayName}</h1>
               {profile?.verifiedStatus === 'verified' && (
                 <span className="flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase text-primary bg-primary/10 px-2 py-0.5 rounded">
-                  <BadgeCheck size={12} /> Verified Dealer
+                  <BadgeCheck size={12} /> {t('pages.productDetail.verifiedDealer')}
                 </span>
               )}
             </div>
@@ -131,7 +122,7 @@ export default function DealerProfile({
               )}
               {profile?.websiteUrl && (
                 <a href={profile.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline">
-                  <Globe size={12} /> Website
+                  <Globe size={12} /> {t('pages.portal.labelWebsite')}
                 </a>
               )}
             </div>
@@ -139,7 +130,7 @@ export default function DealerProfile({
           <div className="pb-2">
             <div className="bg-card border border-border px-4 py-3 text-center">
               <p className="text-xl font-display text-foreground">{activeListings.length}</p>
-              <p className="text-[9px] tracking-[0.1em] uppercase text-muted-foreground">Active Listings</p>
+              <p className="text-[9px] tracking-[0.1em] uppercase text-muted-foreground">{t('components.dealerProfile.active')}</p>
             </div>
           </div>
         </div>
@@ -147,11 +138,11 @@ export default function DealerProfile({
         {/* Bio */}
         {profile?.bio && (
           <div className="border border-border bg-card p-5 mb-8">
-            <h2 className="text-[10px] tracking-[0.2em] uppercase text-primary font-medium mb-3">About This Dealer</h2>
+            <h2 className="text-[10px] tracking-[0.2em] uppercase text-primary font-medium mb-3">{t('components.dealerProfile.about', { dealer: displayName })}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{profile.bio}</p>
             {profile?.specialties?.length > 0 && (
               <div className="flex items-center gap-2 mt-4 flex-wrap">
-                <span className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground">Specialties:</span>
+                <span className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground">{t('components.dealerProfile.specialties')}</span>
                 {profile.specialties.map((s, i) => (
                   <span key={i} className="text-[10px] tracking-[0.05em] bg-muted px-2 py-0.5 text-foreground">{s}</span>
                 ))}
@@ -164,13 +155,13 @@ export default function DealerProfile({
         <div className="mb-12">
           <div className="flex items-end justify-between mb-6">
             <h2 className="font-display text-xl text-foreground font-light flex items-center gap-2">
-              <Package size={18} className="text-primary" /> Available Watches
+              <Package size={18} className="text-primary" /> {t('components.dealerProfile.watches', { dealer: displayName })}
             </h2>
-            <span className="text-xs text-muted-foreground">{activeListings.length} in stock</span>
+            <span className="text-xs text-muted-foreground">{activeListings.length} · {t('inStock')}</span>
           </div>
           {activeListings.length === 0 ? (
             <div className="border border-border p-8 text-center">
-              <p className="text-sm text-muted-foreground">No watches currently available from this dealer.</p>
+              <p className="text-sm text-muted-foreground">{t('components.dealerProfile.none')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
@@ -227,7 +218,7 @@ export default function DealerProfile({
         <div className="border border-primary/20 bg-primary/5 p-5 mb-12 flex items-start gap-3">
           <ShieldCheck size={18} className="text-primary flex-shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">
-            {PURCHASE_ROUTE_NOTE[locale] || PURCHASE_ROUTE_NOTE.en}
+            {t('components.dealerProfile.businessRole', { dealer: displayName })}
           </p>
         </div>
       </div>

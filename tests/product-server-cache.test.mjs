@@ -20,6 +20,7 @@ function createFixture(initialProducts = [], {
   projectCard = withReviewedCardTitle,
   mode = 'production',
   configured = true,
+  verifiedDealers = async () => new Map(),
   maxCacheBytes = Number.POSITIVE_INFINITY,
 } = {}) {
   let products = initialProducts;
@@ -82,6 +83,7 @@ function createFixture(initialProducts = [], {
     '@/lib/supabaseAdmin': {},
     '@/lib/orderIdentities': {},
     '@/lib/dealerReviewsData': {},
+    '@/lib/marketplaceDealers': { loadVerifiedMarketplaceDealers: verifiedDealers },
   };
   const module = { exports: {} };
   compileFunction(outputText, ['require', 'module', 'exports', 'console', 'process'])((specifier) => {
@@ -95,6 +97,15 @@ function createFixture(initialProducts = [], {
     advance: (milliseconds) => { now += milliseconds; },
   };
 }
+
+test('public dealer profiles distinguish an ineligible account from a failed verification lookup', async () => {
+  const excluded = createFixture();
+  assert.equal((await excluded.getDealerPageData('unverified')).profile, null);
+  assert.equal(excluded.filterCalls.length, 0);
+  const unavailable = createFixture([], { verifiedDealers: async () => { throw new Error('verification offline'); } });
+  await assert.rejects(unavailable.getDealerPageData('dealer-id'), /verification offline/);
+  assert.equal(unavailable.filterCalls.length, 0);
+});
 
 test('every public homepage section excludes draft listings even when they carry the matching flags', async () => {
   const flags = { isFeatured: true, isNewArrival: true, isCertifiedPreOwned: true };

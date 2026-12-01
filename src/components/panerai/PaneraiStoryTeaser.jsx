@@ -25,7 +25,7 @@ export default function PaneraiStoryTeaser() {
             <LocalizedLink to="/panerai/submersible" className="text-primary underline">{localize({ text_cs: "Submersible", text_en: 'Submersible', text_de: 'Submersible' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " nabízí výkon pro profesionální potápění a ", text_en: ' brings professional dive performance, and the ', text_de: ' bringt professionelle Tauch-Performance, und die ' }, 'text')}
             <LocalizedLink to="/panerai/luminor-due" className="text-primary underline">{localize({ text_cs: "Luminor Due", text_en: 'Luminor Due', text_de: 'Luminor Due' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " přináší štíhlejší, elegantnější proporce. Prohlédněte si naši nabídku nebo ", text_en: ' offers slimmer, more elegant proportions. Explore our selection or browse ', text_de: ' bietet schlankere, elegantere Proportionen. Entdecken Sie unsere Auswahl oder stöbern Sie durch ' }, 'text')}
+            {localize({ text_cs: " přináší štíhlejší, elegantnější proporce. Prohlédněte si nabídky prodejců nebo ", text_en: ' offers slimmer, more elegant proportions. Compare dealer listings or browse ', text_de: ' bietet schlankere, elegantere Proportionen. Entdecken Sie die Händlerangebote oder stöbern Sie durch ' }, 'text')}
             <LocalizedLink to="/panerai-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Panerai", text_en: 'pre-owned Panerai', text_de: 'gebrauchte Panerai' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

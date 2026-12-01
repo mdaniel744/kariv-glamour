@@ -27,8 +27,8 @@ export default function GrandSeikoIntro() {
           <LocalizedLink to="/grand-seiko/evolution-9" className="text-primary underline">{localize({ text_cs: "Evolution 9", text_en: 'Evolution 9', text_de: 'Evolution 9' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " a ", text_en: ', and ', text_de: ' und ' }, 'text')}
           <LocalizedLink to="/grand-seiko/masterpiece" className="text-primary underline">{localize({ text_cs: "Masterpiece", text_en: 'Masterpiece', text_de: 'Masterpiece' }, 'text')}</LocalizedLink>
-          {localize({ text_cs: " nebo si prohlédněte náš výběr ", text_en: ' collections, or browse our selection of ', text_de: ' Kollektionen, oder stöbern Sie durch unsere Auswahl an ' }, 'text')}
-          <LocalizedLink to="/grand-seiko-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Grand Seiko", text_en: 'pre-owned Grand Seiko', text_de: 'gebrauchten Grand Seiko' }, 'text')}</LocalizedLink>
+          {localize({ text_cs: " nebo si prohlédněte nabídky prodejců v kategorii ", text_en: ' collections, or browse dealer listings for ', text_de: ' Kollektionen, oder stöbern Sie durch Händlerangebote zu ' }, 'text')}
+          <LocalizedLink to="/grand-seiko-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Grand Seiko", text_en: 'pre-owned Grand Seiko', text_de: 'gebrauchten Grand Seiko' }, 'text')}</LocalizedLink>
           {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
         </p>
       </div>

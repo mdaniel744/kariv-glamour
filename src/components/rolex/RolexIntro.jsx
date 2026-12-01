@@ -33,7 +33,7 @@ export default function RolexIntro() {
             text_de: ' hat Rolex einige der erkennbarsten Zeitmesser der modernen Uhrmacherei geschaffen. Bei Kariv Glamour können Kunden '
           }, 'text')}
           <a href="#rolex-products" className="underline decoration-dotted hover:opacity-70 text-primary">
-            {localize({ text_cs: "pečlivě vybrané hodinky Rolex", text_en: 'carefully selected Rolex watches', text_de: 'sorgfältig ausgewählte Rolex Uhren' }, 'text')}
+            {localize({ text_cs: "hodinky Rolex od nezávislých obchodníků", text_en: 'Rolex watches listed by independent dealers', text_de: 'Rolex-Uhren unabhängiger Händler' }, 'text')}
           </a>{' '}
           {localize({
             text_cs: " s přehlednými údaji o produktu, transparentním ", text_en: ' with clear product details, transparent ',

@@ -25,7 +25,7 @@ export default function BreitlingStoryTeaser() {
             <LocalizedLink to="/breitling/superocean" className="text-primary underline">{localize({ text_cs: "Superocean", text_en: 'Superocean', text_de: 'Superocean' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " a řadu ", text_en: ' and the ', text_de: ' und die ' }, 'text')}
             <LocalizedLink to="/breitling/professional" className="text-primary underline">{localize({ text_cs: "Professional", text_en: 'Professional', text_de: 'Professional' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " spojují hodinky Breitling technický charakter s účelným designem. Prohlédněte si náš výběr ", text_en: ' line, Breitling watches combine technical character with purpose-built design. Explore our selection of ', text_de: ' Linie verbinden Breitling Uhren technischen Charakter mit zweckmäßigem Design. Entdecken Sie unsere Auswahl an ' }, 'text')}
+            {localize({ text_cs: " spojují hodinky Breitling technický charakter s účelným designem. Prohlédněte si nabídky prodejců v kategorii ", text_en: ' line, Breitling watches combine technical character with purpose-built design. Explore dealer listings for ', text_de: ' Linie verbinden Breitling Uhren technischen Charakter mit zweckmäßigem Design. Entdecken Sie Händlerangebote zu ' }, 'text')}
             <LocalizedLink to="/breitling-uhr-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Breitling", text_en: 'pre-owned Breitling', text_de: 'gebrauchten Breitling' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

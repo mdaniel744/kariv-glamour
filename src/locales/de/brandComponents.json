@@ -70,7 +70,7 @@
   },
   "finalCTA": {
     "findYourNext": "Finden Sie Ihre nächste {{brand}}",
-    "description": "Entdecken Sie sorgfältig ausgewählte {{brand}} Uhren und vergleichen Sie Modelle, Referenzen, Materialien, Zustände und Preise in einem refined Einkaufserlebnis."
+    "description": "Vergleichen Sie die Händlerangebote für {{brand}} nach Referenz, Zustand, mitgeliefertem Zubehör und Angebotspreis."
   },
   "trust": {
     "buyingWithConfidence": "{{brand}} Uhren zuversichtlich kaufen"
@@ -81,8 +81,8 @@
   "hero": {
     "boutique": "{{brand}} Uhren bei Kariv",
     "title": "{{brand}} Uhren",
-    "independent": "Unabhängiger Marktplatz · Keine Verbindung zu {{brand}}",
-    "description": "Entdecken Sie eine kuratierte Auswahl an {{brand}} Uhren — von zeitlosen Dress-Watches bis zu ikonischen Sammlermodellen.",
+    "independent": "Unabhängige Händler bieten hier ihre Uhren an. Der Marktplatz Kariv Glamour ist mit {{brand}} nicht verbunden.",
+    "description": "Entdecken Sie Angebote unabhängiger Händler für {{brand}} und vergleichen Sie die Angaben zur jeweiligen Uhr.",
     "shopCTA": "{{brand}} Uhren kaufen",
     "discoverCollections": "{{brand}} Kollektionen entdecken",
     "anchorCollections": "Kollektionen",
@@ -157,7 +157,7 @@
   "trustSection": {
     "eyebrow": "Vertrauen",
     "heading": "{{brand}} Uhren zuversichtlich kaufen",
-    "description": "Bei Kariv Glamour verpflichten wir uns zu Transparenz, Authentizität und einem sammlerorientierten Einkaufserlebnis. Jede {{brand}} Uhr wird mit den Details präsentiert, die zählen."
+    "description": "Bei jeder Uhr von {{brand}} kaufen Sie bei dem Händler, der im Angebot genannt ist. Prüfen Sie vor der Bestellung seine Zustandsbeschreibung, Fotos und Unterlagen."
   },
   "internalLinks": {
     "popularSearches": "Beliebte {{brand}} Suchanfragen",
@@ -169,16 +169,16 @@
   },
   "seoLanding": {
     "boutique": "{{brand}} Uhren bei Kariv",
-    "availableWatches": "Verfügbare {{brand}} Uhren",
+    "availableWatches": "Aktuelle Händlerangebote für {{brand}}",
     "noWatches": "Aktuell sind keine {{brand}} Uhren in dieser Kategorie verfügbar.",
     "viewAll": "Alle {{brand}} Uhren ansehen",
     "exploreFullCollection": "Die gesamte {{brand}} Kollektion entdecken",
-    "visitBoutique": "{{brand}} Uhren bei Kariv ansehen",
+    "visitBoutique": "Händlerangebote für {{brand}} vergleichen",
     "pageNotFound": "Seite nicht gefunden",
     "returnToBrand": "Zurück zu {{brand}}",
-    "guideText1": "Bei Kariv Glamour glauben wir, dass der Kauf einer {{brand}} Uhr eine informierte und zuversichtliche Erfahrung sein sollte. Egal, ob Sie Ihre erste {{brand}} in Betracht ziehen oder eine bestehende Sammlung erweitern — das Verständnis der Nuancen jeder Kollektion, jedes Zustands und jeder Referenz ist entscheidend.",
+    "guideText1": "Vergleichen Sie bei Angeboten für {{brand}} zunächst Referenz und Gehäusemaße. Zustand und Lieferumfang der konkreten Uhr können Sie beim anbietenden Händler erfragen.",
     "guideText2": "Kariv prüft die eingereichten Angebotsangaben und verlangt von Verkäufern echte Uhren. Prüfen Sie die Beschreibung der konkreten Uhr, den Zustand, die Referenz und eine gegebenenfalls dokumentierte Untersuchung. Eine Angebotsprüfung ist keine physische Echtheitsprüfung.",
-    "guideText3": "Entdecken Sie unsere vollständige {{brand}} Kollektion, stöbern Sie nach Modelfamilien oder lesen Sie unsere Bildungsguides, um Ihr Verständnis von {{brand}} Uhrmacherei, Wartung und Erbe zu vertiefen.",
+    "guideText3": "Vergleichen Sie die Händlerangebote für {{brand}} nach Modellreihe oder lesen Sie unsere Ratgeber zu Uhrmacherei, Wartung und Geschichte der Marke.",
     "shopWatches": "{{brand}} Uhren kaufen",
     "preOwned": "Gebrauchte {{brand}}"
   },

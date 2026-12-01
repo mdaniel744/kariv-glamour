@@ -243,7 +243,7 @@ export default function Shop({ initialResults = null, initialSearch }) {
 
       {/* Header */}
       <div className="mb-10">
-        <span className="text-[10px] tracking-[0.3em] uppercase text-primary mb-2 block">{t('common:collection')}</span>
+        <span className="text-[10px] tracking-[0.3em] uppercase text-primary mb-2 block">{t('common:shop.dealerListings')}</span>
         <h1 className="font-display text-3xl md:text-5xl font-light text-foreground tracking-tight">{pageTitle}</h1>
         <p className="text-sm text-muted-foreground mt-2" aria-live="polite">
           {loading ? '…' : error ? t('common:error') : `${new Intl.NumberFormat(locale).format(totalCount)} ${t('common:shop.title')}`}
@@ -320,6 +320,11 @@ export default function Shop({ initialResults = null, initialSearch }) {
           </select>
         </div>
       </div>
+
+      <details className="mb-6 max-w-2xl text-sm text-muted-foreground">
+        <summary className="w-fit cursor-pointer underline underline-offset-4 focus-visible:outline-primary">{t('common:shop.rankingTitle')}</summary>
+        <p className="mt-2 leading-relaxed">{t('common:shop.rankingExplanation')}</p>
+      </details>
 
       {/* Products grid */}
       <div>

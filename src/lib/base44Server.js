@@ -5,10 +5,11 @@ import { productSlug } from '@/lib/slug';
 import { selectRelatedProducts } from '@/lib/relatedProducts';
 import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseConfigured, resolveProductLocale } from '@/lib/supabaseData';
 import { withReviewedCardTitle } from '@/lib/listingEditorial';
-import { getLegalPageFallback, mergeLegalPageFallbacks, withCzechLegalFallback } from '@/lib/legalPageFallbacks';
+import { getLegalPageFallback, mergeLegalPageFallbacks, resolveLegalPage } from '@/lib/legalPageFallbacks';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { loadIdentities } from '@/lib/orderIdentities';
 import { loadApprovedDealerReviews, summarizeDealerReviews } from '@/lib/dealerReviewsData';
+import { loadVerifiedMarketplaceDealers } from '@/lib/marketplaceDealers';
 
 export const getProductById = cache(async (id) => {
   if (!id) return null;
@@ -36,7 +37,7 @@ const loadProductBySlug = unstable_cache(
     const products = await Products.filter({ isPublished: true }, '-updated_date');
     return products.find((p) => productSlug(p) === slug || ['de', 'en', 'cs'].some((locale) => p[`slug_${locale}`] === slug)) || null;
   },
-  ['public-product-by-slug-v5-published', STORE_ID],
+  ['public-product-by-slug-v6-dealer-listings', STORE_ID],
   { revalidate: 60 },
 );
 
@@ -105,7 +106,7 @@ export const loadBrandProducts = process.env.NODE_ENV === 'development'
   ? cache(fetchBrandProducts)
   : unstable_cache(
       fetchBrandProducts,
-      ['public-brand-products-v4', STORE_ID],
+      ['public-brand-products-v5-dealer-listings', STORE_ID],
       { revalidate: 60 },
     );
 const loadBrandCollections = unstable_cache(
@@ -216,7 +217,7 @@ export async function getLegalPageBySlug(slug) {
   try {
     if (isCatalogDatabaseConfigured === false) throw new Error('Legal catalog is not configured');
     const records = await LegalPages.filter({ slug }, '-created_date', 1, 0);
-    return records[0] ? withCzechLegalFallback(records[0]) : getLegalPageFallback(slug);
+    return records[0] ? resolveLegalPage(records[0]) : getLegalPageFallback(slug);
   } catch (error) {
     console.error('Unable to load legal page from Supabase:', error?.message || error);
     const fallback = getLegalPageFallback(slug);
@@ -285,38 +286,23 @@ export async function getDealerProfileSummary(userId) {
   return (await getRealDealerProfile(userId)) || (await getFallbackDealerProfile(userId));
 }
 
-export async function getDealerPageData(userId) {
+export const getDealerPageData = cache(async (userId) => {
   if (!userId) {
     return { profile: null, listings: [], reviews: [] };
   }
+  const verifiedDealers = await loadVerifiedMarketplaceDealers(supabaseAdmin, STORE_ID, [userId]);
+  const application = verifiedDealers.get(userId);
+  if (!application) return { profile: null, listings: [], reviews: [] };
 
-  const [listingsResult, reviewsResult, identitiesResult, profileResult, approvalResult] = await Promise.allSettled([
+  const [listingsResult, reviewsResult, profileResult] = await Promise.allSettled([
     Products.filter({ dealerId: userId, isPublished: true }, '-created_date', 100, 0),
     loadApprovedDealerReviews(userId, 100),
-    loadIdentities([userId]),
     getDealerProfileSummary(userId),
-    supabaseAdmin
-      .from('dealer_applications')
-      .select('id, status')
-      .eq('store_id', STORE_ID)
-      .eq('dealer_user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (error) throw error;
-        return data;
-      }),
   ]);
   const listings = listingsResult.status === 'fulfilled' ? listingsResult.value : [];
   const reviews = reviewsResult.status === 'fulfilled' ? reviewsResult.value : [];
-  const identities = identitiesResult.status === 'fulfilled' ? identitiesResult.value : new Map();
-  const identity = identities.get(userId);
   const summary = summarizeDealerReviews(reviews);
   const savedProfile = profileResult.status === 'fulfilled' ? profileResult.value : null;
-  const latestApplication = approvalResult.status === 'fulfilled' ? approvalResult.value : null;
-  const approvedApplication = latestApplication?.status === 'approved' ? latestApplication : null;
-  const displayName = savedProfile?.displayName || identity?.fullName || listings[0]?.dealerName || 'Dealer';
 
   if (listingsResult.status === 'rejected') {
     console.error('Unable to load dealer listings from Supabase:', listingsResult.reason?.message || listingsResult.reason);
@@ -329,11 +315,11 @@ export async function getDealerPageData(userId) {
     profile: {
       userId,
       ...(savedProfile || {}),
-      displayName,
-      verifiedStatus: approvedApplication ? 'verified' : 'unverified',
+      displayName: application.company_name.trim(),
+      verifiedStatus: 'verified',
       ...summary,
     },
     listings,
     reviews,
   };
-}
+});

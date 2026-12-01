@@ -27,7 +27,7 @@ export default function BvlgariStoryTeaser() {
             <LocalizedLink to="/bvlgari/lvcea" className="text-primary underline">{localize({ text_cs: "Lvcea", text_en: 'Lvcea', text_de: 'Lvcea' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " představuje elegantní dámské hodinky a ", text_en: " brings elegant women's watches, and the ", text_de: " bringt elegante Damenuhren, und die " }, 'text')}
             <LocalizedLink to="/bvlgari/bulgari-bulgari" className="text-primary underline">{localize({ text_cs: "Bulgari Bulgari", text_en: 'Bulgari Bulgari', text_de: 'Bulgari Bulgari' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " je charakteristická řada s logem na lunetě. Prohlédněte si naši nabídku nebo ", text_en: ' is the signature logo-bezel line. Explore our selection or browse ', text_de: ' ist die signature Logo-Lünette Linie. Entdecken Sie unsere Auswahl oder stöbern Sie durch ' }, 'text')}
+            {localize({ text_cs: " je charakteristická řada s logem na lunetě. Prohlédněte si nabídky prodejců nebo ", text_en: ' is the signature logo-bezel line. Compare dealer listings or browse ', text_de: ' ist die signature Logo-Lünette Linie. Entdecken Sie die Händlerangebote oder stöbern Sie durch ' }, 'text')}
             <LocalizedLink to="/bvlgari-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Bvlgari", text_en: 'pre-owned Bvlgari', text_de: 'gebrauchte Bvlgari' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

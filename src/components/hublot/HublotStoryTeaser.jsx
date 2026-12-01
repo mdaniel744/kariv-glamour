@@ -23,7 +23,7 @@ export default function HublotStoryTeaser() {
             <LocalizedLink to="/hublot/classic-fusion" className="text-primary underline">{localize({ text_cs: "Classic Fusion", text_en: 'Classic Fusion', text_de: 'Classic Fusion' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ", ", text_en: ', ', text_de: ', ' }, 'text')}
             <LocalizedLink to="/guides" className="text-primary underline">{localize({ text_cs: "moderní materiály", text_en: 'modern materials', text_de: 'modernen Materialien' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " a náš výběr ", text_en: ' and our selection of ', text_de: ' und unsere Auswahl an ' }, 'text')}
+            {localize({ text_cs: " a nabídky prodejců v kategorii ", text_en: ' and dealer listings for ', text_de: ' und Händlerangebote zu ' }, 'text')}
             <LocalizedLink to="/hublot-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Hublot", text_en: 'pre-owned Hublot', text_de: 'gebrauchten Hublot' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

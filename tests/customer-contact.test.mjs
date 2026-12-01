@@ -66,9 +66,9 @@ test('footer carries the independent-marketplace disclaimer in every language', 
     assert.doesNotMatch(navigation.footer.authenticityStatement, /100%/);
   }
   const en = JSON.parse(read('src/locales/en/navigation.json'));
-  assert.match(en.footer.authenticityStatement, /Business dealers are verified/);
-  assert.match(en.footer.authenticityStatement, /guarantee the authenticity/);
-  assert.match(en.footer.authenticityStatement, /private sellers' proof of ownership/);
+  assert.match(en.footer.authenticityStatement, /verifies dealer accounts/);
+  assert.match(en.footer.authenticityStatement, /dealer is responsible for the authenticity/);
+  assert.doesNotMatch(JSON.stringify(en.footer), /private sellers?|private owners?|independent watch retailer/i);
 });
 
 test('global navigation and trust strip direct shoppers to details without guaranteeing every listing', () => {

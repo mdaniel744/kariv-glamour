@@ -25,7 +25,7 @@ export default function APStoryTeaser() {
             <LocalizedLink to="/audemars-piguet/royal-oak-concept" className="text-primary underline">{localize({ text_cs: "Royal Oak Concept", text_en: 'Royal Oak Concept', text_de: 'Royal Oak Concept' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " a moderní ", text_en: ', and the modern ', text_de: ', und die moderne ' }, 'text')}
             <LocalizedLink to="/audemars-piguet/code-1159" className="text-primary underline">{localize({ text_cs: "Code 11.59", text_en: 'Code 11.59', text_de: 'Code 11.59' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " spojují hodinky AP architektonický design s přesností a komplikacemi. Prohlédněte si náš výběr ", text_en: ', AP watches combine architectural design with precision and complications. Explore our selection of ', text_de: ', verbinden AP-Uhren architektonisches Design mit Präzision und Komplikationen. Entdecken Sie unsere Auswahl an ' }, 'text')}
+            {localize({ text_cs: " spojují hodinky AP architektonický design s přesností a komplikacemi. Prohlédněte si nabídky prodejců v kategorii ", text_en: ', AP watches combine architectural design with precision and complications. Explore dealer listings for ', text_de: ', verbinden AP-Uhren architektonisches Design mit Präzision und Komplikationen. Entdecken Sie Händlerangebote zu ' }, 'text')}
             <LocalizedLink to="/audemars-piguet-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek AP", text_en: 'pre-owned AP', text_de: 'gebrauchten AP' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

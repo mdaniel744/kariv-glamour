@@ -5,9 +5,13 @@ import { localizedMetadata } from '@/lib/seo';
 
 const DICTIONARIES = { de: deCommon, en: enCommon, cs: csCommon };
 
-export function publicPageMetadata(locale, seoKey, path, index = true) {
+export function publicSeoCopy(locale, seoKey) {
   const dictionary = DICTIONARIES[locale] || DICTIONARIES.de;
-  const seo = dictionary.seo?.[seoKey] || {};
+  return dictionary.seo?.[seoKey] || {};
+}
+
+export function publicPageMetadata(locale, seoKey, path, index = true) {
+  const seo = publicSeoCopy(locale, seoKey);
 
   return localizedMetadata({
     locale,

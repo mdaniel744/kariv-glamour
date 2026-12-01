@@ -251,8 +251,8 @@ export async function createOrder({
   // tenant-scoped records. Check them after an idempotent replay so a retry of
   // an already-created order remains safe across client upgrades.
   if (
-    ![PURCHASE_ROUTES.KARIV_DIRECT, PURCHASE_ROUTES.DEALER_DIRECT, PURCHASE_ROUTES.ESCROW].includes(expectedPurchaseRoute) ||
-    (expectedSellerKey !== 'kariv' && !/^dealer:[^:\s]{1,200}$/.test(expectedSellerKey || ''))
+    ![PURCHASE_ROUTES.DEALER_DIRECT, PURCHASE_ROUTES.ESCROW].includes(expectedPurchaseRoute) ||
+    !/^dealer:[^:\s]{1,200}$/.test(expectedSellerKey || '')
   ) {
     return { ok: false, error: 'The purchase terms could not be verified. Please refresh checkout and try again.' };
   }
@@ -286,7 +286,7 @@ export async function createOrder({
     buyerRequestsProtection: buyerRequestsProtection === true,
   });
   if (!purchasePolicy) return { ok: false, error: 'Unable to verify how this purchase should be processed.' };
-  if (purchasePolicy.purchaseRoute === PURCHASE_ROUTES.MANUAL_REVIEW) {
+  if (!purchasePolicy.dealerId || purchasePolicy.purchaseRoute === PURCHASE_ROUTES.MANUAL_REVIEW) {
     return {
       ok: false,
       code: 'MANUAL_REVIEW_REQUIRED',
@@ -296,9 +296,7 @@ export async function createOrder({
   // This is a confirmation check, not a client-selected route. If live dealer
   // state changes while checkout is open, require the buyer to review and
   // accept the newly displayed payment recipient/protection terms.
-  const evaluatedSellerKey = purchasePolicy.sellerType === 'dealer' && purchasePolicy.dealerId
-    ? `dealer:${purchasePolicy.dealerId}`
-    : 'kariv';
+  const evaluatedSellerKey = `dealer:${purchasePolicy.dealerId}`;
   if (
     purchasePolicy.purchaseRoute !== expectedPurchaseRoute ||
     evaluatedSellerKey !== expectedSellerKey
@@ -336,22 +334,38 @@ export async function createOrder({
   // report the watch as sold instead of allowing a second sale of the same
   // one-off piece. The plain order insert below has no row lock of its own,
   // so this claim has to happen first and separately.
-  const { data: claimed, error: stockClaimError } = await supabaseAdmin
+  let claim = supabaseAdmin
     .from('products')
     .update({ stock_quantity: product.stock_quantity - 1, updated_at: new Date().toISOString() })
     .eq('id', product.id)
     .eq('store_id', STORE_ID)
-    .eq('stock_quantity', product.stock_quantity)
+    .eq('status', 'active')
+    .eq('stock_quantity', product.stock_quantity);
+  // Some catalogues use dealer_user_id. Compare every assignment column
+  // present on this row so that a reassignment cannot reserve the wrong watch.
+  for (const column of ['dealer_id', 'dealer_user_id']) {
+    if (Object.hasOwn(product, column)) {
+      claim = product[column] == null ? claim.is(column, null) : claim.eq(column, product[column]);
+    }
+  }
+  const { data: claimed, error: stockClaimError } = await claim
     .select('id')
     .maybeSingle();
-  if (stockClaimError || !claimed) {
-    return { ok: false, error: 'This watch has already sold.' };
+  if (stockClaimError) return { ok: false, error: 'Unable to reserve this watch. Please try again.' };
+  if (!claimed) {
+    return {
+      ok: false,
+      code: 'PURCHASE_ROUTE_CHANGED',
+      error: locale === 'cs' ? 'Nabídka se změnila. Zkontrolujte prosím její aktuální údaje.'
+        : locale === 'de' ? 'Das Angebot hat sich geändert. Bitte prüfen Sie die aktuellen Angaben.'
+          : 'This listing changed. Please review its current details.',
+    };
   }
 
   const row = {
     store_id: STORE_ID,
     buyer_user_id: user.id,
-    dealer_user_id: product.dealer_id || null,
+    dealer_user_id: purchasePolicy.dealerId,
     products: [lineItem],
     total_amount: price,
     currency: pricing.currency,

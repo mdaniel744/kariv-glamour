@@ -79,7 +79,7 @@ export default async function ProductPage({ params }) {
   const productUrl = `${siteUrl}/${locale}/product/${canonicalSlug}`;
 
   const jsonLd = [
-    buildProductMerchantSchema(displayProduct, { locale, url: productUrl, exchangeRates }),
+    buildProductMerchantSchema(displayProduct, { locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy }),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',

@@ -5,13 +5,13 @@ import BpSection from './BpSection';
 
 const RESOURCES = [
   { icon: ShieldCheck, to: '/authentication' },
-  { icon: Award, to: '/guides' },
+  { icon: Award, to: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
   { icon: RotateCcw, to: '/legal/returns-refund-policy' },
   { icon: Truck, to: '/legal/shipping-policy' },
   { icon: FileText, to: '/legal/terms-and-conditions' },
-  { icon: BookOpen, to: '/guides' },
-  { icon: Wrench, to: '/guides' },
-  { icon: ClipboardList, to: '/guides' },
+  { icon: BookOpen, to: '/guides/what-box-and-papers-mean-for-luxury-watches' },
+  { icon: Wrench, to: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
+  { icon: ClipboardList, to: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch' },
   { icon: MessageCircle, to: '/customer-service' },
 ];
 
@@ -27,7 +27,7 @@ export default function BpSupport({ copy }) {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <LocalizedLink to="/customer-service" className="inline-flex items-center justify-center px-6 py-3 bg-primary-foreground text-primary text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{copy.contactCta}</LocalizedLink>
-            <LocalizedLink to="/customer-service" className="inline-flex items-center justify-center px-6 py-3 border border-primary-foreground/40 text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-primary-foreground/10 transition-colors">{copy.faqCta}</LocalizedLink>
+            <a href="#buyer-faq" className="inline-flex items-center justify-center px-6 py-3 border border-primary-foreground/40 text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-primary-foreground/10 transition-colors">{copy.faqCta}</a>
             <LocalizedLink to="/legal/returns-refund-policy" className="inline-flex items-center justify-center px-6 py-3 border border-primary-foreground/40 text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-primary-foreground/10 transition-colors">{copy.returnsCta}</LocalizedLink>
             <LocalizedLink to="/legal/shipping-policy" className="inline-flex items-center justify-center px-6 py-3 border border-primary-foreground/40 text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-primary-foreground/10 transition-colors">{copy.shippingCta}</LocalizedLink>
           </div>

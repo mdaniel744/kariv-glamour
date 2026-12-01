@@ -22,7 +22,7 @@ export default function BpFAQ({ copy }) {
   }, [copy.items]);
 
   return (
-    <BpSection icon={MessageCircle} title={copy.title}>
+    <BpSection id="buyer-faq" icon={MessageCircle} title={copy.title}>
       <div className="max-w-3xl">
         <Accordion type="single" collapsible>
           {copy.items.map((f, i) => (

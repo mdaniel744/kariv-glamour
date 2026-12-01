@@ -3,8 +3,10 @@
 const FIELD_ALIASES = {
   product: { name: 'productTitle', description: 'productDescription', short_description: 'shortDescription',
     meta_title: 'metaTitle', meta_description: 'metaDescription' },
-  brand: { name: 'brandName', disclaimer: 'brandDisclaimer', short_description: 'shortDescription' },
+  brand: { name: 'brandName', disclaimer: 'brandDisclaimer', short_description: 'shortDescription',
+    long_description: 'longDescription', meta_title: 'seoTitle', meta_description: 'seoDescription' },
   collection: { name: 'collectionName' },
+  legal_page: { meta_title: 'seoTitle', meta_description: 'seoDescription' },
 };
 
 function timestamp(row) {

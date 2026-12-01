@@ -5,8 +5,10 @@ import { matchesPublicCollectionName, relationshipCandidateIds } from './reviewe
 // unsupported filters keep the existing exact-match behavior.
 const COLUMNS = {
   products: {
+    // Dealer assignment may be stored in either ECOM column. Apply dealerId
+    // after resolving both fields, including conflicts, in the product adapter.
     id: 'id', slug: 'slug', productTitle: 'name', brandId: 'brand_id',
-    collectionId: 'collection_id', dealerId: 'dealer_id', sku: 'sku',
+    collectionId: 'collection_id', sku: 'sku',
     referenceNumber: 'reference_number',
   },
   brands: { id: 'id', slug: 'slug', brandName: 'name' },

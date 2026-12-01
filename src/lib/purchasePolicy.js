@@ -104,44 +104,24 @@ export function evaluatePurchasePolicy({
   sellerApproved = false,
   sourceValueEur = null,
 } = {}) {
-  if (!dealerId) {
-    return {
-      policyVersion: PURCHASE_POLICY_VERSION,
-      sellerType: 'kariv',
-      sellerApproved: true,
-      dealerId: null,
-      sellerName: 'Kariv Glamour',
-      dealerTier: null,
-      purchaseRoute: PURCHASE_ROUTES.KARIV_DIRECT,
-      directEligible: true,
-      escrowRequired: false,
-      buyerMayChooseProtection: false,
-      directLimitEur: null,
-      sourceValueEur: positiveNumber(sourceValueEur),
-      reasonCodes: ['kariv_owned_inventory'],
-    };
-  }
-
   const euroValue = positiveNumber(sourceValueEur);
 
   // Dealer approval is the sole account-level storefront gate. Pending,
   // rejected, revoked, missing, or unreadable applications remain blocked;
   // an approved application needs no additional tier, account-age, sales,
   // dispute, per-dealer payment, or commerce-profile qualification.
-  if (!sellerApproved) {
+  if (!dealerId || !sellerApproved) {
     return {
       policyVersion: PURCHASE_POLICY_VERSION,
-      sellerType: 'dealer', sellerApproved: false, dealerId, sellerName, dealerTier: null,
+      sellerType: dealerId ? 'dealer' : null, sellerApproved: false, dealerId, sellerName: dealerId ? sellerName : '', dealerTier: null,
       purchaseRoute: PURCHASE_ROUTES.MANUAL_REVIEW,
       directEligible: false, escrowRequired: false, buyerMayChooseProtection: false,
       directLimitEur: null, sourceValueEur: euroValue,
-      reasonCodes: ['seller_not_approved'],
+      reasonCodes: [dealerId ? 'seller_not_approved' : 'seller_unassigned'],
     };
   }
 
-  // Once Kariv approves a dealer application, that seller uses the same
-  // ordinary account checkout as first-party inventory. No tier, sales-count,
-  // escrow, bank-destination or probation rule is allowed to block an order.
+  // Approved dealers use ordinary marketplace checkout.
   return {
     policyVersion: PURCHASE_POLICY_VERSION,
     sellerType: 'dealer', sellerApproved: true, dealerId, sellerName, dealerTier: null,

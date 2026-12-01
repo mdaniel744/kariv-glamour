@@ -31,7 +31,7 @@ export default async function CheckoutRoute({ params, searchParams }) {
   if (!SUPPORTED_LOCALES.includes(locale)) notFound();
 
   const product = await getProductById(id);
-  if (!product) notFound();
+  if (!product?.isPublished || !product.dealerId) notFound();
   const [rawPurchasePolicy, exchangeRates] = await Promise.all([
     getProductPurchasePolicy(product),
     locale === 'cs' ? getCzkExchangeRates() : Promise.resolve(null),

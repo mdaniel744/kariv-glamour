@@ -54,7 +54,7 @@ const LABELS = {
   'Authentication Process': 'Ověřování pravosti', 'Returns and Refunds': 'Vrácení zboží a peněz', 'Shipping Policy': 'Informace o dopravě',
   'Contact Customer Service': 'Kontaktovat zákaznickou podporu', 'Transparent product descriptions': 'Podrobné popisy produktů',
   'Clear condition grading': 'Přehledné hodnocení stavu', 'Box and papers information': 'Údaje o krabičce a dokladech',
-  'Reference number visibility': 'Uvedené referenční číslo', 'Secure checkout': 'Bezpečné objednání', 'Insured shipping': 'Pojištěná přeprava',
+  'Reference number visibility': 'Uvedené referenční číslo', 'Secure checkout': 'Bezpečné objednání', 'Shipping terms from the dealer': 'Podmínky dopravy prodejce',
   'Customer support before purchase': 'Podpora před nákupem', 'No replica or counterfeit watches': 'Žádné repliky ani padělky',
   'Geneva watchmaking': 'Ženevské hodinářství', 'collector prestige': 'Sběratelská prestiž', 'rare craftsmanship': 'Vzácné řemeslo',
   'complications': 'Komplikace', 'manual-winding and self-winding movements': 'Strojky s ručním a automatickým nátahem',

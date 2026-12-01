@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, HandCoins, RefreshCw, X } from 'lucide-react';
+import { HandCoins, RefreshCw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { listKarivOffers, respondToKarivOffer } from '@/actions/dealerInquiries';
 import DealerInquirySummary from '@/components/dealer/DealerInquirySummary';
@@ -16,24 +16,24 @@ export default function AdminKarivOffers() {
   const { toast } = useToast();
   const copy = ({
     de: {
-      eyebrow: 'Kariv Direktverkauf', title: 'Preisangebote', description: 'Prüfen Sie Angebote für Uhren aus dem eigenen Kariv-Bestand.',
+      eyebrow: 'Früherer Direktverkauf', title: 'Historische Preisangebote', description: 'Anfragen aus der Zeit, in der Kariv eigene Uhren verkaufte.',
       pending: 'Offen', accepted: 'Angenommen', declined: 'Abgelehnt', all: 'Alle', refresh: 'Aktualisieren',
       loading: 'Angebote werden geladen…', empty: 'Für diesen Filter liegen keine Angebote vor.', buyer: 'Käufer',
-      responseNote: 'Optionale Antwort an den Käufer', accept: 'Annehmen', decline: 'Ablehnen', responding: 'Wird gespeichert…',
+      responseNote: 'Optionale Antwort an den Käufer', decline: 'Ablehnen', responding: 'Wird gespeichert…',
       loadError: 'Angebote konnten nicht geladen werden.', actionError: 'Antwort konnte nicht gespeichert werden.', saved: 'Antwort gespeichert.',
     },
     cs: {
-      eyebrow: 'Přímý prodej Kariv', title: 'Cenové nabídky', description: 'Posuzujte nabídky na hodinky z vlastního skladu Kariv.',
+      eyebrow: 'Dřívější přímý prodej', title: 'Historické nabídky', description: 'Nabídky přijaté v době, kdy Kariv prodával vlastní hodinky.',
       pending: 'Čekající', accepted: 'Přijaté', declined: 'Odmítnuté', all: 'Vše', refresh: 'Obnovit',
       loading: 'Načítání nabídek…', empty: 'Pro tento filtr nejsou žádné nabídky.', buyer: 'Kupující',
-      responseNote: 'Volitelná odpověď kupujícímu', accept: 'Přijmout', decline: 'Odmítnout', responding: 'Ukládání…',
+      responseNote: 'Volitelná odpověď kupujícímu', decline: 'Odmítnout', responding: 'Ukládání…',
       loadError: 'Nabídky se nepodařilo načíst.', actionError: 'Odpověď se nepodařilo uložit.', saved: 'Odpověď uložena.',
     },
     en: {
-      eyebrow: 'Kariv direct sales', title: 'Product offers', description: 'Review buyer offers for watches owned directly by Kariv.',
+      eyebrow: 'Former direct sales', title: 'Historical offers', description: 'Buyer offers received when Kariv sold its own watches.',
       pending: 'Pending', accepted: 'Accepted', declined: 'Declined', all: 'All', refresh: 'Refresh',
       loading: 'Loading offers…', empty: 'There are no offers in this view.', buyer: 'Buyer',
-      responseNote: 'Optional response to buyer', accept: 'Accept', decline: 'Decline', responding: 'Saving…',
+      responseNote: 'Optional response to buyer', decline: 'Decline', responding: 'Saving…',
       loadError: 'Offers could not be loaded.', actionError: 'The response could not be saved.', saved: 'Response saved.',
     },
   })[locale] || {};
@@ -129,9 +129,6 @@ export default function AdminKarivOffers() {
                     <textarea rows={3} maxLength={2000} value={messages[offer.id] || ''} onChange={(event) => setMessages((current) => ({ ...current, [offer.id]: event.target.value }))} className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
                   </label>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => respond(offer, 'accept')} disabled={respondingId === offer.id} className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white disabled:opacity-50">
-                      <Check size={13} /> {respondingId === offer.id ? copy.responding : copy.accept}
-                    </button>
                     <button type="button" onClick={() => respond(offer, 'decline')} disabled={respondingId === offer.id} className="inline-flex items-center gap-2 rounded-full border border-red-500/50 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-red-400 disabled:opacity-50">
                       <X size={13} /> {respondingId === offer.id ? copy.responding : copy.decline}
                     </button>

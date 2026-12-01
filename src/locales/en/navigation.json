@@ -27,7 +27,7 @@
     "shippingDelivery": "Shipping & Delivery"
   },
   "footer": {
-    "description": "An independent watch marketplace with listings from private owners, businesses and Kariv Glamour.",
+    "description": "An independent watch marketplace based in Prague. Buy from the verified dealer named in each listing.",
     "company": "Company",
     "service": "Customer Service",
     "legal": "Legal",
@@ -53,8 +53,8 @@
     "brandDisclaimer": "Brand Disclaimer",
     "followUs": "Follow us",
     "disclaimerLabel": "Disclaimer:",
-    "independenceDisclaimer": "24kariv.com, operated by Kariv Glamour s.r.o., is an independent watch retailer and marketplace. We are not affiliated with, endorsed or sponsored by the watch brands featured here, nor are we their authorised dealer. Brand names and trademarks belong to their respective owners and are used to identify and describe the watches offered.",
-    "authenticityStatement": "We require genuine watches only. Business dealers are verified and must guarantee the authenticity of the watches they list. We review private sellers' proof of ownership before listing their watches.",
+    "independenceDisclaimer": "Kariv Glamour s.r.o. operates the independent watch marketplace 24kariv.com. Dealers offer watches under their own business names. Brand names and trademarks identify the watches offered and belong to their respective owners. The featured brands do not sponsor, endorse or authorise Kariv.",
+    "authenticityStatement": "Kariv verifies dealer accounts. Each dealer is responsible for the authenticity and description of the watches it lists. See the individual listing for any documented authentication.",
     "authenticityStandards": "Our authenticity standards",
     "appearance": "Appearance",
     "themeDevice": "Device",

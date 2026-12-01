@@ -70,7 +70,7 @@
   },
   "finalCTA": {
     "findYourNext": "Najděte své další hodinky {{brand}}",
-    "description": "Prohlédněte si pečlivě vybrané hodinky {{brand}} a na jednom místě porovnejte modely, reference, materiály, stav i ceny."
+    "description": "Porovnejte nabídky hodinek {{brand}} podle reference, stavu, přiloženého příslušenství a ceny."
   },
   "trust": {
     "buyingWithConfidence": "Nakupujte hodinky {{brand}} s jistotou"
@@ -81,8 +81,8 @@
   "hero": {
     "boutique": "Hodinky {{brand}} v Kariv",
     "title": "Hodinky {{brand}}",
-    "independent": "Nezávislé tržiště · Bez spojení se značkou {{brand}}",
-    "description": "Objevte výběr hodinek {{brand}}, od nadčasových společenských hodinek po ikonické sběratelské modely.",
+    "independent": "Hodinky na tržišti Kariv Glamour nabízejí nezávislí obchodníci. Tržiště není spojeno se značkou {{brand}}.",
+    "description": "Prohlédněte si hodinky {{brand}} v nabídkách nezávislých obchodníků a porovnejte údaje o jednotlivých kusech.",
     "shopCTA": "Koupit hodinky {{brand}}",
     "discoverCollections": "Objevte kolekce {{brand}}",
     "anchorCollections": "Kolekce",
@@ -157,7 +157,7 @@
   "trustSection": {
     "eyebrow": "Důvěra",
     "heading": "Nakupujte hodinky {{brand}} s jistotou",
-    "description": "V Kariv Glamour dbáme na transparentnost, pravost a potřeby sběratelů. U každých hodinek {{brand}} uvádíme podrobnosti, na kterých záleží."
+    "description": "Hodinky {{brand}} kupujete od obchodníka uvedeného v nabídce. Před objednáním si projděte jeho popis stavu, fotografie a doklady."
   },
   "internalLinks": {
     "popularSearches": "Oblíbená hledání {{brand}}",
@@ -169,16 +169,16 @@
   },
   "seoLanding": {
     "boutique": "Hodinky {{brand}} v Kariv",
-    "availableWatches": "Dostupné hodinky {{brand}}",
+    "availableWatches": "Aktuální nabídky hodinek {{brand}} od prodejců",
     "noWatches": "V této kategorii momentálně nejsou dostupné žádné hodinky {{brand}}.",
     "viewAll": "Zobrazit všechny hodinky {{brand}}",
     "exploreFullCollection": "Prohlédnout celou kolekci {{brand}}",
-    "visitBoutique": "Prohlédnout hodinky {{brand}} v Kariv",
+    "visitBoutique": "Porovnat nabídky hodinek {{brand}}",
     "pageNotFound": "Stránka nenalezena",
     "returnToBrand": "Zpět na {{brand}}",
-    "guideText1": "V Kariv Glamour věříme, že nákup hodinek {{brand}} má vycházet z dostatku informací a jistoty. Ať už vybíráte své první hodinky {{brand}}, nebo rozšiřujete zavedenou sbírku, je důležité rozumět jednotlivým kolekcím, stavu i referencím.",
+    "guideText1": "Při porovnávání nabídek hodinek {{brand}} začněte referencí a rozměry pouzdra. Stav konkrétního kusu i přiložené příslušenství si ověřte u prodejce.",
     "guideText2": "Kariv kontroluje dodané údaje o nabídkách a vyžaduje, aby prodejci nabízeli originální hodinky. Před nákupem si projděte popis konkrétního kusu, stav, referenci a případnou doloženou kontrolu. Kontrola nabídky není fyzickým ověřením pravosti.",
-    "guideText3": "Prohlédněte si kompletní nabídku {{brand}}, vybírejte podle modelové řady nebo si přečtěte naše průvodce hodinářstvím, údržbou a historií značky {{brand}}.",
+    "guideText3": "Porovnejte nabídky hodinek {{brand}} podle modelové řady nebo si přečtěte naše průvodce historií značky, hodinářstvím a údržbou.",
     "shopWatches": "Koupit hodinky {{brand}}",
     "preOwned": "Použité hodinky {{brand}}"
   },

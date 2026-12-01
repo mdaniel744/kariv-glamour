@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import DealerProfilePageClient from '@/components/next-pages/DealerProfilePageClient';
 import { getDealerPageData } from '@/lib/base44Server';
 import {
-  getSiteUrl,
+  dealerProfileUrl,
   localizedMetadata,
   safeJsonLd,
   SUPPORTED_LOCALES,
@@ -15,13 +15,14 @@ export async function generateMetadata({ params }) {
   const data = await getDealerPageData(id);
   const displayName = data.profile?.displayName || data.listings[0]?.dealerName;
 
-  if (!displayName) {
+  if (data.profile?.verifiedStatus !== 'verified' || !displayName) {
     return localizedMetadata({
       locale,
       path: `dealer-profile/${id}`,
       title: locale === 'cs' ? 'Profil prodejce' : locale === 'de' ? 'Händlerprofil' : 'Dealer profile',
       description: '',
       index: false,
+      availableLocales: [],
     });
   }
 
@@ -44,14 +45,14 @@ export default async function DealerProfileRoute({ params }) {
   if (!SUPPORTED_LOCALES.includes(locale)) notFound();
 
   const data = await getDealerPageData(id);
-  if (!data.profile && data.listings.length === 0) notFound();
+  if (data.profile?.verifiedStatus !== 'verified') notFound();
 
   const displayName = data.profile?.displayName || data.listings[0]?.dealerName || 'Dealer';
-  const siteUrl = getSiteUrl();
-  const url = `${siteUrl}/${locale}/dealer-profile/${id}`;
+  const url = dealerProfileUrl(id, locale);
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Store',
+    '@type': 'Organization',
+    '@id': `${dealerProfileUrl(id)}#dealer`,
     name: displayName,
     description: data.profile?.bio || undefined,
     image: data.profile?.logoImage || undefined,

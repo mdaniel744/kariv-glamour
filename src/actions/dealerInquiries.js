@@ -1,9 +1,8 @@
 'use server';
 
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
-import { getProductPricing } from '@/lib/productMerchant';
 import { requireAdmin, requireDealer, requireUser } from '@/lib/serverAuth';
+import { loadVerifiedMarketplaceDealers, resolveListingDealerId } from '@/lib/marketplaceDealers';
 import { STORE_ID } from '@/lib/supabaseData';
 
 const INQUIRY_STATUSES = new Set(['pending', 'accepted', 'declined', 'countered', 'quoted', 'withdrawn']);
@@ -100,15 +99,13 @@ function shapeInquiry(row) {
   };
 }
 
-async function latestDealerApplication(dealerUserId) {
-  return supabaseAdmin
-    .from('dealer_applications')
-    .select('status, company_name')
-    .eq('store_id', STORE_ID)
-    .eq('dealer_user_id', dealerUserId)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+async function verifiedDealerApplication(dealerId) {
+  try {
+    const dealers = await loadVerifiedMarketplaceDealers(supabaseAdmin, STORE_ID, [dealerId]);
+    return { data: dealers.get(dealerId), error: null };
+  } catch (error) {
+    return { data: null, error };
+  }
 }
 
 async function notifyUser({ userId, type, title, body, linkPath }) {
@@ -144,15 +141,16 @@ export async function createDealerInquiry(input = {}) {
 
   const { data: product, error: productError } = await supabaseAdmin
     .from('products')
-    .select('id, dealer_id, name, slug, images, price, sale_price, currency, status, stock_quantity')
+    .select('*')
     .eq('store_id', STORE_ID)
     .eq('id', productId)
     .maybeSingle();
   if (productError) return failed(inquiryServiceError(productError));
-  if (!product || product.status !== 'active' || Number(product.stock_quantity || 0) < 1 || !product.dealer_id) {
+  const dealerId = product && resolveListingDealerId(product);
+  if (!product || product.status !== 'active' || Number(product.stock_quantity || 0) < 1 || !dealerId) {
     return failed('This dealer watch is no longer available for inquiries.');
   }
-  if (product.dealer_id === user.id) return failed('You cannot submit an inquiry for your own listing.');
+  if (dealerId === user.id) return failed('You cannot submit an inquiry for your own listing.');
 
   const listingPrice = currentProductPrice(product);
   const currency = String(product.currency || '').trim().toUpperCase();
@@ -164,7 +162,7 @@ export async function createDealerInquiry(input = {}) {
     return failed('The listing currency changed. Please review the watch and try again.');
   }
 
-  const applicationResult = await latestDealerApplication(product.dealer_id);
+  const applicationResult = await verifiedDealerApplication(dealerId);
   if (applicationResult.error) return failed(inquiryServiceError(applicationResult.error));
   if (applicationResult.data?.status !== 'approved') {
     return failed('This dealer is not currently approved to receive purchase inquiries.');
@@ -187,7 +185,7 @@ export async function createDealerInquiry(input = {}) {
     store_id: STORE_ID,
     product_id: product.id,
     buyer_user_id: user.id,
-    dealer_user_id: product.dealer_id,
+    dealer_user_id: dealerId,
     seller_kind: SELLER_KIND_DEALER,
     buyer_name: cleanText(user.fullName, 160) || 'Buyer',
     dealer_name: cleanText(applicationResult.data.company_name, 200) || 'Dealer',
@@ -212,99 +210,12 @@ export async function createDealerInquiry(input = {}) {
   if (error) return failed(inquiryServiceError(error));
 
   await notifyUser({
-    userId: product.dealer_id,
+    userId: dealerId,
     type: 'dealer_inquiry_created',
     title: intent === 'offer' ? 'New offer received' : 'New quote request',
     body: `${row.buyer_name} contacted you about ${row.product_name}.`,
     linkPath: '/portal/sales-inquiries',
   });
-  return { ok: true, error: null, inquiry: shapeInquiry(data) };
-}
-
-export async function createKarivOffer(input = {}) {
-  const user = await requireUser();
-  if (!user.emailVerified) return failed('Verify your email address before making an offer.');
-
-  const productId = typeof input?.productId === 'string' ? input.productId.trim() : '';
-  const buyerMessage = cleanText(input?.message ?? input?.buyerMessage);
-  const rawMessage = typeof (input?.message ?? input?.buyerMessage) === 'string'
-    ? (input.message ?? input.buyerMessage).trim()
-    : '';
-  const offerAmount = money(input?.offerAmount ?? input?.amount);
-  const locale = ['en', 'de', 'cs'].includes(input?.locale) ? input.locale : 'en';
-
-  if (!productId) return failed('Choose a watch before making an offer.');
-  if (offerAmount == null) return failed('Enter a valid offer amount.');
-  if (rawMessage.length > MAX_MESSAGE_LENGTH) return failed(`Messages cannot exceed ${MAX_MESSAGE_LENGTH.toLocaleString('en-US')} characters.`);
-
-  const { data: product, error: productError } = await supabaseAdmin
-    .from('products')
-    .select('id, dealer_id, name, slug, images, price, sale_price, currency, status, stock_quantity')
-    .eq('store_id', STORE_ID)
-    .eq('id', productId)
-    .is('dealer_id', null)
-    .maybeSingle();
-  if (productError) return failed(inquiryServiceError(productError));
-  if (!product || product.status !== 'active' || Number(product.stock_quantity || 0) < 1) {
-    return failed('This Kariv watch is no longer available for offers.');
-  }
-
-  const exchangeRates = locale === 'cs' ? await getCzkExchangeRates() : null;
-  const pricing = getProductPricing({
-    price: product.price,
-    salePrice: product.sale_price,
-    currency: product.currency,
-  }, { locale, exchangeRates });
-  const listingPrice = money(pricing.price);
-  const currency = String(pricing.currency || '').trim().toUpperCase();
-  if (listingPrice == null || !/^[A-Z]{3}$/.test(currency)) {
-    return failed('This listing does not have valid pricing information.');
-  }
-  const requestedCurrency = typeof input?.currency === 'string' ? input.currency.trim().toUpperCase() : '';
-  if (requestedCurrency && requestedCurrency !== currency) {
-    return failed('The listing currency changed. Please review the watch and try again.');
-  }
-
-  const since = new Date(Date.now() - 86_400_000).toISOString();
-  const { count, error: countError } = await supabaseAdmin
-    .from('dealer_inquiries')
-    .select('id', { count: 'exact', head: true })
-    .eq('store_id', STORE_ID)
-    .eq('buyer_user_id', user.id)
-    .gte('created_at', since);
-  if (countError) return failed(inquiryServiceError(countError));
-  if ((count || 0) >= MAX_DAILY_INQUIRIES) {
-    return failed('You have reached today’s inquiry limit. Please try again later.');
-  }
-
-  const now = new Date().toISOString();
-  const row = {
-    store_id: STORE_ID,
-    product_id: product.id,
-    buyer_user_id: user.id,
-    dealer_user_id: null,
-    seller_kind: SELLER_KIND_KARIV,
-    buyer_name: cleanText(user.fullName, 160) || 'Buyer',
-    dealer_name: 'Kariv Glamour',
-    product_name: cleanText(product.name, 500) || 'Watch',
-    product_slug: cleanText(product.slug, 500) || product.id,
-    product_image: firstProductImage(product.images),
-    intent: 'offer',
-    status: 'pending',
-    listing_price: listingPrice,
-    currency,
-    buyer_offer_amount: offerAmount,
-    buyer_message: buyerMessage,
-    updated_at: now,
-  };
-  const { data, error } = await supabaseAdmin
-    .from('dealer_inquiries')
-    .insert(row)
-    .select('*')
-    .single();
-
-  if (error?.code === '23505') return failed('You already have an open offer for this watch.');
-  if (error) return failed(inquiryServiceError(error));
   return { ok: true, error: null, inquiry: shapeInquiry(data) };
 }
 
@@ -384,14 +295,14 @@ export async function respondToDealerInquiry(input = {}, legacyAction, legacyDat
     const [{ data: product, error: productError }, applicationResult] = await Promise.all([
       supabaseAdmin
         .from('products')
-        .select('id, dealer_id, status, stock_quantity')
+        .select('*')
         .eq('store_id', STORE_ID)
         .eq('id', inquiry.product_id)
         .maybeSingle(),
-      latestDealerApplication(dealer.id),
+      verifiedDealerApplication(dealer.id),
     ]);
     if (productError || applicationResult.error) return failed(inquiryServiceError(productError || applicationResult.error));
-    if (!product || product.dealer_id !== dealer.id || product.status !== 'active' || Number(product.stock_quantity || 0) < 1) {
+    if (!product || resolveListingDealerId(product) !== dealer.id || product.status !== 'active' || Number(product.stock_quantity || 0) < 1) {
       return failed('This watch is no longer available. You may decline the inquiry instead.');
     }
     if (applicationResult.data?.status !== 'approved') {
@@ -479,7 +390,7 @@ export async function respondToKarivOffer(input = {}) {
     : '';
 
   if (!inquiryId) return failed('Offer not found.');
-  if (!['accept', 'decline'].includes(action)) return failed('Choose accept or decline.');
+  if (action !== 'decline') return failed('Kariv can only decline outstanding offers from its former direct sales.');
   if (rawMessage.length > MAX_MESSAGE_LENGTH) return failed(`Messages cannot exceed ${MAX_MESSAGE_LENGTH.toLocaleString('en-US')} characters.`);
 
   const { data: inquiry, error: inquiryError } = await supabaseAdmin
@@ -494,30 +405,12 @@ export async function respondToKarivOffer(input = {}) {
   if (!inquiry || inquiry.intent !== 'offer') return failed('Offer not found.');
   if (inquiry.status !== 'pending') return failed('This offer has already been answered or withdrawn.');
 
-  if (action === 'accept') {
-    const { data: product, error: productError } = await supabaseAdmin
-      .from('products')
-      .select('id, dealer_id, status, stock_quantity')
-      .eq('store_id', STORE_ID)
-      .eq('id', inquiry.product_id)
-      .is('dealer_id', null)
-      .maybeSingle();
-    if (productError) return failed(inquiryServiceError(productError));
-    if (!product || product.status !== 'active' || Number(product.stock_quantity || 0) < 1) {
-      return failed('This watch is no longer available. Decline the offer instead.');
-    }
-  }
-
   const now = new Date().toISOString();
-  const status = action === 'accept' ? 'accepted' : 'declined';
-  const responseAmount = action === 'accept' ? money(inquiry.buyer_offer_amount) : null;
-  if (action === 'accept' && responseAmount == null) return failed('The offer amount is no longer valid.');
-
   const { data, error } = await supabaseAdmin
     .from('dealer_inquiries')
     .update({
-      status,
-      dealer_response_amount: responseAmount,
+      status: 'declined',
+      dealer_response_amount: null,
       dealer_message: responseMessage,
       dealer_responded_at: now,
       updated_at: now,
@@ -536,7 +429,7 @@ export async function respondToKarivOffer(input = {}) {
   await notifyUser({
     userId: data.buyer_user_id,
     type: 'kariv_offer_updated',
-    title: status === 'accepted' ? 'Your offer was accepted' : 'Your offer was declined',
+    title: 'Your offer was declined',
     body: `Kariv Glamour responded to your offer for ${data.product_name}.`,
     linkPath: '/portal/inquiries',
   });

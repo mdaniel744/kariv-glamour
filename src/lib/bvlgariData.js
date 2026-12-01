@@ -173,8 +173,8 @@ export const BVLGARI_INTERNAL_LINKS = [
 export const BVLGARI_FAQS = [
   {
     q_en: 'Where can I buy a Bvlgari watch online?', q_de: 'Wo kann ich eine Bvlgari Uhr online kaufen?',
-    a_en: "You can buy Bvlgari watches online at Kariv Glamour. Browse new and <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a> with transparent product details, reference numbers, and condition grading.",
-    a_de: "Sie können Bvlgari Uhren online bei Kariv Glamour kaufen. Stöbern Sie durch neue und <a href='/bvlgari-gebraucht'>gebrauchte Bvlgari Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
+    a_en: "Independent dealers list Bvlgari watches on the Kariv Glamour marketplace. Browse new and <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a> with transparent product details, reference numbers, and condition grading.",
+    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Bvlgari an. Stöbern Sie durch neue und <a href='/bvlgari-gebraucht'>gebrauchte Bvlgari Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
   {
     q_en: 'What is the most iconic Bvlgari watch?', q_de: 'Was ist die ikonischste Bvlgari Uhr?',
     a_en: "The most iconic Bvlgari watch is the <a href='/bvlgari/serpenti'>Serpenti</a> — a serpent-inspired jewellery watch with tubogas bracelet, blending Bvlgari's Roman jewellery heritage with Swiss watchmaking.",
@@ -316,12 +316,12 @@ export const BVLGARI_SEO_PAGES = {
     guideContent_en: [
       "The <a href='/bvlgari/serpenti'>Bvlgari Serpenti</a> is one of the most iconic jewellery watches in the world. Its serpent-inspired design combines Bvlgari's Roman jewellery heritage with Swiss watchmaking.",
       "The Serpenti is available in several variants: <strong>Tubogas</strong> (flexible wraparound bracelet), <strong>Seduttori</strong> (flatter, modern design), <strong>Misteriosi</strong> (hidden movement) and <strong>Spiga</strong> (braided bracelet).",
-      "At Kariv Glamour, you'll find a curated selection of Serpenti watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Serpenti watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Die <a href='/bvlgari/serpenti'>Bvlgari Serpenti</a> ist eine der ikonischsten Schmuckuhren der Welt. Ihr schlangeninspiriertes Design vereint Bvlgaris römisches Schmuck-Erbe mit Schweizer Uhrmacherkunst.",
       "Die Serpenti ist in mehreren Varianten erhältlich: <strong>Tubogas</strong> (flexibles Wickelarmband), <strong>Seduttori</strong> (flacheres, modernes Design), <strong>Misteriosi</strong> (verstecktes Uhrwerk) und <strong>Spiga</strong> (geflochtenes Armband).",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Serpenti Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Serpenti Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
   'serpenti-bvlgari': {
@@ -363,13 +363,13 @@ export const BVLGARI_SEO_PAGES = {
       "Bvlgari has two strong identities: jewellery watches for women (<a href='/bvlgari/serpenti'>Serpenti</a>, <a href='/bvlgari/lvcea'>Lvcea</a>) and modern men's tourbillons and ultra-thin watches (<a href='/bvlgari/octo-finissimo'>Octo Finissimo</a>, <a href='/bvlgari/octo-roma'>Octo Roma</a>).",
       "For women, the <a href='/bvlgari/serpenti'>Serpenti</a> is the most iconic choice with serpent design and tubogas bracelet. The <a href='/bvlgari/lvcea'>Lvcea</a> offers a more classic women's watch design.",
       "For men, the <a href='/bvlgari/octo-finissimo'>Octo Finissimo</a> is the best choice for ultra-thin mechanical watches. The <a href='/bvlgari/octo-roma'>Octo Roma</a> offers a more classic Octo design. The <a href='/bvlgari/aluminium'>Aluminium</a> is a sportier everyday watch.",
-      "At Kariv Glamour, each Bvlgari timepiece is presented with transparent product details, clear condition grading, and reference number visibility. We do not sell replica or counterfeit watches.",
+      "Compare the reference and condition in each Bvlgari listing. Ask the dealer about any replacement parts and the records that come with the watch. Counterfeits are prohibited on Kariv Glamour.",
     ],
     guideContent_de: [
       "Bvlgari hat zwei starke Identitäten: Schmuckuhren für Damen (<a href='/bvlgari/serpenti'>Serpenti</a>, <a href='/bvlgari/lvcea'>Lvcea</a>) und moderne Herrentourbillons und ultradünne Uhren (<a href='/bvlgari/octo-finissimo'>Octo Finissimo</a>, <a href='/bvlgari/octo-roma'>Octo Roma</a>).",
       "Für Damen ist die <a href='/bvlgari/serpenti'>Serpenti</a> die ikonischste Wahl mit Schlangendesign und Tubogas-Armband. Die <a href='/bvlgari/lvcea'>Lvcea</a> bietet ein klassischeres Damenuhren-Design.",
       "Für Herren ist die <a href='/bvlgari/octo-finissimo'>Octo Finissimo</a> die beste Wahl für ultradünne mechanische Uhren. Die <a href='/bvlgari/octo-roma'>Octo Roma</a> bietet ein klassischeres Octo-Design. Die <a href='/bvlgari/aluminium'>Aluminium</a> ist eine sportlichere Alltagsuhr.",
-      "Bei Kariv Glamour wird jede Bvlgari Uhr mit transparenten Produktdetails, klarer Zustandsbewertung und Referenznummer-Sichtbarkeit präsentiert. Wir verkaufen keine Replikate oder gefälschte Uhren.",
+      "Vergleichen Sie Referenz und Zustand im jeweiligen Angebot für Bvlgari. Fragen Sie den Händler nach ausgetauschten Teilen und den mitgelieferten Unterlagen. Fälschungen sind auf Kariv Glamour verboten.",
     ],
   },
   'bvlgari-serpenti-guide': {
@@ -383,12 +383,12 @@ export const BVLGARI_SEO_PAGES = {
     guideContent_en: [
       "The <a href='/bvlgari/serpenti'>Bvlgari Serpenti</a> is available in several variants: <strong>Tubogas</strong> (classic wraparound bracelet), <strong>Seduttori</strong> (modern, flat), <strong>Misteriosi</strong> (hidden movement) and <strong>Spiga</strong> (braided).",
       "The Serpenti is aimed primarily at <a href='/bvlgari-uhr-damen'>women</a> and is one of the strongest jewellery watches on the market. It combines Bvlgari's Roman jewellery heritage with Swiss watchmaking.",
-      "At Kariv Glamour, you'll find a curated selection of Serpenti watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a>.",
+      "On Kariv Glamour, compare dealer listings for Serpenti watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a>.",
     ],
     guideContent_de: [
       "Die <a href='/bvlgari/serpenti'>Bvlgari Serpenti</a> ist in mehreren Varianten erhältlich: <strong>Tubogas</strong> (klassisches Wickelarmband), <strong>Seduttori</strong> (modern, flach), <strong>Misteriosi</strong> (verstecktes Uhrwerk) und <strong>Spiga</strong> (geflochten).",
       "Die Serpenti richtet sich hauptsächlich an <a href='/bvlgari-uhr-damen'>Damen</a> und ist eine der stärksten Schmuckuhren auf dem Markt. Sie vereint Bvlgaris römisches Schmuck-Erbe mit Schweizer Uhrmacherkunst.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Serpenti Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a>.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Serpenti Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a>.",
     ],
   },
   'bvlgari-octo-finissimo-guide': {
@@ -402,12 +402,12 @@ export const BVLGARI_SEO_PAGES = {
     guideContent_en: [
       "The <a href='/bvlgari/octo-finissimo'>Bvlgari Octo Finissimo</a> is known for its ultra-thin architecture and mechanical world records. The angular, Roman-inspired design is unique in haute horlogerie.",
       "The Octo Finissimo is aimed primarily at <a href='/bvlgari-uhr-herren'>men</a> and is available in variants like Automatic, Chronograph, Tourbillon and Skeleton.",
-      "At Kariv Glamour, you'll find a curated selection of Octo Finissimo watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a>.",
+      "On Kariv Glamour, compare dealer listings for Octo Finissimo watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a>.",
     ],
     guideContent_de: [
       "Die <a href='/bvlgari/octo-finissimo'>Bvlgari Octo Finissimo</a> ist für ihre ultradünne Architektur und ihre mechanischen Weltrekorde bekannt. Das eckige, römisch inspirierte Design ist einzigartig in der Haute Horlogerie.",
       "Die Octo Finissimo richtet sich hauptsächlich an <a href='/bvlgari-uhr-herren'>Herren</a> und ist in Varianten wie Automatik, Chronograph, Tourbillon und Skeleton erhältlich.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Octo Finissimo Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a>.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Octo Finissimo Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a>.",
     ],
   },
   'bvlgari-story': {
@@ -421,12 +421,12 @@ export const BVLGARI_SEO_PAGES = {
     guideContent_en: [
       "Bvlgari was founded in 1884 in Rome and is known for Italian luxury design, Roman jewellery heritage and Swiss watchmaking. The brand combines jewellery expertise with haute horlogerie.",
       "The <a href='/bvlgari/serpenti'>Serpenti</a> is Bvlgari's most iconic jewellery watch with serpent design. The <a href='/bvlgari/octo-finissimo'>Octo Finissimo</a> is the leading men's watch family with ultra-thin architecture. The <a href='/bvlgari/lvcea'>Lvcea</a> offers elegant women's watches.",
-      "At Kariv Glamour, you'll find a curated selection of Bvlgari watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Bvlgari watches — from new models to <a href='/bvlgari-gebraucht'>pre-owned Bvlgari watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Bvlgari wurde 1884 in Rom gegründet und ist bekannt für italienisches Luxusdesign, römisches Schmuck-Erbe und Schweizer Uhrmacherkunst. Die Marke vereint Schmuck-Expertise mit Haute Horlogerie.",
       "Die <a href='/bvlgari/serpenti'>Serpenti</a> ist Bvlgaris ikonischste Schmuckuhr mit Schlangendesign. Die <a href='/bvlgari/octo-finissimo'>Octo Finissimo</a> ist die führende Herrenuhren-Familie mit ultradünner Architektur. Die <a href='/bvlgari/lvcea'>Lvcea</a> bietet elegante Damenuhren.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Bvlgari Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Bvlgari Uhren — von neuen Modellen bis zu <a href='/bvlgari-gebraucht'>gebrauchten Bvlgari Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
 };

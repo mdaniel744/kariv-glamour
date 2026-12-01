@@ -9,7 +9,7 @@ const legacyRoute = await readFile(new URL('../src/page-content/admin/AdminDeale
 
 test('approved dealer checkout has no tier, age, sales, dispute or per-dealer payment gate', () => {
   const dealerBranch = policy.slice(policy.indexOf('// Dealer approval is the sole'), policy.indexOf('export function purchasePolicySnapshot'));
-  assert.match(dealerBranch, /if \(!sellerApproved\)/);
+  assert.match(dealerBranch, /if \(!dealerId \|\| !sellerApproved\)/);
   assert.match(dealerBranch, /purchaseRoute: PURCHASE_ROUTES\.DEALER_DIRECT/);
   assert.match(dealerBranch, /reasonCodes: \['dealer_approved'\]/);
   assert.doesNotMatch(dealerBranch, /completedSales|activeDays|unresolvedDisputes|configuredTier|directLimitEur,/);
@@ -20,9 +20,7 @@ test('storefront policy reads only the latest application instead of a commerce 
     serverPolicy.indexOf('export async function loadDealerCommerceAssessment'),
     serverPolicy.indexOf('// Accepts a product id'),
   );
-  assert.match(assessment, /from\('dealer_applications'\)/);
-  assert.match(assessment, /order\('created_at', \{ ascending: false \}\)/);
-  assert.equal((assessment.match(/\.limit\(1\)/g) || []).length, 1);
+  assert.match(assessment, /loadVerifiedMarketplaceDealers\(supabaseAdmin, STORE_ID, \[dealerId\]\)/);
   assert.doesNotMatch(assessment, /dealer_commerce_profiles|from\('orders'\)|from\('disputes'\)/);
 });
 

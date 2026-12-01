@@ -6,7 +6,6 @@ import { brandCatalogProduct } from '@/lib/brandCatalogProduct';
 import { indexableBrandLocales } from '@/lib/contentIndexing';
 import {
   getSiteUrl,
-  localizedArray,
   localizedField,
   localizedMetadata,
   safeJsonLd,
@@ -17,6 +16,18 @@ export const revalidate = 900;
 
 function staticBrandForSlug(slug) {
   return BRAND_DATA.find((brand) => brand.slug === slug) || null;
+}
+
+function brandMetadataField(brand, field, locale) {
+  const translated = brand?.[`${field}_${locale}`]?.trim();
+  if (translated) return translated;
+  const source = brand?.[field]?.trim();
+  if (!source) return '';
+  const sourceLocale = brand.language?.toLowerCase().split(/[-_]/)[0];
+  if (sourceLocale) return sourceLocale === locale ? source : '';
+  // The legacy editor copied the first DE/EN translation into the base field.
+  const copiedTranslation = SUPPORTED_LOCALES.some((other) => other !== locale && brand[`${field}_${other}`]?.trim() === source);
+  return locale !== 'cs' && !copiedTranslation ? source : '';
 }
 
 function fallbackDescription(name, locale) {
@@ -40,15 +51,10 @@ export async function generateMetadata({ params }) {
     availableLocales = translated;
   }
   const name = localizedField(brand, 'brandName', locale) || staticBrand?.name || slug;
-  const title =
-    (locale === 'cs' && (brand?.seoTitle_cs || `Hodinky ${name}`)) ||
-    localizedField(brand, 'seoTitle', locale) ||
-    (locale === 'de' ? `${name} Uhren kaufen` : `Buy ${name} Watches`);
-  const description =
-    (locale === 'cs' && (brand?.seoDescription_cs || brand?.shortDescription_cs || fallbackDescription(name, locale))) ||
-    localizedField(brand, 'seoDescription', locale) ||
-    localizedField(brand, 'shortDescription', locale) ||
-    fallbackDescription(name, locale);
+  const title = brandMetadataField(brand, 'seoTitle', locale)
+    || (locale === 'cs' ? `Hodinky ${name}` : locale === 'de' ? `${name} Uhren kaufen` : `Buy ${name} Watches`);
+  const description = brandMetadataField(brand, 'seoDescription', locale)
+    || brandMetadataField(brand, 'shortDescription', locale) || fallbackDescription(name, locale);
 
   return localizedMetadata({
     locale,
@@ -72,7 +78,6 @@ export default async function BrandPage({ params }) {
   const name = localizedField(data.brand, 'brandName', locale) || staticBrand?.name || slug;
   const siteUrl = getSiteUrl();
   const brandUrl = `${siteUrl}/${locale}/brands/${slug}`;
-  const faqs = locale === 'cs' && !data.brand?.faqs_cs ? [] : localizedArray(data.brand, 'faqs', locale);
 
   const jsonLd = [
     {
@@ -84,17 +89,6 @@ export default async function BrandPage({ params }) {
         { '@type': 'ListItem', position: 3, name, item: brandUrl },
       ],
     },
-    ...(faqs.length > 0
-      ? [{
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: faqs.map((faq) => ({
-            '@type': 'Question',
-            name: faq.question,
-            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-          })),
-        }]
-      : []),
   ];
 
   return (

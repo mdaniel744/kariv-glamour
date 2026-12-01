@@ -230,8 +230,8 @@ export const TUDOR_INTERNAL_LINKS = [
 export const TUDOR_FAQS = [
   {
     q_en: 'Where can I buy a Tudor watch online?', q_de: 'Wo kann ich eine Tudor Uhr online kaufen?',
-    a_en: "You can buy Tudor watches online at Kariv Glamour. Browse new and <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent product details, reference numbers, and condition grading.",
-    a_de: "Sie können Tudor Uhren online bei Kariv Glamour kaufen. Stöbern Sie durch neue und <a href='/tudor-gebraucht'>gebrauchte Tudor Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
+    a_en: "Independent dealers list Tudor watches on the Kariv Glamour marketplace. Browse new and <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent product details, reference numbers, and condition grading.",
+    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Tudor an. Stöbern Sie durch neue und <a href='/tudor-gebraucht'>gebrauchte Tudor Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
   {
     q_en: 'What is the most popular Tudor watch?', q_de: 'Was ist die beliebteste Tudor Uhr?',
     a_en: "The most popular Tudor watch is the <a href='/tudor/black-bay'>Black Bay</a> — a vintage-inspired dive watch with snowflake hands, which is Tudor's strongest identity and most searched product family.",
@@ -401,13 +401,13 @@ export const TUDOR_SEO_PAGES = {
       "Tudor is known for robust Swiss luxury and tool-watch character. The main collections are <a href='/tudor/black-bay'>Black Bay</a> (vintage dive watches), <a href='/tudor/pelagos'>Pelagos</a> (professional dive watches), <a href='/tudor/tudor-royal'>Tudor Royal</a> (everyday luxury with integrated bracelet), <a href='/tudor/ranger'>Ranger</a> (field watch), <a href='/tudor/1926'>1926</a> (classic everyday watches) and <a href='/tudor/clair-de-rose'>Clair de Rose</a> (women's watches).",
       "For dive watch fans, the <a href='/tudor/black-bay'>Black Bay</a> is the best choice with 200M water resistance and snowflake hands. For professional diving, the <a href='/tudor/pelagos'>Pelagos</a> with 500M water resistance and titanium case is recommended. For everyday luxury, the <a href='/tudor/tudor-royal'>Tudor Royal</a> is ideal. For field watch fans, the <a href='/tudor/ranger'>Ranger</a> is the right choice.",
       "The Black Bay family is Tudor's strongest identity and includes sub-families like <a href='/tudor/black-bay-58'>Black Bay 58</a> (39mm), <a href='/tudor/black-bay-54'>Black Bay 54</a> (37mm), <a href='/tudor/black-bay-gmt'>Black Bay GMT</a>, <a href='/tudor/black-bay-chrono'>Black Bay Chrono</a> and <a href='/tudor/black-bay-bronze'>Black Bay Bronze</a>.",
-      "At Kariv Glamour, each Tudor timepiece is presented with transparent product details, clear condition grading, and reference number visibility. We do not sell replica or counterfeit watches.",
+      "Compare the reference and condition in each Tudor listing. Ask the dealer about any replacement parts and the records that come with the watch. Counterfeits are prohibited on Kariv Glamour.",
     ],
     guideContent_de: [
       "Tudor ist bekannt für robusten Schweizer Luxus und Tool-Watch-Charakter. Die wichtigsten Kollektionen sind <a href='/tudor/black-bay'>Black Bay</a> (vintage Tauchuhren), <a href='/tudor/pelagos'>Pelagos</a> (professionelle Tauchuhren), <a href='/tudor/tudor-royal'>Tudor Royal</a> (Alltagsluxus mit integriertem Armband), <a href='/tudor/ranger'>Ranger</a> (Field-Watch), <a href='/tudor/1926'>1926</a> (klassische Alltagsuhren) und <a href='/tudor/clair-de-rose'>Clair de Rose</a> (Damenuhren).",
       "Für Tauchuhr-Fans ist die <a href='/tudor/black-bay'>Black Bay</a> die beste Wahl mit 200M Wasserfestigkeit und Snowflake-Zeigern. Für professionelles Tauchen empfiehlt sich die <a href='/tudor/pelagos'>Pelagos</a> mit 500M Wasserfestigkeit und Titan-Gehäuse. Für Alltagsluxus ist der <a href='/tudor/tudor-royal'>Tudor Royal</a> ideal. Für Field-Watch-Fans ist der <a href='/tudor/ranger'>Ranger</a> die richtige Wahl.",
       "Die Black Bay Familie ist Tudors stärkste Identität und umfasst Sub-Familien wie <a href='/tudor/black-bay-58'>Black Bay 58</a> (39mm), <a href='/tudor/black-bay-54'>Black Bay 54</a> (37mm), <a href='/tudor/black-bay-gmt'>Black Bay GMT</a>, <a href='/tudor/black-bay-chrono'>Black Bay Chrono</a> und <a href='/tudor/black-bay-bronze'>Black Bay Bronze</a>.",
-      "Bei Kariv Glamour wird jede Tudor Uhr mit transparenten Produktdetails, klarer Zustandsbewertung und Referenznummer-Sichtbarkeit präsentiert. Wir verkaufen keine Replikate oder gefälschte Uhren.",
+      "Vergleichen Sie Referenz und Zustand im jeweiligen Angebot für Tudor. Fragen Sie den Händler nach ausgetauschten Teilen und den mitgelieferten Unterlagen. Fälschungen sind auf Kariv Glamour verboten.",
     ],
   },
   'tudor-black-bay-guide': {
@@ -422,13 +422,13 @@ export const TUDOR_SEO_PAGES = {
       "The <a href='/tudor/black-bay'>Tudor Black Bay</a> is a vintage-inspired dive watch family with 200M water resistance, snowflake hands and rotating bezel. It is Tudor's most recognizable and most searched collection.",
       "The Black Bay family includes several sub-families: the <a href='/tudor/black-bay-58'>Black Bay 58</a> (39mm, classic proportions), the <a href='/tudor/black-bay-54'>Black Bay 54</a> (37mm, compact), the <a href='/tudor/black-bay-gmt'>Black Bay GMT</a> (second time zone), the <a href='/tudor/black-bay-chrono'>Black Bay Chrono</a> (chronograph), the <a href='/tudor/black-bay-bronze'>Black Bay Bronze</a> (bronze case) and the <a href='/tudor/black-bay-ceramic'>Black Bay Ceramic</a> (black).",
       "For comparisons between Black Bay and Pelagos, read our <a href='/tudor-black-bay-vs-pelagos'>Black Bay vs Pelagos Guide</a>. For general buying advice, visit <a href='/welche-tudor-uhr-kaufen'>Which Tudor to Buy?</a>.",
-      "At Kariv Glamour, you'll find a curated selection of Black Bay models — from new to <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Black Bay models — from new to <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Die <a href='/tudor/black-bay'>Tudor Black Bay</a> ist eine vintage-inspirierte Tauchuhr-Familie mit 200M Wasserfestigkeit, Snowflake-Zeigern und drehbarer Lünette. Sie ist Tudors bekannteste und meistgesuchte Kollektion.",
       "Die Black Bay Familie umfasst mehrere Sub-Familien: Die <a href='/tudor/black-bay-58'>Black Bay 58</a> (39mm, klassische Proportionen), die <a href='/tudor/black-bay-54'>Black Bay 54</a> (37mm, kompakter), die <a href='/tudor/black-bay-gmt'>Black Bay GMT</a> (zweite Zeitzone), die <a href='/tudor/black-bay-chrono'>Black Bay Chrono</a> (Chronograph), die <a href='/tudor/black-bay-bronze'>Black Bay Bronze</a> (Bronze-Gehäuse) und die <a href='/tudor/black-bay-ceramic'>Black Bay Ceramic</a> (Schwarz).",
       "Für Vergleiche zwischen Black Bay und Pelagos lesen Sie unseren <a href='/tudor-black-bay-vs-pelagos'>Black Bay vs Pelagos Guide</a>. Für allgemeine Kaufberatung besuchen Sie <a href='/welche-tudor-uhr-kaufen'>Welche Tudor kaufen?</a>.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Black Bay Modellen — von neuen bis zu <a href='/tudor-gebraucht'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Black Bay Modellen — von neuen bis zu <a href='/tudor-gebraucht'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
   'tudor-black-bay-vs-pelagos': {
@@ -480,12 +480,12 @@ export const TUDOR_SEO_PAGES = {
     guideContent_en: [
       "Tudor was founded in 1926 by Hans Wilsdorf, the founder of Rolex, in Switzerland. The brand stands for robust Swiss luxury with tool-watch character and is known for the <a href='/tudor/black-bay'>Black Bay</a> dive watch family.",
       "The <a href='/tudor/black-bay'>Black Bay</a> is Tudor's strongest identity — a vintage-inspired dive watch with snowflake hands, first introduced in the 1960s. The <a href='/tudor/pelagos'>Pelagos</a> is Tudor's professional dive watch with titanium and 500M water resistance. The <a href='/tudor/tudor-royal'>Tudor Royal</a> offers everyday luxury with integrated bracelet.",
-      "At Kariv Glamour, you'll find a curated selection of Tudor watches — from new models to <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Tudor watches — from new models to <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Tudor wurde 1926 von Hans Wilsdorf, dem Gründer von Rolex, in der Schweiz gegründet. Die Marke steht für robusten Schweizer Luxus mit Tool-Watch-Charakter und ist bekannt für die <a href='/tudor/black-bay'>Black Bay</a> Tauchuhr-Familie.",
       "Die <a href='/tudor/black-bay'>Black Bay</a> ist Tudors stärkste Identität — eine vintage-inspirierte Tauchuhr mit Snowflake-Zeigern, die erstmals in den 1960er Jahren erschien. Die <a href='/tudor/pelagos'>Pelagos</a> ist Tudors professionelle Tauchuhr mit Titan und 500M Wasserfestigkeit. Der <a href='/tudor/tudor-royal'>Tudor Royal</a> bietet Alltagsluxus mit integriertem Armband.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Tudor Uhren — von neuen Modellen bis zu <a href='/tudor-gebraucht'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Tudor Uhren — von neuen Modellen bis zu <a href='/tudor-gebraucht'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
 };

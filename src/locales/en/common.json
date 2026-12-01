@@ -27,7 +27,6 @@
   "priceUnavailable": "Price unavailable",
   "currentlyUnavailable": "Currently unavailable",
   "brand": "Brand",
-  "collection": "Collection",
   "allBrands": "All Brands",
   "newsletter": "Newsletter",
   "subscribe": "Subscribe",
@@ -35,8 +34,8 @@
   "copyright": "© {{year}} Kariv Glamour. All rights reserved.",
   "securePayment": "Secure Payment",
   "buyerProtectionIncluded": "Purchase support",
-  "insuredShipping": "Insured Shipping in the EU",
-  "conditionAssessment": "Detailed Condition Reports",
+  "insuredShipping": "Dealer shipping information",
+  "conditionAssessment": "Dealer’s condition notes",
   "authenticatedLuxuryWatches": "Luxury Watch Listings",
   "trustedWatchMarketplace": "Your trusted luxury watch marketplace",
   "buyNow": "Buy Now",
@@ -53,6 +52,9 @@
   "yes": "Yes",
   "no": "No",
   "shop": {
+    "dealerListings": "Independent dealer listings",
+    "rankingTitle": "How are listings sorted?",
+    "rankingExplanation": "Without a search term, the newest listings appear first. When you search, a matching phrase in the title carries the most weight. Individual title words come next, followed by matches in the brand, then collection, model or reference number, and finally the description. Newer listings appear first when relevance scores are tied. You can change the order using the sort menu.",
     "title": "Luxury Watches",
     "allWatches": "All Watches",
     "newArrivals": "New Arrivals",
@@ -98,35 +100,35 @@
   "seo": {
     "home": {
       "title": "Buy Watches — New, Pre-Owned & Vintage",
-      "description": "Find your next watch on Kariv Glamour, an independent marketplace. Explore new, pre-owned and vintage watches offered by private owners, independent businesses and Kariv."
+      "description": "Compare new, pre-owned and vintage watches from verified independent dealers on Kariv Glamour. Each listing identifies the business offering the watch."
     },
     "shop": {
-      "title": "Luxury Watch Shop — All Watches",
-      "description": "Browse new, pre-owned and vintage watches from independent sellers. Compare photos, condition and the information reviewed for each listing."
+      "title": "Shop Luxury Watches from Independent Dealers",
+      "description": "Compare new, pre-owned and vintage watches from independent dealers. Open a listing to see the selling business, photos and condition details for that watch."
     },
     "brands": {
       "title": "Luxury Watch Brands",
       "description": "Browse watch listings by brand on Kariv's independent marketplace. Compare models, condition, seller details and available documentation."
     },
     "about": {
-      "title": "About Kariv Glamour",
-      "description": "Learn about Kariv Glamour, an independent watch marketplace and reseller based in Prague, and the standards for private owners and business sellers."
+      "title": "About the Kariv Glamour watch marketplace",
+      "description": "Kariv Glamour operates a Prague-based watch marketplace. Learn who sells each watch, what dealer verification covers and how to get help with a purchase."
     },
     "authentication": {
       "title": "Watch Listing Review & Authenticity",
-      "description": "Learn how Kariv reviews watch listings, what sellers must disclose, and how to check whether a specific watch has documented physical authentication."
+      "description": "Learn what dealer approval and listing review mean on 24kariv.com and which records to ask the selling dealer for when checking a watch’s authenticity."
     },
     "buyerProtection": {
       "title": "Buyer Protection",
-      "description": "Learn about seller standards, payment, shipping, returns and how to raise an authenticity concern about a watch."
+      "description": "Buying from a dealer on 24kariv.com? Check who sells and ships the watch, which payment terms apply and how to request a return or report a problem."
     },
     "customerService": {
       "title": "Customer Service",
-      "description": "Help and support for all your luxury watch, order, shipping, and return questions. Our expert team is here for you."
+      "description": "Contact 24kariv.com for marketplace account and order support. Find out when to contact the listing dealer about the watch, delivery or a return."
     },
     "sellTrade": {
       "title": "Sell or trade in a pre-owned luxury watch",
-      "description": "Prepare your watch for sale or trade-in. Identify the reference, describe wear, list the box and papers, and send Kariv Glamour a watch enquiry."
+      "description": "Considering a sale or trade-in? Prepare the reference, condition and documents, then ask marketplace support how to approach an independent watch dealer."
     },
     "guides": {
       "title": "Watch Guides & Resources",
@@ -149,7 +151,7 @@
         "title2": "your",
         "title3": "next",
         "title4": "watch.",
-        "description": "Explore new, pre-owned and vintage watches offered by private owners, independent businesses and Kariv.",
+        "description": "Browse new, pre-owned and vintage watches from verified independent dealers. Open a listing to see who is offering the watch and what comes with it.",
         "cta": "Explore Watches"
       },
       "slide2": {
@@ -176,7 +178,7 @@
         "title2": "your watch —",
         "title3": "fair and",
         "title4": "transparent.",
-        "description": "Prepare your watch reference, condition notes and paperwork, then ask Kariv about selling or trading in your watch.",
+        "description": "Ask marketplace support how to approach a dealer about a sale or trade-in. Each dealer decides which watches to consider.",
         "cta": "Enquire about your watch"
       },
       "prevSlide": "Previous slide",
@@ -201,29 +203,65 @@
     "categoryGrid": {
       "title": "Shop by Category",
       "subtitle": "Find the perfect watch for every occasion",
-      "mens": { "title": "Men's Watches", "subtitle": "Explore collection" },
-      "womens": { "title": "Women's Watches", "subtitle": "Elegance redefined" },
-      "vintage": { "title": "Vintage & Collectibles", "subtitle": "Timeless treasures" },
-      "newArrivals": { "title": "New Arrivals", "subtitle": "Freshly arrived" },
-      "certified": { "title": "Selected Pre-Owned", "subtitle": "Compare condition and seller details" },
-      "automatic": { "title": "Automatic Watches", "subtitle": "Mechanical craftsmanship" },
-      "gold": { "title": "Gold Watches", "subtitle": "Enduring distinction" },
-      "underTen": { "title": "Under €10,000", "subtitle": "Luxury within reach" }
+      "mens": {
+        "title": "Men's Watches",
+        "subtitle": "Explore collection"
+      },
+      "womens": {
+        "title": "Women's Watches",
+        "subtitle": "Elegance redefined"
+      },
+      "vintage": {
+        "title": "Vintage & Collectibles",
+        "subtitle": "Timeless treasures"
+      },
+      "newArrivals": {
+        "title": "New Arrivals",
+        "subtitle": "Freshly arrived"
+      },
+      "certified": {
+        "title": "Selected Pre-Owned",
+        "subtitle": "Compare condition and seller details"
+      },
+      "automatic": {
+        "title": "Automatic Watches",
+        "subtitle": "Mechanical craftsmanship"
+      },
+      "gold": {
+        "title": "Gold Watches",
+        "subtitle": "Enduring distinction"
+      },
+      "underTen": {
+        "title": "Under €10,000",
+        "subtitle": "Luxury within reach"
+      }
     },
     "editorialHero": {
       "eyebrow": "The Kariv Principle",
       "title": "Clear details. Informed choices.",
       "description": "We require sellers to offer genuine watches and describe each one accurately. Review the listing details and request supporting documents when they matter to your purchase.",
       "cta": "Our Process",
-      "alt": "Kariv Glamour Curation"
+      "alt": "Detail of a wristwatch"
     },
     "editorialSection": {
       "title": "Watch Guides & Editorial",
       "subtitle": "Expert insights and buying guides from our team",
       "readMore": "Read More",
-      "guide1": { "title": "How to safely buy a pre-owned luxury watch?", "excerpt": "A comprehensive guide to safely purchasing pre-owned luxury watches.", "tag": "Buying Guide" },
-      "guide2": { "title": "What do box and papers mean for luxury watches?", "excerpt": "The importance of original box and papers for value and authenticity.", "tag": "Authentication" },
-      "guide3": { "title": "Are pre-owned luxury watches a good investment?", "excerpt": "The investment potential of pre-owned luxury watches in today's market.", "tag": "Investment" }
+      "guide1": {
+        "title": "How to safely buy a pre-owned luxury watch?",
+        "excerpt": "A comprehensive guide to safely purchasing pre-owned luxury watches.",
+        "tag": "Buying Guide"
+      },
+      "guide2": {
+        "title": "What do box and papers mean for luxury watches?",
+        "excerpt": "The importance of original box and papers for value and authenticity.",
+        "tag": "Authentication"
+      },
+      "guide3": {
+        "title": "Are pre-owned luxury watches a good investment?",
+        "excerpt": "The investment potential of pre-owned luxury watches in today's market.",
+        "tag": "Investment"
+      }
     },
     "popularCollections": {
       "title": "Popular Collections",
@@ -236,9 +274,18 @@
       "discover": "Shop this model"
     },
     "featuredProducts": {
-      "section01": { "title": "Featured Timepieces", "subtitle": "Hand-picked selection from our curated inventory" },
-      "section02": { "title": "New Arrivals", "subtitle": "The latest additions to our collection" },
-      "section03": { "title": "Selected Pre-Owned", "subtitle": "Pre-owned watches with individual condition and seller details" }
+      "section01": {
+        "title": "Featured Timepieces",
+        "subtitle": "Explore this selection of watches listed by independent dealers"
+      },
+      "section02": {
+        "title": "New Arrivals",
+        "subtitle": "Recently listed by dealers on the marketplace"
+      },
+      "section03": {
+        "title": "Selected Pre-Owned",
+        "subtitle": "Pre-owned watches with individual condition and seller details"
+      }
     },
     "productCard": {
       "noImage": "No Image",
@@ -263,8 +310,16 @@
       "securePaymentDesc": "Understand the purchase process and eligibility",
       "insuredShipping": "Delivery Information",
       "insuredShippingDesc": "Check destinations, charges and delivery estimates",
-      "conditionReport": "Condition Report",
-      "conditionReportDesc": "Check the seller’s condition details and photographs"
+      "conditionReport": "Watch condition",
+      "conditionReportDesc": "Check the dealer’s condition notes and photos"
+    },
+    "dealerProfile": {
+      "businessRole": "When you buy a watch listed here, your seller is {{dealer}}. Check the listing and checkout for the payment and protection options for that watch.",
+      "about": "About {{dealer}}",
+      "watches": "Watches offered by {{dealer}}",
+      "active": "Active listings",
+      "none": "This dealer currently has no watches available.",
+      "specialties": "Specialties"
     },
     "dealerReviews": {
       "sectionTitle": "Dealer Reviews",
@@ -322,36 +377,36 @@
       "total": "Total",
       "checkout": "Checkout",
       "trustSecure": "Secure encrypted checkout",
-      "trustShipping": "Free insured shipping in the EU",
+      "trustShipping": "The listing dealer arranges insured delivery to eligible EU destinations.",
       "trustAuth": "Review each watch’s authenticity information"
     },
     "about": {
       "breadcrumb": "About",
       "eyebrow": "About",
-      "heroTitle1": "One destination for",
-      "heroTitle2": "discerning collectors",
-      "heroDesc": "Kariv Glamour is an independent watch marketplace and reseller based in Prague. Listings are offered by private owners, independent businesses and Kariv. We have no affiliation, endorsement or authorised-dealer relationship with the watch manufacturers shown on this website.",
-      "storyEyebrow": "Our Story",
-      "storyTitle1": "Founded by collectors,",
-      "storyTitle2": "for collectors",
-      "storyP1": "Kariv Glamour was born from a simple observation: buying a luxury watch should be straightforward and transparent. Buyers need clear information about condition, origin, seller and any authentication performed on a specific watch.",
-      "storyP2": "Our platform brings together new, pre-owned, vintage and collector watches. We review submitted listing information and require sellers to disclose known replacement or non-original parts; a listing review is not a physical authentication of the watch.",
-      "storyP3": "Based in Prague, Czech Republic, Kariv Glamour brings watch discovery and product information together in one online marketplace.",
+      "heroTitle1": "A watch marketplace",
+      "heroTitle2": "based in Prague",
+      "heroDesc": "Kariv Glamour s.r.o. operates 24kariv.com. Every watch is offered for sale by the verified independent dealer named in its listing. When you buy a watch, that business is your seller.",
+      "storyEyebrow": "Buying on Kariv",
+      "storyTitle1": "The watch, the listing",
+      "storyTitle2": "and the dealer",
+      "storyP1": "Two watches with the same reference can have very different histories. Start with the dealer’s photographs and condition notes. Check the bracelet length, service records and which box or papers are included.",
+      "storyP2": "The dealer describes the watch, sets the price and handles fulfilment. If a service date is missing or a part appears to have been replaced, ask the dealer about that particular watch before placing your order.",
+      "storyP3": "Kariv verifies dealer accounts and provides the marketplace search, messaging and order tools. Contact marketplace support if you need help using your account or following up on an order.",
       "storyAlt": "Luxury watch craftsmanship",
       "valuesEyebrow": "Our Principles",
       "valuesTitle": "What Guides Us",
       "v1Title": "Authenticity First",
       "v1Desc": "We prohibit counterfeit watches, review listing information and ask sellers to describe condition, parts and accompanying documents accurately.",
       "v2Title": "Transparency",
-      "v2Desc": "Detailed condition assessments, comprehensive photography, and honest descriptions ensure you know exactly what you're acquiring.",
+      "v2Desc": "Look for photographs of the actual watch and a description of wear, servicing and included accessories. Ask the listing dealer for any detail you need.",
       "v3Title": "Clear Seller Information",
       "v3Desc": "Check who is selling a watch and the terms that apply to the purchase. An approved dealer account does not certify each watch or indicate manufacturer authorisation.",
-      "v4Title": "Customer Focus",
-      "v4Desc": "Our dedicated team of watch specialists provides personalized guidance throughout your acquisition journey.",
-      "v5Title": "Delivery Across the EU",
-      "v5Desc": "Free insured shipping is available across the EU. Check the delivery estimate and shipping information for your order.",
-      "v6Title": "Passion",
-      "v6Desc": "Founded by collectors for collectors, our passion for fine watchmaking drives every decision we make.",
+      "v4Title": "Marketplace support",
+      "v4Desc": "Our support team can help you use the marketplace and find the right contact for questions about an order.",
+      "v5Title": "Delivery details",
+      "v5Desc": "Check the destination, charges and delivery estimate for your order. The dealer selling the watch arranges its dispatch.",
+      "v6Title": "Independent dealers",
+      "v6Desc": "The business named in the listing sells the watch. Its dealer profile helps you find other watches offered by the same business.",
       "disclaimerTitle": "Brand Disclaimer"
     },
     "authentication": {
@@ -359,24 +414,24 @@
       "eyebrow": "Understanding a Listing",
       "heroTitle1": "Listing review",
       "heroTitle2": "& authenticity",
-      "heroDesc": "24kariv.com is operated by Kariv Glamour s.r.o. We offer watches from our own inventory and independent sellers. Genuine watches are a requirement for every listing; approval of a listing is not a certificate that Kariv has physically authenticated the watch.",
+      "heroDesc": "Independent dealers list their watches on 24kariv.com. Kariv Glamour s.r.o. operates the marketplace. The named dealer is responsible for the watch, its description and the evidence behind any claim of authenticity.",
       "s1Title": "Genuine watches only",
-      "sellerChecksTitle": "How we screen sellers and ownership",
-      "s1Desc": "Every seller must own the watch offered, describe it accurately and be able to support claims about its origin and condition. Counterfeit watches and components bearing counterfeit trademarks are not permitted, whether sold by Kariv or a third-party seller.",
+      "sellerChecksTitle": "Dealer approval and supporting records",
+      "s1Desc": "Dealers must offer genuine watches they are entitled to sell, describe their condition accurately and disclose known replacement or aftermarket parts. Report suspected counterfeit goods through marketplace support.",
       "s2Title": "Dealer approval",
-      "s2Desc": "We verify business dealers before approving their accounts, and they must guarantee the authenticity of the watches they list. Dealer approval and a seller's authenticity guarantee do not mean Kariv has physically authenticated every individual watch.",
+      "s2Desc": "Kariv reviews business dealers before approving their marketplace accounts. Approval applies to the business. For a claim of manufacturer certification or physical inspection, ask for evidence that identifies the individual watch.",
       "s3Title": "Sourcing and supporting records",
-      "s3Desc": "Private sellers must provide proof of ownership for Kariv to review before their watches are listed. All sellers must retain records supporting provenance and any inspection claims they make. Proof of ownership helps establish the right to sell a watch but does not, by itself, prove its authenticity; supporting records are not automatically included with a purchase.",
+      "s3Desc": "Ask the listing dealer which records document the watch’s origin and which will come with it. A dated service invoice or inspection report should identify the watch and the work performed. Proof of ownership alone cannot establish authenticity.",
       "s4Title": "Accurate product details",
       "s4Desc": "Listings should identify the watch's brand, model, reference and condition, and disclose known service parts, aftermarket components or customisation. Each product page should make clear which box, papers or service records are included. Packaging and documents alone do not prove authenticity.",
       "s5Title": "What “Verified” means",
       "s5Desc": "The “Verified” catalog status means submitted listing information and photographs were reviewed. It is not physical authentication, manufacturer approval or a certificate. For any watch described as independently inspected or certified, ask who performed the work, when, what was checked and for the supporting report.",
       "noFakesTitle": "Questions or concerns about a watch",
-      "noFakesDesc": "If a listing or delivered watch raises a concern, contact Kariv support with the listing or order reference and supporting photographs or details. Keep a delivered watch and its packaging unchanged while the concern is assessed. We investigate with the responsible seller and apply the relevant return and legal-conformity rights; a listing status does not limit statutory rights.",
+      "noFakesDesc": "Contact the listing dealer and Kariv support with the listing or order reference and any photographs or records. If the watch has arrived, keep it and its packaging available for review. The dealer handles claims about the watch. Kariv can review the listing and help with the order.",
       "independenceTitle": "Independent from watch manufacturers",
       "independenceDesc": "Kariv Glamour is not affiliated with, endorsed by or sponsored by the watch brands displayed on this site, and is not their authorised dealer. Brand names, logos and model names belong to their respective owners and are used to identify the watches offered.",
       "purchaseTitle": "Checkout and buyer protection",
-      "purchaseDesc": "Our website uses HTTPS to protect information sent during checkout. The payment and protection terms available for an order are shown before payment. Escrow or additional buyer protection applies only when expressly offered and confirmed for that order; it is not included with every watch.",
+      "purchaseDesc": "The order identifies the selling dealer and the payment instructions. Standard dealer checkout and an order expressly marked as protected have different payout terms. Read the buyer protection guide before you pay.",
       "operatorTitle": "Who operates 24kariv.com",
       "operatorIntro": "24kariv.com is operated by",
       "companyDetailsLink": "Full company details in the Impressum",
@@ -391,7 +446,7 @@
       "breadcrumb": "Customer Service",
       "eyebrow": "Support",
       "title": "Customer Service",
-      "subtitle": "Our team of watch specialists is here to help you.",
+      "subtitle": "Ask the dealer named on the listing about condition, accessories and availability. Contact Kariv for help with your marketplace account, an order or reporting a listing. Include the listing link or order number so we can find it.",
       "emailTitle": "Email",
       "emailSub": "Response within 24 hours",
       "phoneTitle": "Phone",
@@ -408,12 +463,22 @@
       "placeholderMessage": "Your Message",
       "submit": "Send Message",
       "faqTitle": "Frequently Asked Questions",
-      "faqEmpty": "FAQ content is being prepared. Please contact us directly with any questions."
+      "faqEmpty": "FAQ content is being prepared. Please contact us directly with any questions.",
+      "marketplaceFaqs": [
+        {
+          "q": "Who is selling the watch?",
+          "a": "Your seller is the independent dealer named on the listing. Ask that dealer about availability, the watch’s condition, included accessories and any warranty they offer. Kariv operates the marketplace and can help with your account or order."
+        },
+        {
+          "q": "Where should I send a return?",
+          "a": "Notify the selling dealer and obtain the return address for that order before sending the watch. Use the order page to report a problem with a protected order. Kariv support can help if you cannot reach the dealer."
+        }
+      ]
     },
     "sellTrade": {
       "breadcrumb": "Sell or trade in a watch",
       "heroTitle": "Selling or trading in your watch",
-      "heroDesc": "Tell Kariv Glamour which watch you have and whether you want to sell it or put it towards another watch. Use the form below to ask about your options.",
+      "heroDesc": "Looking to sell a watch or put it towards another? Use this form to ask Kariv’s marketplace team how to approach an independent dealer. Each dealer decides whether to make an offer and on what terms.",
       "prepareTitle": "What to prepare before you enquire",
       "s1Title": "Identify the watch",
       "s1Desc": "Give the brand, model and reference printed on the watch or its paperwork. If the purchase date and production year differ, say which date you know.",
@@ -422,9 +487,9 @@
       "s3Title": "Record the contents",
       "s3Desc": "List the box, spare links, dated warranty card and any service paperwork you will include. Mention which documents are missing or have been replaced.",
       "inventoryLink": "See a worked example of a box, papers and spare-links inventory",
-      "formTitle": "Watch sale or trade-in enquiry",
+      "formTitle": "Ask marketplace support about a sale or trade-in",
       "formSuccessTitle": "Enquiry sent",
-      "formSuccessDesc": "Your watch details have been sent to Kariv Glamour. Any reply will go to the email address you provided.",
+      "formSuccessDesc": "Your enquiry has reached Kariv marketplace support. We’ll reply to the email address you provided.",
       "placeholderName": "Your name",
       "placeholderEmail": "Email address",
       "placeholderBrand": "Brand",
@@ -438,7 +503,7 @@
       "sending": "Sending enquiry…",
       "error": "Your enquiry could not be sent. Please try again or contact us directly.",
       "contactLink": "Contact details",
-      "dealerText": "If you sell watches professionally, you can apply for a dealer account.",
+      "dealerText": "Professional watch dealers can apply to list their own watches on the marketplace.",
       "dealerLink": "Dealer application"
     },
     "guides": {
@@ -479,10 +544,8 @@
       "purchaseUnderReview": "Purchase under review",
       "addProtection": "Add Kariv Protected Payment",
       "addProtectionDesc": "Choose additional payment protection for this eligible dealer purchase.",
-      "soldByKariv": "Sold by Kariv Glamour",
       "soldByDealer": "Sold by {{seller}}",
       "verifiedDealer": "Verified dealer",
-      "karivDirectDisclosure": "This is Kariv-owned inventory and uses the standard Kariv checkout.",
       "directDealerDisclosure": "{{seller}} is the seller of record. Payment is made directly to the identified dealer and is not held by Kariv.",
       "protectedDisclosure": "Kariv Protected Payment applies to this purchase. Funds are handled under the protection terms shown at checkout.",
       "manualReviewDisclosure": "Kariv is reviewing this seller or purchase route. Checkout remains unavailable until that review is complete.",
@@ -490,27 +553,6 @@
       "reserved": "Reserved",
       "wishlist": "Wishlist",
       "saved": "Saved",
-      "counterOffer": "Counter Offer",
-      "karivOffer": {
-        "title": "Make an offer",
-        "description": "Suggest your price for {{product}}. Kariv can accept or decline your offer.",
-        "offerAmount": "Your offer ({{currency}})",
-        "messageLabel": "Message (optional)",
-        "messagePlaceholder": "Add any relevant details for the Kariv team…",
-        "notice": "Submitting an offer does not reserve the watch or create an order. Price and availability are checked again before Kariv responds.",
-        "submit": "Submit offer",
-        "sending": "Sending…",
-        "sentTitle": "Offer submitted",
-        "sentDescription": "Kariv can now accept or decline your offer. You can follow the response in your account.",
-        "viewOffers": "View my offers",
-        "signInRequired": "Sign in or create an account to submit and track your offer.",
-        "loading": "Loading account",
-        "signIn": "Sign in",
-        "register": "Create account",
-        "invalidOffer": "Enter a valid offer amount.",
-        "errorTitle": "Offer not sent",
-        "errorDescription": "Please try again or contact Kariv support."
-      },
       "sellerContact": {
         "button": "Contact Seller",
         "title": "Contact the seller",
@@ -605,7 +647,7 @@
       "orderSummary": "Order Summary",
       "subtotal": "Subtotal",
       "shipping": "Shipping",
-      "free": "Free",
+      "free": "Free for available EU destinations",
       "total": "Total",
       "placeOrder": "Continue — Place Order",
       "processing": "Processing...",
@@ -625,7 +667,6 @@
       "backToProduct": "Back to Product",
       "yourOrder": "Your Order",
       "yourOrderDesc": "Review your details and complete your order.",
-      "karivCheckoutDesc": "Complete your purchase directly from Kariv Glamour.",
       "dealerDirectCheckoutDesc": "Complete your purchase directly from {{seller}}.",
       "protectedCheckoutTitle": "Protected Checkout",
       "protectedCheckoutDesc": "Complete this purchase using Kariv Protected Payment.",
@@ -637,7 +678,7 @@
       "bpEscrow": "Review the payment route offered for this order at checkout",
       "bpAuth": "Check the watch's stated authentication status and request supporting documentation",
       "bpReturns": "14-day statutory right of withdrawal",
-      "bpShipping": "Insured shipping to available EU destinations",
+      "bpShipping": "The listing dealer arranges insured delivery to eligible EU destinations.",
       "paymentRouteTitle": "Choose payment protection",
       "paymentRouteDesc": "This dealer purchase is eligible for direct payment or optional Kariv protection.",
       "payDealerDirectly": "Pay dealer directly",
@@ -646,24 +687,21 @@
       "addProtectedPaymentDesc": "Add payment protection before placing this order.",
       "directDealerPurchase": "Direct dealer purchase",
       "directDealerPurchaseDesc": "{{seller}} is your contractual seller and payment recipient. Kariv does not hold the purchase funds.",
-      "karivPurchase": "Kariv direct purchase",
-      "karivPurchaseDesc": "Kariv Glamour is the seller and processes this order through its standard checkout.",
       "sellerOfRecord": "Seller of record",
       "protectedSellerDisclosure": "This order uses Kariv Protected Payment.",
       "directSellerDisclosure": "Payment goes directly to this dealer and is not held by Kariv.",
-      "karivSellerDisclosure": "Kariv Glamour sells and fulfils this watch directly.",
       "placeProtectedOrder": "Continue with Protection",
       "accountOrderTracking": "Order and seller details are saved to your Kariv account",
       "sellerTermsApply": "The return and warranty terms shown for this seller apply",
       "termsAgree": "By clicking the button, you confirm that you have read and understood the",
-      "termsLink": "General Terms and Conditions of Sale for Trusted Checkout",
-      "directTermsLink": "General Terms and Conditions of Sale",
+      "termsLink": "Marketplace terms and conditions",
+      "directTermsLink": "Marketplace terms and conditions",
       "termsAgreeEnd": ".",
       "productNotFound": "Product not found.",
       "orderPlacedTitle": "Order Confirmed — Kariv Glamour",
       "orderTitle": "Your Order — Kariv Glamour",
       "trustSecure": "Secure encrypted checkout",
-      "trustShipping": "Free insured shipping in the EU",
+      "trustShipping": "The listing dealer arranges insured delivery to eligible EU destinations.",
       "trustAuth": "Review each watch’s authenticity information"
     },
     "wishlist": {
@@ -679,7 +717,7 @@
       "hero": {
         "eyebrow": "Buyer Protection",
         "title": "Kariv Buyer Protection",
-        "description": "Kariv Glamour is an independent marketplace for watches offered by private owners, businesses and Kariv itself. Check the seller, payment terms and return rights for your order. We are not affiliated with watch manufacturers.",
+        "description": "On 24kariv.com, you buy the watch from the independent dealer named in the listing. Kariv operates the marketplace and provides order support. Check the dealer’s details, payment instructions and return terms before buying.",
         "primaryCta": "Shop Watches",
         "secondaryCta": "How Buyer Protection Works",
         "imageAlt": "Support with a watch purchase",
@@ -688,7 +726,7 @@
           "Order-specific payment terms",
           "Authenticity information",
           "Applicable return rights",
-          "Insured shipping",
+          "Delivery terms",
           "Seller information",
           "Buyer support"
         ]
@@ -710,11 +748,11 @@
           },
           {
             "title": "Seller Information",
-            "text": "Check whether the seller is Kariv, another business or a private owner. Dealer account approval does not authenticate an individual watch."
+            "text": "Find the selling business on the listing. Kariv approves dealer accounts. For evidence of a physical inspection, ask the dealer for records for that watch."
           },
           {
-            "title": "Insured Shipments",
-            "text": "Orders must be shipped with insurance and tracking to help protect both domestic and international purchases."
+            "title": "Delivery by the Dealer",
+            "text": "The listing dealer dispatches the watch. Check the delivery destination, tracking and applicable insurance before ordering."
           },
           {
             "title": "Kariv Customer Support",
@@ -734,8 +772,8 @@
             "text": "Use the payment method shown at checkout. A standard order does not automatically include escrow or delayed payment to the seller."
           },
           {
-            "title": "Seller Ships the Watch",
-            "text": "The seller ships the watch using an insured shipping method with tracking. Shipment details are added to your order so you can follow the delivery."
+            "title": "The Dealer Dispatches the Watch",
+            "text": "The dealer arranges shipment to the address agreed for the order. Follow the tracking details supplied for the shipment and ask the dealer about any delivery restrictions."
           },
           {
             "title": "Inspect Your Watch",
@@ -752,9 +790,9 @@
         ]
       },
       "escrow": {
-        "title": "Standard Checkout and Optional Escrow",
-        "intro": "Purchases normally use standard checkout. Escrow is a separate payment arrangement and applies only if it is expressly offered before payment and confirmed in your order. Do not assume that a standard bank transfer is held in escrow.",
-        "highlight": "Only an order that expressly includes escrow has escrow payment-holding and release terms.",
+        "title": "Standard and Protected Orders",
+        "intro": "Standard dealer orders follow the payment terms shown at checkout. If your order expressly includes payment protection, the 14-day inspection period starts when the carrier confirms delivery. You can open a case from the order in your account.",
+        "highlight": "An open case holds the protected dealer payout during review. If no case is open, payout may proceed after the inspection period and required checks.",
         "points": [
           "Check the seller and payment recipient before transferring funds.",
           "Read any order-specific inspection period before payment.",
@@ -767,7 +805,7 @@
       },
       "authenticity": {
         "title": "Commitment to Authenticity",
-        "intro": "Kariv is an independent marketplace and reseller, with no affiliation, endorsement or authorized-dealer relationship with watch manufacturers. We require private and business sellers to offer genuine watches, describe their condition accurately and disclose known replacement or aftermarket parts.",
+        "intro": "Dealers on Kariv must offer genuine watches, describe their condition accurately and disclose known replacement or aftermarket parts. For an inspection or certificate, ask who examined the watch, when and what the report covers.",
         "points": [
           "Sellers must offer genuine watches",
           "No counterfeit or replica watches",
@@ -792,7 +830,7 @@
       },
       "moneyBack": {
         "title": "Returns, Withdrawal and Product Concerns",
-        "intro": "For eligible online consumer purchases from a professional seller, including Kariv when it is the seller, you normally have 14 days from delivery to withdraw without giving a reason. The statutory cooling-off right generally does not apply to a sale by a private individual. Rights concerning faulty, misdescribed or non-genuine goods are separate.",
+        "intro": "For eligible EU consumer purchases made online from a dealer, you generally have 14 days from delivery to notify the dealer that you wish to withdraw without giving a reason. A claim that the watch is faulty or differs from its description follows separate rules.",
         "coveredTitle": "Reasons to Contact Us",
         "covered": [
           "Watch is not as described",
@@ -805,7 +843,7 @@
         ],
         "notCoveredTitle": "Other Points to Consider",
         "notCovered": [
-          "Change-of-mind returns from private sellers depend on any agreed return terms.",
+          "Check the named dealer’s withdrawal notice for contact details and return instructions.",
           "After the statutory withdrawal period, other remedies may still apply.",
           "Handling beyond what is necessary to inspect the watch may reduce its value.",
           "Keep the box, papers and accessories; missing outer packaging alone does not remove statutory withdrawal rights.",
@@ -817,7 +855,7 @@
         "returnsTitle": "How to Request a Return",
         "returnSteps": [
           {
-            "title": "Contact Kariv Support",
+            "title": "Notify the Selling Dealer",
             "text": "To withdraw, notify the seller within the applicable deadline; you do not need a reason. Kariv support can help. Report product concerns promptly with your order number and available details."
           },
           {
@@ -834,7 +872,7 @@
       },
       "dealers": {
         "title": "Seller Standards and Account Approval",
-        "intro": "Private owners and professional businesses may offer watches through Kariv, and Kariv also sells its own stock. Professional dealer accounts require administrator approval. This account approval is separate from a physical inspection of any watch and does not indicate manufacturer authorization.",
+        "intro": "Only independent dealers with approved accounts can offer watches here. The dealer identified on the listing sells the watch and is responsible for its description, fulfilment and after-sales obligations. Kariv reviews dealer accounts and provides marketplace support.",
         "requirements": [
           "Accurate seller identity information",
           "Business registration where applicable",
@@ -853,10 +891,10 @@
         "reviewsText": "Review the seller’s profile and available customer reviews before buying. A review or an approved dealer account is not an authentication certificate for the listed watch."
       },
       "shipping": {
-        "title": "Insured Shipments",
-        "intro": "Luxury watches must be shipped securely. Sellers are required to use insured shipping methods with tracking for eligible orders. This helps protect buyers in rare cases of loss, theft, or unsuccessful delivery.",
+        "title": "Shipment by the Listing Dealer",
+        "intro": "The dealer arranges delivery. Eligible watches must be sent by a tracked, appropriately insured service under the shipping policy. Confirm the destination, delivery estimate and insurance for your shipment before paying.",
         "points": [
-          "Fully insured shipment",
+          "Insurance applicable to the shipment",
           "Tracking number required",
           "Secure packaging",
           "Signature on delivery where available",
@@ -883,7 +921,7 @@
       "conditions": {
         "appliesTitle": "Check the Terms for Your Order",
         "applies": [
-          "Identify the seller and whether it is a business or a private individual.",
+          "Identify the dealer and check how to contact the business.",
           "Use the payment instructions confirmed by Kariv for your order.",
           "Check whether escrow is expressly offered; standard checkout is not escrow.",
           "Read the applicable withdrawal, return and complaint information.",
@@ -896,7 +934,7 @@
         "notApply": [
           "Kariv escrow applies only where expressly offered and agreed.",
           "Off-platform arrangements are outside Kariv’s payment handling.",
-          "Private sellers generally do not offer the statutory consumer cooling-off right.",
+          "Return the watch using the dealer’s confirmed instructions and address.",
           "Expiry of an inspection period does not cancel applicable defect rights.",
           "Unnecessary handling may lead to a lawful deduction for diminished value.",
           "An approved seller or reviewed listing is not physical authentication.",
@@ -914,8 +952,8 @@
           "Confirm box and papers status",
           "Check service history if available",
           "Review warranty details",
-          "Check seller identity, business/private status and available reviews",
-          "Confirm the delivery country and terms; EU shipping is free",
+          "Check the listing dealer’s identity, contact details and available reviews",
+          "Check the destination, delivery time and charges for this order",
           "Read return conditions",
           "Pay only through Kariv Glamour’s approved checkout"
         ],
@@ -941,7 +979,7 @@
           },
           {
             "q": "How does the Kariv Escrow Service work?",
-            "a": "Standard checkout is the usual route. Escrow applies only when expressly offered and confirmed for the order. Its payment-holding, inspection, dispute and release conditions must be provided before payment."
+            "a": "Standard dealer checkout follows the terms on the order. If an order expressly includes protection, payment is held during the 14-day period after carrier-confirmed delivery. Open a case from your account to report a problem and hold the dealer payout during review."
           },
           {
             "q": "How long do I have to inspect my watch?",
@@ -957,7 +995,7 @@
           },
           {
             "q": "Are shipments insured?",
-            "a": "Eligible sellers are required to ship watches with tracking and insurance. This helps protect buyers in rare cases of loss, theft, or unsuccessful delivery."
+            "a": "The dealer arranges shipping. For eligible orders the shipping policy requires tracking and appropriate insurance. Ask the dealer to confirm the coverage and delivery arrangements for your watch."
           },
           {
             "q": "Who pays for return shipping?",
@@ -973,7 +1011,7 @@
           },
           {
             "q": "Can I return a watch because I changed my mind?",
-            "a": "Eligible online consumer purchases from a professional seller normally have a 14-day right of withdrawal without a reason, subject to statutory exceptions. Purchases from private individuals generally do not have that right unless agreed."
+            "a": "For eligible EU consumer purchases made online from a dealer, you can generally withdraw without giving a reason within 14 days of delivery. Notify the selling dealer within the deadline and see the returns policy for the procedure and exceptions."
           },
           {
             "q": "What happens if the package arrives damaged?",
@@ -1188,7 +1226,7 @@
       "becomeDealerApproved": "You are an approved dealer!",
       "becomeDealerApprovedDesc": "You can list and manage your watches from the Dealer Portal.",
       "becomeDealerTitle": "Become a Dealer",
-      "becomeDealerDesc": "List and sell your watches on Kariv Glamour.",
+      "becomeDealerDesc": "Apply as a business to offer your watches on Kariv Glamour. Your company will appear as the seller on your listings.",
       "becomeDealerPending": "Application Under Review",
       "becomeDealerPendingDesc": "Your dealer application for {{company}} is being reviewed by our team. We'll notify you at {{email}} once a decision is made.",
       "becomeDealerRejected": "Application Not Approved",

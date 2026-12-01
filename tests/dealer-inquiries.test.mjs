@@ -1,3 +1,4 @@
+import * as marketplaceDealers from '../src/lib/marketplaceDealers.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -40,6 +41,7 @@ function fixture({
   inquiries = [],
 } = {}) {
   const tables = {
+    stores: [{ id: STORE_ID, owner_user_id: 'kariv-owner' }],
     products: structuredClone(products),
     dealer_applications: structuredClone(applications),
     dealer_inquiries: structuredClone(inquiries),
@@ -105,6 +107,7 @@ function fixture({
       gte(key, value) { gteFilters.push([key, value]); return query; },
       order(key, options = {}) { orderBy = { key, ascending: options.ascending !== false }; return query; },
       limit(value) { limitValue = value; return query; },
+      range(start, end) { assert.equal(start, 0); limitValue = end + 1; return query; },
       insert(values) { operation = 'insert'; payload = values; return query; },
       update(values) { operation = 'update'; payload = values; return query; },
       async single() {
@@ -130,13 +133,7 @@ function fixture({
         requireAdmin: async () => admin,
       };
     }
-    if (specifier === '@/lib/exchangeRatesServer') return { getCzkExchangeRates: async () => ({ rates: { EUR: 25, CZK: 1 } }) };
-    if (specifier === '@/lib/productMerchant') return {
-      getProductPricing: (product, { locale }) => ({
-        price: locale === 'cs' ? Number(product.salePrice || product.price) * 25 : Number(product.salePrice || product.price),
-        currency: locale === 'cs' ? 'CZK' : product.currency,
-      }),
-    };
+    if (specifier === '@/lib/marketplaceDealers') return marketplaceDealers;
     if (specifier === '@/lib/supabaseData') return { STORE_ID };
     throw new Error(`Unexpected import: ${specifier}`);
   }, module, module.exports, console);
@@ -242,29 +239,17 @@ test('buyer withdrawal cannot mutate another buyer’s inquiry', async () => {
   assert.equal(state.tables.dealer_inquiries[0].status, 'pending');
 });
 
-test('Kariv offer derives ownership and Czech storefront pricing on the server', async () => {
+test('a buyer cannot make a new house offer or contact an unassigned listing', async () => {
   const state = fixture({
-    products: [{
-      id: 'kariv-watch', store_id: STORE_ID, dealer_id: null, name: 'Kariv Watch', slug: 'kariv-watch',
-      images: ['https://example.com/kariv.webp'], price: 10_000, sale_price: 9_000, currency: 'EUR',
-      status: 'active', stock_quantity: 1,
-    }],
+    products: [{ id: 'watch-1', store_id: STORE_ID, dealer_id: null, status: 'active', stock_quantity: 1 }],
   });
-  const result = await state.actions.createKarivOffer({
-    productId: 'kariv-watch', offerAmount: 200_000, currency: 'CZK', locale: 'cs', dealerUserId: 'forged',
-  });
-
-  assert.equal(result.ok, true);
-  assert.equal(result.inquiry.sellerKind, 'kariv');
-  assert.equal(result.inquiry.dealerUserId, null);
-  assert.equal(result.inquiry.dealerName, 'Kariv Glamour');
-  assert.equal(result.inquiry.listingPrice, 225_000);
-  assert.equal(result.inquiry.currency, 'CZK');
-  assert.equal(state.tables.dealer_inquiries[0].seller_kind, 'kariv');
-  assert.equal(state.tables.dealer_inquiries[0].dealer_user_id, null);
+  assert.equal(state.actions.createKarivOffer, undefined);
+  const result = await state.actions.createDealerInquiry({ productId: 'watch-1', intent: 'offer', offerAmount: 500 });
+  assert.equal(result.ok, false);
+  assert.equal(state.writes.length, 0);
 });
 
-test('Kariv admin can accept a pending first-party offer without changing stock or creating an order', async () => {
+test('an admin can close a pending historical offer but cannot accept a sale for Kariv', async () => {
   const product = {
     id: 'kariv-watch', store_id: STORE_ID, dealer_id: null, name: 'Kariv Watch', slug: 'kariv-watch', images: [],
     price: 10_000, sale_price: null, currency: 'EUR', status: 'active', stock_quantity: 1,
@@ -277,11 +262,14 @@ test('Kariv admin can accept a pending first-party offer without changing stock 
     dealer_responded_at: null, buyer_withdrawn_at: null, created_at: '2026-09-22T10:00:00.000Z', updated_at: '2026-09-22T10:00:00.000Z',
   };
   const state = fixture({ products: [product], inquiries: [inquiry] });
-  const result = await state.actions.respondToKarivOffer({ inquiryId: inquiry.id, action: 'accept', message: 'Accepted.' });
+  const refused = await state.actions.respondToKarivOffer({ inquiryId: inquiry.id, action: 'accept' });
+  assert.equal(refused.ok, false);
+  assert.equal(state.writes.length, 0);
+  const result = await state.actions.respondToKarivOffer({ inquiryId: inquiry.id, action: 'decline' });
 
   assert.equal(result.ok, true);
-  assert.equal(result.inquiry.status, 'accepted');
-  assert.equal(result.inquiry.responseAmount, 8_500);
+  assert.equal(result.inquiry.status, 'declined');
+  assert.equal(result.inquiry.responseAmount, null);
   assert.equal(state.tables.dealer_inquiries[0].responded_by_user_id, 'admin-1');
   assert.equal(state.tables.products[0].stock_quantity, 1);
   assert.equal(state.tables.orders, undefined);

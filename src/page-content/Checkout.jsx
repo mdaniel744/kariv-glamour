@@ -84,7 +84,6 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
   const pricing = revisedPricing?.locale === locale ? revisedPricing.value : getPricing(product || {});
   const purchasePolicy = readPurchasePolicy(product || {});
   const protectedPurchase = isProtectedPurchase(purchasePolicy, buyerRequestsProtection);
-  const isDealerDirect = purchasePolicy.purchaseRoute === 'dealer_direct' && !protectedPurchase;
   const isManualReview = purchasePolicy.purchaseRoute === 'manual_review';
   const availableToPurchase = getProductAvailability(product || {}).inStock && pricing.price != null && pricing.currency != null && !isManualReview;
 
@@ -120,9 +119,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
         expectedPrice: pricing.price,
         expectedCurrency: pricing.currency,
         expectedPurchaseRoute: protectedPurchase ? 'escrow' : purchasePolicy.purchaseRoute,
-        expectedSellerKey: purchasePolicy.sellerType === 'dealer' && purchasePolicy.dealerId
-          ? `dealer:${purchasePolicy.dealerId}`
-          : 'kariv',
+        expectedSellerKey: `dealer:${purchasePolicy.dealerId}`,
         buyerRequestsProtection: purchasePolicy.buyerMayChooseProtection && buyerRequestsProtection,
       });
       if (res.ok) {
@@ -210,9 +207,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
               ? t('pages.checkout.manualReviewDesc')
               : protectedPurchase
               ? t('pages.checkout.protectedCheckoutDesc')
-              : isDealerDirect
-                ? t('pages.checkout.dealerDirectCheckoutDesc', { seller: purchasePolicy.sellerName })
-                : t('pages.checkout.karivCheckoutDesc')}
+              : t('pages.checkout.dealerDirectCheckoutDesc', { seller: purchasePolicy.sellerName })}
           </p>
         </div>
       </div>
@@ -298,7 +293,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
               <div className="flex items-center gap-2 mb-4">
                 {protectedPurchase ? <ShieldCheck size={18} className="text-primary" /> : <Lock size={18} className="text-primary" />}
                 <h2 className="font-display text-lg text-foreground font-medium">
-                  {isManualReview ? t('pages.checkout.manualReviewTitle') : protectedPurchase ? t('pages.checkout.buyerProtection') : isDealerDirect ? t('pages.checkout.directDealerPurchase') : t('pages.checkout.karivPurchase')}
+                  {isManualReview ? t('pages.checkout.manualReviewTitle') : protectedPurchase ? t('pages.checkout.buyerProtection') : t('pages.checkout.directDealerPurchase')}
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
@@ -306,9 +301,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
                   ? t('pages.checkout.manualReviewDesc')
                   : protectedPurchase
                   ? t('pages.checkout.buyerProtectionDesc')
-                  : isDealerDirect
-                    ? t('pages.checkout.directDealerPurchaseDesc', { seller: purchasePolicy.sellerName })
-                    : t('pages.checkout.karivPurchaseDesc')}
+                  : t('pages.checkout.directDealerPurchaseDesc', { seller: purchasePolicy.sellerName })}
               </p>
               <div className="space-y-2">
                 {(protectedPurchase
@@ -375,15 +368,13 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
                 {product.condition && <p className="text-xs text-muted-foreground mt-0.5">{product.condition}</p>}
                 <div className="mt-4 rounded-lg border border-border bg-background/60 p-3">
                   <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">{t('pages.checkout.sellerOfRecord')}</p>
-                  <p className="mt-1 text-sm font-medium text-foreground">{purchasePolicy.sellerName || t('pages.productDetail.verifiedDealer')}</p>
+                  <p className="mt-1 text-sm font-medium text-foreground">{purchasePolicy.sellerName || t('common:currentlyUnavailable')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {isManualReview
                       ? t('pages.productDetail.manualReviewDisclosure')
                       : protectedPurchase
                       ? t('pages.checkout.protectedSellerDisclosure')
-                      : isDealerDirect
-                        ? t('pages.checkout.directSellerDisclosure')
-                        : t('pages.checkout.karivSellerDisclosure')}
+                      : t('pages.checkout.directSellerDisclosure')}
                   </p>
                 </div>
                 <div className="mt-4 pt-4 border-t border-border space-y-1.5">

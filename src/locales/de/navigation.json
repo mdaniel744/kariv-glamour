@@ -27,7 +27,7 @@
     "shippingDelivery": "Versand & Lieferung"
   },
   "footer": {
-    "description": "Ein unabhängiger Uhrenmarktplatz mit Angeboten von Privatpersonen, Unternehmen und Kariv Glamour.",
+    "description": "Ein unabhängiger Uhrenmarktplatz mit Sitz in Prag. Sie kaufen beim geprüften Händler, der im Angebot genannt ist.",
     "company": "Unternehmen",
     "service": "Kundenservice",
     "legal": "Rechtliches",
@@ -53,8 +53,8 @@
     "brandDisclaimer": "Marken-Haftungsausschluss",
     "followUs": "Folgen Sie uns",
     "disclaimerLabel": "Hinweis:",
-    "independenceDisclaimer": "24kariv.com wird von Kariv Glamour s.r.o. als unabhängigem Uhrenhändler und Marktplatz betrieben. Wir sind mit den hier gezeigten Uhrenmarken weder verbunden noch werden wir von ihnen unterstützt oder gesponsert; wir sind auch kein autorisierter Händler dieser Marken. Markennamen und Warenzeichen gehören ihren jeweiligen Inhabern und dienen der Identifikation und Beschreibung der angebotenen Uhren.",
-    "authenticityStatement": "Wir lassen nur echte Uhren zu. Gewerbliche Händler werden überprüft und müssen die Echtheit ihrer angebotenen Uhren garantieren. Eigentumsnachweise privater Verkäufer prüfen wir, bevor ihre Uhren eingestellt werden.",
+    "independenceDisclaimer": "Kariv Glamour s.r.o. betreibt den unabhängigen Uhrenmarktplatz 24kariv.com. Händler bieten die Uhren unter ihrem eigenen Firmennamen an. Markennamen und Warenzeichen dienen der Beschreibung der Uhren und gehören ihren jeweiligen Inhabern. Die genannten Marken sind weder Sponsoren noch Partner von Kariv und haben Kariv keine Händlerautorisierung erteilt.",
+    "authenticityStatement": "Kariv prüft Händlerkonten. Jeder Händler ist für die Echtheit und Beschreibung seiner angebotenen Uhren verantwortlich. Angaben zu einer dokumentierten Echtheitsprüfung finden Sie im jeweiligen Angebot.",
     "authenticityStandards": "Unsere Echtheitsstandards",
     "appearance": "Darstellung",
     "themeDevice": "Gerät",

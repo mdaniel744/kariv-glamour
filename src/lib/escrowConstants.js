@@ -25,11 +25,11 @@ export const ESCROW_STATUS_LABELS = {
 };
 
 export const ESCROW_STATUS_DESCRIPTIONS = {
-  pending_review: 'Your order has been placed. Our Kariv team is verifying availability with the dealer.',
+  pending_review: 'Your order has been placed and is awaiting the dealer’s confirmation of availability.',
   dealer_accepted: 'The dealer has confirmed availability. Please proceed with your payment to secure the order.',
-  funds_secured: 'Your payment has been received and is secured in our escrow. The dealer has been instructed to ship your watch. Funds will only be released to the dealer after the 14-day inspection period following courier-confirmed delivery.',
+  funds_secured: 'Payment for the protected order has been received. The dealer can now ship the watch. The 14-day inspection period starts when the carrier confirms delivery.',
   shipped: 'Your watch has been shipped. Tracking information is shown below. Once the courier confirms delivery, the 14-day inspection period will begin automatically.',
-  verified: 'Delivery has been confirmed by our courier service. Your 14-day inspection period is now active. Request a return or refund, or report another concern, from this order page during that period. An open case holds the protected payout; without one, dealer payout may proceed after the period and required checks.',
+  verified: 'The carrier has confirmed delivery. Your 14-day inspection period is now active. Request a return or refund, or report another concern, from this order page. An open case holds the protected payout. If no case is open, payout may proceed after the period and required checks.',
   funds_released: 'Transaction complete. The 14-day inspection period has ended and funds have been released to the dealer.',
   cancelled: 'This order has been cancelled.'
 };
@@ -49,7 +49,7 @@ export const PAYMENT_METHODS = [
   {
     key: 'bank_transfer',
     label: 'Bank Transfer',
-    description: 'Transfer to our escrow bank account with your order reference.',
+    description: 'Use the bank details and payment reference provided for this order.',
     icon: 'Building2'
   },
   {

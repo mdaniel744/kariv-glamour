@@ -6,7 +6,7 @@ import { useLocalizedField } from '@/lib/localize';
 import ReactMarkdown from 'react-markdown';
 import { ChevronRight } from 'lucide-react';
 import CompanyDetails from '@/components/legal/CompanyDetails';
-import { withCzechLegalFallback } from '@/lib/legalPageFallbacks';
+import { getLegalPageFallback, resolveLegalPage } from '@/lib/legalPageFallbacks';
 import { useTranslation } from 'react-i18next';
 
 function MarkdownLink({ node: _node, href = '', children, ...props }) {
@@ -44,25 +44,28 @@ export default function LegalPage({ slug: slugProp, initialPage = null }) {
 
   useEffect(() => {
     if (initialPage?.slug === slug) {
-      setPage(withCzechLegalFallback(initialPage));
+      setPage(initialPage);
       setLoading(false);
       window.scrollTo(0, 0);
       return;
     }
 
+    let current = true;
     const load = async () => {
       setLoading(true);
       try {
         const pages = asArray(await dataClient.entities.LegalPages.filter({ slug }));
-        if (pages.length > 0) setPage(withCzechLegalFallback(pages[0]));
+        if (current) setPage(resolveLegalPage(pages[0]) || getLegalPageFallback(slug));
       } catch (e) {
         console.error(e);
+        if (current) setPage(getLegalPageFallback(slug));
       } finally {
-        setLoading(false);
+        if (current) setLoading(false);
       }
     };
     load();
     window.scrollTo(0, 0);
+    return () => { current = false; };
   }, [slug, initialPage]);
 
   if (loading) {

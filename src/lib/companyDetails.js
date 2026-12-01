@@ -10,7 +10,7 @@ export const COMPANY_DETAILS = Object.freeze({
 
 const COMPANY_DETAILS_COPY = Object.freeze({
   cs: {
-    eyebrow: 'Právnická osoba',
+    eyebrow: 'Provozovatel tržiště',
     heading: 'Údaje o společnosti',
     location: 'Praha, Česká republika',
     legalName: 'Obchodní firma',
@@ -22,7 +22,7 @@ const COMPANY_DETAILS_COPY = Object.freeze({
     email: 'E-mail',
   },
   en: {
-    eyebrow: 'Legal entity',
+    eyebrow: 'Marketplace operator',
     heading: 'Company details',
     location: 'Prague, Czech Republic',
     legalName: 'Registered company',
@@ -34,7 +34,7 @@ const COMPANY_DETAILS_COPY = Object.freeze({
     email: 'Email',
   },
   de: {
-    eyebrow: 'Rechtsträger',
+    eyebrow: 'Marktplatzbetreiber',
     heading: 'Unternehmensangaben',
     location: 'Prag, Tschechische Republik',
     legalName: 'Eingetragenes Unternehmen',

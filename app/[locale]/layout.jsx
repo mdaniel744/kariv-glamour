@@ -5,13 +5,12 @@ import SiteChrome from '@/components/layout/SiteChrome';
 import GoogleAdsConsent from '@/components/layout/GoogleAdsConsent';
 import Providers from '../providers';
 import '@/fonts/poppins.css';
-import { getSiteUrl } from '@/lib/seo';
-import { SUPPORTED_LOCALES } from '@/lib/locales';
+import { getSiteUrl, SITE_NAME } from '@/lib/seo';
+import { publicSeoCopy } from '@/lib/publicPageMetadata';
+import { OPEN_GRAPH_LOCALES, SUPPORTED_LOCALES } from '@/lib/locales';
 import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { googleAdsBootstrap } from '@/lib/googleAdsTag';
 
-const SITE_NAME = 'Kariv Glamour';
-const SITE_DESCRIPTION = 'Explore luxury watch listings from Kariv Glamour and independent sellers.';
 const themeInitializationScript = `
   (() => {
     try {
@@ -26,13 +25,12 @@ const themeInitializationScript = `
   })();
 `;
 
-export const metadata = {
+const sharedMetadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
     default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
-  description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   icons: {
     icon: [
@@ -52,14 +50,18 @@ export const metadata = {
   verification: {
     google: '4OzTksrDE0TTdalip4DhOPFHOiphvlyRu5-3QyOUf_c',
   },
-  openGraph: {
-    siteName: SITE_NAME,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-  },
 };
+
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const { title, description } = publicSeoCopy(locale, 'home');
+  return {
+    ...sharedMetadata,
+    description,
+    openGraph: { siteName: SITE_NAME, type: 'website', locale: OPEN_GRAPH_LOCALES[locale], title, description },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));

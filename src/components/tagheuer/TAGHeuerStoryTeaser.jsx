@@ -27,7 +27,7 @@ export default function TAGHeuerStoryTeaser() {
             <LocalizedLink to="/tag-heuer/formula-1" className="text-primary underline">{localize({ text_cs: "Formula 1", text_en: 'Formula 1', text_de: 'Formula 1' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " přináší dostupnější sportovní styl a ", text_en: ' delivers accessible sport, and the ', text_de: ' liefert zugänglichen Sport, und die ' }, 'text')}
             <LocalizedLink to="/tag-heuer/connected" className="text-primary underline">{localize({ text_cs: "Connected", text_en: 'Connected', text_de: 'Connected' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " Calibre E5 představuje vizi luxusních chytrých hodinek TAG Heuer. Prohlédněte si naši nabídku nebo ", text_en: ' Calibre E5 represents TAG Heuer\'s luxury smartwatch vision. Explore our selection or browse ', text_de: ' Calibre E5 repräsentiert TAG Heuers Luxus-Smartwatch-Vision. Entdecken Sie unsere Auswahl oder stöbern Sie durch ' }, 'text')}
+            {localize({ text_cs: " Calibre E5 představuje vizi luxusních chytrých hodinek TAG Heuer. Prohlédněte si nabídky prodejců nebo ", text_en: ' Calibre E5 represents TAG Heuer\'s luxury smartwatch vision. Compare dealer listings or browse ', text_de: ' Calibre E5 repräsentiert TAG Heuers Luxus-Smartwatch-Vision. Entdecken Sie die Händlerangebote oder stöbern Sie durch ' }, 'text')}
             <LocalizedLink to="/tag-heuer-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky TAG Heuer", text_en: 'pre-owned TAG Heuer', text_de: 'gebrauchte TAG Heuer' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

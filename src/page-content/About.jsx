@@ -76,6 +76,10 @@ export default function About() {
               <p>{t('pages.about.storyP2')}</p>
               <p>{t('pages.about.storyP3')}</p>
             </div>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-primary">
+              <LocalizedLink to="/shop" className="underline underline-offset-4">{t('components.hero.slide1.cta')}</LocalizedLink>
+              <LocalizedLink to="/customer-service" className="underline underline-offset-4">{t('navigation:customerService')}</LocalizedLink>
+            </div>
           </div>
           <div className="aspect-square bg-card">
             <img

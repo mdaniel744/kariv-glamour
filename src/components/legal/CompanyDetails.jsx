@@ -21,6 +21,7 @@ export default function CompanyDetails({ locale = 'en', compact = false }) {
   if (compact) {
     return (
       <address className="mb-10 border-l-2 border-primary/45 pl-4 text-sm not-italic leading-relaxed text-muted-foreground md:text-base">
+        <p>{copy.eyebrow}</p>
         <p className="font-semibold text-foreground">{COMPANY_DETAILS.legalName}</p>
         <p>{COMPANY_DETAILS.registeredAddress}</p>
         <a

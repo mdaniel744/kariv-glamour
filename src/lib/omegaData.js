@@ -273,7 +273,7 @@ export const OMEGA_FAQS = [
   {
     question_en: 'Where can I buy an Omega watch online?', question_de: 'Wo kann ich online eine Omega Uhr kaufen?',
     answer: [
-      { text_en: 'You can buy an Omega watch online through Kariv Glamour, where each timepiece is presented with transparent product details, clear condition grading, and reference number visibility. Browse our ', text_de: 'Sie können eine Omega Uhr online bei Kariv Glamour kaufen, wo jeder Zeitmesser mit transparenten Produktdetails, klarer Zustandsbewertung und Referenznummern-Sichtbarkeit präsentiert wird. Stöbern Sie durch unsere ' },
+      { text_en: 'Independent dealers list Omega watches on Kariv Glamour. Browse the ', text_de: 'Auf Kariv Glamour bieten unabhängige Händler Omega-Uhren an. Entdecken Sie die ' },
       { text_en: 'Omega collection', text_de: 'Omega-Kollektion', link: '/brands/omega' },
       { text_en: ' to explore available models, or visit our ', text_de: ', um verfügbare Modelle zu entdecken, oder besuchen Sie unsere ' },
       { text_en: 'pre-owned Omega', text_de: 'gebrauchte Omega', link: '/omega-gebraucht-kaufen' },
@@ -283,13 +283,13 @@ export const OMEGA_FAQS = [
   {
     question_en: 'Is it safe to buy a pre-owned Omega?', question_de: 'Ist es sicher, eine gebrauchte Omega zu kaufen?',
     answer: [
-      { text_en: 'Yes. When you buy a ', text_de: 'Ja. Wenn Sie eine ' },
+      { text_en: 'When considering a ', text_de: 'Wenn Sie eine ' },
       { text_en: 'pre-owned Omega', text_de: 'gebrauchte Omega', link: '/omega-gebraucht-kaufen' },
-      { text_en: ' from Kariv Glamour, the listing information is reviewed and each watch is presented with clear ', text_de: ' bei Kariv Glamour kaufen, werden die Angebotsinformationen geprüft und jede Uhr mit klarer ' },
+      { text_en: ' listed by a dealer, check the ', text_de: ' aus einem Händlerangebot kaufen möchten, prüfen Sie die ' },
       { text_en: 'condition grading', text_de: 'Zustandsbewertung', link: '/condition-grading' },
       { text_en: ', ', text_de: ', ' },
       { text_en: 'box and papers', text_de: 'Box und Papiere', link: '/watch-guides/box-and-papers' },
-      { text_en: ' information, and service history where available. We do not sell replica or counterfeit watches.', text_de: ' Information und, sofern verfügbar, Service-Historie präsentiert. Wir verkaufen keine Replika oder Fälschungen.' },
+      { text_en: ' information and any service records. Ask the dealer what evidence accompanies that particular watch.', text_de: ' und vorhandene Servicebelege. Fragen Sie den Händler, welche Nachweise der konkreten Uhr beiliegen.' },
     ],
   },
   {
@@ -381,9 +381,9 @@ export const OMEGA_FAQS = [
   {
     question_en: 'Can I return an Omega watch purchased online?', question_de: 'Kann ich eine online gekaufte Omega Uhr zurückgeben?',
     answer: [
-      { text_en: 'Yes. Kariv Glamour offers a return policy for eligible purchases. Please review our ', text_de: 'Ja. Kariv Glamour bietet eine Rückgaberichtlinie für berechtigte Käufe. Bitte lesen Sie unsere ' },
+      { text_en: 'Check the selling dealer’s return terms and the marketplace ', text_de: 'Prüfen Sie die Rückgabebedingungen des Händlers und die Hinweise unter ' },
       { text_en: 'returns', text_de: 'Rückgaben', link: '/legal/returns-refund-policy' },
-      { text_en: ' page for full details on return conditions and process.', text_de: ' Seite für vollständige Details zu Rückgabebedingungen und -prozess.' },
+      { text_en: ' page for full details on return conditions and process.', text_de: ' zum Ablauf einer Rückgabe über den Marktplatz.' },
     ],
   },
 ];
@@ -397,7 +397,7 @@ export const OMEGA_TRUST_POINTS = [
   { text_en: 'Calibre information where available', text_de: 'Kaliberinformationen, sofern verfügbar' },
   { text_en: 'Service history visibility where available', text_de: 'Service-Historie-Sichtbarkeit, sofern verfügbar' },
   { text_en: 'Secure checkout', text_de: 'Sicherer Checkout' },
-  { text_en: 'Insured shipping', text_de: 'Versicherter Versand' },
+  { text_en: 'Shipping terms from the dealer', text_de: 'Versandbedingungen des Händlers' },
   { text_en: 'Customer support before purchase', text_de: 'Kundensupport vor dem Kauf' },
   { text_en: 'No replica or counterfeit watches', text_de: 'Keine Replika oder Fälschungen' },
 ];
@@ -430,14 +430,14 @@ export const OMEGA_SEO_PAGES = {
     title_en: 'Buy Omega Watch | Omega Watches Online | Kariv Glamour', title_de: 'Omega Uhr kaufen | Omega Uhren online | Kariv Glamour',
     description_en: 'Buy an Omega watch at Kariv Glamour. Discover Omega watches like Speedmaster, Seamaster, Constellation and De Ville with transparent product information and reference numbers.', description_de: 'Omega Uhr kaufen bei Kariv Glamour. Entdecken Sie Omega Uhren wie Speedmaster, Seamaster, Constellation und De Ville mit transparenter Produktinformation und Referenznummern.',
     h1_en: 'Buy an Omega Watch', h1_de: 'Omega Uhr kaufen',
-    intro_en: 'If you want to buy an Omega watch, Kariv Glamour offers a curated selection of timepieces. Each watch is presented with transparent product information, reference number visibility and clear condition grading.', intro_de: 'Wenn Sie eine Omega Uhr kaufen möchten, bietet Kariv Glamour eine kuratierte Auswahl an Zeitmessern. Jede Uhr wird mit transparenter Produktinformation, Referenznummern-Sichtbarkeit und klarer Zustandsbewertung präsentiert.',
+    intro_en: 'Independent dealers list Omega watches on Kariv Glamour. Compare Speedmaster and Seamaster references and check the condition and asking price in each listing.', intro_de: 'Unabhängige Händler bieten Omega-Uhren auf Kariv Glamour an. Vergleichen Sie Speedmaster- und Seamaster-Referenzen sowie Zustand und Angebotspreis der jeweiligen Uhr.',
     collectionFilter: null,
   },
   'omega-gebraucht-kaufen': {
     title_en: 'Buy Pre-Owned Omega | Pre-Owned Omega Watches | Kariv Glamour', title_de: 'Omega gebraucht kaufen | Pre-Owned Omega Uhren | Kariv Glamour',
     description_en: 'Buy pre-owned Omega at Kariv Glamour. Compare condition, box and papers information and seller details for each listing.', description_de: 'Omega gebraucht kaufen bei Kariv Glamour. Vergleichen Sie Zustand, Angaben zu Box und Papieren sowie Verkäuferinformationen je Angebot.',
     h1_en: 'Buy Pre-Owned Omega', h1_de: 'Omega gebraucht kaufen',
-    intro_en: 'If you want to buy a pre-owned Omega, Kariv Glamour offers a curated selection of pre-owned timepieces. Each watch is presented with clear condition grading, box and papers information and reference number visibility.', intro_de: 'Wenn Sie eine Omega gebraucht kaufen möchten, bietet Kariv Glamour eine kuratierte Auswahl an pre-owned Zeitmessern. Jede Uhr wird mit klarer Zustandsbewertung, Box und Papiere Informationen und Referenznummern-Sichtbarkeit präsentiert.',
+    intro_en: 'Compare pre-owned Omega watches listed by independent dealers. Check the reference, condition, box and papers against the photos of each watch.', intro_de: 'Vergleichen Sie gebrauchte Uhren von Omega aus den Angeboten unabhängiger Händler. Gleichen Sie Referenz, Zustand, Box und Papiere mit den Fotos der jeweiligen Uhr ab.',
     preOwnedOnly: true,
   },
   'gebrauchte-omega-uhren': {

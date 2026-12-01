@@ -31,7 +31,7 @@ const loadProducts = unstable_cache(async () => {
     if (locales.length) records.push({ path: `brands/${brand.slug}`, locales });
   }
   return records;
-}, ['sitemap-products-v2', STORE_ID], { revalidate: 3600 });
+}, ['sitemap-products-v3-dealer-listings', STORE_ID], { revalidate: 3600 });
 
 const loadContent = unstable_cache(async () => {
   const [legal, guides] = await Promise.all([getLegalPages(), getPublishedGuides()]);
@@ -48,7 +48,7 @@ const loadContent = unstable_cache(async () => {
     if (locales.length) records.push({ path: `guides/${slug}`, locales, lastModified: guide.updated_date || guide.created_date });
   }
   return records;
-}, ['sitemap-content-v1', STORE_ID], { revalidate: 3600 });
+}, ['sitemap-content-v2-marketplace-policies', STORE_ID], { revalidate: 3600 });
 
 // Cache compact URL records only after a complete read. Next can serve the
 // previous successful data during revalidation. A cold outage asks for a retry.

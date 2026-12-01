@@ -77,22 +77,22 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     '@/lib/purchasePolicyUi': purchasePolicyUi,
     '@/lib/purchasePolicyServer': {
       getProductPurchasePolicy: async (product) => ({
-        sellerType: product.dealerId ? 'dealer' : 'kariv',
+        sellerType: product.dealerId ? 'dealer' : null,
         dealerId: product.dealerId || null,
-        sellerName: product.dealerId ? 'Dealer' : 'Kariv Glamour',
+        sellerApproved: Boolean(product.dealerId),
+        sellerName: product.dealerId ? product.dealerName || 'Dealer' : '',
         dealerTier: product.dealerId ? 'probationary' : null,
-        purchaseRoute: product.dealerId ? 'escrow' : 'kariv_direct',
-        directEligible: !product.dealerId,
-        escrowRequired: Boolean(product.dealerId),
+        purchaseRoute: product.dealerId ? 'dealer_direct' : 'manual_review',
+        directEligible: Boolean(product.dealerId),
+        escrowRequired: false,
         buyerMayChooseProtection: false,
         directLimitEur: product.dealerId ? 0 : null,
-        reasonCodes: product.dealerId ? ['dealer_probationary'] : ['kariv_owned_inventory'],
+        reasonCodes: product.dealerId ? ['dealer_approved'] : ['seller_unassigned'],
       }),
     },
     '@/components/shared/TrustBar': () => null,
     '@/components/checkout/BuyNowAuthModal': () => null,
     '@/components/product/ContactSellerDialog': () => React.createElement('button', null, 'pages.productDetail.sellerContact.button'),
-    '@/components/product/KarivOfferDialog': () => React.createElement('button', null, 'pages.productDetail.counterOffer'),
     '@/components/product/DealerCustomerReviewsPreview': ({ dealer: preview }) => React.createElement('section', null, preview.displayName),
     '@/components/product/ProductDealerRating': () => null,
     '@/components/shared/SafeHtml': ({ html }) => React.createElement('div', null, html),
@@ -241,7 +241,12 @@ test('reviewed public routes render the localized heading, seller description, m
       assert.equal(watchSchema.name, h1);
       assert.equal(watchSchema.description, summary);
       if (translation && locale === 'cs') {
-        assert.equal(watchSchema.offers?.availability, productMerchant.getProductAvailability(product).schema);
+        if (product.dealerId) {
+          assert.equal(watchSchema.offers?.availability, productMerchant.getProductAvailability(product).schema);
+          assert.equal(watchSchema.offers?.seller.url, publicSeo.dealerProfileUrl(product.dealerId, locale));
+        } else {
+          assert.equal(watchSchema.offers, undefined);
+        }
       }
       assert.equal(watchSchema['@id'], publicSeo.getSiteUrl() + canonical + '#product');
       const breadcrumb = schema.find((node) => node['@type'] === 'BreadcrumbList').itemListElement.at(-1);

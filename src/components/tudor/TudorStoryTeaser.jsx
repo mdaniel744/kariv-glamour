@@ -25,7 +25,7 @@ export default function TudorStoryTeaser() {
             <LocalizedLink to="/tudor/tudor-royal" className="text-primary underline">{localize({ text_cs: "Tudor Royal", text_en: 'Tudor Royal', text_de: 'Tudor Royal' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " přináší všestranný každodenní luxus a ", text_en: ' delivers versatile everyday luxury, and the ', text_de: ' liefert vielseitigen Alltagsluxus, und der ' }, 'text')}
             <LocalizedLink to="/tudor/ranger" className="text-primary underline">{localize({ text_cs: "Ranger", text_en: 'Ranger', text_de: 'Ranger' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " ztělesňuje jednoduchost terénních hodinek. Prohlédněte si naši nabídku nebo ", text_en: ' embodies field-watch simplicity. Explore our selection or browse ', text_de: ' verkörpert Field-Watch-Einfachheit. Entdecken Sie unsere Auswahl oder stöbern Sie durch ' }, 'text')}
+            {localize({ text_cs: " ztělesňuje jednoduchost terénních hodinek. Prohlédněte si nabídky prodejců nebo ", text_en: ' embodies field-watch simplicity. Compare dealer listings or browse ', text_de: ' verkörpert Field-Watch-Einfachheit. Entdecken Sie die Händlerangebote oder stöbern Sie durch ' }, 'text')}
             <LocalizedLink to="/tudor-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Tudor", text_en: 'pre-owned Tudor', text_de: 'gebrauchte Tudor' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

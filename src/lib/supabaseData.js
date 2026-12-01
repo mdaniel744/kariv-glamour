@@ -4,6 +4,7 @@
 // caseDiameter, etc.) so consuming components don't need to change.
 import { createClient } from '@supabase/supabase-js';
 import { createPublicReferenceLoader, loadFilteredCatalogRows } from './catalogQueries.js';
+import { PUBLIC_DEALER_BATCH_SIZE, resolveListingDealerId } from './marketplaceDealers.js';
 import { loadCatalogTranslations } from './catalogTranslations.js';
 import { accessoryIncluded, UNAVAILABLE_REASONS } from './listingFacts.js';
 import { publicCollectionRoute, withReviewedCatalogRelationship } from './reviewedCatalogRelationships.js';
@@ -176,7 +177,7 @@ function mapProduct(row, brandsById, collectionsById, translationsById) {
     googleMerchantDescription: row.google_description || '',
     isPublished: row.status === 'active',
     listingStatus: row.status || 'draft',
-    dealerId: row.dealer_id || null,
+    dealerId: resolveListingDealerId(row),
     created_date: row.created_at,
     updated_date: row.updated_at,
   };
@@ -274,10 +275,29 @@ export async function loadAllProductsShaped(query = {}, locale) {
     loadBrandsById(),
     loadCollectionsById(),
   ]);
-  const translationsById = await fetchTranslationsById('product', (products || []).map((p) => p.id));
-  return (products || []).map((row) => {
+  let rows = products;
+  if (query?.dealerId != null) {
+    const wanted = new Set(Array.isArray(query.dealerId) ? query.dealerId : [query.dealerId]);
+    rows = rows.filter((row) => wanted.has(resolveListingDealerId(row)));
+  }
+  let verifiedDealers;
+  if (query?.isPublished === true) {
+    const ids = [...new Set(rows.map(resolveListingDealerId).filter(Boolean))];
+    if (!ids.length) return [];
+    const { getPublicCatalogDealers } = await import('../actions/publicCatalogDealers.js');
+    verifiedDealers = new Map();
+    for (let i = 0; i < ids.length; i += PUBLIC_DEALER_BATCH_SIZE) {
+      for (const [id, name] of await getPublicCatalogDealers(ids.slice(i, i + PUBLIC_DEALER_BATCH_SIZE))) {
+        verifiedDealers.set(id, name);
+      }
+    }
+    rows = rows.filter((row) => verifiedDealers.has(resolveListingDealerId(row)));
+  }
+  const translationsById = await fetchTranslationsById('product', rows.map((p) => p.id));
+  return rows.map((row) => {
     const publicRow = withReviewedCatalogRelationship(row, brandsById, collectionsById);
     const product = mapProduct(publicRow, brandsById, collectionsById, translationsById);
+    if (verifiedDealers) product.dealerName = verifiedDealers.get(product.dealerId);
     const route = publicCollectionRoute(product);
     if (route) {
       product.collectionRouteName = route.name;

@@ -8,18 +8,20 @@ import {
 } from '../src/lib/purchasePolicyUi.js';
 import { readFileSync } from 'node:fs';
 
-test('Kariv-owned products use the traditional direct route', () => {
-  const policy = readPurchasePolicy({ id: 'kariv-watch', created_by_id: 'kariv-admin' });
-  assert.equal(policy.sellerType, 'kariv');
-  assert.equal(policy.purchaseRoute, 'kariv_direct');
-  assert.equal(policy.buyerMayChooseProtection, false);
-});
-
-test('legacy dealer products fail closed to protected checkout', () => {
-  const policy = readPurchasePolicy({ id: 'dealer-watch', dealerId: 'dealer-1' });
-  assert.equal(policy.sellerType, 'dealer');
-  assert.equal(policy.purchaseRoute, 'escrow');
-  assert.equal(isProtectedPurchase(policy), true);
+test('unassigned and reassigned watches cannot use obsolete purchase terms', () => {
+  const cached = { dealerId: 'previous-dealer', sellerName: 'Previous business', purchaseRoute: 'dealer_direct' };
+  for (const product of [
+    { dealerId: null, created_by_id: 'kariv-admin' },
+    { dealerId: null, purchasePolicy: cached },
+    { dealerId: 'new-dealer', purchasePolicy: cached },
+    { dealerId: 'dealer-1' },
+  ]) {
+    const policy = readPurchasePolicy(product);
+    assert.equal(policy.purchaseRoute, 'manual_review');
+    assert.equal(policy.sellerName, '');
+    assert.equal(isProtectedPurchase(policy), false);
+    assert.equal(policy.buyerMayChooseProtection, false);
+  }
 });
 
 test('eligible direct dealer purchase can opt into protection', () => {
@@ -96,15 +98,11 @@ test('authentication redirect preserves an optional protection route', () => {
   assert.match(middleware, /searchParams\.set\('returnTo', `\$\{pathname\}\$\{search\}`\)/);
 });
 
-test('dealer routing review does not make an in-stock product look unavailable', () => {
+test('only a verified purchase route enables product purchase and seller contact', () => {
   const detail = readFileSync(new URL('../src/page-content/ProductDetail.jsx', import.meta.url), 'utf8');
-  assert.match(detail, /const canPurchase = availability\.inStock && pricing\.price != null && pricing\.currency != null;/);
-  assert.doesNotMatch(detail, /const canPurchase = [^;]*!isManualReview/);
+  assert.match(detail, /const canPurchase = !isManualReview && availability\.inStock/);
   assert.match(detail, /disabled=\{!canPurchase\}/);
-  assert.match(detail, /\{!isManualReview && !isKarivOwned && \(/);
-  assert.doesNotMatch(detail, /manualReviewDisclosure/);
-  assert.doesNotMatch(detail, /karivDirectDisclosure/);
-  assert.match(detail, /protectedDisclosure/);
+  assert.match(detail, /!isManualReview && \(\s*<ContactSellerDialog/);
   assert.match(detail, /directDealerDisclosure/);
 });
 

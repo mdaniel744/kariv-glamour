@@ -162,7 +162,7 @@ export const SORT_OPTIONS = [
   { value: "-brand", label: "Marke Z–A" }
 ];
 
-export const BRAND_DISCLAIMER = "Kariv Glamour is an independent watch marketplace with listings from private owners, independent businesses and Kariv Glamour. Kariv Glamour is not affiliated with, endorsed by, sponsored by, or an authorised dealer or official service centre of the watch manufacturers displayed on this website. Brand names, model names and trademarks identify the products and do not imply a relationship with their manufacturers. Sellers must offer genuine watches and accurately disclose their condition and any modifications.";
+export const BRAND_DISCLAIMER = "Kariv Glamour operates an independent watch marketplace. The verified dealer named in each listing sells the watch and is responsible for its authenticity and description. Brand and model names identify the watches offered. The watch manufacturers shown do not sponsor, endorse or authorise Kariv Glamour.";
 
 export const formatPrice = (price, currency = "EUR", locale) => {
   return new Intl.NumberFormat(locale === 'cs' || (!locale && currency === 'CZK') ? 'cs-CZ' : locale === 'en' ? 'en-GB' : 'de-DE', { style: 'currency', currency }).format(price);

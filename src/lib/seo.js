@@ -9,6 +9,10 @@ export function getSiteUrl() {
   return CANONICAL_SITE_URL;
 }
 
+export function dealerProfileUrl(dealerId, locale = DEFAULT_LOCALE) {
+  return `${getSiteUrl()}/${locale}/dealer-profile/${encodeURIComponent(dealerId)}`;
+}
+
 export function localizedField(record, fieldName, locale = DEFAULT_LOCALE) {
   if (!record) return '';
   return localizedValue(record, fieldName, locale);

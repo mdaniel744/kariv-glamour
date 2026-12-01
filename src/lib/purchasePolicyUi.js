@@ -1,4 +1,4 @@
-const PURCHASE_ROUTES = new Set(['kariv_direct', 'dealer_direct', 'escrow', 'manual_review']);
+const PURCHASE_ROUTES = new Set(['dealer_direct', 'escrow', 'manual_review']);
 const PUBLIC_POLICY_FIELDS = [
   'sellerType',
   'dealerId',
@@ -15,27 +15,26 @@ export function publicPurchasePolicy(policy) {
 /**
  * Normalise the server-computed purchase policy for presentation only.
  *
- * The server remains authoritative when an order is created. The conservative
- * fallback keeps legacy dealer listings on protected checkout until the
- * server has evaluated their dealer tier and direct-sale limit.
+ * A current dealer assignment and a server-evaluated route are required.
  */
 export function readPurchasePolicy(product) {
   const source = product?.purchasePolicy || {};
   // Ownership is determined only by the explicit dealer assignment. The
   // record creator may be a Kariv admin and must never be treated as seller.
-  const dealerId = source.dealerId || product?.dealerId || null;
-  const sellerType = source.sellerType === 'dealer' || dealerId ? 'dealer' : 'kariv';
-  const fallbackRoute = sellerType === 'dealer' ? 'escrow' : 'kariv_direct';
-  const purchaseRoute = PURCHASE_ROUTES.has(source.purchaseRoute) ? source.purchaseRoute : fallbackRoute;
+  const dealerId = Object.hasOwn(product || {}, 'dealerId') ? product.dealerId : source.dealerId || null;
+  const sellerType = dealerId ? 'dealer' : null;
+  const purchaseRoute = dealerId && source.dealerId === dealerId && PURCHASE_ROUTES.has(source.purchaseRoute)
+    ? source.purchaseRoute
+    : 'manual_review';
 
   return {
     sellerType,
     dealerId,
-    sellerName: source.sellerName || product?.dealerName || (sellerType === 'kariv' ? 'Kariv Glamour' : ''),
+    sellerName: dealerId ? (source.dealerId === dealerId && source.sellerName) || product?.dealerName || '' : '',
     dealerTier: source.dealerTier || null,
     purchaseRoute,
-    directEligible: source.directEligible === true,
-    escrowRequired: purchaseRoute === 'escrow' || source.escrowRequired === true,
+    directEligible: purchaseRoute === 'dealer_direct' && source.directEligible === true,
+    escrowRequired: purchaseRoute === 'escrow',
     buyerMayChooseProtection:
       sellerType === 'dealer' &&
       purchaseRoute === 'dealer_direct' &&

@@ -27,7 +27,6 @@
   "priceUnavailable": "Preis nicht verfügbar",
   "currentlyUnavailable": "Derzeit nicht verfügbar",
   "brand": "Marke",
-  "collection": "Kollektion",
   "allBrands": "Alle Marken",
   "newsletter": "Newsletter",
   "subscribe": "Abonnieren",
@@ -35,8 +34,8 @@
   "copyright": "© {{year}} Kariv Glamour. Alle Rechte vorbehalten.",
   "securePayment": "Sichere Zahlung",
   "buyerProtectionIncluded": "Unterstützung beim Kauf",
-  "insuredShipping": "Versicherter Versand innerhalb der EU",
-  "conditionAssessment": "Detaillierte Zustandsberichte",
+  "insuredShipping": "Versandinformationen des Händlers",
+  "conditionAssessment": "Zustandsangaben des Händlers",
   "authenticatedLuxuryWatches": "Luxusuhren-Angebote",
   "trustedWatchMarketplace": "Ihr vertrauenswürdiger Marktplatz für Luxusuhren",
   "buyNow": "Jetzt kaufen",
@@ -53,6 +52,9 @@
   "yes": "Ja",
   "no": "Nein",
   "shop": {
+    "dealerListings": "Angebote unabhängiger Händler",
+    "rankingTitle": "Wie werden die Angebote sortiert?",
+    "rankingExplanation": "Ohne Suchbegriff erscheinen die neuesten Angebote zuerst. Bei einer Suche zählt eine passende Wortfolge im Titel am meisten. Danach folgen einzelne Treffer im Titel, bei der Marke, in Kollektion, Modell oder Referenznummer und zuletzt in der Beschreibung. Bei gleicher Relevanz erscheint das neuere Angebot zuerst. Über die Sortierung können Sie eine andere Reihenfolge wählen.",
     "title": "Luxusuhren",
     "allWatches": "Alle Uhren",
     "newArrivals": "Neuheiten",
@@ -98,35 +100,35 @@
   "seo": {
     "home": {
       "title": "Uhren kaufen — Neu, gebraucht & Vintage",
-      "description": "Finden Sie Ihre nächste Uhr auf Kariv Glamour, einem unabhängigen Marktplatz. Entdecken Sie neue, gebrauchte und Vintage-Uhren von Privatpersonen, unabhängigen Unternehmen und Kariv."
+      "description": "Vergleichen Sie neue, gebrauchte und Vintage-Uhren von geprüften unabhängigen Händlern auf Kariv Glamour. In jedem Angebot steht, wer die Uhr verkauft."
     },
     "shop": {
-      "title": "Luxusuhren Shop — Alle Uhren",
-      "description": "Entdecken Sie neue, gebrauchte und Vintage-Uhren unabhängiger Verkäufer. Vergleichen Sie Fotos, Zustand und die für jedes Angebot geprüften Angaben."
+      "title": "Luxusuhren von unabhängigen Händlern",
+      "description": "Vergleichen Sie neue, gebrauchte und Vintage-Uhren unabhängiger Händler. Jedes Angebot nennt den Händler und zeigt Fotos und Angaben zum Zustand der Uhr."
     },
     "brands": {
       "title": "Luxusuhren Marken",
       "description": "Entdecken Sie Uhrenangebote nach Marke auf Karivs unabhängigem Marktplatz. Vergleichen Sie Modelle, Zustand, Verkäuferangaben und verfügbare Unterlagen."
     },
     "about": {
-      "title": "Über Kariv Glamour",
-      "description": "Lernen Sie Kariv Glamour kennen: einen unabhängigen Uhrenmarktplatz und Wiederverkäufer mit Sitz in Prag und Standards für private und gewerbliche Verkäufer."
+      "title": "Über den Uhrenmarktplatz Kariv Glamour",
+      "description": "Kariv Glamour betreibt einen Uhrenmarktplatz mit Sitz in Prag. Erfahren Sie, wer die Uhren verkauft, was die Händlerprüfung umfasst und wo Sie Hilfe erhalten."
     },
     "authentication": {
       "title": "Angebotsprüfung & Echtheit von Uhren",
-      "description": "Erfahren Sie, wie Kariv Uhrenangebote prüft, welche Angaben Verkäufer machen müssen und ob für eine bestimmte Uhr eine physische Echtheitsprüfung dokumentiert ist."
+      "description": "Was bedeuten Händlerfreigabe und Angebotsprüfung auf 24kariv.com? Erfahren Sie, welche Belege zur Echtheit einer Uhr Sie beim verkaufenden Händler erfragen können."
     },
     "buyerProtection": {
       "title": "Käuferschutz",
-      "description": "Informationen zu Verkäuferstandards, Zahlung, Versand, Rückgabe und zur Meldung von Zweifeln an der Echtheit einer Uhr."
+      "description": "Uhr bei einem Händler auf 24kariv.com kaufen: Wer verkauft und versendet die Uhr? Lesen Sie, welche Zahlungsbedingungen gelten und wie Sie eine Rückgabe oder ein Problem melden."
     },
     "customerService": {
       "title": "Kundenservice",
-      "description": "Hilfe und Support bei allen Fragen zu Luxusuhren, Bestellungen, Versand und Rückgaben. Unser Expertenteam steht Ihnen zur Verfügung."
+      "description": "Kontaktieren Sie 24kariv.com bei Fragen zum Marktplatzkonto oder zur Bestellung. Erfahren Sie, wann Sie sich zur Uhr, Lieferung oder Rückgabe an den Händler wenden."
     },
     "sellTrade": {
       "title": "Gebrauchte Luxusuhr verkaufen oder in Zahlung geben",
-      "description": "Bereiten Sie den Verkauf oder die Inzahlungnahme Ihrer Uhr vor. Erfassen Sie Referenz, Gebrauchsspuren, Box und Papiere und senden Sie Kariv Glamour eine Anfrage."
+      "description": "Sie möchten eine Uhr verkaufen oder in Zahlung geben? Halten Sie Referenz, Zustand und Unterlagen bereit. Kariv hilft Ihnen bei Fragen zur Anfrage an Händler."
     },
     "guides": {
       "title": "Uhren Ratgeber & Guides",
@@ -149,7 +151,7 @@
         "title2": "Sie",
         "title3": "Ihre nächste",
         "title4": "Uhr.",
-        "description": "Entdecken Sie neue, gebrauchte und Vintage-Uhren von Privatpersonen, unabhängigen Unternehmen und Kariv.",
+        "description": "Entdecken Sie neue, gebrauchte und Vintage-Uhren von geprüften unabhängigen Händlern. Im Angebot sehen Sie, wer die Uhr verkauft und was zum Lieferumfang gehört.",
         "cta": "Uhren entdecken"
       },
       "slide2": {
@@ -176,7 +178,7 @@
         "title2": "verkaufen oder",
         "title3": "tauschen —",
         "title4": "fair und transparent.",
-        "description": "Halten Sie Referenz, Zustandsbeschreibung und Unterlagen bereit und fragen Sie Kariv nach einem Verkauf oder einer Inzahlungnahme.",
+        "description": "Unser Marktplatzteam hilft Ihnen bei Anfragen zu Verkauf oder Inzahlungnahme. Jeder Händler entscheidet selbst, welche Uhren für ihn infrage kommen.",
         "cta": "Anfrage zur Uhr"
       },
       "prevSlide": "Vorherige Folie",
@@ -201,29 +203,65 @@
     "categoryGrid": {
       "title": "Nach Kategorie einkaufen",
       "subtitle": "Finden Sie die perfekte Uhr für jeden Anlass",
-      "mens": { "title": "Herrenuhren", "subtitle": "Kollektion entdecken" },
-      "womens": { "title": "Damenuhren", "subtitle": "Eleganz neu definiert" },
-      "vintage": { "title": "Vintage & Sammlerstücke", "subtitle": "Zeitlose Schätze" },
-      "newArrivals": { "title": "Neuheiten", "subtitle": "Frisch eingetroffen" },
-      "certified": { "title": "Ausgewählte gebrauchte Uhren", "subtitle": "Zustand und Verkäuferangaben vergleichen" },
-      "automatic": { "title": "Automatikuhren", "subtitle": "Mechanische Handwerkskunst" },
-      "gold": { "title": "Golduhren", "subtitle": "Bleibende Eleganz" },
-      "underTen": { "title": "Unter 10.000 €", "subtitle": "Luxus in Reichweite" }
+      "mens": {
+        "title": "Herrenuhren",
+        "subtitle": "Kollektion entdecken"
+      },
+      "womens": {
+        "title": "Damenuhren",
+        "subtitle": "Eleganz neu definiert"
+      },
+      "vintage": {
+        "title": "Vintage & Sammlerstücke",
+        "subtitle": "Zeitlose Schätze"
+      },
+      "newArrivals": {
+        "title": "Neuheiten",
+        "subtitle": "Frisch eingetroffen"
+      },
+      "certified": {
+        "title": "Ausgewählte gebrauchte Uhren",
+        "subtitle": "Zustand und Verkäuferangaben vergleichen"
+      },
+      "automatic": {
+        "title": "Automatikuhren",
+        "subtitle": "Mechanische Handwerkskunst"
+      },
+      "gold": {
+        "title": "Golduhren",
+        "subtitle": "Bleibende Eleganz"
+      },
+      "underTen": {
+        "title": "Unter 10.000 €",
+        "subtitle": "Luxus in Reichweite"
+      }
     },
     "editorialHero": {
       "eyebrow": "Das Kariv Prinzip",
       "title": "Klare Angaben. Informierte Entscheidungen.",
       "description": "Verkäufer müssen echte Uhren anbieten und sie zutreffend beschreiben. Prüfen Sie die Angaben zum konkreten Angebot und fragen Sie bei Bedarf nach Belegen.",
       "cta": "Unser Prozess",
-      "alt": "Kariv Glamour Kuratierung"
+      "alt": "Detailaufnahme einer Armbanduhr"
     },
     "editorialSection": {
       "title": "Uhren-Guides & Editorial",
       "subtitle": "Experteneinblicke und Kaufleitfäden von unserem Team",
       "readMore": "Weiterlesen",
-      "guide1": { "title": "Wie kauft man eine gebrauchte Luxusuhr sicher?", "excerpt": "Ein umfassender Leitfaden für den sicheren Kauf von gebrauchten Luxusuhren.", "tag": "Kaufleitfaden" },
-      "guide2": { "title": "Was bedeuten Box und Papiere bei Luxusuhren?", "excerpt": "Die Bedeutung von Originalbox und Papieren für Wert und Authentizität.", "tag": "Authentifizierung" },
-      "guide3": { "title": "Sind gebrauchte Luxusuhren eine gute Investition?", "excerpt": "Das Investitionspotenzial von gebrauchten Luxusuhren auf dem heutigen Markt.", "tag": "Investition" }
+      "guide1": {
+        "title": "Wie kauft man eine gebrauchte Luxusuhr sicher?",
+        "excerpt": "Ein umfassender Leitfaden für den sicheren Kauf von gebrauchten Luxusuhren.",
+        "tag": "Kaufleitfaden"
+      },
+      "guide2": {
+        "title": "Was bedeuten Box und Papiere bei Luxusuhren?",
+        "excerpt": "Die Bedeutung von Originalbox und Papieren für Wert und Authentizität.",
+        "tag": "Authentifizierung"
+      },
+      "guide3": {
+        "title": "Sind gebrauchte Luxusuhren eine gute Investition?",
+        "excerpt": "Das Investitionspotenzial von gebrauchten Luxusuhren auf dem heutigen Markt.",
+        "tag": "Investition"
+      }
     },
     "popularCollections": {
       "title": "Beliebte Kollektionen",
@@ -236,9 +274,18 @@
       "discover": "Modell entdecken"
     },
     "featuredProducts": {
-      "section01": { "title": "Ausgewählte Zeitmesser", "subtitle": "Handverlesene Auswahl aus unserem kuratierten Inventar" },
-      "section02": { "title": "Neuheiten", "subtitle": "Die neuesten Ergänzungen unserer Kollektion" },
-      "section03": { "title": "Ausgewählte gebrauchte Uhren", "subtitle": "Gebrauchte Uhren mit Angaben zu Zustand und Verkäufer" }
+      "section01": {
+        "title": "Ausgewählte Zeitmesser",
+        "subtitle": "Eine Auswahl aus den Angeboten unabhängiger Uhrenhändler"
+      },
+      "section02": {
+        "title": "Neuheiten",
+        "subtitle": "Neu auf dem Marktplatz eingestellt"
+      },
+      "section03": {
+        "title": "Ausgewählte gebrauchte Uhren",
+        "subtitle": "Gebrauchte Uhren mit Angaben zu Zustand und Verkäufer"
+      }
     },
     "productCard": {
       "noImage": "Kein Bild",
@@ -263,8 +310,16 @@
       "securePaymentDesc": "Kaufablauf und geltende Voraussetzungen verstehen",
       "insuredShipping": "Lieferinformationen",
       "insuredShippingDesc": "Lieferländer, Kosten und Lieferzeiten prüfen",
-      "conditionReport": "Zustandsbewertung",
-      "conditionReportDesc": "Zustandsangaben und Fotos des Verkäufers prüfen"
+      "conditionReport": "Zustand der Uhr",
+      "conditionReportDesc": "Zustandsangaben und Fotos des Händlers prüfen"
+    },
+    "dealerProfile": {
+      "businessRole": "Wenn Sie eine hier angebotene Uhr kaufen, ist {{dealer}} Ihr Verkäufer. Welche Zahlungsarten und Schutzoptionen für die Uhr gelten, sehen Sie im Angebot und an der Kasse.",
+      "about": "Über {{dealer}}",
+      "watches": "Uhren von {{dealer}}",
+      "active": "Aktive Angebote",
+      "none": "Dieser Händler hat derzeit keine Uhren im Angebot.",
+      "specialties": "Spezialgebiete"
     },
     "dealerReviews": {
       "sectionTitle": "Händlerbewertungen",
@@ -322,36 +377,36 @@
       "total": "Gesamt",
       "checkout": "Zur Kasse",
       "trustSecure": "Sicherer verschlüsselter Checkout",
-      "trustShipping": "Kostenloser versicherter Versand in der EU",
+      "trustShipping": "Der anbietende Händler organisiert den versicherten Versand an verfügbare EU-Ziele.",
       "trustAuth": "Echtheitsangaben zur einzelnen Uhr prüfen"
     },
     "about": {
       "breadcrumb": "Über uns",
       "eyebrow": "Über uns",
-      "heroTitle1": "Ein Ziel für",
-      "heroTitle2": "anspruchsvolle Sammler",
-      "heroDesc": "Kariv Glamour ist ein unabhängiger Uhrenmarktplatz und Wiederverkäufer mit Sitz in Prag. Angebote stammen von Privatpersonen, unabhängigen Unternehmen und Kariv. Zu den dargestellten Uhrenherstellern besteht weder eine Verbindung noch eine Unterstützung oder ein autorisiertes Händlerverhältnis.",
-      "storyEyebrow": "Unsere Geschichte",
-      "storyTitle1": "Von Sammlern gegründet,",
-      "storyTitle2": "für Sammler",
-      "storyP1": "Kariv Glamour entstand aus einer einfachen Beobachtung: Der Kauf einer Luxusuhr sollte unkompliziert und transparent sein. Käufer brauchen klare Angaben zu Zustand, Herkunft, Verkäufer und einer gegebenenfalls durchgeführten Echtheitsprüfung.",
-      "storyP2": "Unsere Plattform vereint neue, gebrauchte, Vintage- und Sammleruhren. Wir prüfen eingereichte Angebotsangaben und verlangen, dass Verkäufer bekannte Ersatzteile oder nicht originale Teile offenlegen. Eine Angebotsprüfung ist keine physische Echtheitsprüfung.",
-      "storyP3": "Mit Sitz in Prag, Tschechische Republik, vereint Kariv Glamour die Uhrensuche und Produktinformationen auf einem Online-Marktplatz.",
+      "heroTitle1": "Ein Uhrenmarktplatz",
+      "heroTitle2": "mit Sitz in Prag",
+      "heroDesc": "Kariv Glamour s.r.o. betreibt 24kariv.com. Jede Uhr wird von dem geprüften unabhängigen Händler angeboten, der im Inserat genannt ist. Bei einem Kauf ist dieses Unternehmen Ihr Vertragspartner für den Uhrenkauf.",
+      "storyEyebrow": "Einkaufen auf Kariv",
+      "storyTitle1": "Die Uhr, das Angebot",
+      "storyTitle2": "und der Händler",
+      "storyP1": "Zwei Uhren mit derselben Referenz können eine ganz unterschiedliche Geschichte haben. Sehen Sie sich die Fotos und Zustandsangaben des Händlers an. Prüfen Sie die Bandlänge, vorhandene Servicebelege und den Lieferumfang.",
+      "storyP2": "Der Händler beschreibt die Uhr, legt den Preis fest und kümmert sich um die Lieferung. Fehlt ein Wartungsdatum oder wirkt ein Teil ausgetauscht, fragen Sie vor der Bestellung direkt beim Händler nach.",
+      "storyP3": "Kariv prüft Händlerkonten und stellt die Suche, Nachrichtenfunktion und Bestellabwicklung auf dem Marktplatz bereit. Bei Fragen zu Ihrem Konto oder zum Stand einer Bestellung hilft Ihnen unser Marktplatzteam.",
       "storyAlt": "Luxusuhren Handwerkskunst",
       "valuesEyebrow": "Unsere Prinzipien",
       "valuesTitle": "Was uns leitet",
       "v1Title": "Authentizität zuerst",
       "v1Desc": "Wir verbieten gefälschte Uhren, prüfen Angebotsangaben und verlangen zutreffende Beschreibungen von Zustand, Teilen und beigefügten Unterlagen.",
       "v2Title": "Transparenz",
-      "v2Desc": "Detaillierte Zustandsbewertung, umfassende Fotografie und ehrliche Beschreibungen sorgen dafür, dass Sie genau wissen, was Sie erwerben.",
+      "v2Desc": "Achten Sie auf Fotos der angebotenen Uhr und Angaben zu Gebrauchsspuren, Wartung und Zubehör. Fragen Sie bei fehlenden Angaben beim Händler nach.",
       "v3Title": "Klare Verkäuferangaben",
       "v3Desc": "Prüfen Sie, wer eine Uhr verkauft und welche Kaufbedingungen gelten. Ein zugelassenes Händlerkonto zertifiziert keine einzelne Uhr und bedeutet keine Herstellerautorisierung.",
-      "v4Title": "Kundenfokus",
-      "v4Desc": "Unser engagiertes Team von Uhrenspezialisten bietet persönliche Beratung während Ihres gesamten Erwerbsprozesses.",
-      "v5Title": "Lieferung innerhalb der EU",
-      "v5Desc": "Innerhalb der EU ist der versicherte Versand kostenlos. Prüfen Sie die voraussichtliche Lieferzeit und die Versandinformationen Ihrer Bestellung.",
-      "v6Title": "Leidenschaft",
-      "v6Desc": "Von Sammlern für Sammler gegründet, treibt unsere Leidenschaft für feine Uhrmacherei jede Entscheidung, die wir treffen.",
+      "v4Title": "Hilfe zum Marktplatz",
+      "v4Desc": "Unser Team hilft Ihnen bei der Nutzung des Marktplatzes und vermittelt bei Fragen zur Bestellung den passenden Kontakt.",
+      "v5Title": "Angaben zur Lieferung",
+      "v5Desc": "Prüfen Sie Liefergebiet, Versandkosten und voraussichtlichen Liefertermin für Ihre Bestellung. Der verkaufende Händler veranlasst den Versand.",
+      "v6Title": "Unabhängige Händler",
+      "v6Desc": "Die im Angebot genannte Firma verkauft die Uhr. Über ihr Händlerprofil finden Sie weitere Uhren desselben Unternehmens.",
       "disclaimerTitle": "Marken-Haftungsausschluss"
     },
     "authentication": {
@@ -359,24 +414,24 @@
       "eyebrow": "Ein Angebot verstehen",
       "heroTitle1": "Angebotsprüfung",
       "heroTitle2": "& Echtheit",
-      "heroDesc": "24kariv.com wird von Kariv Glamour s.r.o. betrieben. Wir bieten Uhren aus eigenem Bestand und von unabhängigen Verkäufern an. Echte Uhren sind für jedes Angebot Pflicht; die Freigabe eines Angebots ist kein Zertifikat über eine physische Echtheitsprüfung durch Kariv.",
+      "heroDesc": "Auf 24kariv.com bieten unabhängige Händler ihre Uhren an. Kariv Glamour s.r.o. betreibt den Marktplatz. Der im Angebot genannte Händler ist für die Uhr, ihre Beschreibung und die Belege zur Echtheit verantwortlich.",
       "s1Title": "Ausschließlich echte Uhren",
-      "sellerChecksTitle": "So prüfen wir Verkäufer und Eigentumsnachweise",
-      "s1Desc": "Jeder Verkäufer muss Eigentümer der angebotenen Uhr sein, sie zutreffend beschreiben und Angaben zu Herkunft und Zustand belegen können. Gefälschte Uhren und Bauteile mit gefälschten Markenkennzeichen sind nicht zugelassen – weder bei Kariv noch bei Drittanbietern.",
+      "sellerChecksTitle": "Händlerprüfung und Nachweise",
+      "s1Desc": "Händler dürfen nur echte Uhren anbieten, zu deren Verkauf sie berechtigt sind. Sie müssen den Zustand zutreffend beschreiben und bekannte Ersatzteile oder nachträglich eingebaute Fremdteile offenlegen. Einen Fälschungsverdacht können Sie dem Marktplatz-Support melden.",
       "s2Title": "Zulassung von Händlern",
-      "s2Desc": "Wir überprüfen gewerbliche Händler, bevor wir ihre Konten freigeben. Sie müssen die Echtheit der von ihnen angebotenen Uhren garantieren. Weder die Händlerzulassung noch die Echtheitsgarantie des Verkäufers bedeutet, dass Kariv jede einzelne Uhr physisch geprüft hat.",
+      "s2Desc": "Kariv prüft gewerbliche Händler vor der Freigabe ihres Marktplatzkontos. Die Freigabe bezieht sich auf das Unternehmen. Bitten Sie bei Angaben zu Herstellerzertifikaten oder einer physischen Prüfung um einen Beleg für die konkrete Uhr.",
       "s3Title": "Herkunft und Nachweise",
-      "s3Desc": "Private Verkäufer müssen Eigentumsnachweise einreichen, die Kariv vor der Veröffentlichung ihrer Uhren prüft. Alle Verkäufer müssen Unterlagen zur Herkunft und zu behaupteten Prüfungen aufbewahren. Ein Eigentumsnachweis stützt die Berechtigung zum Verkauf, beweist aber für sich allein nicht die Echtheit der Uhr; Nachweise gehören nicht automatisch zum Lieferumfang.",
+      "s3Desc": "Fragen Sie den anbietenden Händler, welche Unterlagen die Herkunft der Uhr belegen und welche Sie beim Kauf erhalten. Eine datierte Servicerechnung oder ein Prüfbericht sollte die Uhr und die ausgeführten Arbeiten benennen. Ein Eigentumsnachweis allein belegt die Echtheit nicht.",
       "s4Title": "Genaue Produktangaben",
       "s4Desc": "Angebote sollen Marke, Modell, Referenz und Zustand nennen sowie bekannte Serviceteile, Komponenten anderer Hersteller und Veränderungen offenlegen. Auf der Produktseite muss erkennbar sein, welche Box, Papiere oder Servicebelege mitgeliefert werden. Verpackung und Dokumente allein beweisen keine Echtheit.",
       "s5Title": "Was „Verified“ bedeutet",
       "s5Desc": "Der Katalogstatus „Verified“ bedeutet, dass eingereichte Angebotsdaten und Fotos geprüft wurden. Er steht weder für eine physische Echtheitsprüfung noch für ein Herstellerzertifikat. Wenn eine Uhr als unabhängig geprüft oder zertifiziert beschrieben wird, fragen Sie nach Prüfer, Datum, Prüfumfang und Bericht.",
       "noFakesTitle": "Fragen oder Zweifel an einer Uhr",
-      "noFakesDesc": "Wenn ein Angebot oder eine gelieferte Uhr Fragen aufwirft, kontaktieren Sie den Kariv-Support mit Angebots- oder Bestellreferenz sowie Fotos und weiteren Angaben. Lassen Sie die gelieferte Uhr und ihre Verpackung während der Klärung unverändert. Wir prüfen den Sachverhalt mit dem zuständigen Verkäufer und beachten die geltenden Rückgabe- und Gewährleistungsrechte; ein Angebotsstatus beschränkt keine gesetzlichen Rechte.",
+      "noFakesDesc": "Wenden Sie sich mit der Angebots- oder Bestellnummer und vorhandenen Fotos oder Unterlagen an den Händler und den Kariv-Support. Bewahren Sie eine bereits zugestellte Uhr samt Verpackung für die Prüfung auf. Für Ansprüche zur Uhr ist der Händler zuständig. Kariv kann das Angebot prüfen und bei der Bestellung helfen.",
       "independenceTitle": "Unabhängig von Uhrenherstellern",
       "independenceDesc": "Kariv Glamour ist mit den auf dieser Website gezeigten Uhrenmarken weder verbunden noch wird es von ihnen unterstützt oder gesponsert. Kariv ist kein autorisierter Händler dieser Hersteller. Markennamen, Logos und Modellbezeichnungen gehören ihren jeweiligen Inhabern und dienen der Identifikation angebotener Uhren.",
       "purchaseTitle": "Checkout und Käuferschutz",
-      "purchaseDesc": "Unsere Website nutzt HTTPS zum Schutz der beim Checkout übertragenen Daten. Welche Zahlungs- und Schutzbedingungen gelten, wird vor der Zahlung für die jeweilige Bestellung angezeigt. Treuhandabwicklung oder zusätzlicher Käuferschutz gelten nur, wenn sie für die konkrete Bestellung ausdrücklich angeboten und bestätigt wurden; sie sind nicht bei jeder Uhr enthalten.",
+      "purchaseDesc": "In der Bestellung finden Sie den verkaufenden Händler und die Zahlungsanweisungen. Für eine reguläre Händlerbestellung und eine ausdrücklich als geschützt gekennzeichnete Bestellung gelten unterschiedliche Auszahlungsbedingungen. Lesen Sie vor der Zahlung die Hinweise zum Käuferschutz.",
       "operatorTitle": "Wer 24kariv.com betreibt",
       "operatorIntro": "24kariv.com wird betrieben von",
       "companyDetailsLink": "Vollständige Unternehmensangaben im Impressum",
@@ -391,7 +446,7 @@
       "breadcrumb": "Kundenservice",
       "eyebrow": "Support",
       "title": "Kundenservice",
-      "subtitle": "Unser Team von Uhrenspezialisten ist hier, um Ihnen zu helfen.",
+      "subtitle": "Fragen zu Zustand, Zubehör oder Verfügbarkeit beantwortet der im Angebot genannte Händler. Kariv hilft Ihnen bei Fragen zum Marktplatzkonto oder zu einer Bestellung und nimmt Meldungen zu Angeboten entgegen. Geben Sie möglichst den Angebotslink oder die Bestellnummer an.",
       "emailTitle": "E-Mail",
       "emailSub": "Antwort innerhalb von 24 Stunden",
       "phoneTitle": "Telefon",
@@ -408,12 +463,22 @@
       "placeholderMessage": "Ihre Nachricht",
       "submit": "Nachricht senden",
       "faqTitle": "Häufig gestellte Fragen",
-      "faqEmpty": "FAQ-Inhalte werden vorbereitet. Bitte kontaktieren Sie uns direkt bei Fragen."
+      "faqEmpty": "FAQ-Inhalte werden vorbereitet. Bitte kontaktieren Sie uns direkt bei Fragen.",
+      "marketplaceFaqs": [
+        {
+          "q": "Wer verkauft die Uhr?",
+          "a": "Ihr Verkäufer ist der im Angebot genannte unabhängige Händler. Er beantwortet Fragen zu Verfügbarkeit, Zustand, mitgeliefertem Zubehör und einer von ihm angebotenen Garantie. Kariv betreibt den Marktplatz und hilft bei Fragen zum Konto oder zur Bestellung."
+        },
+        {
+          "q": "Wohin schicke ich eine Rücksendung?",
+          "a": "Informieren Sie den verkaufenden Händler und lassen Sie sich vor dem Versand die Rücksendeadresse für Ihre Bestellung geben. Probleme mit einer geschützten Bestellung können Sie auf der Bestellseite melden. Wenn Sie den Händler nicht erreichen, hilft Ihnen der Kariv-Support."
+        }
+      ]
     },
     "sellTrade": {
       "breadcrumb": "Uhr verkaufen oder in Zahlung geben",
       "heroTitle": "Ihre Uhr verkaufen oder in Zahlung geben",
-      "heroDesc": "Teilen Sie Kariv Glamour mit, welche Uhr Sie besitzen und ob Sie sie verkaufen oder für den Kauf einer anderen Uhr in Zahlung geben möchten. Über das Formular können Sie Ihre Möglichkeiten erfragen.",
+      "heroDesc": "Sie möchten Ihre Uhr verkaufen oder in Zahlung geben? Über das Formular erfahren Sie von unserem Marktplatzteam, wie Sie unabhängige Händler ansprechen können. Über ein Angebot und dessen Konditionen entscheidet der jeweilige Händler.",
       "prepareTitle": "Diese Angaben helfen bei Ihrer Anfrage",
       "s1Title": "Die Uhr bestimmen",
       "s1Desc": "Nennen Sie Marke, Modell und Referenznummer, wie sie auf der Uhr oder in den Unterlagen stehen. Geben Sie an, ob sich eine Jahresangabe auf den Kauf oder die Herstellung bezieht.",
@@ -422,9 +487,9 @@
       "s3Title": "Lieferumfang festhalten",
       "s3Desc": "Listen Sie Box, Ersatzglieder, datierte Garantiekarte und Servicebelege auf, die Sie mitgeben. Erwähnen Sie fehlende oder nachträglich ersetzte Unterlagen.",
       "inventoryLink": "Beispiel für eine Liste mit Box, Papieren und Ersatzgliedern ansehen",
-      "formTitle": "Anfrage zum Verkauf oder zur Inzahlungnahme einer Uhr",
+      "formTitle": "Anfrage zu Verkauf oder Inzahlungnahme an den Marktplatz-Support",
       "formSuccessTitle": "Anfrage gesendet",
-      "formSuccessDesc": "Kariv Glamour hat Ihre Angaben erhalten. Für eine Antwort verwenden wir die von Ihnen angegebene E-Mail-Adresse.",
+      "formSuccessDesc": "Ihre Anfrage ist beim Kariv-Marktplatzteam eingegangen. Wir antworten an die von Ihnen angegebene E-Mail-Adresse.",
       "placeholderName": "Ihr Name",
       "placeholderEmail": "E-Mail-Adresse",
       "placeholderBrand": "Marke",
@@ -438,7 +503,7 @@
       "sending": "Anfrage wird gesendet…",
       "error": "Ihre Anfrage konnte nicht gesendet werden. Versuchen Sie es erneut oder nehmen Sie direkt Kontakt auf.",
       "contactLink": "Kontaktdaten",
-      "dealerText": "Wer gewerblich Uhren verkauft, kann ein Händlerkonto beantragen.",
+      "dealerText": "Gewerbliche Uhrenhändler können sich bewerben, um eigene Uhren auf dem Marktplatz anzubieten.",
       "dealerLink": "Händlerkonto beantragen"
     },
     "guides": {
@@ -479,10 +544,8 @@
       "purchaseUnderReview": "Kauf wird geprüft",
       "addProtection": "Geschützte Zahlung von Kariv hinzufügen",
       "addProtectionDesc": "Wählen Sie zusätzlichen Zahlungsschutz für diesen berechtigten Händlerkauf.",
-      "soldByKariv": "Verkauft von Kariv Glamour",
       "soldByDealer": "Verkauft von {{seller}}",
       "verifiedDealer": "Verifizierter Händler",
-      "karivDirectDisclosure": "Diese Uhr gehört zum Bestand von Kariv und wird über den regulären Kariv-Checkout gekauft.",
       "directDealerDisclosure": "{{seller}} ist der Vertragspartner. Die Zahlung erfolgt direkt an den genannten Händler und wird nicht von Kariv verwahrt.",
       "protectedDisclosure": "Für diesen Kauf gilt die geschützte Zahlung von Kariv. Die Zahlungsabwicklung richtet sich nach den im Checkout angezeigten Schutzbedingungen.",
       "manualReviewDisclosure": "Kariv prüft derzeit den Verkäufer oder den Zahlungsweg. Der Checkout bleibt bis zum Abschluss dieser Prüfung gesperrt.",
@@ -490,27 +553,6 @@
       "reserved": "Reserved",
       "wishlist": "Wunschliste",
       "saved": "Gespeichert",
-      "counterOffer": "Gegenangebot",
-      "karivOffer": {
-        "title": "Preisangebot senden",
-        "description": "Schlagen Sie Ihren Preis für {{product}} vor. Kariv kann Ihr Angebot annehmen oder ablehnen.",
-        "offerAmount": "Ihr Angebot ({{currency}})",
-        "messageLabel": "Nachricht (optional)",
-        "messagePlaceholder": "Fügen Sie relevante Hinweise für das Kariv-Team hinzu…",
-        "notice": "Das Absenden eines Angebots reserviert die Uhr nicht und erstellt keine Bestellung. Preis und Verfügbarkeit werden vor der Antwort erneut geprüft.",
-        "submit": "Angebot senden",
-        "sending": "Wird gesendet…",
-        "sentTitle": "Angebot gesendet",
-        "sentDescription": "Kariv kann Ihr Angebot nun annehmen oder ablehnen. Die Antwort können Sie in Ihrem Konto verfolgen.",
-        "viewOffers": "Meine Angebote ansehen",
-        "signInRequired": "Melden Sie sich an oder erstellen Sie ein Konto, um Ihr Angebot zu senden und zu verfolgen.",
-        "loading": "Konto wird geladen",
-        "signIn": "Anmelden",
-        "register": "Konto erstellen",
-        "invalidOffer": "Geben Sie einen gültigen Angebotsbetrag ein.",
-        "errorTitle": "Angebot nicht gesendet",
-        "errorDescription": "Versuchen Sie es erneut oder kontaktieren Sie den Kariv-Support."
-      },
       "sellerContact": {
         "button": "Händler kontaktieren",
         "title": "Händler kontaktieren",
@@ -605,7 +647,7 @@
       "orderSummary": "Bestellübersicht",
       "subtotal": "Zwischensumme",
       "shipping": "Versand",
-      "free": "Kostenlos",
+      "free": "Kostenlos für verfügbare EU-Ziele",
       "total": "Gesamt",
       "placeOrder": "Weiter — Bestellung aufgeben",
       "processing": "Wird verarbeitet...",
@@ -625,7 +667,6 @@
       "backToProduct": "Zurück zum Produkt",
       "yourOrder": "Ihre Bestellung",
       "yourOrderDesc": "Prüfen Sie Ihre Angaben und schließen Sie Ihre Bestellung ab.",
-      "karivCheckoutDesc": "Schließen Sie Ihren Kauf direkt bei Kariv Glamour ab.",
       "dealerDirectCheckoutDesc": "Schließen Sie Ihren Kauf direkt bei {{seller}} ab.",
       "protectedCheckoutTitle": "Geschützter Checkout",
       "protectedCheckoutDesc": "Schließen Sie diesen Kauf mit der geschützten Zahlung von Kariv ab.",
@@ -637,7 +678,7 @@
       "bpEscrow": "Prüfen Sie beim Checkout den für diese Bestellung angebotenen Zahlungsweg",
       "bpAuth": "Prüfen Sie den angegebenen Authentifizierungsstatus und fordern Sie Nachweise an",
       "bpReturns": "14-tägiges gesetzliches Widerrufsrecht",
-      "bpShipping": "Versicherter Versand in verfügbare EU-Ziele",
+      "bpShipping": "Der anbietende Händler organisiert den versicherten Versand an verfügbare EU-Ziele.",
       "paymentRouteTitle": "Zahlungsschutz wählen",
       "paymentRouteDesc": "Für diesen Händlerkauf stehen Direktzahlung oder optionaler Kariv-Schutz zur Verfügung.",
       "payDealerDirectly": "Direkt an den Händler zahlen",
@@ -646,24 +687,21 @@
       "addProtectedPaymentDesc": "Fügen Sie vor der Bestellung zusätzlichen Zahlungsschutz hinzu.",
       "directDealerPurchase": "Direkter Händlerkauf",
       "directDealerPurchaseDesc": "{{seller}} ist Ihr Vertragspartner und Zahlungsempfänger. Kariv verwahrt den Kaufbetrag nicht.",
-      "karivPurchase": "Direktkauf bei Kariv",
-      "karivPurchaseDesc": "Kariv Glamour ist der Verkäufer und verarbeitet diese Bestellung über den regulären Checkout.",
       "sellerOfRecord": "Vertraglicher Verkäufer",
       "protectedSellerDisclosure": "Diese Bestellung nutzt die geschützte Zahlung von Kariv.",
       "directSellerDisclosure": "Die Zahlung geht direkt an diesen Händler und wird nicht von Kariv verwahrt.",
-      "karivSellerDisclosure": "Kariv Glamour verkauft und erfüllt diese Bestellung direkt.",
       "placeProtectedOrder": "Mit Schutz fortfahren",
       "accountOrderTracking": "Bestell- und Verkäuferdaten werden in Ihrem Kariv-Konto gespeichert",
       "sellerTermsApply": "Es gelten die für diesen Verkäufer angezeigten Rückgabe- und Garantiebedingungen",
       "termsAgree": "Mit dem Klick auf die Schaltfläche bestätigen Sie, dass Sie die",
-      "termsLink": "Allgemeinen Verkaufsbedingungen für Trusted Checkout",
-      "directTermsLink": "Allgemeinen Verkaufsbedingungen",
+      "termsLink": "Nutzungsbedingungen des Marktplatzes",
+      "directTermsLink": "Nutzungsbedingungen des Marktplatzes",
       "termsAgreeEnd": "gelesen und verstanden haben.",
       "productNotFound": "Produkt nicht gefunden.",
       "orderPlacedTitle": "Bestellung bestätigt — Kariv Glamour",
       "orderTitle": "Ihre Bestellung — Kariv Glamour",
       "trustSecure": "Sicherer verschlüsselter Checkout",
-      "trustShipping": "Kostenloser versicherter Versand in der EU",
+      "trustShipping": "Der anbietende Händler organisiert den versicherten Versand an verfügbare EU-Ziele.",
       "trustAuth": "Echtheitsangaben zur einzelnen Uhr prüfen"
     },
     "wishlist": {
@@ -679,7 +717,7 @@
       "hero": {
         "eyebrow": "Käuferschutz",
         "title": "Kariv Käuferschutz",
-        "description": "Kariv Glamour ist ein unabhängiger Marktplatz für Uhren von Privatpersonen, Unternehmen und Kariv selbst. Prüfen Sie Verkäufer, Zahlungsbedingungen und Rückgaberechte Ihrer Bestellung. Wir stehen in keiner Verbindung zu den Uhrenherstellern.",
+        "description": "Auf 24kariv.com kaufen Sie Ihre Uhr bei dem unabhängigen Händler, der im Angebot genannt ist. Kariv betreibt den Marktplatz und unterstützt Sie bei Ihrer Bestellung. Prüfen Sie vor dem Kauf Händlerangaben, Zahlungsanweisungen und Rückgabebedingungen.",
         "primaryCta": "Uhren kaufen",
         "secondaryCta": "So funktioniert der Käuferschutz",
         "imageAlt": "Unterstützung beim Uhrenkauf",
@@ -688,7 +726,7 @@
           "Zahlungsbedingungen der Bestellung",
           "Angaben zur Echtheit",
           "Anwendbare Rückgaberechte",
-          "Versicherter Versand",
+          "Versandbedingungen",
           "Verkäuferinformationen",
           "Käuferunterstützung"
         ]
@@ -710,11 +748,11 @@
           },
           {
             "title": "Verkäuferinformationen",
-            "text": "Prüfen Sie, ob Kariv, ein anderes Unternehmen oder eine Privatperson verkauft. Die Freigabe eines Händlerkontos bestätigt nicht die Echtheit einer einzelnen Uhr."
+            "text": "Im Angebot finden Sie das verkaufende Unternehmen. Kariv prüft und genehmigt Händlerkonten. Nach Belegen für eine physische Prüfung der konkreten Uhr fragen Sie den Händler."
           },
           {
-            "title": "Versicherter Versand",
-            "text": "Bestellungen müssen versichert und mit Sendungsverfolgung verschickt werden, um nationale und internationale Käufe abzusichern."
+            "title": "Versand durch den Händler",
+            "text": "Der Händler versendet die Uhr. Prüfen Sie vor der Bestellung das Lieferziel sowie die Angaben zur Sendungsverfolgung und Versicherung."
           },
           {
             "title": "Kariv Kundenservice",
@@ -734,8 +772,8 @@
             "text": "Nutzen Sie die im Checkout angezeigte Zahlungsart. Eine Standardbestellung beinhaltet nicht automatisch Treuhand oder eine spätere Auszahlung an den Verkäufer."
           },
           {
-            "title": "Der Verkäufer versendet die Uhr",
-            "text": "Der Verkäufer verschickt die Uhr versichert und mit Sendungsverfolgung. Die Versanddaten werden Ihrer Bestellung hinzugefügt, damit Sie die Lieferung verfolgen können."
+            "title": "Der Händler versendet die Uhr",
+            "text": "Der Händler organisiert den Versand an die vereinbarte Lieferadresse. Verfolgen Sie die Sendung anhand der bereitgestellten Angaben. Bei Lieferbeschränkungen wenden Sie sich an den Händler."
           },
           {
             "title": "Prüfen Sie Ihre Uhr",
@@ -752,9 +790,9 @@
         ]
       },
       "escrow": {
-        "title": "Standard-Checkout und optionale Treuhand",
-        "intro": "Käufe erfolgen normalerweise über den Standard-Checkout. Treuhand ist eine gesonderte Zahlungsvereinbarung und gilt nur, wenn sie vor der Zahlung ausdrücklich angeboten und in Ihrer Bestellung bestätigt wird. Eine gewöhnliche Banküberweisung wird nicht automatisch treuhänderisch verwahrt.",
-        "highlight": "Nur eine Bestellung mit ausdrücklich vereinbarter Treuhand umfasst deren Verwahrungs- und Freigabebedingungen.",
+        "title": "Reguläre und geschützte Bestellungen",
+        "intro": "Für reguläre Händlerbestellungen gelten die Zahlungsbedingungen im Checkout. Ist Ihre Bestellung ausdrücklich als geschützt ausgewiesen, beginnt die 14-tägige Prüffrist mit der vom Versanddienst bestätigten Zustellung. Auf der Bestellseite in Ihrem Konto können Sie einen Fall eröffnen.",
+        "highlight": "Ein offener Fall hält die geschützte Händlerauszahlung während der Prüfung an. Ohne offenen Fall kann die Auszahlung nach Ablauf der Prüffrist und den erforderlichen Kontrollen erfolgen.",
         "points": [
           "Prüfen Sie Verkäufer und Zahlungsempfänger vor der Überweisung.",
           "Lesen Sie eine etwaige bestellspezifische Prüffrist vor der Zahlung.",
@@ -767,7 +805,7 @@
       },
       "authenticity": {
         "title": "Verpflichtung zur Authentizität",
-        "intro": "Kariv ist ein unabhängiger Marktplatz und Wiederverkäufer, ohne Verbindung, Empfehlung oder autorisiertes Händlerverhältnis zu Uhrenherstellern. Private und gewerbliche Verkäufer müssen echte Uhren anbieten, ihren Zustand korrekt beschreiben und bekannte Ersatz- oder Nachrüstteile offenlegen.",
+        "intro": "Händler auf Kariv müssen echte Uhren anbieten, deren Zustand zutreffend beschreiben und bekannte Ersatz- oder Fremdteile offenlegen. Fragen Sie bei einem Prüfbericht oder Zertifikat, wer die Uhr wann untersucht hat und was die Prüfung umfasst.",
         "points": [
           "Verkäufer müssen echte Uhren anbieten",
           "Keine Fälschungen oder Replikate",
@@ -792,7 +830,7 @@
       },
       "moneyBack": {
         "title": "Rückgabe, Widerruf und Produktprobleme",
-        "intro": "Bei berechtigten Online-Verbraucherkäufen von einem gewerblichen Verkäufer, einschließlich Kariv als Verkäufer, können Sie normalerweise innerhalb von 14 Tagen nach Lieferung ohne Angabe eines Grundes widerrufen. Dieses gesetzliche Widerrufsrecht gilt grundsätzlich nicht beim Kauf von einer Privatperson. Rechte bei mangelhaften, falsch beschriebenen oder unechten Waren bestehen gesondert.",
+        "intro": "Bei einem Onlinekauf als Verbraucher bei einem Händler in der EU haben Sie in der Regel ab Erhalt der Uhr 14 Tage Zeit, dem Händler ohne Angabe von Gründen den Widerruf zu erklären. Für Mängel oder Abweichungen von der Beschreibung gelten gesonderte Regeln.",
         "coveredTitle": "Gründe, uns zu kontaktieren",
         "covered": [
           "Die Uhr entspricht nicht der Beschreibung",
@@ -805,7 +843,7 @@
         ],
         "notCoveredTitle": "Weitere wichtige Punkte",
         "notCovered": [
-          "Rückgaben wegen Meinungsänderung bei Privatverkäufen richten sich nach etwaigen vereinbarten Rückgabebedingungen.",
+          "Die Widerrufsbelehrung des Händlers enthält Kontaktdaten und Rücksendehinweise.",
           "Nach Ablauf der gesetzlichen Widerrufsfrist können andere Ansprüche bestehen.",
           "Ein Umgang, der über die notwendige Prüfung der Uhr hinausgeht, kann ihren Wert mindern.",
           "Bewahren Sie Box, Papiere und Zubehör auf; fehlende äußere Verpackung allein beseitigt das gesetzliche Widerrufsrecht nicht.",
@@ -817,7 +855,7 @@
         "returnsTitle": "So melden Sie eine Rückgabe an",
         "returnSteps": [
           {
-            "title": "Kariv Support kontaktieren",
+            "title": "Den verkaufenden Händler informieren",
             "text": "Erklären Sie den Widerruf dem Verkäufer innerhalb der geltenden Frist; ein Grund ist nicht erforderlich. Kariv unterstützt Sie dabei. Melden Sie Produktprobleme zeitnah mit Bestellnummer und verfügbaren Angaben."
           },
           {
@@ -834,7 +872,7 @@
       },
       "dealers": {
         "title": "Verkäuferstandards und Kontofreigabe",
-        "intro": "Privatpersonen und gewerbliche Unternehmen können Uhren über Kariv anbieten; Kariv verkauft auch eigenen Bestand. Gewerbliche Händlerkonten benötigen eine Administratorfreigabe. Diese Kontofreigabe ist von einer physischen Prüfung einzelner Uhren getrennt und bedeutet keine Herstellerautorisierung.",
+        "intro": "Hier können nur unabhängige Händler mit freigegebenem Konto Uhren anbieten. Der im Angebot genannte Händler verkauft die Uhr und ist für Beschreibung, Versand und Pflichten nach dem Kauf verantwortlich. Kariv prüft Händlerkonten und unterstützt Sie bei der Nutzung des Marktplatzes.",
         "requirements": [
           "Korrekte Angaben zur Identität des Verkäufers",
           "Gewerbeanmeldung, sofern erforderlich",
@@ -853,10 +891,10 @@
         "reviewsText": "Prüfen Sie vor dem Kauf das Verkäuferprofil und vorhandene Kundenbewertungen. Eine Bewertung oder ein freigegebenes Händlerkonto ist kein Echtheitszertifikat für die angebotene Uhr."
       },
       "shipping": {
-        "title": "Versicherter Versand",
-        "intro": "Luxusuhren müssen sicher versendet werden. Verkäufer sind verpflichtet, für berechtigte Bestellungen versicherte Versandmethoden mit Sendungsverfolgung zu nutzen. Dies schützt Käufer in seltenen Fällen von Verlust, Diebstahl oder fehlgeschlagener Zustellung.",
+        "title": "Versand durch den anbietenden Händler",
+        "intro": "Der Händler organisiert die Lieferung. Nach den Versandbedingungen müssen einschlägige Sendungen mit Sendungsverfolgung und angemessener Versicherung erfolgen. Klären Sie vor der Zahlung Lieferziel, voraussichtliche Lieferzeit und Versicherungsschutz für Ihre Sendung.",
         "points": [
-          "Vollständig versicherter Versand",
+          "Versicherungsschutz für die konkrete Sendung",
           "Sendungsnummer erforderlich",
           "Sichere Verpackung",
           "Unterschrift bei Zustellung, sofern verfügbar",
@@ -883,7 +921,7 @@
       "conditions": {
         "appliesTitle": "Bedingungen Ihrer Bestellung prüfen",
         "applies": [
-          "Klären Sie die Identität des Verkäufers und ob er gewerblich oder privat handelt.",
+          "Prüfen Sie, wer die Uhr verkauft und wie Sie den Händler erreichen.",
           "Verwenden Sie die von Kariv für Ihre Bestellung bestätigten Zahlungsanweisungen.",
           "Prüfen Sie, ob Treuhand ausdrücklich angeboten wird; Standard-Checkout ist keine Treuhand.",
           "Lesen Sie die geltenden Informationen zu Widerruf, Rückgabe und Beschwerden.",
@@ -896,7 +934,7 @@
         "notApply": [
           "Kariv Treuhand gilt nur, wenn sie ausdrücklich angeboten und vereinbart wurde.",
           "Vereinbarungen außerhalb der Plattform liegen außerhalb der Zahlungsabwicklung von Kariv.",
-          "Bei privaten Verkäufern besteht grundsätzlich kein gesetzliches Verbraucherwiderrufsrecht.",
+          "Verwenden Sie für die Rücksendung die vom Händler bestätigten Anweisungen und die Rücksendeadresse.",
           "Der Ablauf einer Prüffrist hebt anwendbare Mängelrechte nicht auf.",
           "Übermäßige Nutzung kann zu einem rechtlich zulässigen Abzug wegen Wertminderung führen.",
           "Ein freigegebener Verkäufer oder ein geprüftes Angebot ist keine physische Echtheitsprüfung.",
@@ -914,8 +952,8 @@
           "Status von Box und Papieren bestätigen",
           "Servicehistorie prüfen, sofern verfügbar",
           "Garantiedetails prüfen",
-          "Verkäuferidentität, gewerblichen/privaten Status und vorhandene Bewertungen prüfen",
-          "Lieferland und Bedingungen bestätigen; EU-Versand ist kostenlos",
+          "Identität, Kontaktdaten und vorhandene Bewertungen des anbietenden Händlers prüfen",
+          "Lieferziel, Lieferzeit und Kosten für diese Bestellung prüfen",
           "Rückgabebedingungen lesen",
           "Nur über den genehmigten Checkout von Kariv Glamour bezahlen"
         ],
@@ -941,7 +979,7 @@
           },
           {
             "q": "Wie funktioniert der Kariv Treuhandservice?",
-            "a": "Üblich ist der Standard-Checkout. Treuhand gilt nur, wenn sie für die Bestellung ausdrücklich angeboten und bestätigt wird. Ihre Verwahrungs-, Prüf-, Streitfall- und Freigabebedingungen müssen vor der Zahlung mitgeteilt werden."
+            "a": "Für reguläre Händlerbestellungen gelten die Bedingungen der Bestellung. Bei ausdrücklich geschützten Bestellungen wird die Zahlung nach der vom Versanddienst bestätigten Zustellung 14 Tage zurückgehalten. Melden Sie ein Problem über die Bestellung in Ihrem Konto, um die Händlerauszahlung während der Prüfung anzuhalten."
           },
           {
             "q": "Wie lange kann ich meine Uhr prüfen?",
@@ -957,7 +995,7 @@
           },
           {
             "q": "Sind Sendungen versichert?",
-            "a": "Berechtigte Verkäufer müssen Uhren mit Sendungsverfolgung und Versicherung verschicken. Dies schützt Käufer in seltenen Fällen von Verlust, Diebstahl oder fehlgeschlagener Zustellung."
+            "a": "Der Händler organisiert den Versand. Für die betreffenden Bestellungen verlangen die Versandbedingungen eine Sendungsverfolgung und angemessene Versicherung. Lassen Sie sich vom Händler den Schutzumfang und die Lieferbedingungen für Ihre Uhr bestätigen."
           },
           {
             "q": "Wer trägt die Rücksendekosten?",
@@ -973,7 +1011,7 @@
           },
           {
             "q": "Kann ich eine Uhr zurückgeben, weil ich meine Meinung geändert habe?",
-            "a": "Bei berechtigten Online-Verbraucherkäufen von gewerblichen Verkäufern besteht normalerweise ein 14-tägiges Widerrufsrecht ohne Begründung, vorbehaltlich gesetzlicher Ausnahmen. Bei Privatverkäufen besteht dieses Recht grundsätzlich nur, wenn es vereinbart wurde."
+            "a": "Bei einem Onlinekauf als Verbraucher bei einem Händler in der EU können Sie in der Regel binnen 14 Tagen nach Erhalt der Uhr ohne Angabe von Gründen widerrufen. Informieren Sie den verkaufenden Händler fristgerecht. Das Verfahren und etwaige Ausnahmen finden Sie in den Rückgabebedingungen."
           },
           {
             "q": "Was geschieht, wenn das Paket beschädigt ankommt?",
@@ -1188,7 +1226,7 @@
       "becomeDealerApproved": "Sie sind ein zugelassener Händler!",
       "becomeDealerApprovedDesc": "Sie können Ihre Uhren im Händler-Portal einstellen und verwalten.",
       "becomeDealerTitle": "Händler werden",
-      "becomeDealerDesc": "Stellen Sie Ihre Uhren auf Kariv Glamour zum Verkauf.",
+      "becomeDealerDesc": "Bewerben Sie sich als gewerblicher Händler, um Ihre Uhren auf Kariv Glamour anzubieten. Ihr Unternehmen wird in den Angeboten als Verkäufer genannt.",
       "becomeDealerPending": "Antrag wird geprüft",
       "becomeDealerPendingDesc": "Ihr Händlerantrag für {{company}} wird von unserem Team geprüft. Wir benachrichtigen Sie unter {{email}}, sobald eine Entscheidung getroffen wurde.",
       "becomeDealerRejected": "Antrag nicht genehmigt",

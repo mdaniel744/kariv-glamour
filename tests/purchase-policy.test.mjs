@@ -7,10 +7,10 @@ import {
   purchasePolicySnapshot,
 } from '../src/lib/purchasePolicy.js';
 
-test('Kariv-owned inventory always uses traditional direct checkout', () => {
+test('unassigned inventory is never eligible for a new sale', () => {
   const policy = evaluatePurchasePolicy({ sourceValueEur: 80_000, buyerRequestsProtection: true });
-  assert.equal(policy.sellerType, 'kariv');
-  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.KARIV_DIRECT);
+  assert.equal(policy.sellerType, null);
+  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.MANUAL_REVIEW);
   assert.equal(policy.dealerId, null);
   assert.equal(policy.escrowRequired, false);
 });

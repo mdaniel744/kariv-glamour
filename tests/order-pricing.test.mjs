@@ -1,3 +1,4 @@
+import { resolveListingDealerId } from '../src/lib/marketplaceDealers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ const { outputText } = ts.transpileModule(readFileSync(new URL('../src/actions/o
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 });
 const baseProduct = {
-  id: 'watch', store_id: 'kariv', status: 'active', stock_quantity: 1,
+  id: 'watch', store_id: 'kariv', dealer_id: 'dealer-1', status: 'active', stock_quantity: 1,
   name: 'Watch', price: 3000, sale_price: 2500, currency: 'CHF', brands: { name: 'Example' },
 };
 
@@ -65,6 +66,7 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
       const query = {
         select() { return query; },
         eq(key, value) { filters.push([key, value]); return query; },
+        is(key, value) { filters.push([key, value]); return query; },
         order() { return query; },
         limit() { return query; },
         update(patch) { pendingUpdate = patch; return query; },
@@ -126,8 +128,8 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
         return policyResolver
           ? policyResolver(watch, options)
           : purchasePolicy.evaluatePurchasePolicy({
-            dealerId: watch.dealer_id || null,
-            sellerApproved: Boolean(watch.dealer_id),
+            dealerId: resolveListingDealerId(watch),
+            sellerApproved: Boolean(resolveListingDealerId(watch)),
             sourceValueEur: currentSourcePrice,
             buyerRequestsProtection: options.buyerRequestsProtection,
           });
@@ -142,7 +144,7 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
   return { createOrder: module.exports.createOrder, reads, writes, rpcCalls, policyCalls, authCalls: () => authCalls };
 }
 
-const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', country: 'CZ' }, idempotencyKey: 'test-key', locale: 'en', expectedPrice: 2500, expectedCurrency: 'CHF', expectedPurchaseRoute: 'kariv_direct', expectedSellerKey: 'kariv' };
+const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', country: 'CZ' }, idempotencyKey: 'test-key', locale: 'en', expectedPrice: 2500, expectedCurrency: 'CHF', expectedPurchaseRoute: 'dealer_direct', expectedSellerKey: 'dealer:dealer-1' };
 
 test('real order action snapshots the shared validated current price and recorded currency', async () => {
   for (const [sale_price, expected] of [[2500, 2500], [null, 3000], [0, 3000], [-20, 3000], [4000, 3000], [3000, 3000]]) {
@@ -158,10 +160,10 @@ test('real order action snapshots the shared validated current price and recorde
     assert.equal(row.store_id, 'kariv');
     assert.equal(row.payment_method, 'bank_transfer');
     assert.equal(row.escrow_status, 'pending_review');
-    assert.equal(row.purchase_route, 'kariv_direct');
+    assert.equal(row.purchase_route, 'dealer_direct');
     assert.equal(row.purchase_status, 'awaiting_seller_confirmation');
     assert.equal(row.purchase_policy_version, purchasePolicy.PURCHASE_POLICY_VERSION);
-    assert.equal(row.purchase_policy_snapshot.purchase_route, 'kariv_direct');
+    assert.equal(row.purchase_policy_snapshot.purchase_route, 'dealer_direct');
     assert.deepEqual(row.shipping_address, input.shippingDetails);
     // The atomic stock claim below reserves the unit up front, so cancelling
     // an unpaid order can correctly give it back via the existing
@@ -267,17 +269,25 @@ test('server approval—not legacy dealer metrics or a client route—selects ma
   assert.equal(f.policyCalls[0].options.buyerRequestsProtection, false);
 });
 
-test('a client cannot mark Kariv-owned inventory as buyer-protected', async () => {
-  const f = fixture();
-  const result = await f.createOrder({
-    ...input,
-    buyerRequestsProtection: true,
-  });
-  assert.equal(result.ok, true);
-  const row = f.writes.find(({ table }) => table === 'orders').row;
-  assert.equal(row.purchase_route, 'kariv_direct');
-  assert.equal(row.buyer_selected_protection, false);
-  assert.equal(row.purchase_policy_snapshot.reason_codes, undefined);
+test('new orders cannot use legacy Kariv terms or buy an unassigned watch', async () => {
+  for (const terms of [input, { ...input, expectedPurchaseRoute: 'kariv_direct', expectedSellerKey: 'kariv' }]) {
+    const f = fixture({ product: { ...baseProduct, dealer_id: null } });
+    assert.equal((await f.createOrder(terms)).ok, false);
+    assert.equal(f.writes.length, 0);
+  }
+});
+
+test('legacy assignments preserve the seller of record; conflicting assignments cannot reserve stock', async () => {
+  const legacy = fixture({ product: { ...baseProduct, dealer_id: null, dealer_user_id: 'dealer-1' } });
+  assert.equal((await legacy.createOrder(input)).ok, true);
+  assert.equal(legacy.writes.find(({ table }) => table === 'orders').row.dealer_user_id, 'dealer-1');
+  const claim = legacy.reads.find(({ table, filters }) => table === 'products' && filters.some(([key]) => key === 'stock_quantity'));
+  assert.ok(claim.filters.some(([key, value]) => key === 'dealer_id' && value === null));
+  assert.ok(claim.filters.some(([key, value]) => key === 'dealer_user_id' && value === 'dealer-1'));
+
+  const conflict = fixture({ product: { ...baseProduct, dealer_user_id: 'other-dealer' } });
+  assert.equal((await conflict.createOrder(input)).ok, false);
+  assert.equal(conflict.writes.length, 0);
 });
 
 test('approved dealers use one marketplace route, while an unapproved dealer cannot create an order', async () => {

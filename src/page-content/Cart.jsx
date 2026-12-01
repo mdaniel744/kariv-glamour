@@ -36,7 +36,7 @@ export default function Cart() {
     return () => { active = false; };
   }, [savedItems]);
   const firstPricing = getPricing(cartItems[0] || {});
-  const canCheckout = !loading && getProductAvailability(cartItems[0] || {}).inStock && firstPricing.price != null;
+  const canCheckout = !loading && Boolean(cartItems[0]?.dealerId) && getProductAvailability(cartItems[0] || {}).inStock && firstPricing.price != null;
   // The backend checks out one watch per order. Do not show a multi-watch
   // total beside a button that will actually order only the first watch.
   const totalLabel = firstPricing.price != null ? formatPrice(firstPricing.price, firstPricing.currency) : t('common:priceUnavailable');
@@ -98,6 +98,13 @@ export default function Cart() {
                 <div>
                   <p className="text-[10px] tracking-[0.15em] uppercase text-primary">{item.brand}</p>
                   <LocalizedLink to={`/product/${productSlug(item)}`} className="text-sm text-foreground hover:text-primary transition-colors line-clamp-2">{localize(item, 'productTitle') || t('common:currentlyUnavailable')}</LocalizedLink>
+                  {item.dealerId && (
+                    <p className="text-xs text-muted-foreground">
+                      <LocalizedLink to={`/dealer-profile/${encodeURIComponent(item.dealerId)}`} className="hover:text-primary">
+                        {item.dealerName ? t('pages.productDetail.soldByDealer', { seller: item.dealerName }) : t('pages.productDetail.dealerPreview.viewProfile')}
+                      </LocalizedLink>
+                    </p>
+                  )}
                   {item.referenceNumber && <p className="text-[10px] text-muted-foreground mt-1">{t('pages.productDetail.ref')} {item.referenceNumber}</p>}
                 </div>
                 <div className="flex items-end justify-between mt-3">
@@ -123,7 +130,7 @@ export default function Cart() {
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">{t('pages.cart.shipping')}</span>
-                <span className="text-primary">{t('pages.cart.free')}</span>
+                <span className="text-primary">{t('pages.checkout.free')}</span>
               </div>
             </div>
 

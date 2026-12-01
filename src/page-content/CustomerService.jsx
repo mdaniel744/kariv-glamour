@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { dataClient } from '@/lib/dataClient';
 import { asArray } from '@/lib/base44Data';
 import { useLocalizedField } from '@/lib/localize';
+import { customerServiceFaqs } from '@/lib/customerServiceFaqs';
 import { useLanguage } from '@/lib/languageContext';
 import { COMPANY_DETAILS, getCompanyDetailsCopy } from '@/lib/companyDetails';
 import { Mail, MapPin, ChevronDown, ChevronRight } from 'lucide-react';
@@ -17,7 +18,6 @@ export default function CustomerService() {
   const { locale } = useLanguage();
   const companyCopy = getCompanyDetailsCopy(locale);
   const contactCopy = locale === 'cs' ? {
-    introduction: 'Máte dotaz k hodinkám, objednávce nebo nákupu? Kontaktujte Kariv Glamour pomocí údajů níže.',
     emailHint: 'Dotazy k produktům a zákaznická podpora',
     officeHint: 'Sídlo společnosti není adresou pro vrácení zboží. Pokyny pro vaši objednávku najdete v zásadách vrácení.',
     formExplanation: 'Zprávu odešlete přímo našemu týmu podpory pomocí tohoto formuláře.',
@@ -28,7 +28,6 @@ export default function CustomerService() {
     returnsPolicy: 'Pokyny k vrácení zboží',
     emailFallback: 'Můžete nám také napsat přímo:',
   } : locale === 'de' ? {
-    introduction: 'Fragen zu einer Uhr, einer Bestellung oder zum Einkauf? Kontaktieren Sie Kariv Glamour über die unten angegebenen Kontaktdaten.',
     emailHint: 'Für Produktfragen und Kundenservice',
     officeHint: 'Der Firmensitz ist keine Rücksendeadresse. Hinweise zu Ihrer Bestellung finden Sie in den Rückgabebedingungen.',
     formExplanation: 'Senden Sie Ihre Nachricht mit diesem Formular direkt an unser Support-Team.',
@@ -39,7 +38,6 @@ export default function CustomerService() {
     returnsPolicy: 'Rückgabebedingungen',
     emailFallback: 'Sie können uns auch direkt schreiben:',
   } : {
-    introduction: 'Questions about a watch, an order or shopping with us? Contact Kariv Glamour using the details below.',
     emailHint: 'For product questions and customer support',
     officeHint: 'Registered office, not a returns address. See the returns policy for order-specific instructions.',
     formExplanation: 'Send your message directly to our support team using this form.',
@@ -54,6 +52,10 @@ export default function CustomerService() {
   const [openFaq, setOpenFaq] = useState(null);
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '', companyWebsite: '' });
   const [formStatus, setFormStatus] = useState('idle');
+  const displayedFaqs = customerServiceFaqs(
+    t('pages.customerService.marketplaceFaqs', { returnObjects: true }),
+    faqs.map(faq => ({ id: faq.id, q: localize(faq, 'question'), a: localize(faq, 'answer') })),
+  );
 
   useEffect(() => {
     dataClient.entities.FAQ.filter({}, 'sortOrder', 20).then(data => setFaqs(asArray(data))).catch(console.error);
@@ -97,7 +99,7 @@ export default function CustomerService() {
         <div className="max-w-4xl mx-auto px-6 text-center">
           <span className="text-[10px] tracking-[0.3em] uppercase text-primary mb-4 block">{t('pages.customerService.eyebrow')}</span>
           <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground tracking-tight mb-4">{t('pages.customerService.title')}</h1>
-          <p className="text-base md:text-lg text-muted-foreground">{contactCopy.introduction}</p>
+          <p className="text-base md:text-lg text-muted-foreground">{t('pages.customerService.subtitle')}</p>
         </div>
       </section>
 
@@ -173,25 +175,21 @@ export default function CustomerService() {
       <section id="faq" className="border-t border-border py-16 bg-secondary">
         <div className="max-w-3xl mx-auto px-6">
           <h2 className="font-display text-2xl md:text-3xl text-foreground font-semibold mb-10 text-center">{t('pages.customerService.faqTitle')}</h2>
-          {faqs.length > 0 ? (
-            <div className="space-y-3">
-              {faqs.map((faq, i) => (
-                <div key={faq.id} className="border border-border bg-background">
-                  <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full flex items-center justify-between p-5 text-left">
-                    <span className="text-base font-medium text-foreground pr-4">{localize(faq, 'question')}</span>
-                    <ChevronDown size={16} className={`text-primary flex-shrink-0 transition-transform ${openFaq === i ? 'rotate-180' : ''}`} />
-                  </button>
-                  {openFaq === i && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="px-5 pb-5">
-                      <p className="text-sm text-muted-foreground leading-relaxed">{localize(faq, 'answer')}</p>
-                    </motion.div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-center text-sm text-muted-foreground">{t('pages.customerService.faqEmpty')}</p>
-          )}
+          <div className="space-y-3">
+            {displayedFaqs.map((faq, i) => (
+              <div key={faq.id} className="border border-border bg-background">
+                <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full flex items-center justify-between p-5 text-left">
+                  <span className="text-base font-medium text-foreground pr-4">{faq.q}</span>
+                  <ChevronDown size={16} className={`text-primary flex-shrink-0 transition-transform ${openFaq === i ? 'rotate-180' : ''}`} />
+                </button>
+                {openFaq === i && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="px-5 pb-5">
+                    <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
+                  </motion.div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

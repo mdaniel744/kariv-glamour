@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getEscrowCopy } from '../src/lib/escrowCopy.js';
-import { getLegalPageFallback, withCzechLegalFallback } from '../src/lib/legalPageFallbacks.js';
+import { mergeCatalogTranslations } from '../src/lib/catalogTranslations.js';
+import { getLegalPageFallback, resolveLegalPage } from '../src/lib/legalPageFallbacks.js';
 
 test('returns policy explains dealer returns, protected payout and legal rights in every language', () => {
   const policy = getLegalPageFallback('returns-refund-policy');
@@ -23,17 +24,82 @@ test('older dashboard text cannot replace the current returns instructions', () 
     slug: 'returns-refund-policy',
     title: 'Returns',
     content: 'Dealer funds are released only when the buyer confirms authenticity.',
-    content_en: 'Old English policy',
-    content_de: 'Alte deutsche Richtlinie',
-    content_cs: 'Staré české podmínky',
+    content_en: '<p>For a Kariv-owned watch, Kariv arranges the refund.</p>',
+    content_de: '<p>Für eine Uhr aus Karivs eigenem Bestand veranlasst Kariv die Erstattung.</p>',
+    content_cs: '<p>Za hodinky z vlastních zásob zajišťuje refundaci Kariv.</p>',
   };
-  const policy = withCzechLegalFallback(staleRemote);
+  const policy = resolveLegalPage(staleRemote);
   const fallback = getLegalPageFallback('returns-refund-policy');
   assert.equal(policy.title, staleRemote.title);
   for (const field of ['content', 'content_en', 'content_de', 'content_cs']) {
     assert.equal(policy[field], fallback[field]);
   }
   assert.equal(staleRemote.content, 'Dealer funds are released only when the buyer confirms authenticity.');
+});
+
+test('terms, authenticity and brand policies identify independent dealers in every language', () => {
+  for (const slug of ['terms-and-conditions', 'authenticity-disclaimer', 'brand-disclaimer']) {
+    const policy = getLegalPageFallback(slug);
+    assert.match(policy.content_en, /independent professional dealer/i);
+    assert.match(policy.content_de, /unabhängigen? gewerblichen? Händler/i);
+    assert.match(policy.content_cs, /nezávislý podnikající prodejce/i);
+    assert.doesNotMatch(policy.content_en, /own inventory|private owners/);
+    assert.doesNotMatch(policy.content_de, /eigenem Bestand|privaten Eigentümern/);
+    assert.doesNotMatch(policy.content_cs, /vlastních zásob|soukromých vlastníků/);
+  }
+});
+
+test('each CMS language can independently supersede the marketplace policy revision', () => {
+  const slug = 'returns-refund-policy';
+  const row = { entity_id: 'policy-id', field_name: 'content', locale: 'en', value: '<p>We sell watches from <b>our own inventory</b> and facilitate listings from private owners and independent businesses.</p>', updated_at: '2026-12-03T00:00:00Z' };
+  const translations = mergeCatalogTranslations('legal_page', [
+    row,
+    { ...row, locale: 'de', value: 'Aktuelle Rückgabebedingungen', updated_at: '2026-12-02T00:00:00Z' },
+    { ...row, field_name: 'meta_description', locale: 'de', value: 'Neue Beschreibung', updated_at: '2026-12-02T00:00:00Z' },
+  ]);
+  const resolved = resolveLegalPage({ slug, ...translations[row.entity_id], updated_date: '2026-12-03T00:00:00Z' });
+  const fallback = getLegalPageFallback(slug);
+  assert.equal(resolved.content_de, 'Aktuelle Rückgabebedingungen');
+  assert.equal(resolved.seoDescription_de, 'Neue Beschreibung');
+  assert.equal(resolved.content_en, fallback.content_en);
+  assert.equal(resolved.content_cs, fallback.content_cs);
+});
+
+test('a base-language policy can be revised without a translation row', () => {
+  const page = resolveLegalPage({ slug: 'shipping-policy', language: 'de', content: 'Neue Versandbedingungen', updated_date: '2026-12-02T00:00:00Z' });
+  assert.equal(page.content_de, 'Neue Versandbedingungen');
+  assert.equal(page.content_en, getLegalPageFallback('shipping-policy').content_en);
+  const legacy = resolveLegalPage({ slug: 'terms-and-conditions', content: 'Es gelten die Bedingungen Ihres Händlers.', content_de: 'Wir verkaufen Uhren aus eigenem Bestand.' });
+  assert.equal(legacy.content_de, 'Es gelten die Bedingungen Ihres Händlers.');
+});
+
+test('the exact previous shipping policy is retired independently of a metadata edit', () => {
+  const fallback = getLegalPageFallback('shipping-policy');
+  const oldShipping = fallback.content_en
+    .replace('1 December 2026', '2 October 2026')
+    .replace('## 1. Delivery destinations', '## 1. Where we deliver')
+    .replace('The dealer named in the listing prepares and dispatches the watch. ', '');
+  const current = resolveLegalPage({
+    slug: fallback.slug,
+    content_en: oldShipping,
+    seoTitle_en: 'Delivery from your watch dealer',
+    updated_date: '2026-12-05T00:00:00Z',
+  });
+  assert.equal(current.content_en, fallback.content_en);
+  assert.equal(current.seoTitle_en, 'Delivery from your watch dealer');
+});
+
+test('old custom marketplace-compatible terms and historical order instructions survive', () => {
+  const page = {
+    slug: 'terms-and-conditions',
+    content_en: 'The named dealer sells the watch and arranges insured dispatch. For earlier purchases, our former policy said “We sell watches from our own inventory”. Your original seller remains responsible.',
+    content_de: 'Bei früheren Käufen bleibt Ihr ursprünglicher Vertragspartner zuständig.',
+    content_cs: 'Dřívější nákup se řídí smlouvou s původním prodávajícím.',
+    seoDescription_de: 'Kaufbedingungen für unabhängige Händler in Deutschland.',
+    updated_date: '2026-08-01T00:00:00Z',
+  };
+  const current = resolveLegalPage(page);
+  for (const key of Object.keys(page)) assert.equal(current[key], page[key]);
 });
 
 test('protected-payment copy no longer requires explicit buyer authenticity confirmation', () => {

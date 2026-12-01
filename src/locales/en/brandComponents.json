@@ -70,7 +70,7 @@
   },
   "finalCTA": {
     "findYourNext": "Find Your Next {{brand}}",
-    "description": "Explore carefully selected {{brand}} watches and compare models, references, materials, conditions, and prices in one refined shopping experience."
+    "description": "Compare {{brand}} dealer listings by reference, condition, included accessories and asking price."
   },
   "trust": {
     "buyingWithConfidence": "Buying {{brand}} Watches with Confidence"
@@ -81,8 +81,8 @@
   "hero": {
     "boutique": "{{brand}} watches at Kariv",
     "title": "{{brand}} Watches",
-    "independent": "Independent marketplace · Not affiliated with {{brand}}",
-    "description": "Discover a curated selection of {{brand}} watches, from timeless dress watches to iconic collector models.",
+    "independent": "Independent dealers list their watches on Kariv Glamour. The marketplace is unaffiliated with {{brand}}.",
+    "description": "Explore {{brand}} listings from independent dealers and compare the details of each watch.",
     "shopCTA": "Shop {{brand}} Watches",
     "discoverCollections": "Discover {{brand}} Collections",
     "anchorCollections": "Collections",
@@ -157,7 +157,7 @@
   "trustSection": {
     "eyebrow": "Trust",
     "heading": "Buying {{brand}} Watches with Confidence",
-    "description": "At Kariv Glamour, we are committed to transparency, authenticity, and a collector-focused shopping experience. Every {{brand}} watch is presented with the details that matter."
+    "description": "The dealer named in each {{brand}} listing sells the watch. Check that dealer’s condition notes, photos and documentation before placing an order."
   },
   "internalLinks": {
     "popularSearches": "Popular {{brand}} Searches",
@@ -169,16 +169,16 @@
   },
   "seoLanding": {
     "boutique": "{{brand}} watches at Kariv",
-    "availableWatches": "Available {{brand}} Watches",
+    "availableWatches": "Current {{brand}} dealer listings",
     "noWatches": "No {{brand}} watches currently available in this category.",
     "viewAll": "View All {{brand}} Watches",
     "exploreFullCollection": "Explore the Full {{brand}} Collection",
-    "visitBoutique": "View {{brand}} watches at Kariv",
+    "visitBoutique": "Compare {{brand}} dealer listings",
     "pageNotFound": "Page Not Found",
     "returnToBrand": "Return to {{brand}}",
-    "guideText1": "At Kariv Glamour, we believe that buying a {{brand}} should be an informed and confident experience. Whether you are considering your first {{brand}} or adding to an established collection, understanding the nuances of each collection, condition, and reference is essential.",
+    "guideText1": "When comparing {{brand}} listings, start with the reference and case dimensions. The selling dealer can confirm the condition and what comes with the watch.",
     "guideText2": "Kariv reviews the submitted listing information and requires sellers to offer genuine watches. Check the individual watch description, condition, reference and any documented inspection before buying. A listing review is not a physical authentication.",
-    "guideText3": "Explore our full {{brand}} collection, browse by model family, or read our educational guides to deepen your understanding of {{brand}} watchmaking, maintenance, and heritage.",
+    "guideText3": "Browse dealer listings for {{brand}} by model family, or use our guides to explore the brand’s watchmaking, maintenance and history.",
     "shopWatches": "Shop {{brand}} Watches",
     "preOwned": "Pre-Owned {{brand}}"
   },

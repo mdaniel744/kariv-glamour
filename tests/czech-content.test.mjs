@@ -17,6 +17,21 @@ const MODULES = [
   ['girardPerregaux', 'girardPerregaux'],
 ];
 
+test('shopping FAQs identify the listing dealer across every brand and language', async () => {
+  for (const [file] of MODULES) {
+    const data = await import(`../src/lib/${file}Data.js`);
+    const faqs = Object.entries(data).find(([key]) => key.endsWith('_FAQS'))[1];
+    const buying = faqs.find((entry) => /where can i buy/i.test(entry.q_en || entry.question_en));
+    assert.ok(buying, file);
+    for (const [locale, dealer] of [['en', /independent dealers/i], ['de', /unabhängige Händler/i], ['cs', /nezávislí obchodníci/i]]) {
+      const answer = buying[`a_${locale}`] || buying[`answer_${locale}`] || buying.answer;
+      const text = Array.isArray(answer) ? answer.map((segment) => segment[`text_${locale}`]).join('') : answer;
+      assert.match(text, dealer, `${file}:${locale}`);
+    }
+    assert.doesNotMatch(JSON.stringify(faqs), /from Kariv Glamour|Kariv Glamour is an independent retailer|Kariv Glamour ist ein unabhängiger Händler|Kariv Glamour je nezávislý prodejce/i, file);
+  }
+});
+
 test('every existing brand SEO route has Czech metadata and useful sourced Czech guide content', () => {
   assert.equal(SEO_LANDING_ROUTES.length, 261);
   assert.equal(Object.keys(CZECH_BRAND_PROFILES).length, 15);

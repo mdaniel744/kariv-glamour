@@ -4,6 +4,17 @@ import { mergeCatalogTranslations, loadCatalogTranslations } from '../src/lib/ca
 
 const row = { entity_id: 'watch', field_name: 'name', locale: 'en', value: 'Dashboard English' };
 
+test('brand search metadata honors newer ECOM edits in the requested language', () => {
+  const rows = [
+    { ...row, field_name: 'meta_title', value: 'Brand guide' },
+    { ...row, field_name: 'meta_description', value: 'Compare dealer listings', updated_at: '2026-12-01' },
+    { ...row, field_name: 'seoDescription', value: 'Earlier copy', updated_at: '2026-01-01' },
+  ];
+  assert.deepEqual(mergeCatalogTranslations('brand', rows).watch, {
+    seoTitle_en: 'Brand guide', seoDescription_en: 'Compare dealer listings',
+  });
+});
+
 test('legacy duplicate fields prefer dashboard names independent of database return order', () => {
   const rows = [row, { ...row, field_name: 'productTitle', value: 'Old base copy' }];
   assert.deepEqual(mergeCatalogTranslations('product', rows), { watch: { productTitle_en: 'Dashboard English' } });

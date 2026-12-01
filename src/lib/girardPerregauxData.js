@@ -168,8 +168,8 @@ export const GP_INTERNAL_LINKS = [
 export const GP_FAQS = [
   {
     q_en: 'Where can I buy a Girard-Perregaux watch online?', q_de: 'Wo kann ich eine Girard-Perregaux Uhr online kaufen?',
-    a_en: "You can buy Girard-Perregaux watches online at Kariv Glamour. Browse new and <a href='/girard-perregaux-gebraucht'>pre-owned Girard-Perregaux watches</a> with transparent product details, reference numbers, and condition grading.",
-    a_de: "Sie können Girard-Perregaux Uhren online bei Kariv Glamour kaufen. Stöbern Sie durch neue und <a href='/girard-perregaux-gebraucht'>gebrauchte Girard-Perregaux Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
+    a_en: "Independent dealers list Girard-Perregaux watches on the Kariv Glamour marketplace. Browse new and <a href='/girard-perregaux-gebraucht'>pre-owned Girard-Perregaux watches</a> with transparent product details, reference numbers, and condition grading.",
+    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Girard-Perregaux an. Stöbern Sie durch neue und <a href='/girard-perregaux-gebraucht'>gebrauchte Girard-Perregaux Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
   {
     q_en: 'What is the most popular Girard-Perregaux watch?', q_de: 'Was ist die beliebteste Girard-Perregaux Uhr?',
     a_en: "The most popular Girard-Perregaux watch is the <a href='/girard-perregaux/laureato'>Laureato</a> — a sport-chic watch with octagonal bezel, integrated bracelet and in-house Swiss precision.",
@@ -331,12 +331,12 @@ export const GP_SEO_PAGES = {
     guideContent_en: [
       "The <a href='/girard-perregaux-jackpot'>Girard-Perregaux Jackpot</a> is not a regular collection but a rare high-complication collector watch. It is linked to the Vintage 1945 Jackpot Tourbillon — a rose-gold slot-machine tourbillon from a numbered edition launched in 2007.",
       "The Jackpot is highly sought after by collectors of Girard-Perregaux watches and represents the highest level of mechanical complication from the brand.",
-      "At Kariv Glamour, you'll find a curated selection of rare Girard-Perregaux watches. Also visit our <a href='/girard-perregaux-alte-modelle'>older models</a> page for more collector pieces.",
+      "On Kariv Glamour, compare dealer listings for rare Girard-Perregaux watches. Also visit our <a href='/girard-perregaux-alte-modelle'>older models</a> page for more collector pieces.",
     ],
     guideContent_de: [
       "Der <a href='/girard-perregaux-jackpot'>Girard-Perregaux Jackpot</a> ist keine normale Kollektion, sondern eine seltene hochkomplizierte Sammleruhr. Er ist verknüpft mit dem Vintage 1945 Jackpot Tourbillon — ein Roségold-Slot-Machine-Tourbillon aus einer nummerierten Edition von 2007.",
       "Der Jackpot ist bei Sammlern von Girard-Perregaux-Uhren sehr begehrt und repräsentiert die höchste Stufe der mechanischen Komplikation der Marke.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an seltenen Girard-Perregaux-Uhren. Besuchen Sie auch unsere <a href='/girard-perregaux-alte-modelle'>alte Modelle</a> Seite für weitere Sammlerstücke.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu seltenen Girard-Perregaux-Uhren. Besuchen Sie auch unsere <a href='/girard-perregaux-alte-modelle'>alte Modelle</a> Seite für weitere Sammlerstücke.",
     ],
   },
   'welche-girard-perregaux-uhr-kaufen': {
@@ -369,12 +369,12 @@ export const GP_SEO_PAGES = {
     guideContent_en: [
       "The <a href='/girard-perregaux/laureato'>Girard-Perregaux Laureato</a> is the brand's sport-chic collection with octagonal bezel, integrated bracelet and Clous de Paris dial. It is the brand's strongest shopping anchor collection.",
       "The Laureato is available in several variants: Automatic, Chronograph, Absolute (sportier), Skeleton and in various case sizes (38mm, 42mm, 44mm).",
-      "At Kariv Glamour, you'll find a curated selection of Laureato watches — from new models to <a href='/girard-perregaux-gebraucht'>pre-owned Girard-Perregaux watches</a>.",
+      "On Kariv Glamour, compare dealer listings for Laureato watches — from new models to <a href='/girard-perregaux-gebraucht'>pre-owned Girard-Perregaux watches</a>.",
     ],
     guideContent_de: [
       "Die <a href='/girard-perregaux/laureato'>Girard-Perregaux Laureato</a> ist die Sport-chic-Kollektion der Marke mit achteckiger Lünette, integriertem Armband und Clous-de-Paris-Zifferblatt. Sie ist die stärkste Einkaufsanker-Kollektion der Marke.",
       "Die Laureato ist in mehreren Varianten erhältlich: Automatik, Chronograph, Absolute (sportlicher), Skeleton und in verschiedenen Gehäusegrößen (38mm, 42mm, 44mm).",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Laureato Uhren — von neuen Modellen bis zu <a href='/girard-perregaux-gebraucht'>gebrauchten Girard-Perregaux Uhren</a>.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Laureato Uhren — von neuen Modellen bis zu <a href='/girard-perregaux-gebraucht'>gebrauchten Girard-Perregaux Uhren</a>.",
     ],
   },
   'girard-perregaux-uhr-preis': {
@@ -407,12 +407,12 @@ export const GP_SEO_PAGES = {
     guideContent_en: [
       "Girard-Perregaux is one of the oldest Swiss watch manufacturers with a history dating back to 1791. The brand is known for its haute horlogerie, visible mechanics and the integrated-bracelet design of the Laureato.",
       "The <a href='/girard-perregaux/laureato'>Laureato</a> is the brand's sport-chic icon. The <a href='/girard-perregaux/1966'>1966</a> collection stands for classic dress watches. The <a href='/girard-perregaux/vintage-1945'>Vintage 1945</a> offers Art Deco charm. The <a href='/girard-perregaux/bridges'>Bridges</a> make the mechanics visible. The rare <a href='/girard-perregaux-jackpot'>Jackpot Tourbillon</a> is a high-complication collector piece.",
-      "At Kariv Glamour, you'll find a curated selection of Girard-Perregaux watches — from new models to <a href='/girard-perregaux-gebraucht'>pre-owned Girard-Perregaux watches</a>.",
+      "On Kariv Glamour, compare dealer listings for Girard-Perregaux watches — from new models to <a href='/girard-perregaux-gebraucht'>pre-owned Girard-Perregaux watches</a>.",
     ],
     guideContent_de: [
       "Girard-Perregaux ist eine der ältesten Schweizer Uhrenmanufakturen mit einer Geschichte, die bis ins Jahr 1791 zurückreicht. Die Marke ist bekannt für ihre Haute Horlogerie, sichtbare Mechanik und das integrierte Armband-Design der Laureato.",
       "Die <a href='/girard-perregaux/laureato'>Laureato</a> ist die Sport-chic-Ikone der Marke. Die <a href='/girard-perregaux/1966'>1966</a> Kollektion steht für klassische Dress-Watches. Die <a href='/girard-perregaux/vintage-1945'>Vintage 1945</a> bietet Art-Deco-Charme. Die <a href='/girard-perregaux/bridges'>Bridges</a> machen die Mechanik sichtbar. Der seltene <a href='/girard-perregaux-jackpot'>Jackpot Tourbillon</a> ist ein hochkompliziertes Sammlerstück.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Girard-Perregaux Uhren — von neuen Modellen bis zu <a href='/girard-perregaux-gebraucht'>gebrauchten Girard-Perregaux Uhren</a>.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Girard-Perregaux Uhren — von neuen Modellen bis zu <a href='/girard-perregaux-gebraucht'>gebrauchten Girard-Perregaux Uhren</a>.",
     ],
   },
 };

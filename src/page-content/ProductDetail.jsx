@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 import TrustBar from '@/components/shared/TrustBar';
 import BuyNowAuthModal from '@/components/checkout/BuyNowAuthModal';
 import ContactSellerDialog from '@/components/product/ContactSellerDialog';
-import KarivOfferDialog from '@/components/product/KarivOfferDialog';
 import SafeHtml from '@/components/shared/SafeHtml';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductDealerCard from '@/components/product/ProductDealerCard';
@@ -116,13 +115,9 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const pricing = getPricing(product);
   const availability = getProductAvailability(product);
   const purchasePolicy = readPurchasePolicy(product);
-  const isKarivOwned = purchasePolicy.sellerType === 'kariv';
   const isManualReview = purchasePolicy.purchaseRoute === 'manual_review';
   const protectedPurchase = isProtectedPurchase(purchasePolicy);
-  // Catalogue availability and dealer payment routing are separate concerns.
-  // An in-stock, correctly priced dealer watch can enter the standard cart;
-  // the server revalidates its seller/payment route at checkout.
-  const canPurchase = availability.inStock && pricing.price != null && pricing.currency != null;
+  const canPurchase = !isManualReview && availability.inStock && pricing.price != null && pricing.currency != null;
   const inCart = isInCart(product.id);
 
   const checkoutPath = buildCheckoutPath(product.id);
@@ -294,19 +289,11 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 continueTo={checkoutPath}
                 protectedPurchase={protectedPurchase}
               />
-              {isKarivOwned ? (
-                <KarivOfferDialog
-                  product={product}
-                  localizedTitle={localize(product, 'productTitle')}
-                  displayCurrency={pricing.currency}
-                  locale={locale}
-                  available={canPurchase}
-                />
-              ) : (
+              {!isManualReview && (
                 <ContactSellerDialog product={product} sellerName={purchasePolicy.sellerName} />
               )}
 
-              {!isManualReview && !isKarivOwned && (
+              {!isManualReview && (
                 <div className="rounded-xl border border-border bg-card/60 p-4">
                   <div className="flex items-start gap-3">
                     {protectedPurchase ? <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" /> : <Store size={16} className="mt-0.5 shrink-0 text-primary" />}
@@ -343,7 +330,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
             </div>
 
             {/* Dealer info */}
-            {dealerSlot !== undefined ? dealerSlot : <ProductDealerCard key={product.dealerId || 'kariv'} product={product} initialProfile={initialDealerProfile} />}
+            {dealerSlot !== undefined ? dealerSlot : <ProductDealerCard key={product.dealerId} product={product} initialProfile={initialDealerProfile} />}
           </div>
         </div>
 

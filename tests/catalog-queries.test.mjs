@@ -1,22 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { register } from 'node:module';
 import { createPublicReferenceLoader, loadFilteredCatalogRows } from '../src/lib/catalogQueries.js';
 import { searchShopProducts } from '../src/lib/shopSearch.js';
 
 // Run the actual data adapter against an in-memory HTTP endpoint. No live
 // database credentials or requests are used by these tests.
-const envNames = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_STORE_ID'];
+// Next replaces its server-only marker at build time. This Node test runs the
+// actual server action with a fixture service key and an in-memory HTTP endpoint.
+register('data:text/javascript,' + encodeURIComponent(`export function resolve(specifier, context, next) {
+  return specifier === 'server-only' ? { url: 'data:text/javascript,export {}', shortCircuit: true } : next(specifier, context);
+}`), import.meta.url);
+const envNames = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_STORE_ID', 'SUPABASE_SERVICE_ROLE_KEY'];
 const previousEnv = envNames.map((name) => process.env[name]);
 process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://catalog.test';
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'catalog-test-anon-key';
 process.env.NEXT_PUBLIC_STORE_ID = 'kariv';
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'catalog-test-server-key';
 const { Products, Brands, Collections } = await import('../src/lib/supabaseData.js');
+await import('../src/actions/publicCatalogDealers.js');
 envNames.forEach((name, index) => {
   if (previousEnv[index] === undefined) delete process.env[name];
   else process.env[name] = previousEnv[index];
 });
 
 const fixtures = {
+  stores: [{ id: 'kariv', owner_user_id: 'house' }],
+  dealer_applications: [{ id: 'application1', store_id: 'kariv', dealer_user_id: 'dealer1', status: 'approved', company_name: 'Dealer One', created_at: '2026-01-01' }],
   brands: [
     { id: 'rolex', store_id: 'kariv', slug: 'rolex', name: 'Rolex' },
     { id: 'omega', store_id: 'kariv', slug: 'omega', name: 'Omega' },
@@ -47,6 +57,7 @@ const fixtures = {
   ],
 };
 fixtures.translations = fixtures.translations.map((row) => ({ store_id: 'kariv', ...row }));
+fixtures.products = fixtures.products.map((row) => ({ dealer_id: 'dealer1', ...row }));
 
 function splitExpressions(value) {
   const parts = [];
@@ -124,7 +135,7 @@ function useFixtureEndpoint(t, { catalog = fixtures, rowLimit = 1000, omitCount 
     rows = rows.slice(offset, offset + limit);
     if (table === 'products' && offset === emptyProductOffset) rows = [];
     if (table === 'translations' && offset === emptyTranslationOffset) rows = [];
-    return new Response(JSON.stringify(rows), { headers: {
+    return new Response(JSON.stringify(table === 'stores' ? rows[0] : rows), { headers: {
       'Content-Type': 'application/json', 'Content-Range': `${offset}-${offset + rows.length - 1}/${omitCount ? '*' : total}`,
     } });
   });
@@ -169,7 +180,7 @@ test('brand queries narrow products before translations and retain sorting/offse
   const translations = requests.find((request) => request.table === 'translations');
   assert.equal(translations.params.get('entity_id'), 'in.(p1,p3,p6)');
   for (const request of requests) {
-    assert.equal(request.params.get('store_id'), 'eq.kariv');
+    assert.equal(request.params.get(request.table === 'stores' ? 'id' : 'store_id'), 'eq.kariv');
   }
 });
 
@@ -219,6 +230,49 @@ test('incomplete translation responses cannot masquerade as missing product tran
   t.mock.method(console, 'error', () => {});
   useFixtureEndpoint(t, { rowLimit: 1, emptyTranslationOffset: 1 });
   await assert.rejects(Products.get('p3'), /translation response was incomplete/);
+});
+
+test('public reads require an unambiguous approved independent dealer before translation or UI pagination', async (t) => {
+  const app = (dealer, status, at, store_id = 'kariv', company_name = dealer) => ({
+    id: `${dealer}/${at}/${status}`, dealer_user_id: dealer, status, created_at: at, store_id, company_name,
+  });
+  const watch = (id, dealer_id, dealer_user_id, status = 'active') => ({
+    id, dealer_id, dealer_user_id, status, store_id: 'kariv', slug: id, price: Number(id.slice(1)),
+  });
+  const catalog = {
+    ...fixtures,
+    dealer_applications: [
+      app('house', 'approved', '2026-01-01'), app('pending', 'approved', '2026-01-01'), app('pending', 'pending', '2026-01-02'),
+      app('foreign', 'approved', '2026-01-01', 'other'), app('tied', 'approved', '2026-01-01'), app('tied', 'rejected', '2026-01-01'),
+      app('unknown', 'approved', '2026-01-01'), app('unknown', 'pending', null), app('blank', 'approved', '2026-01-01', 'kariv', ' '),
+      app('dealer', 'rejected', '2026-01-01T00:00:00.000001Z'), app('dealer', 'approved', '2026-01-01T00:00:00.000002Z', 'kariv', 'Verified & Co.'),
+    ],
+    products: [
+      watch('p0'), watch('p1', 'house'), watch('p2', 'dealer', 'foreign'), watch('p3', null, 'dealer'), watch('p4', 'tied'),
+      watch('p5', 'pending'), watch('p6', 'unknown'), watch('p7', 'foreign'), watch('p8', 'blank'), watch('p9', 'dealer', 'dealer'),
+      watch('p10', 'dealer', null, 'draft'),
+    ],
+  };
+  const requests = useFixtureEndpoint(t, { catalog, rowLimit: 2 });
+  const eligible = await Products.listPublished();
+  assert.deepEqual(eligible.map((p) => [p.id, p.dealerId, p.dealerName]), [
+    ['p3', 'dealer', 'Verified & Co.'], ['p9', 'dealer', 'Verified & Co.'],
+  ]);
+  const translationRequest = requests.find((request) => request.table === 'translations');
+  assert.equal(translationRequest.params.get('entity_id'), 'in.(p3,p9)');
+  const page = await Products.filter({ dealerId: 'dealer', isPublished: true }, 'price', 1, 1);
+  assert.deepEqual(page.map((p) => p.id), ['p9']);
+  assert.deepEqual(await Products.filter({ slug: 'p1', isPublished: true }), []);
+  assert.equal((await Products.getForEditor('p1')).dealerId, 'house');
+});
+
+test('dealer verification failure rejects the read and is retried without caching an empty public catalogue', async (t) => {
+  const catalog = { ...fixtures, stores: [{ id: 'kariv', owner_user_id: null }] };
+  t.mock.method(console, 'error', () => {});
+  useFixtureEndpoint(t, { catalog });
+  await assert.rejects(Products.listPublished(), /verification is currently unavailable/);
+  catalog.stores = fixtures.stores;
+  assert.ok((await Products.listPublished()).length);
 });
 
 test('collection queries include legacy attribute-only watches but reject conflicting collection IDs', async (t) => {
@@ -420,7 +474,7 @@ test('shop totals and searches include every catalogue page beyond 1000 rows whi
   t.after(() => { fixtures.products = previous; Products.invalidate(); });
   fixtures.products = Array.from({ length: 1200 }, (_, index) => ({
     id: `watch-${String(index).padStart(4, '0')}`, store_id: 'kariv',
-    name: `Watch ${index}`, brand_id: 'omega', status: 'active', reference_number: `REF-${index}`,
+    name: `Watch ${index}`, brand_id: 'omega', status: 'active', dealer_id: 'dealer1', reference_number: `REF-${index}`,
   }));
   fixtures.products.push(
     { id: 'watch-draft', store_id: 'kariv', name: 'Draft', status: 'draft' },
@@ -506,7 +560,7 @@ test('public catalog repairs only reviewed offers in named and ID filters before
     products: [offer], translations: [],
   };
   const saved = envNames.map((name) => process.env[name]);
-  const config = ['https://catalog.test', 'catalog-test-anon-key', storeId];
+  const config = ['https://catalog.test', 'catalog-test-anon-key', storeId, 'catalog-test-server-key'];
   envNames.forEach((name, index) => { process.env[name] = config[index]; });
   let adapter;
   try {
@@ -536,7 +590,8 @@ test('public catalog repairs only reviewed offers in named and ID filters before
   const [previous] = await adapter.shapeProductRows([offer]);
   assert.equal(previous.brandId, oldBrand, 'dealer editors read the stored relationship');
   assert.deepEqual(await adapter.Products.getForEditor(offer.id), previous);
-  const [publicProduct] = await adapter.Products.listPublished();
+  assert.deepEqual(await adapter.Products.listPublished(), [], 'the reviewed house offer has no assigned dealer');
+  const publicProduct = await adapter.Products.get(offer.id);
   for (const locale of ['en', 'de', 'cs']) {
     const signature = sourceFingerprint(previous, locale);
     assert.equal(sourceFingerprint(publicProduct, locale), signature);

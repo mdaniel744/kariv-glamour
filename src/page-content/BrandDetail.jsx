@@ -5,6 +5,7 @@ import { readPublicBrandCards } from '@/actions/publicBrandCards';
 import { asArray } from '@/lib/base44Data';
 import { BRAND_DATA } from '@/lib/constants';
 import { useLocalizedField } from '@/lib/localize';
+import { safeJsonLd } from '@/lib/seo';
 import ProductCard from '@/components/shared/ProductCard';
 import TrustBar from '@/components/shared/TrustBar';
 import { motion } from 'framer-motion';
@@ -97,7 +98,10 @@ export default function BrandDetail({
   }, [slug, locale, initialBrand, initialProducts, initialCollections]);
 
   const brandName = brand?.brandName || staticBrand?.name || slug;
-  const faqs = localizeArray(brand, 'faqs');
+  const savedFaqs = locale === 'cs' ? brand?.faqs_cs : localizeArray(brand, 'faqs');
+  const faqs = Array.isArray(savedFaqs) ? savedFaqs.filter((faq) =>
+    typeof faq?.question === 'string' && faq.question.trim() && typeof faq.answer === 'string' && faq.answer.trim()
+  ) : [];
 
   if (loading) {
     return (
@@ -184,6 +188,13 @@ export default function BrandDetail({
       {/* FAQs */}
       {faqs.length > 0 &&
       <section className="border-t border-border py-16 md:py-20">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faqs.map(({ question, answer }) => ({
+              '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+            })),
+          }) }} />
           <div className="max-w-3xl mx-auto px-6">
             <h2 className="font-display text-2xl text-foreground font-light mb-10">{copy.faq}</h2>
             <div className="space-y-6">

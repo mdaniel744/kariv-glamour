@@ -34,8 +34,8 @@
   "copyright": "© {{year}} Kariv Glamour. Všechna práva vyhrazena.",
   "securePayment": "Bezpečná platba",
   "buyerProtectionIncluded": "Podpora při nákupu",
-  "insuredShipping": "Pojištěná doprava v EU",
-  "conditionAssessment": "Podrobné zprávy o stavu",
+  "insuredShipping": "Informace o dopravě od prodejce",
+  "conditionAssessment": "Popis stavu od prodejce",
   "authenticatedLuxuryWatches": "Nabídka luxusních hodinek",
   "trustedWatchMarketplace": "Vaše důvěryhodné tržiště luxusních hodinek",
   "buyNow": "Koupit nyní",
@@ -52,6 +52,9 @@
   "yes": "Ano",
   "no": "Ne",
   "shop": {
+    "dealerListings": "Nabídky nezávislých prodejců",
+    "rankingTitle": "Jak se nabídky řadí?",
+    "rankingExplanation": "Bez hledaného výrazu se nejdříve zobrazují nejnovější nabídky. Při hledání má největší váhu shoda celé fráze v názvu. Následují jednotlivá slova v názvu, pak značka, kolekce, model nebo referenční číslo a nakonec popis. Při stejné relevanci se výše zobrazí novější nabídka. Pořadí můžete změnit v nabídce řazení.",
     "title": "Luxusní hodinky",
     "allWatches": "Všechny hodinky",
     "newArrivals": "Nově v nabídce",
@@ -97,35 +100,35 @@
   "seo": {
     "home": {
       "title": "Koupit hodinky — Nové, použité a vintage",
-      "description": "Najděte své další hodinky na nezávislém tržišti Kariv Glamour. Prohlédněte si nové, použité a vintage hodinky od soukromých vlastníků, nezávislých firem a Kariv."
+      "description": "Na tržišti Kariv Glamour můžete porovnat nové, použité i vintage hodinky od ověřených nezávislých prodejců. U každé nabídky najdete firmu, která hodinky prodává."
     },
     "shop": {
-      "title": "Obchod s luxusními hodinkami — celá nabídka",
-      "description": "Prohlédněte si nové, použité a vintage hodinky od nezávislých prodejců. Porovnejte fotografie, stav a údaje prověřené u jednotlivých nabídek."
+      "title": "Luxusní hodinky od nezávislých prodejců",
+      "description": "Porovnejte nové, použité a vintage hodinky od nezávislých prodejců. U každé nabídky najdete jméno prodejce, fotografie a údaje o stavu hodinek."
     },
     "brands": {
       "title": "Značky luxusních hodinek",
       "description": "Procházejte nabídky hodinek podle značky na nezávislém tržišti Kariv. Porovnejte modely, stav, údaje o prodejci a dostupné doklady."
     },
     "about": {
-      "title": "O Kariv Glamour",
-      "description": "Poznejte Kariv Glamour, nezávislé tržiště a prodejce hodinek se sídlem v Praze, a pravidla pro soukromé i podnikatelské prodejce."
+      "title": "O hodinářském tržišti Kariv Glamour",
+      "description": "Kariv Glamour provozuje v Praze tržiště s hodinkami. Zjistěte, kdo hodinky prodává, co znamená ověření prodejce a kam se obrátit s dotazem k nákupu."
     },
     "authentication": {
       "title": "Kontrola nabídek a pravost hodinek",
-      "description": "Zjistěte, jak Kariv kontroluje nabídky hodinek, co musí prodejci uvádět a zda je u konkrétních hodinek doloženo fyzické ověření pravosti."
+      "description": "Co na 24kariv.com znamená schválení prodejce a kontrola nabídky? Zjistěte, jaké doklady o pravosti hodinek si můžete vyžádat od prodávajícího."
     },
     "buyerProtection": {
       "title": "Ochrana kupujícího",
-      "description": "Informace o pravidlech pro prodejce, platbě, dopravě, vrácení a oznámení pochybností o pravosti hodinek."
+      "description": "Kupujete hodinky od prodejce na 24kariv.com? Zjistěte, kdo je prodává a odesílá, jaké platí platební podmínky a jak požádat o vrácení nebo nahlásit problém."
     },
     "customerService": {
       "title": "Zákaznický servis",
-      "description": "Pomoc s výběrem luxusních hodinek, objednávkou, dopravou i vrácením. Náš odborný tým je vám k dispozici."
+      "description": "Obraťte se na 24kariv.com s otázkami k účtu nebo objednávce. Zjistěte, kdy kontaktovat prodejce kvůli hodinkám, doručení nebo vrácení."
     },
     "sellTrade": {
       "title": "Jak prodat nebo vyměnit luxusní hodinky",
-      "description": "Připravte si údaje k prodeji nebo výměně hodinek. Zapište referenci, popište stav, sepište příslušenství a pošlete dotaz týmu Kariv Glamour."
+      "description": "Chcete hodinky prodat nebo nabídnout na protiúčet? Připravte si referenci, popis stavu a doklady. Podpora tržiště vám poradí, jak oslovit prodejce."
     },
     "guides": {
       "title": "Průvodce hodinkami a užitečné informace",
@@ -148,7 +151,7 @@
         "title2": "své",
         "title3": "další",
         "title4": "hodinky.",
-        "description": "Prohlédněte si nové, použité a vintage hodinky od soukromých vlastníků, nezávislých firem a Kariv.",
+        "description": "Objevte nové, použité i vintage hodinky od ověřených nezávislých prodejců. V nabídce uvidíte, kdo hodinky prodává a co k nim dostanete.",
         "cta": "Prohlédnout hodinky"
       },
       "slide2": {
@@ -175,7 +178,7 @@
         "title2": "své hodinky —",
         "title3": "férově",
         "title4": "a transparentně.",
-        "description": "Připravte si referenční číslo, popis stavu a doklady. Poté se zeptejte týmu Kariv na možnosti prodeje nebo výměny hodinek.",
+        "description": "Podpora tržiště vám poradí, jak oslovit prodejce s nabídkou prodeje či protiúčtu. Každý prodejce si sám vybírá hodinky, o které má zájem.",
         "cta": "Zeptat se na hodinky"
       },
       "prevSlide": "Předchozí snímek",
@@ -200,29 +203,65 @@
     "categoryGrid": {
       "title": "Nakupovat podle kategorie",
       "subtitle": "Najděte hodinky pro každou příležitost",
-      "mens": { "title": "Pánské hodinky", "subtitle": "Prohlédnout kolekci" },
-      "womens": { "title": "Dámské hodinky", "subtitle": "Nová podoba elegance" },
-      "vintage": { "title": "Vintage a sběratelské hodinky", "subtitle": "Nadčasové poklady" },
-      "newArrivals": { "title": "Nově v nabídce", "subtitle": "Právě přidané hodinky" },
-      "certified": { "title": "Vybrané použité hodinky", "subtitle": "Porovnejte stav a údaje o prodejci" },
-      "automatic": { "title": "Automatické hodinky", "subtitle": "Mechanické mistrovství" },
-      "gold": { "title": "Zlaté hodinky", "subtitle": "Trvalá výjimečnost" },
-      "underTen": { "title": "Do 10 000 €", "subtitle": "Luxus na dosah" }
+      "mens": {
+        "title": "Pánské hodinky",
+        "subtitle": "Prohlédnout kolekci"
+      },
+      "womens": {
+        "title": "Dámské hodinky",
+        "subtitle": "Nová podoba elegance"
+      },
+      "vintage": {
+        "title": "Vintage a sběratelské hodinky",
+        "subtitle": "Nadčasové poklady"
+      },
+      "newArrivals": {
+        "title": "Nově v nabídce",
+        "subtitle": "Právě přidané hodinky"
+      },
+      "certified": {
+        "title": "Vybrané použité hodinky",
+        "subtitle": "Porovnejte stav a údaje o prodejci"
+      },
+      "automatic": {
+        "title": "Automatické hodinky",
+        "subtitle": "Mechanické mistrovství"
+      },
+      "gold": {
+        "title": "Zlaté hodinky",
+        "subtitle": "Trvalá výjimečnost"
+      },
+      "underTen": {
+        "title": "Do 10 000 €",
+        "subtitle": "Luxus na dosah"
+      }
     },
     "editorialHero": {
       "eyebrow": "Princip Kariv",
       "title": "Jasné informace. Informovaná volba.",
       "description": "Prodejci musí nabízet originální hodinky a přesně je popsat. Projděte si údaje o konkrétní nabídce a podle potřeby si vyžádejte doklady.",
       "cta": "Náš postup",
-      "alt": "Výběr hodinek Kariv Glamour"
+      "alt": "Detail náramkových hodinek"
     },
     "editorialSection": {
       "title": "Průvodce hodinkami a magazín",
       "subtitle": "Odborné postřehy a nákupní průvodce našeho týmu",
       "readMore": "Číst více",
-      "guide1": { "title": "Jak bezpečně koupit použité luxusní hodinky?", "excerpt": "Podrobný průvodce bezpečným nákupem použitých luxusních hodinek.", "tag": "Průvodce nákupem" },
-      "guide2": { "title": "Co u luxusních hodinek znamená krabička a doklady?", "excerpt": "Význam originální krabičky a dokladů pro hodnotu a pravost hodinek.", "tag": "Ověřování pravosti" },
-      "guide3": { "title": "Jsou použité luxusní hodinky dobrou investicí?", "excerpt": "Investiční potenciál použitých luxusních hodinek na dnešním trhu.", "tag": "Investice" }
+      "guide1": {
+        "title": "Jak bezpečně koupit použité luxusní hodinky?",
+        "excerpt": "Podrobný průvodce bezpečným nákupem použitých luxusních hodinek.",
+        "tag": "Průvodce nákupem"
+      },
+      "guide2": {
+        "title": "Co u luxusních hodinek znamená krabička a doklady?",
+        "excerpt": "Význam originální krabičky a dokladů pro hodnotu a pravost hodinek.",
+        "tag": "Ověřování pravosti"
+      },
+      "guide3": {
+        "title": "Jsou použité luxusní hodinky dobrou investicí?",
+        "excerpt": "Investiční potenciál použitých luxusních hodinek na dnešním trhu.",
+        "tag": "Investice"
+      }
     },
     "popularCollections": {
       "title": "Oblíbené kolekce",
@@ -235,9 +274,18 @@
       "discover": "Prohlédnout tento model"
     },
     "featuredProducts": {
-      "section01": { "title": "Vybrané hodinky", "subtitle": "Pečlivě vybrané kusy z naší nabídky" },
-      "section02": { "title": "Nově v nabídce", "subtitle": "Nejnovější přírůstky do naší kolekce" },
-      "section03": { "title": "Vybrané použité hodinky", "subtitle": "Použité hodinky s údaji o stavu a prodejci" }
+      "section01": {
+        "title": "Vybrané hodinky",
+        "subtitle": "Výběr hodinek z nabídek nezávislých prodejců"
+      },
+      "section02": {
+        "title": "Nově v nabídce",
+        "subtitle": "Nové nabídky od prodejců na tržišti"
+      },
+      "section03": {
+        "title": "Vybrané použité hodinky",
+        "subtitle": "Použité hodinky s údaji o stavu a prodejci"
+      }
     },
     "productCard": {
       "noImage": "Bez obrázku",
@@ -252,7 +300,9 @@
       "loadingReviews": "Načítání hodnocení…",
       "reviewsUnavailable": "Hodnocení nejsou dostupná"
     },
-    "sectionHeading": { "viewAll": "Zobrazit vše" },
+    "sectionHeading": {
+      "viewAll": "Zobrazit vše"
+    },
     "trustBar": {
       "authenticated": "Kontrola nabídky a pravost",
       "authenticatedDesc": "Seznamte se s postupem a stavem jednotlivých nabídek",
@@ -260,8 +310,16 @@
       "securePaymentDesc": "Poznejte průběh nákupu a podmínky ochrany",
       "insuredShipping": "Informace o doručení",
       "insuredShippingDesc": "Ověřte destinace, poplatky a předpokládané doručení",
-      "conditionReport": "Zpráva o stavu",
-      "conditionReportDesc": "Prohlédněte si popis stavu a fotografie od prodejce"
+      "conditionReport": "Stav hodinek",
+      "conditionReportDesc": "Projděte si popis stavu a fotografie od prodejce"
+    },
+    "dealerProfile": {
+      "businessRole": "Při nákupu zde nabízených hodinek je vaším prodejcem {{dealer}}. Možnosti platby a ochrany nákupu najdete v nabídce a při dokončení objednávky.",
+      "about": "O prodejci {{dealer}}",
+      "watches": "Hodinky od prodejce {{dealer}}",
+      "active": "Aktivní nabídky",
+      "none": "Tento prodejce momentálně nenabízí žádné hodinky.",
+      "specialties": "Specializace"
     },
     "dealerReviews": {
       "sectionTitle": "Hodnocení prodejců",
@@ -325,30 +383,30 @@
     "about": {
       "breadcrumb": "O nás",
       "eyebrow": "O nás",
-      "heroTitle1": "Jedno místo pro",
-      "heroTitle2": "náročné sběratele",
-      "heroDesc": "Kariv Glamour je nezávislé tržiště a prodejce hodinek se sídlem v Praze. Nabídky pocházejí od soukromých vlastníků, nezávislých firem a Kariv. S vyobrazenými výrobci hodinek nejsme propojeni, nejsme jimi podporováni ani nejsme jejich autorizovaným prodejcem.",
-      "storyEyebrow": "Náš příběh",
-      "storyTitle1": "Od sběratelů",
-      "storyTitle2": "pro sběratele",
-      "storyP1": "Kariv Glamour vzniklo z jednoduchého poznání: nákup luxusních hodinek má být snadný a transparentní. Kupující potřebují jasné údaje o stavu, původu, prodejci a případném ověření pravosti konkrétních hodinek.",
-      "storyP2": "Naše platforma sdružuje nové, použité, vintage i sběratelské hodinky. Kontrolujeme dodané údaje a vyžadujeme, aby prodejci uvedli známé náhradní nebo neoriginální díly. Kontrola nabídky neznamená fyzické ověření pravosti hodinek.",
-      "storyP3": "Kariv Glamour sídlí v Praze v České republice a spojuje objevování hodinek s podrobnými informacemi o produktech na jednom internetovém tržišti.",
+      "heroTitle1": "Tržiště s hodinkami",
+      "heroTitle2": "se sídlem v Praze",
+      "heroDesc": "Kariv Glamour s.r.o. provozuje tržiště 24kariv.com. Každé hodinky nabízí ověřený nezávislý prodejce uvedený v nabídce. Při nákupu uzavíráte kupní smlouvu s tímto podnikatelem.",
+      "storyEyebrow": "Nákup na Kariv",
+      "storyTitle1": "Hodinky, nabídka",
+      "storyTitle2": "a prodejce",
+      "storyP1": "I dvoje hodinky se stejnou referencí mohou mít velmi odlišnou historii. Projděte si fotografie a popis stavu od prodejce. Ověřte si délku náramku, servisní doklady a zda jsou součástí balení krabička a původní doklady.",
+      "storyP2": "Prodejce popisuje hodinky, stanovuje cenu a zajišťuje dodání. Pokud chybí datum servisu nebo máte pochybnosti o původnosti některého dílu, zeptejte se prodejce ještě před objednáním.",
+      "storyP3": "Kariv ověřuje účty prodejců a provozuje vyhledávání, zprávy a nástroje pro objednávky. Pokud potřebujete pomoc s účtem nebo s dohledáním objednávky, obraťte se na podporu tržiště.",
       "storyAlt": "Řemeslné zpracování luxusních hodinek",
       "valuesEyebrow": "Naše zásady",
       "valuesTitle": "Čím se řídíme",
       "v1Title": "Pravost na prvním místě",
       "v1Desc": "Padělky nepovolujeme, kontrolujeme údaje o nabídkách a požadujeme přesné popisy stavu, součástí i přiložených dokladů.",
       "v2Title": "Transparentnost",
-      "v2Desc": "Podrobné hodnocení stavu, rozsáhlá fotodokumentace a poctivé popisy vám umožní přesně vědět, co kupujete.",
+      "v2Desc": "Hledejte fotografie nabízených hodinek a údaje o opotřebení, servisu a příslušenství. Chybějící podrobnosti si vyžádejte přímo od prodejce.",
       "v3Title": "Jasné údaje o prodejci",
       "v3Desc": "Ověřte si, kdo hodinky prodává a jaké podmínky se na nákup vztahují. Schválený účet prodejce není certifikací konkrétních hodinek ani dokladem o autorizaci výrobcem.",
-      "v4Title": "Zákazník v centru pozornosti",
-      "v4Desc": "Náš tým specialistů na hodinky vám poskytne osobní poradenství po celou dobu nákupu.",
-      "v5Title": "Doručení po celé EU",
-      "v5Desc": "Pojištěná doprava v rámci EU je zdarma. Ověřte si předpokládanou dobu doručení a přepravní podmínky své objednávky.",
-      "v6Title": "Vášeň",
-      "v6Desc": "Jako sběratelé, kteří pracují pro sběratele, vkládáme nadšení pro jemné hodinářství do každého rozhodnutí.",
+      "v4Title": "Podpora tržiště",
+      "v4Desc": "Naše podpora vám pomůže s používáním tržiště a poradí, na koho se obrátit s dotazem k objednávce.",
+      "v5Title": "Podmínky doručení",
+      "v5Desc": "U objednávky si ověřte místo doručení, cenu dopravy a předpokládaný termín. Odeslání hodinek zajišťuje jejich prodejce.",
+      "v6Title": "Nezávislí prodejci",
+      "v6Desc": "Hodinky prodává firma uvedená v nabídce. V jejím profilu najdete i další hodinky, které nabízí.",
       "disclaimerTitle": "Prohlášení o značkách"
     },
     "authentication": {
@@ -356,24 +414,24 @@
       "eyebrow": "Jak rozumět nabídce",
       "heroTitle1": "Kontrola nabídek",
       "heroTitle2": "a pravost",
-      "heroDesc": "Web 24kariv.com provozuje společnost Kariv Glamour s.r.o. Nabízíme hodinky z vlastních zásob i od nezávislých prodejců. Každá nabídka musí být na pravé hodinky; schválení nabídky není certifikátem fyzického ověření pravosti společností Kariv.",
+      "heroDesc": "Na 24kariv.com nabízejí hodinky nezávislí obchodníci. Tržiště provozuje společnost Kariv Glamour s.r.o. Za hodinky, jejich popis a doklady o pravosti odpovídá prodejce uvedený v nabídce.",
       "s1Title": "Pouze pravé hodinky",
-      "sellerChecksTitle": "Jak prověřujeme prodejce a vlastnictví hodinek",
-      "s1Desc": "Každý prodejce musí být vlastníkem nabízených hodinek, přesně je popsat a být schopen doložit tvrzení o jejich původu a stavu. Padělané hodinky ani součásti s padělanými ochrannými známkami nejsou povoleny, ať je prodává Kariv nebo jiný prodejce.",
+      "sellerChecksTitle": "Schvalování prodejců a doklady",
+      "s1Desc": "Prodejci smějí nabízet jen pravé hodinky, které jsou oprávněni prodat. Musí přesně popsat stav a uvést známé náhradní či neoriginální díly. Podezření na padělek můžete nahlásit podpoře tržiště.",
       "s2Title": "Schvalování prodejců",
-      "s2Desc": "Podnikající prodejce prověřujeme před schválením jejich účtů a vyžadujeme, aby zaručili pravost nabízených hodinek. Schválení prodejce ani jeho záruka pravosti neznamenají, že Kariv fyzicky ověřilo každé jednotlivé hodinky.",
+      "s2Desc": "Kariv před schválením účtu prověřuje obchodníka. Schválení se vztahuje na jeho podnikání. Pokud prodejce uvádí certifikaci výrobcem nebo fyzickou kontrolu, vyžádejte si doklad ke konkrétním hodinkám.",
       "s3Title": "Původ a podpůrné doklady",
-      "s3Desc": "Soukromí prodejci musí předložit doklad o vlastnictví, který Kariv zkontroluje před zveřejněním jejich hodinek. Všichni prodejci musí uchovávat podklady o původu hodinek a tvrzených kontrolách. Doklad o vlastnictví podporuje právo hodinky prodat, sám o sobě však neprokazuje jejich pravost; tyto podklady nejsou automaticky součástí nákupu.",
+      "s3Desc": "Zeptejte se prodejce, které doklady prokazují původ hodinek a které při koupi obdržíte. Na datovaném servisním dokladu nebo ve zprávě o kontrole mají být identifikovány hodinky i provedené práce. Samotný doklad o vlastnictví pravost neprokazuje.",
       "s4Title": "Přesné informace o hodinkách",
       "s4Desc": "Nabídka má uvádět značku, model, referenci a stav hodinek i známé servisní díly, neoriginální součásti či úpravy. Na produktové stránce má být jasné, zda jsou součástí prodeje krabička, doklady nebo servisní záznamy. Obal a doklady samy o sobě pravost neprokazují.",
       "s5Title": "Co znamená „Verified“",
       "s5Desc": "Stav „Verified“ v katalogu znamená, že byly zkontrolovány dodané údaje a fotografie nabídky. Nejde o fyzické ověření pravosti ani certifikát výrobce. Pokud je u konkrétních hodinek uvedena nezávislá kontrola nebo certifikace, ptejte se, kdo ji provedl, kdy, v jakém rozsahu a jaká zpráva ji dokládá.",
       "noFakesTitle": "Otázky nebo pochybnosti o hodinkách",
-      "noFakesDesc": "Vzbudí-li nabídka nebo doručené hodinky pochybnosti, kontaktujte podporu Kariv s číslem nabídky či objednávky, fotografiemi a dalšími podklady. Během prověřování hodinky ani jejich obal neupravujte. Záležitost posoudíme s příslušným prodejcem a budeme respektovat práva na vrácení a práva z vadného plnění; stav nabídky neomezuje zákonná práva.",
+      "noFakesDesc": "S číslem nabídky či objednávky a dostupnými fotografiemi nebo doklady se obraťte na prodejce a podporu Kariv. Doručené hodinky i obal uchovejte pro posouzení. Reklamaci hodinek řeší prodejce. Kariv může prověřit nabídku a pomoci s objednávkou.",
       "independenceTitle": "Nezávislost na výrobcích hodinek",
       "independenceDesc": "Kariv Glamour není propojeno se značkami hodinek na tomto webu, není jimi schváleno ani sponzorováno a není jejich autorizovaným prodejcem. Názvy značek, loga a názvy modelů patří příslušným vlastníkům a slouží k identifikaci nabízených hodinek.",
       "purchaseTitle": "Nákup a ochrana kupujícího",
-      "purchaseDesc": "Náš web používá HTTPS k ochraně údajů přenášených při dokončování objednávky. Platební podmínky a dostupná ochrana se zobrazují před platbou pro konkrétní objednávku. Úschova peněz nebo další ochrana kupujícího platí pouze tehdy, jsou-li výslovně nabídnuty a potvrzeny pro danou objednávku; nejsou součástí nákupu každých hodinek.",
+      "purchaseDesc": "V objednávce najdete prodávajícího i platební pokyny. U běžné objednávky od prodejce a u objednávky výslovně označené jako chráněná se podmínky výplaty liší. Před platbou si přečtěte informace o ochraně kupujícího.",
       "operatorTitle": "Kdo provozuje 24kariv.com",
       "operatorIntro": "Web 24kariv.com provozuje společnost",
       "companyDetailsLink": "Úplné údaje o společnosti",
@@ -388,7 +446,7 @@
       "breadcrumb": "Zákaznický servis",
       "eyebrow": "Podpora",
       "title": "Zákaznický servis",
-      "subtitle": "Náš tým specialistů na hodinky vám rád pomůže.",
+      "subtitle": "Na stav hodinek, příslušenství a dostupnost se ptejte prodejce uvedeného v nabídce. Podpora Kariv vám pomůže s účtem na tržišti, objednávkou nebo nahlášením nabídky. Uveďte prosím odkaz na nabídku nebo číslo objednávky.",
       "emailTitle": "E-mail",
       "emailSub": "Odpověď do 24 hodin",
       "phoneTitle": "Telefon",
@@ -405,12 +463,22 @@
       "placeholderMessage": "Vaše zpráva",
       "submit": "Odeslat zprávu",
       "faqTitle": "Často kladené dotazy",
-      "faqEmpty": "Odpovědi na časté dotazy připravujeme. S jakoukoli otázkou se prosím obraťte přímo na nás."
+      "faqEmpty": "Odpovědi na časté dotazy připravujeme. S jakoukoli otázkou se prosím obraťte přímo na nás.",
+      "marketplaceFaqs": [
+        {
+          "q": "Kdo hodinky prodává?",
+          "a": "Prodávajícím je nezávislý prodejce uvedený v nabídce. Zeptejte se ho na dostupnost, stav hodinek, přiložené příslušenství nebo záruku, kterou nabízí. Kariv provozuje tržiště a pomůže vám s účtem nebo objednávkou."
+        },
+        {
+          "q": "Kam mám hodinky vrátit?",
+          "a": "Informujte prodávajícího a před odesláním si vyžádejte adresu pro vrácení této objednávky. Problém s chráněnou objednávkou nahlaste na stránce objednávky. Pokud se vám nedaří spojit s prodejcem, pomůže vám podpora Kariv."
+        }
+      ]
     },
     "sellTrade": {
       "breadcrumb": "Prodej nebo výměna hodinek",
       "heroTitle": "Prodej nebo výměna vašich hodinek",
-      "heroDesc": "Napište týmu Kariv Glamour, jaké hodinky vlastníte a zda je chcete prodat nebo nabídnout protiúčtem při nákupu jiných hodinek. Pomocí formuláře se můžete zeptat na možnosti.",
+      "heroDesc": "Chcete hodinky prodat nebo je nabídnout na protiúčet? Pomocí formuláře se zeptejte týmu Kariv, jak oslovit nezávislého prodejce. O případné nabídce a jejích podmínkách rozhoduje každý prodejce sám.",
       "prepareTitle": "Co si připravit před odesláním dotazu",
       "s1Title": "Určete přesný model",
       "s1Desc": "Uveďte značku, model a referenční číslo podle hodinek nebo dokladů. Pokud znáte rok nákupu či výroby, upřesněte, ke které události se vztahuje.",
@@ -419,9 +487,9 @@
       "s3Title": "Sepište příslušenství",
       "s3Desc": "Uveďte krabičku, náhradní články tahu, záruční kartu s datem a servisní doklady, které k hodinkám přiložíte. Zmiňte také chybějící nebo dodatečně nahrazené dokumenty.",
       "inventoryLink": "Prohlédnout si příklad soupisu krabičky, dokladů a náhradních článků",
-      "formTitle": "Dotaz na prodej nebo výměnu hodinek",
+      "formTitle": "Dotaz podpoře tržiště k prodeji nebo protiúčtu",
       "formSuccessTitle": "Dotaz byl odeslán",
-      "formSuccessDesc": "Údaje o hodinkách byly odeslány týmu Kariv Glamour. Případná odpověď přijde na e-mail, který jste uvedli.",
+      "formSuccessDesc": "Váš dotaz obdržela podpora tržiště Kariv. Odpovíme na e-mail, který jste uvedli.",
       "placeholderName": "Vaše jméno",
       "placeholderEmail": "E-mailová adresa",
       "placeholderBrand": "Značka",
@@ -435,7 +503,7 @@
       "sending": "Odesílání dotazu…",
       "error": "Dotaz se nepodařilo odeslat. Zkuste to znovu nebo nás kontaktujte přímo.",
       "contactLink": "Kontaktní údaje",
-      "dealerText": "Pokud se prodejem hodinek zabýváte profesionálně, můžete si zažádat o účet prodejce.",
+      "dealerText": "Jako profesionální prodejce hodinek můžete požádat o schválení účtu a nabízet na tržišti vlastní hodinky.",
       "dealerLink": "Žádost o účet prodejce"
     },
     "guides": {
@@ -476,10 +544,8 @@
       "purchaseUnderReview": "Nákup se ověřuje",
       "addProtection": "Přidat chráněnou platbu Kariv",
       "addProtectionDesc": "Zvolte dodatečnou ochranu platby pro tento způsobilý nákup od prodejce.",
-      "soldByKariv": "Prodává Kariv Glamour",
       "soldByDealer": "Prodává {{seller}}",
       "verifiedDealer": "Ověřený prodejce",
-      "karivDirectDisclosure": "Tyto hodinky vlastní Kariv a nákup probíhá prostřednictvím běžné pokladny Kariv.",
       "directDealerDisclosure": "{{seller}} je smluvním prodejcem. Platba probíhá přímo určenému prodejci a Kariv ji nedrží.",
       "protectedDisclosure": "Na tento nákup se vztahuje chráněná platba Kariv. Platba se řídí podmínkami ochrany zobrazenými u pokladny.",
       "manualReviewDisclosure": "Kariv právě ověřuje prodejce nebo způsob nákupu. Dokončení objednávky bude možné až po ukončení kontroly.",
@@ -487,27 +553,6 @@
       "reserved": "Rezervováno",
       "wishlist": "Oblíbené",
       "saved": "Uloženo",
-      "counterOffer": "Protinabídka",
-      "karivOffer": {
-        "title": "Navrhnout cenu",
-        "description": "Navrhněte svou cenu za {{product}}. Kariv může vaši nabídku přijmout nebo odmítnout.",
-        "offerAmount": "Vaše nabídka ({{currency}})",
-        "messageLabel": "Zpráva (volitelné)",
-        "messagePlaceholder": "Přidejte důležité informace pro tým Kariv…",
-        "notice": "Odeslání nabídky hodinky nerezervuje ani nevytváří objednávku. Cena a dostupnost budou před odpovědí znovu ověřeny.",
-        "submit": "Odeslat nabídku",
-        "sending": "Odesílání…",
-        "sentTitle": "Nabídka odeslána",
-        "sentDescription": "Kariv nyní může vaši nabídku přijmout nebo odmítnout. Odpověď můžete sledovat ve svém účtu.",
-        "viewOffers": "Zobrazit moje nabídky",
-        "signInRequired": "Pro odeslání a sledování nabídky se přihlaste nebo si vytvořte účet.",
-        "loading": "Načítání účtu",
-        "signIn": "Přihlásit se",
-        "register": "Vytvořit účet",
-        "invalidOffer": "Zadejte platnou částku nabídky.",
-        "errorTitle": "Nabídku se nepodařilo odeslat",
-        "errorDescription": "Zkuste to znovu nebo kontaktujte podporu Kariv."
-      },
       "sellerContact": {
         "button": "Kontaktovat prodejce",
         "title": "Kontaktovat prodejce",
@@ -622,7 +667,6 @@
       "backToProduct": "Zpět na produkt",
       "yourOrder": "Vaše objednávka",
       "yourOrderDesc": "Zkontrolujte údaje a dokončete objednávku.",
-      "karivCheckoutDesc": "Dokončete nákup přímo od Kariv Glamour.",
       "dealerDirectCheckoutDesc": "Dokončete nákup přímo od {{seller}}.",
       "protectedCheckoutTitle": "Chráněná pokladna",
       "protectedCheckoutDesc": "Dokončete nákup s chráněnou platbou Kariv.",
@@ -643,12 +687,9 @@
       "addProtectedPaymentDesc": "Před objednáním přidejte dodatečnou ochranu platby.",
       "directDealerPurchase": "Přímý nákup od prodejce",
       "directDealerPurchaseDesc": "{{seller}} je vaším smluvním prodejcem a příjemcem platby. Kariv kupní částku nedrží.",
-      "karivPurchase": "Přímý nákup od Kariv",
-      "karivPurchaseDesc": "Kariv Glamour je prodejcem a objednávku zpracuje prostřednictvím běžné pokladny.",
       "sellerOfRecord": "Smluvní prodejce",
       "protectedSellerDisclosure": "Tato objednávka využívá chráněnou platbu Kariv.",
       "directSellerDisclosure": "Platba probíhá přímo tomuto prodejci a Kariv ji nedrží.",
-      "karivSellerDisclosure": "Kariv Glamour prodává a vyřizuje tyto hodinky přímo.",
       "placeProtectedOrder": "Pokračovat s ochranou",
       "accountOrderTracking": "Údaje o objednávce a prodejci se uloží do vašeho účtu Kariv",
       "sellerTermsApply": "Platí podmínky vrácení a záruky uvedené u tohoto prodejce",
@@ -676,7 +717,7 @@
       "hero": {
         "eyebrow": "Ochrana kupujícího",
         "title": "Ochrana kupujícího Kariv",
-        "description": "Kariv Glamour je nezávislé tržiště s hodinkami od soukromých vlastníků, podnikatelů i samotné společnosti Kariv. Ověřte si prodejce, platební podmínky a práva na vrácení u své objednávky. Nejsme spojeni s výrobci hodinek.",
+        "description": "Na 24kariv.com kupujete hodinky od nezávislého prodejce uvedeného v nabídce. Kariv provozuje tržiště a poskytuje podporu při objednávce. Před nákupem si ověřte údaje o prodejci, platební pokyny a podmínky vrácení.",
         "primaryCta": "Nakupovat hodinky",
         "secondaryCta": "Jak ochrana kupujícího funguje",
         "imageAlt": "Podpora při nákupu hodinek",
@@ -685,7 +726,7 @@
           "Platební podmínky objednávky",
           "Informace o pravosti",
           "Příslušná práva na vrácení",
-          "Pojištěná doprava",
+          "Podmínky doručení",
           "Informace o prodejci",
           "Podpora kupujících"
         ]
@@ -693,29 +734,65 @@
       "included": {
         "title": "Důležité informace o nákupu",
         "items": [
-          { "title": "Platební podmínky objednávky", "text": "Obvyklým způsobem nákupu je standardní pokladna. Úschova platí pouze tehdy, pokud je výslovně nabídnuta a potvrzena pro vaši objednávku." },
-          { "title": "Závazek k pravosti", "text": "Prodejci musí nabízet pravé hodinky a uvádět známé náhradní či neoriginální díly. Kontrola údajů v nabídce není fyzickým ověřením pravosti." },
-          { "title": "Vrácení a zákonná práva", "text": "U způsobilých spotřebitelských nákupů od podnikatele obvykle platí 14denní právo na odstoupení. Pro vady a otázky pravosti platí samostatná zákonná práva." },
-          { "title": "Informace o prodejci", "text": "Ověřte si, zda prodává Kariv, jiný podnikatel nebo soukromá osoba. Schválení účtu prodejce neověřuje pravost konkrétních hodinek." },
-          { "title": "Pojištěné zásilky", "text": "Objednávky musí být odeslány s pojištěním a sledováním zásilky, aby byly chráněny tuzemské i mezinárodní nákupy." },
-          { "title": "Zákaznická podpora Kariv", "text": "Kontaktujte podporu s dotazy k nabídce, platbě, doručení, vrácení nebo pravosti hodinek." }
+          {
+            "title": "Platební podmínky objednávky",
+            "text": "Obvyklým způsobem nákupu je standardní pokladna. Úschova platí pouze tehdy, pokud je výslovně nabídnuta a potvrzena pro vaši objednávku."
+          },
+          {
+            "title": "Závazek k pravosti",
+            "text": "Prodejci musí nabízet pravé hodinky a uvádět známé náhradní či neoriginální díly. Kontrola údajů v nabídce není fyzickým ověřením pravosti."
+          },
+          {
+            "title": "Vrácení a zákonná práva",
+            "text": "U způsobilých spotřebitelských nákupů od podnikatele obvykle platí 14denní právo na odstoupení. Pro vady a otázky pravosti platí samostatná zákonná práva."
+          },
+          {
+            "title": "Informace o prodejci",
+            "text": "Prodávající firmu najdete v nabídce. Kariv schvaluje účty prodejců. Doklady o fyzické kontrole konkrétních hodinek si vyžádejte od prodejce."
+          },
+          {
+            "title": "Doprava od prodejce",
+            "text": "Hodinky zasílá prodejce uvedený v nabídce. Před objednáním si ověřte místo doručení, sledování zásilky a rozsah pojištění."
+          },
+          {
+            "title": "Zákaznická podpora Kariv",
+            "text": "Kontaktujte podporu s dotazy k nabídce, platbě, doručení, vrácení nebo pravosti hodinek."
+          }
         ]
       },
       "howItWorks": {
         "title": "Jak ochrana kupujícího Kariv funguje",
         "steps": [
-          { "title": "Vyberte si hodinky", "text": "Před objednáním si ověřte prodejce, referenci hodinek, stav, fotografie, zahrnuté příslušenství, servisní doklady, cenu a dodací podmínky." },
-          { "title": "Zkontrolujte platební pokyny", "text": "Použijte platební metodu uvedenou v pokladně. Standardní objednávka automaticky nezahrnuje úschovu ani odloženou výplatu prodejci." },
-          { "title": "Prodejce odešle hodinky", "text": "Prodejce hodinky odešle pojištěnou zásilkou se sledováním. Údaje o zásilce přidá k objednávce, abyste mohli sledovat doručení." },
-          { "title": "Zkontrolujte hodinky", "text": "Po doručení máte čas hodinky prohlédnout, porovnat s nabídkou a ověřit, že stav, doklady i příslušenství odpovídají popisu." },
-          { "title": "Dodržujte podmínky objednávky", "text": "Platba probíhá podle podmínek potvrzených pro vaši objednávku. Pokud výslovně zahrnuje úschovu, platí její podmínky kontroly a uvolnění prostředků." },
-          { "title": "Podpora je vám k dispozici", "text": "Pokud něco není v pořádku, podpora Kariv Glamour vám pomůže s dalším postupem, například s vrácením hodinek, peněz nebo posouzením sporu." }
+          {
+            "title": "Vyberte si hodinky",
+            "text": "Před objednáním si ověřte prodejce, referenci hodinek, stav, fotografie, zahrnuté příslušenství, servisní doklady, cenu a dodací podmínky."
+          },
+          {
+            "title": "Zkontrolujte platební pokyny",
+            "text": "Použijte platební metodu uvedenou v pokladně. Standardní objednávka automaticky nezahrnuje úschovu ani odloženou výplatu prodejci."
+          },
+          {
+            "title": "Prodejce odešle hodinky",
+            "text": "Prodejce zajistí dopravu na sjednanou adresu. Zásilku můžete sledovat pomocí poskytnutých údajů. Na případná omezení doručení se zeptejte prodejce."
+          },
+          {
+            "title": "Zkontrolujte hodinky",
+            "text": "Po doručení máte čas hodinky prohlédnout, porovnat s nabídkou a ověřit, že stav, doklady i příslušenství odpovídají popisu."
+          },
+          {
+            "title": "Dodržujte podmínky objednávky",
+            "text": "Platba probíhá podle podmínek potvrzených pro vaši objednávku. Pokud výslovně zahrnuje úschovu, platí její podmínky kontroly a uvolnění prostředků."
+          },
+          {
+            "title": "Podpora je vám k dispozici",
+            "text": "Pokud něco není v pořádku, podpora Kariv Glamour vám pomůže s dalším postupem, například s vrácením hodinek, peněz nebo posouzením sporu."
+          }
         ]
       },
       "escrow": {
-        "title": "Standardní platba a volitelná úschova",
-        "intro": "Nákupy obvykle probíhají přes standardní pokladnu. Úschova je samostatné platební ujednání a platí pouze tehdy, pokud je výslovně nabídnuta před platbou a potvrzena v objednávce. Běžný bankovní převod automaticky nepředstavuje platbu do úschovy.",
-        "highlight": "Podmínky držení a uvolnění prostředků v úschově platí pouze pro objednávku, která úschovu výslovně zahrnuje.",
+        "title": "Běžné a chráněné objednávky",
+        "intro": "Pro běžné objednávky od prodejce platí platební podmínky zobrazené při nákupu. U objednávky výslovně označené jako chráněná začíná potvrzením doručení dopravcem 14denní lhůta na kontrolu. Případ můžete otevřít na stránce objednávky ve svém účtu.",
+        "highlight": "Otevřený případ pozastaví výplatu prodejci u chráněné objednávky po dobu posouzení. Pokud žádný případ otevřený není, může výplata proběhnout po uplynutí lhůty a potřebných kontrolách.",
         "points": [
           "Před převodem ověřte prodejce a příjemce platby.",
           "Před platbou si přečtěte případnou kontrolní lhůtu pro danou objednávku.",
@@ -728,7 +805,7 @@
       },
       "authenticity": {
         "title": "Závazek k pravosti",
-        "intro": "Kariv je nezávislé tržiště a prodejce bez vazby, podpory či vztahu autorizovaného prodejce s výrobci hodinek. Od soukromých i podnikatelských prodejců vyžadujeme pravé hodinky, přesný popis stavu a uvedení známých náhradních nebo neoriginálních dílů.",
+        "intro": "Prodejci na Kariv musí nabízet pravé hodinky, přesně popsat jejich stav a uvést známé náhradní či neoriginální díly. U zprávy o kontrole nebo certifikátu se zeptejte, kdo hodinky zkoumal, kdy a v jakém rozsahu.",
         "points": [
           "Prodejci musí nabízet pravé hodinky",
           "Žádné padělky ani repliky",
@@ -753,7 +830,7 @@
       },
       "moneyBack": {
         "title": "Vrácení, odstoupení a problémy s hodinkami",
-        "intro": "U způsobilého online spotřebitelského nákupu od podnikatele, včetně Kariv jako prodávajícího, můžete obvykle odstoupit do 14 dnů od doručení bez udání důvodu. Zákonné právo na rozmyšlenou se zpravidla nevztahuje na prodej od soukromé osoby. Práva při vadném, nesprávně popsaném nebo nepravém zboží jsou samostatná.",
+        "intro": "Při nákupu od obchodníka na internetu v EU může spotřebitel zpravidla do 14 dnů od převzetí hodinek oznámit prodejci odstoupení bez udání důvodu. Pro reklamaci vady nebo rozporu s popisem platí jiná pravidla.",
         "coveredTitle": "S čím nás můžete kontaktovat",
         "covered": [
           "Hodinky neodpovídají popisu",
@@ -766,7 +843,7 @@
         ],
         "notCoveredTitle": "Další důležité okolnosti",
         "notCovered": [
-          "Vrácení při změně názoru u soukromého prodejce závisí na případných sjednaných podmínkách.",
+          "Kontaktní údaje a pokyny k vrácení najdete v poučení prodejce o odstoupení.",
           "Po uplynutí zákonné lhůty pro odstoupení mohou nadále existovat jiné nároky.",
           "Zacházení nad rámec nezbytné kontroly hodinek může snížit jejich hodnotu.",
           "Uschovejte krabičku, doklady a příslušenství; samotná chybějící vnější obalová krabice neruší zákonné právo na odstoupení.",
@@ -777,16 +854,25 @@
         "eligibilityNote": "14denní lhůta pro odstoupení ani kontrolní lhůta úschovy nezkracují příslušná práva z vad, nesprávného popisu či problémů s pravostí. Postup vysvětlují podmínky vrácení zboží a peněz.",
         "returnsTitle": "Jak oznámit vrácení",
         "returnSteps": [
-          { "title": "Kontaktujte podporu Kariv", "text": "Odstoupení oznamte prodávajícímu v příslušné lhůtě; důvod uvádět nemusíte. Podpora Kariv vám může pomoci. Problémy s hodinkami hlaste bez zbytečného odkladu s číslem objednávky a dostupnými údaji." },
-          { "title": "Bezpečně odešlete hodinky zpět", "text": "Potvrďte si adresu a dodržte příslušnou lhůtu pro odeslání. Hodinky bezpečně zabalte a vraťte přiložené příslušenství i doklady. Uschovejte potvrzení o odeslání a vyžádejte si vhodné pokyny k pojištěné přepravě." },
-          { "title": "Obdržíte peníze zpět", "text": "Prodávající vrací peníze podle příslušných právních pravidel a podmínek vrácení. Podpora Kariv může pomoci s objednávkou a platbou zpracovanou přes platformu." }
+          {
+            "title": "Oznamte odstoupení prodejci",
+            "text": "Odstoupení oznamte prodávajícímu v příslušné lhůtě; důvod uvádět nemusíte. Podpora Kariv vám může pomoci. Problémy s hodinkami hlaste bez zbytečného odkladu s číslem objednávky a dostupnými údaji."
+          },
+          {
+            "title": "Bezpečně odešlete hodinky zpět",
+            "text": "Potvrďte si adresu a dodržte příslušnou lhůtu pro odeslání. Hodinky bezpečně zabalte a vraťte přiložené příslušenství i doklady. Uschovejte potvrzení o odeslání a vyžádejte si vhodné pokyny k pojištěné přepravě."
+          },
+          {
+            "title": "Obdržíte peníze zpět",
+            "text": "Prodávající vrací peníze podle příslušných právních pravidel a podmínek vrácení. Podpora Kariv může pomoci s objednávkou a platbou zpracovanou přes platformu."
+          }
         ],
         "noteLabel": "Poznámka",
         "note": "Při odstoupení z důvodu změny názoru nese kupující zpáteční poštovné jen tehdy, pokud to odpovídá příslušným pravidlům a informacím před nákupem. Náklady na vrácení vadného zboží nese podnikatel, který jej prodal."
       },
       "dealers": {
         "title": "Standardy prodejců a schválení účtu",
-        "intro": "Přes Kariv mohou hodinky nabízet soukromí vlastníci i podnikatelé; Kariv prodává také vlastní zásoby. Účty profesionálních prodejců vyžadují schválení administrátorem. Toto schválení je oddělené od fyzické kontroly jednotlivých hodinek a neznamená autorizaci výrobcem.",
+        "intro": "Hodinky zde mohou nabízet pouze nezávislí prodejci se schváleným účtem. Prodejce uvedený v nabídce hodinky prodává a odpovídá za jejich popis, dodání a povinnosti po nákupu. Kariv prověřuje účty prodejců a poskytuje podporu uživatelům tržiště.",
         "requirements": [
           "Přesné údaje o totožnosti prodejce",
           "Registrace podnikání, je-li relevantní",
@@ -805,10 +891,10 @@
         "reviewsText": "Před nákupem si prohlédněte profil prodejce a dostupná hodnocení zákazníků. Recenze ani schválený účet prodejce nejsou certifikátem pravosti nabízených hodinek."
       },
       "shipping": {
-        "title": "Pojištěné zásilky",
-        "intro": "Luxusní hodinky musí být přepravovány bezpečně. U způsobilých objednávek musí prodejci používat pojištěnou dopravu se sledováním. To pomáhá kupující chránit při vzácných případech ztráty, krádeže nebo nedoručení.",
+        "title": "Odeslání hodinek prodejcem",
+        "intro": "Dopravu zajišťuje prodejce. U zásilek, na které se tato podmínka vztahuje, vyžadují přepravní podmínky sledování a odpovídající pojištění. Před platbou si ověřte dostupnost dopravy do vaší země, předpokládaný termín a rozsah pojištění.",
         "points": [
-          "Plně pojištěná zásilka",
+          "Pojištění pro konkrétní zásilku",
           "Povinné sledovací číslo",
           "Bezpečné balení",
           "Podpis při převzetí, je-li dostupný",
@@ -835,7 +921,7 @@
       "conditions": {
         "appliesTitle": "Ověřte podmínky své objednávky",
         "applies": [
-          "Zjistěte totožnost prodávajícího a zda jde o podnikatele, nebo soukromou osobu.",
+          "Ověřte si, který prodejce hodinky prodává a jak jej kontaktovat.",
           "Použijte platební pokyny potvrzené Kariv pro vaši objednávku.",
           "Ověřte, zda je úschova výslovně nabízena; standardní pokladna není úschova.",
           "Přečtěte si příslušné informace o odstoupení, vrácení a reklamacích.",
@@ -848,7 +934,7 @@
         "notApply": [
           "Úschova Kariv platí jen tam, kde je výslovně nabídnuta a sjednána.",
           "Dohody mimo platformu nespadají do platebního zpracování Kariv.",
-          "U soukromých prodejců zpravidla nevzniká zákonné spotřebitelské právo na rozmyšlenou.",
+          "Při vrácení postupujte podle pokynů prodejce a použijte jím potvrzenou adresu.",
           "Uplynutí kontrolní lhůty neruší příslušná práva z vad.",
           "Nadměrné zacházení může vést k zákonnému odečtení snížené hodnoty.",
           "Schválený prodejce ani zkontrolovaná nabídka neznamenají fyzické ověření pravosti.",
@@ -866,8 +952,8 @@
           "Potvrďte přítomnost krabičky a dokladů",
           "Zkontrolujte servisní historii, je-li dostupná",
           "Projděte si záruční podmínky",
-          "Ověřte identitu prodejce, podnikatelský či soukromý status a dostupná hodnocení",
-          "Potvrďte zemi a podmínky doručení; doprava po EU je zdarma",
+          "Ověřte si totožnost a kontaktní údaje prodejce i dostupná hodnocení",
+          "Ověřte místo, termín a cenu doručení této objednávky",
           "Přečtěte si podmínky vrácení",
           "Plaťte pouze schváleným postupem přes pokladnu Kariv Glamour"
         ],
@@ -887,18 +973,54 @@
       "faq": {
         "title": "Často kladené dotazy",
         "items": [
-          { "q": "Co je ochrana kupujícího Kariv?", "a": "Tato stránka vysvětluje standardy Kariv pro prodejce a nabídky, zákaznickou podporu a platební i vratné podmínky, které je třeba zkontrolovat před nákupem. Ochrana závisí na prodejci, objednávce a platném právu; nejde o všeobecný příslib úschovy nebo vrácení peněz." },
-          { "q": "Jak funguje služba úschovy Kariv?", "a": "Obvyklý postup je standardní pokladna. Úschova platí pouze tehdy, když je výslovně nabídnuta a potvrzena pro objednávku. Podmínky držení peněz, kontroly, sporů a uvolnění prostředků musí být poskytnuty před platbou." },
-          { "q": "Kolik času mám na kontrolu hodinek?", "a": "Hodinky zkontrolujte bez zbytečného odkladu. U způsobilých spotřebitelských nákupů od podnikatele obvykle platí 14denní lhůta pro odstoupení od doručení. Případná kontrolní lhůta úschovy je uvedena zvlášť a nezkracuje práva z vad nebo problémů s pravostí." },
-          { "q": "Jsou všechny hodinky na Kariv Glamour originální?", "a": "Prodejci musí nabízet pravé hodinky a uvádět známé úpravy či náhradní díly. Označení Verified znamená kontrolu informací, nikoli fyzické ověření pravosti nebo certifikaci výrobcem. Vyžádejte si doklady ke konkrétním hodinkám." },
-          { "q": "Co když hodinky neodpovídají popisu?", "a": "Kontaktujte prodejce a podporu Kariv bez zbytečného odkladu s číslem objednávky a dostupnými důkazy. Náprava závisí na problému a platném právu; práva z vad nejsou automaticky omezena na 14 dnů." },
-          { "q": "Jsou zásilky pojištěny?", "a": "Příslušní prodejci musí hodinky odesílat s pojištěním a sledováním. To chrání kupující při vzácných případech ztráty, krádeže nebo nedoručení." },
-          { "q": "Kdo hradí zpáteční dopravu?", "a": "Při odstoupení kvůli změně názoru může kupující nést náklady na vrácení, pokud byl řádně informován před nákupem. Za náklady na vrácení vadného zboží odpovídá podnikatel, který je prodal. Viz podmínky vrácení zboží a peněz." },
-          { "q": "Co mám po převzetí hodinek uschovat?", "a": "Uschovejte originální obal, přepravní materiály, krabičku, doklady, záruční kartu, certifikát, články náramku, visačky, servisní dokumenty a veškeré příslušenství, dokud si nejste jisti, že si hodinky ponecháte." },
-          { "q": "Zahrnuje standardní pokladna úschovu?", "a": "Ne. Řiďte se platebními podmínkami potvrzenými pro objednávku; úschova musí být výslovně zahrnuta. Platba mimo platformu nespadá do platebního zpracování Kariv, ale platební metoda neodnímá příslušná zákonná práva." },
-          { "q": "Mohu hodinky vrátit, pokud si nákup rozmyslím?", "a": "U způsobilých online spotřebitelských nákupů od podnikatele obvykle platí 14denní právo na odstoupení bez důvodu, s výhradou zákonných výjimek. U nákupu od soukromé osoby toto právo zpravidla neplatí, pokud nebylo sjednáno." },
-          { "q": "Co když zásilka dorazí poškozená?", "a": "Poškození ihned zdokumentujte fotografiemi a kontaktujte podporu Kariv Glamour. Uschovejte veškeré balení a nevyhazujte přepravní materiály, dokud případ nebude posouzen." },
-          { "q": "Co když mám podezření na padělek?", "a": "Kontaktujte prodejce a podporu Kariv bez zbytečného odkladu s číslem objednávky a fotografiemi či doklady. Hodinky a dokumentaci uchovejte pro posouzení. Lhůta úschovy nebo vrácení nezkracuje příslušné zákonné nároky při problému s pravostí." }
+          {
+            "q": "Co je ochrana kupujícího Kariv?",
+            "a": "Tato stránka vysvětluje standardy Kariv pro prodejce a nabídky, zákaznickou podporu a platební i vratné podmínky, které je třeba zkontrolovat před nákupem. Ochrana závisí na prodejci, objednávce a platném právu; nejde o všeobecný příslib úschovy nebo vrácení peněz."
+          },
+          {
+            "q": "Jak funguje služba úschovy Kariv?",
+            "a": "Pro běžné objednávky platí podmínky uvedené v objednávce. Pokud je objednávka výslovně chráněná, platba se zadržuje po dobu 14 dnů od doručení potvrzeného dopravcem. Nahlaste problém prostřednictvím objednávky ve svém účtu, aby se během posouzení pozastavila výplata prodejci."
+          },
+          {
+            "q": "Kolik času mám na kontrolu hodinek?",
+            "a": "Hodinky zkontrolujte bez zbytečného odkladu. U způsobilých spotřebitelských nákupů od podnikatele obvykle platí 14denní lhůta pro odstoupení od doručení. Případná kontrolní lhůta úschovy je uvedena zvlášť a nezkracuje práva z vad nebo problémů s pravostí."
+          },
+          {
+            "q": "Jsou všechny hodinky na Kariv Glamour originální?",
+            "a": "Prodejci musí nabízet pravé hodinky a uvádět známé úpravy či náhradní díly. Označení Verified znamená kontrolu informací, nikoli fyzické ověření pravosti nebo certifikaci výrobcem. Vyžádejte si doklady ke konkrétním hodinkám."
+          },
+          {
+            "q": "Co když hodinky neodpovídají popisu?",
+            "a": "Kontaktujte prodejce a podporu Kariv bez zbytečného odkladu s číslem objednávky a dostupnými důkazy. Náprava závisí na problému a platném právu; práva z vad nejsou automaticky omezena na 14 dnů."
+          },
+          {
+            "q": "Jsou zásilky pojištěny?",
+            "a": "Dopravu zařizuje prodejce. U příslušných objednávek přepravní podmínky vyžadují sledování zásilky a odpovídající pojištění. U prodejce si ověřte rozsah pojištění a podmínky doručení vašich hodinek."
+          },
+          {
+            "q": "Kdo hradí zpáteční dopravu?",
+            "a": "Při odstoupení kvůli změně názoru může kupující nést náklady na vrácení, pokud byl řádně informován před nákupem. Za náklady na vrácení vadného zboží odpovídá podnikatel, který je prodal. Viz podmínky vrácení zboží a peněz."
+          },
+          {
+            "q": "Co mám po převzetí hodinek uschovat?",
+            "a": "Uschovejte originální obal, přepravní materiály, krabičku, doklady, záruční kartu, certifikát, články náramku, visačky, servisní dokumenty a veškeré příslušenství, dokud si nejste jisti, že si hodinky ponecháte."
+          },
+          {
+            "q": "Zahrnuje standardní pokladna úschovu?",
+            "a": "Ne. Řiďte se platebními podmínkami potvrzenými pro objednávku; úschova musí být výslovně zahrnuta. Platba mimo platformu nespadá do platebního zpracování Kariv, ale platební metoda neodnímá příslušná zákonná práva."
+          },
+          {
+            "q": "Mohu hodinky vrátit, pokud si nákup rozmyslím?",
+            "a": "Při nákupu od obchodníka na internetu v EU může spotřebitel zpravidla odstoupit bez udání důvodu do 14 dnů od převzetí hodinek. Ve lhůtě informujte prodávajícího. Postup a výjimky najdete v podmínkách vrácení."
+          },
+          {
+            "q": "Co když zásilka dorazí poškozená?",
+            "a": "Poškození ihned zdokumentujte fotografiemi a kontaktujte podporu Kariv Glamour. Uschovejte veškeré balení a nevyhazujte přepravní materiály, dokud případ nebude posouzen."
+          },
+          {
+            "q": "Co když mám podezření na padělek?",
+            "a": "Kontaktujte prodejce a podporu Kariv bez zbytečného odkladu s číslem objednávky a fotografiemi či doklady. Hodinky a dokumentaci uchovejte pro posouzení. Lhůta úschovy nebo vrácení nezkracuje příslušné zákonné nároky při problému s pravostí."
+          }
         ]
       },
       "support": {
@@ -1104,7 +1226,7 @@
       "becomeDealerApproved": "Jste schváleným prodejcem!",
       "becomeDealerApprovedDesc": "Hodinky můžete nabízet a spravovat v portálu prodejce.",
       "becomeDealerTitle": "Stát se prodejcem",
-      "becomeDealerDesc": "Nabízejte a prodávejte své hodinky na Kariv Glamour.",
+      "becomeDealerDesc": "Požádejte za svou firmu o možnost nabízet hodinky na Kariv Glamour. U vašich nabídek bude vaše firma uvedena jako prodejce.",
       "becomeDealerPending": "Žádost se posuzuje",
       "becomeDealerPendingDesc": "Náš tým posuzuje žádost společnosti {{company}} o status prodejce. Po rozhodnutí vás budeme informovat na {{email}}.",
       "becomeDealerRejected": "Žádost nebyla schválena",

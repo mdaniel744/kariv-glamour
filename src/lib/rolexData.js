@@ -233,8 +233,8 @@ export const ROLEX_FAQS = [
   {
     question_en: 'Where can I buy a Rolex online?',
     question_de: 'Wo kann ich eine Rolex online kaufen?',
-    answer_en: 'You can buy a Rolex online through Kariv Glamour, where each timepiece is presented with transparent product details, clear condition grading, and reference number visibility. Browse our Rolex collection to explore available models, or visit our pre-owned Rolex page for previously owned timepieces.',
-    answer_de: 'Sie können eine Rolex online bei Kariv Glamour kaufen, wo jeder Zeitmesser mit transparenten Produktdetails, klarer Zustandsbewertung und Referenznummern-Sichtbarkeit präsentiert wird. Stöbern Sie durch unsere Rolex Kollektion, um verfügbare Modelle zu entdecken, oder besuchen Sie unsere Seite für gebrauchte Rolex Uhren.',
+    answer_en: 'Independent dealers list Rolex watches on Kariv Glamour. Compare the available references, then open a listing to see who is selling that watch and in what condition.',
+    answer_de: 'Unabhängige Händler bieten auf Kariv Glamour Uhren von Rolex an. Vergleichen Sie die Referenzen und öffnen Sie das Angebot, um den Händler und den Zustand der Uhr zu sehen.',
   },
   {
     question_en: 'Is it safe to buy a pre-owned Rolex?',
@@ -269,20 +269,20 @@ export const ROLEX_FAQS = [
   {
     question_en: 'Why are some Rolex models difficult to find?',
     question_de: 'Warum sind einige Rolex Modelle schwer zu finden?',
-    answer_en: 'Certain Rolex models are produced in limited quantities or experience high demand, making them harder to find at retail. At Kariv Glamour, we curate a selection of available Rolex watches, including sought-after references in the pre-owned market.',
-    answer_de: 'Bestimmte Rolex Modelle werden in limitierten Stückzahlen produziert oder erleben eine hohe Nachfrage, was sie im Einzelhandel schwerer auffindbar macht. Bei Kariv Glamour kuratieren wir eine Auswahl verfügbarer Rolex Uhren, einschließlich begehrter Referenzen auf dem Gebrauchtmarkt.',
+    answer_en: 'Certain Rolex models are produced in limited quantities or experience high demand, making them harder to find at retail. Dealer listings on Kariv Glamour show which Rolex references are currently available.',
+    answer_de: 'Bestimmte Rolex Modelle werden in limitierten Stückzahlen produziert oder erleben eine hohe Nachfrage, was sie im Einzelhandel schwerer auffindbar macht. Welche Referenzen von Rolex derzeit erhältlich sind, sehen Sie in den Händlerangeboten auf Kariv Glamour.',
   },
   {
-    question_en: 'Does Kariv Glamour sell Rolex watches?',
-    question_de: 'Verkauft Kariv Glamour Rolex Uhren?',
-    answer_en: 'Yes. Kariv Glamour offers a curated selection of Rolex watches, including new, pre-owned, and vintage models. Each watch is presented with transparent product information, condition grading, and reference number visibility.',
-    answer_de: 'Ja. Kariv Glamour bietet eine kuratierte Auswahl an Rolex Uhren, einschließlich neuer, gebrauchter und Vintage-Modelle. Jede Uhr wird mit transparenter Produktinformation, Zustandsbewertung und Referenznummern-Sichtbarkeit präsentiert.',
+    question_en: 'Who sells Rolex watches on Kariv Glamour?',
+    question_de: 'Wer verkauft Uhren von Rolex auf Kariv Glamour?',
+    answer_en: 'You buy the watch from the independent dealer named in its listing. Kariv Glamour operates the marketplace. For a specific Rolex, ask that dealer to confirm the reference, condition and documents supplied.',
+    answer_de: 'Sie kaufen bei dem Händler, der im jeweiligen Angebot genannt ist. Kariv Glamour betreibt den Marktplatz. Fragen Sie den Händler nach Referenz, Zustand und mitgelieferten Unterlagen der Rolex.',
   },
   {
     question_en: 'Can I return a Rolex purchased online?',
     question_de: 'Kann ich eine online gekaufte Rolex zurückgeben?',
-    answer_en: 'Yes. Kariv Glamour offers a return policy for eligible purchases. Please review our Returns and Refunds page for full details on return conditions and process.',
-    answer_de: 'Ja. Kariv Glamour bietet eine Rückgaberichtlinie für berechtigte Käufe. Bitte lesen Sie unsere Rückgaben- und Rückerstattungsseite für vollständige Details zu Rückgabebedingungen und -prozess.',
+    answer_en: 'Check the selling dealer’s return terms and the marketplace Returns and Refunds page for the conditions and steps that apply to your purchase.',
+    answer_de: 'Prüfen Sie die Rückgabebedingungen des verkaufenden Händlers. Auf der Seite zu Rückgaben und Erstattungen erfahren Sie, wie Sie eine Rückgabe über den Marktplatz anfragen.',
   },
   {
     question_en: 'What should I check before buying a used Rolex?',
@@ -299,7 +299,7 @@ export const ROLEX_TRUST_POINTS = [
   { text_en: 'Box and papers information', text_de: 'Box- und Papiere-Informationen' },
   { text_en: 'Reference number visibility', text_de: 'Referenznummern-Sichtbarkeit' },
   { text_en: 'Secure checkout', text_de: 'Sicherer Checkout' },
-  { text_en: 'Insured shipping', text_de: 'Versicherter Versand' },
+  { text_en: 'Shipping terms from the dealer', text_de: 'Versandbedingungen des Händlers' },
   { text_en: 'Customer support before purchase', text_de: 'Kundensupport vor dem Kauf' },
   { text_en: 'No replica or counterfeit watches', text_de: 'Keine Replika- oder Fälschungsuhren' },
 ];
@@ -321,8 +321,8 @@ export const ROLEX_SEO_PAGES = {
     description_en: 'Discover Rolex watches at Kariv Glamour. Buy new, pre-owned, and vintage Rolex models like Submariner, Daytona, Datejust, GMT-Master II, Day-Date, and Oyster Perpetual with transparent product information.',
     h1_de: 'Rolex kaufen bei Kariv Glamour',
     h1_en: 'Buy Rolex at Kariv Glamour',
-    intro_de: 'Bei Kariv Glamour können Sie Rolex Uhren online kaufen — mit transparenter Produktinformation, klarer Zustandsbewertung und einem verfeinerten Einkaufserlebnis. Entdecken Sie neue, gebrauchte und vintage Rolex Modelle von den ikonischsten Kollektionen der Manufaktur.',
-    intro_en: 'At Kariv Glamour, you can buy Rolex watches online — with transparent product information, clear condition grading, and a refined shopping experience. Discover new, pre-owned, and vintage Rolex models from the manufacturer\u2019s most iconic collections.',
+    intro_de: 'Vergleichen Sie auf Kariv Glamour die Rolex-Angebote unabhängiger Händler. Achten Sie bei jeder Uhr auf Referenz, Zustand und Angebotspreis.',
+    intro_en: 'Browse Rolex listings from independent dealers on Kariv Glamour. Compare the reference, condition and asking price for the particular watch you are considering.',
     collectionFilter: null,
   },
   'rolex-gebraucht-kaufen': {
@@ -332,8 +332,8 @@ export const ROLEX_SEO_PAGES = {
     description_en: 'Buy pre-owned Rolex at Kariv Glamour. Compare condition, box and papers information and seller details for each listing.',
     h1_de: 'Rolex gebraucht kaufen',
     h1_en: 'Buy Pre-Owned Rolex',
-    intro_de: 'Wenn Sie eine Rolex gebraucht kaufen möchten, bietet Kariv Glamour eine kuratierte Auswahl an pre-owned Zeitmessern. Jede Uhr wird mit klarer Zustandsbewertung, Box und Papiere Informationen und Referenznummern-Sichtbarkeit präsentiert.',
-    intro_en: 'If you want to buy a pre-owned Rolex, Kariv Glamour offers a curated selection of pre-owned timepieces. Each watch is presented with clear condition grading, box and papers information, and reference number visibility.',
+    intro_de: 'Vergleichen Sie gebrauchte Uhren von Rolex aus den Angeboten unabhängiger Händler. Gleichen Sie Referenz, Zustand, Box und Papiere mit den Fotos der jeweiligen Uhr ab.',
+    intro_en: 'Compare pre-owned Rolex watches listed by independent dealers. Check the reference, condition, box and papers against the photos of each watch.',
     preOwnedOnly: true,
   },
   'gebrauchte-rolex-uhren': {

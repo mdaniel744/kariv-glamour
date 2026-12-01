@@ -21,7 +21,7 @@ export default function IWCIntro() {
           <LocalizedLink to="/iwc-schaffhausen/ingenieur" className="text-primary underline">{localize({ text_cs: "Ingenieur", text_en: 'Ingenieur', text_de: 'Ingenieur' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " a potápěčské ", text_en: ', and the dive-focused ', text_de: ', und die tauch-fokussierte ' }, 'text')}
           <LocalizedLink to="/iwc-schaffhausen/aquatimer" className="text-primary underline">{localize({ text_cs: "Aquatimer", text_en: 'Aquatimer', text_de: 'Aquatimer' }, 'text')}</LocalizedLink>
-          {localize({ text_cs: " spojují hodinky IWC technický design s nadčasovým stylem. Prohlédněte si náš výběr ", text_en: ', IWC watches combine technical design with timeless style. Explore our selection of ', text_de: ', verbinden IWC-Uhren technisches Design mit zeitlosem Stil. Entdecken Sie unsere Auswahl an ' }, 'text')}
+          {localize({ text_cs: " spojují hodinky IWC technický design s nadčasovým stylem. Prohlédněte si nabídky prodejců v kategorii ", text_en: ', IWC watches combine technical design with timeless style. Explore dealer listings for ', text_de: ', verbinden IWC-Uhren technisches Design mit zeitlosem Stil. Entdecken Sie Händlerangebote zu ' }, 'text')}
           <LocalizedLink to="/iwc-schaffhausen-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek IWC Schaffhausen", text_en: 'pre-owned IWC Schaffhausen', text_de: 'gebrauchten IWC Schaffhausen' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " vedle nových modelů.", text_en: ' watches alongside new models.', text_de: ' Uhren neben neuen Modellen.' }, 'text')}
         </p>

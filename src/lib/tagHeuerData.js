@@ -196,8 +196,8 @@ export const TH_INTERNAL_LINKS = [
 export const TH_FAQS = [
   {
     q_en: 'Where can I buy a TAG Heuer watch online?', q_de: 'Wo kann ich eine TAG Heuer Uhr online kaufen?',
-    a_en: "You can buy TAG Heuer watches online at Kariv Glamour. Browse new and <a href='/tag-heuer-gebraucht'>pre-owned TAG Heuer</a> watches with transparent product details, reference numbers, and condition grading.",
-    a_de: "Sie können TAG Heuer Uhren online bei Kariv Glamour kaufen. Stöbern Sie durch neue und <a href='/tag-heuer-gebraucht'>gebrauchte TAG Heuer</a> Uhren mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
+    a_en: "Independent dealers list TAG Heuer watches on the Kariv Glamour marketplace. Browse new and <a href='/tag-heuer-gebraucht'>pre-owned TAG Heuer</a> watches with transparent product details, reference numbers, and condition grading.",
+    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von TAG Heuer an. Stöbern Sie durch neue und <a href='/tag-heuer-gebraucht'>gebrauchte TAG Heuer</a> Uhren mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
   {
     q_en: 'What are the most popular TAG Heuer collections?', q_de: 'Was sind die beliebtesten TAG Heuer Kollektionen?',
     a_en: "The most popular TAG Heuer collections are <a href='/tag-heuer/carrera'>Carrera</a> (racing chronographs), <a href='/tag-heuer/aquaracer'>Aquaracer</a> (dive watches), <a href='/tag-heuer/formula-1'>Formula 1</a> (sport watches), <a href='/tag-heuer/monaco'>Monaco</a> (square-case icon), <a href='/tag-heuer/connected'>Connected</a> (smartwatches), and <a href='/tag-heuer/link'>Link</a> (integrated bracelet).",
@@ -427,12 +427,12 @@ export const TH_SEO_PAGES = {
     guideContent_en: [
       "TAG Heuer is known for motorsport heritage, racing chronographs, and sport watches. The main collections are <a href='/tag-heuer/carrera'>Carrera</a> (racing chronographs), <a href='/tag-heuer/aquaracer'>Aquaracer</a> (dive watches with 300M water resistance), <a href='/tag-heuer/formula-1'>Formula 1</a> (accessible sport watches), <a href='/tag-heuer/monaco'>Monaco</a> (square chronograph), <a href='/tag-heuer/connected'>Connected</a> (luxury smartwatches), and <a href='/tag-heuer/link'>Link</a> (integrated bracelet).",
       "For motorsport fans, the <a href='/tag-heuer/carrera'>Carrera</a> with Heuer 02 automatic caliber is the best choice. For diving and adventure sports, the <a href='/tag-heuer/aquaracer'>Aquaracer</a> with 300M water resistance is recommended. For accessible sport luxury, the <a href='/tag-heuer/formula-1'>Formula 1</a> is ideal. For smartwatch fans, the <a href='/tag-heuer/connected-calibre-e5'>Connected Calibre E5</a> is the right choice.",
-      "At Kariv Glamour, each TAG Heuer timepiece is presented with transparent product details, clear condition grading, and reference number visibility. We do not sell replica or counterfeit watches.",
+      "Compare the reference and condition in each TAG Heuer listing. Ask the dealer about any replacement parts and the records that come with the watch. Counterfeits are prohibited on Kariv Glamour.",
     ],
     guideContent_de: [
       "TAG Heuer ist bekannt für Motorsport-Heritage, Renn-Chronographen und Sportuhren. Die wichtigsten Kollektionen sind <a href='/tag-heuer/carrera'>Carrera</a> (Renn-Chronographen), <a href='/tag-heuer/aquaracer'>Aquaracer</a> (Tauchuhren mit 300M Wasserfestigkeit), <a href='/tag-heuer/formula-1'>Formula 1</a> (zugängliche Sportuhren), <a href='/tag-heuer/monaco'>Monaco</a> (Quadrat-Chronograph), <a href='/tag-heuer/connected'>Connected</a> (Luxus-Smartwatches) und <a href='/tag-heuer/link'>Link</a> (integriertes Armband).",
       "Für Rennsport-Fans ist die <a href='/tag-heuer/carrera'>Carrera</a> mit Heuer 02 Automatik-Kaliber die beste Wahl. Für Tauch- und Abenteuersport empfiehlt sich die <a href='/tag-heuer/aquaracer'>Aquaracer</a> mit 300M Wasserfestigkeit. Für zugänglichen Sport-Luxus ist die <a href='/tag-heuer/formula-1'>Formula 1</a> ideal. Für Smartwatch-Fans ist das <a href='/tag-heuer/connected-calibre-e5'>Connected Calibre E5</a> die richtige Wahl.",
-      "Bei Kariv Glamour wird jede TAG Heuer Uhr mit transparenten Produktdetails, klarer Zustandsbewertung und Referenznummer-Sichtbarkeit präsentiert. Wir verkaufen keine Replikate oder gefälschte Uhren.",
+      "Vergleichen Sie Referenz und Zustand im jeweiligen Angebot für TAG Heuer. Fragen Sie den Händler nach ausgetauschten Teilen und den mitgelieferten Unterlagen. Fälschungen sind auf Kariv Glamour verboten.",
     ],
   },
   'tag-heuer-carrera-vs-formula-1': {
@@ -487,12 +487,12 @@ export const TH_SEO_PAGES = {
     guideContent_en: [
       "TAG Heuer was founded in 1860 by Edouard Heuer in Switzerland and is known for its connection to motorsport, racing chronographs, and sport watches. The main collections are <a href='/tag-heuer/carrera'>Carrera</a> (racing chronographs), <a href='/tag-heuer/aquaracer'>Aquaracer</a> (dive watches), <a href='/tag-heuer/formula-1'>Formula 1</a> (sport watches), <a href='/tag-heuer/monaco'>Monaco</a> (square chronograph), <a href='/tag-heuer/connected'>Connected</a> (smartwatches), and <a href='/tag-heuer/link'>Link</a> (integrated bracelet).",
       "The <a href='/tag-heuer/carrera'>Carrera</a> was introduced in 1963 as a racing chronograph and is now TAG Heuer's flagship collection with the Heuer 02 automatic caliber. The <a href='/tag-heuer/monaco'>Monaco</a> with its iconic square case was made famous by Steve McQueen. The <a href='/tag-heuer/aquaracer'>Aquaracer</a> is TAG Heuer's dive watch collection with 300M water resistance.",
-      "At Kariv Glamour, you'll find a curated selection of TAG Heuer watches — from new models to <a href='/tag-heuer-gebraucht'>pre-owned TAG Heuer</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for TAG Heuer watches — from new models to <a href='/tag-heuer-gebraucht'>pre-owned TAG Heuer</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "TAG Heuer wurde 1860 von Edouard Heuer in der Schweiz gegründet und ist bekannt für seine Verbindung zum Motorsport, Renn-Chronographen und Sportuhren. Die wichtigsten Kollektionen sind <a href='/tag-heuer/carrera'>Carrera</a> (Renn-Chronographen), <a href='/tag-heuer/aquaracer'>Aquaracer</a> (Tauchuhren), <a href='/tag-heuer/formula-1'>Formula 1</a> (Sportuhren), <a href='/tag-heuer/monaco'>Monaco</a> (Quadrat-Chronograph), <a href='/tag-heuer/connected'>Connected</a> (Smartwatches) und <a href='/tag-heuer/link'>Link</a> (integriertes Armband).",
       "Die <a href='/tag-heuer/carrera'>Carrera</a> wurde 1963 als Renn-Chronograph eingeführt und ist heute TAG Heuers wichtigste Kollektion mit dem Heuer 02 Automatik-Kaliber. Die <a href='/tag-heuer/monaco'>Monaco</a> mit ihrem ikonischen Quadratgehäuse wurde durch Steve McQueen berühmt. Die <a href='/tag-heuer/aquaracer'>Aquaracer</a> ist TAG Heuers Tauchuhr-Kollektion mit 300M Wasserfestigkeit.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an TAG Heuer Uhren — von neuen Modellen bis zu <a href='/tag-heuer-gebraucht'>gebrauchten TAG Heuer</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu TAG Heuer Uhren — von neuen Modellen bis zu <a href='/tag-heuer-gebraucht'>gebrauchten TAG Heuer</a> mit transparenter Zustandsbewertung.",
     ],
   },
 };

@@ -29,7 +29,7 @@ export default function JLCStoryTeaser() {
             <LocalizedLink to="/jaeger-lecoultre/polaris" className="text-primary underline">{localize({ text_cs: "Polaris", text_en: 'Polaris', text_de: 'Polaris' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " a hodinářsky náročný ", text_en: ', and the high-watchmaking ', text_de: ', und die High-Watchmaking-Kollektion ' }, 'text')}
             <LocalizedLink to="/jaeger-lecoultre/duometre" className="text-primary underline">{localize({ text_cs: "Duometre", text_en: 'Duometre', text_de: 'Duometre' }, 'text')}</LocalizedLink>
-            {localize({ text_cs: " spojuje JLC technické mistrovství s nadčasovou elegancí. Prohlédněte si náš výběr ", text_en: ', JLC combines technical mastery with timeless elegance. Explore our selection of ', text_de: ' verbindet JLC technische Meisterschaft mit zeitloser Eleganz. Entdecken Sie unsere Auswahl an ' }, 'text')}
+            {localize({ text_cs: " spojuje JLC technické mistrovství s nadčasovou elegancí. Prohlédněte si nabídky prodejců v kategorii ", text_en: ', JLC combines technical mastery with timeless elegance. Explore dealer listings for ', text_de: ' verbindet JLC technische Meisterschaft mit zeitloser Eleganz. Entdecken Sie Händlerangebote zu ' }, 'text')}
             <LocalizedLink to="/gebrauchte-jaeger-lecoultre" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Jaeger-LeCoultre", text_en: 'pre-owned Jaeger-LeCoultre', text_de: 'gebrauchten Jaeger-LeCoultre' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>

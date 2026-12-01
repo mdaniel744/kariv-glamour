@@ -266,6 +266,8 @@ export async function createLegalPage(payload) {
   await upsertTranslations('legal_page', data.id, {
     title: { de: payload.title_de, en: payload.title_en, cs: payload.title_cs },
     content: { de: payload.content_de, en: payload.content_en, cs: payload.content_cs },
+    seoTitle: { de: payload.seoTitle_de, en: payload.seoTitle_en, cs: payload.seoTitle_cs },
+    seoDescription: { de: payload.seoDescription_de, en: payload.seoDescription_en, cs: payload.seoDescription_cs },
   });
   invalidate(LegalPages);
   return { id: data.id };
@@ -285,6 +287,8 @@ export async function updateLegalPage(id, payload) {
   await upsertTranslations('legal_page', id, {
     title: { de: payload.title_de, en: payload.title_en, cs: payload.title_cs },
     content: { de: payload.content_de, en: payload.content_en, cs: payload.content_cs },
+    seoTitle: { de: payload.seoTitle_de, en: payload.seoTitle_en, cs: payload.seoTitle_cs },
+    seoDescription: { de: payload.seoDescription_de, en: payload.seoDescription_en, cs: payload.seoDescription_cs },
   });
   invalidate(LegalPages);
   return { id };

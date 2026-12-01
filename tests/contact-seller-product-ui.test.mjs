@@ -56,7 +56,6 @@ function renderProduct(product) {
     ].map((name) => [name, icon])),
     '@/actions/dealerInquiries': {
       createDealerInquiry: async () => ({ ok: true }),
-      createKarivOffer: async () => ({ ok: true }),
     },
     '@/components/LocalizedLink': ({ to, children, ...props }) => React.createElement('a', { href: to, ...props }, children),
     '@/components/ui/dialog': {
@@ -75,11 +74,6 @@ function renderProduct(product) {
     'src/components/product/ContactSellerDialog.jsx',
     imports,
   );
-  imports['@/components/product/KarivOfferDialog'] = loadSource(
-    'src/components/product/KarivOfferDialog.jsx',
-    imports,
-  );
-
   Object.assign(imports, {
     '@/lib/dataClient': { dataClient: { entities: { Products: {
       filter: async ({ id, isPublished }) => id === product.id && isPublished ? [product] : [],
@@ -145,7 +139,7 @@ test('dealer-owned product renders standard cart actions plus Contact Seller cho
       sellerType: 'dealer',
       dealerId: 'dealer-1',
       sellerName: 'Chronos Prague',
-      purchaseRoute: 'manual_review',
+      purchaseRoute: 'dealer_direct',
       buyerMayChooseProtection: false,
     },
   });
@@ -159,19 +153,10 @@ test('dealer-owned product renders standard cart actions plus Contact Seller cho
   assert.doesNotMatch(html, />Ask an Expert</);
 });
 
-test('Kariv-owned product shows Counter Offer without dealer actions or ownership disclosure', () => {
+test('an unassigned watch offers no purchase or contact action', () => {
   const html = renderProduct({ ...baseProduct, dealerId: null });
-
-  assert.match(html, />Counter Offer</);
-  assert.doesNotMatch(html, />Contact Seller</);
-  assert.doesNotMatch(html, />Request a quote</);
-  assert.match(html, />Make an offer</);
-  assert.doesNotMatch(html, /Sold by Kariv Glamour/);
-  assert.doesNotMatch(html, /Kariv-owned inventory/);
-  assert.doesNotMatch(html, /href="\/customer-service"/);
-  assert.match(html, /Your offer \(EUR\)/);
-  assert.match(html, /Message \(optional\)/);
-  assert.match(html, />Submit offer</);
+  assert.match(html, />Currently unavailable</);
+  assert.doesNotMatch(html, />Counter Offer<|>Contact Seller<|>Make an offer<|>Buy Now<|>Add to Cart</);
 });
 
 test('all storefront languages define the seller contact action labels', () => {
@@ -191,24 +176,6 @@ test('all storefront languages define the seller contact action labels', () => {
     for (const key of requiredKeys) {
       assert.equal(typeof contact?.[key], 'string', `${locale} sellerContact.${key} must exist`);
       assert.ok(contact[key].trim(), `${locale} sellerContact.${key} must not be empty`);
-    }
-  }
-});
-
-test('all storefront languages define the Kariv counter-offer form', () => {
-  const formKeys = [
-    'title', 'description', 'offerAmount', 'messageLabel', 'messagePlaceholder', 'notice',
-    'submit', 'sending', 'sentTitle', 'sentDescription', 'viewOffers', 'signInRequired',
-    'signIn', 'register', 'invalidOffer', 'errorTitle', 'errorDescription', 'loading',
-  ];
-  for (const locale of ['en', 'de', 'cs']) {
-    const label = localeFiles[locale].pages?.productDetail?.counterOffer;
-    assert.equal(typeof label, 'string', `${locale} productDetail.counterOffer must exist`);
-    assert.ok(label.trim(), `${locale} productDetail.counterOffer must not be empty`);
-    const form = localeFiles[locale].pages?.productDetail?.karivOffer;
-    for (const key of formKeys) {
-      assert.equal(typeof form?.[key], 'string', `${locale} productDetail.karivOffer.${key} must exist`);
-      assert.ok(form[key].trim(), `${locale} productDetail.karivOffer.${key} must not be empty`);
     }
   }
 });

@@ -1,3 +1,4 @@
+import * as marketplaceDealers from '../src/lib/marketplaceDealers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,6 +17,7 @@ function fixture({
   profile = null,
   profileError = null,
   application = null,
+  ownerId = 'kariv-owner',
   applicationError = null,
   completedSales = 0,
   ordersError = null,
@@ -30,8 +32,10 @@ function fixture({
         ? { data: destinations, error: destinationError }
         : table === 'dealer_commerce_profiles'
           ? { data: profile, error: profileError }
+          : table === 'stores'
+            ? { data: { id: 'kariv', owner_user_id: ownerId }, error: null }
           : table === 'dealer_applications'
-            ? { data: application, error: applicationError }
+            ? { data: [application].flat().filter(Boolean).map((row) => ({ dealer_user_id: 'dealer-new', ...row })), error: applicationError }
             : table === 'orders'
               ? { data: null, error: ordersError, count: completedSales }
               : table === 'disputes'
@@ -40,7 +44,7 @@ function fixture({
       assert.ok(result, `Unexpected table: ${table}`);
       const finish = () => {
         reads.push({ table, filters });
-        return Promise.resolve(result);
+        return Promise.resolve({ ...result, count: Array.isArray(result.data) ? result.data.length : null });
       };
       const query = {
         select() { return query; },
@@ -51,6 +55,8 @@ function fixture({
         },
         order() { return query; },
         limit() { return query; },
+        range() { return query; },
+        single: finish,
         maybeSingle: finish,
         or() { return finish(); },
         then(resolve, reject) { return finish().then(resolve, reject); },
@@ -65,6 +71,7 @@ function fixture({
     './orderIdentities.js': { loadIdentities: async () => new Map() },
     './exchangeRatesServer.js': { getCzkExchangeRates: async () => { throw new Error('EUR policy must not fetch rates'); } },
     './purchasePolicy.js': purchasePolicy,
+    './marketplaceDealers.js': marketplaceDealers,
   };
   const module = { exports: {} };
   compileFunction(outputText, ['require', 'module', 'exports'])((specifier) => {
@@ -81,43 +88,14 @@ const dealerProduct = {
   id: 'watch-2', dealer_id: 'dealer-new', price: 4496, sale_price: null, currency: 'EUR',
 };
 
-test('Kariv-owned inventory keeps direct checkout when marketplace payment tables are not deployed', async () => {
-  const f = fixture({ destinationError: { message: 'missing migration' } });
+test('unassigned inventory cannot be purchased even with platform payment details', async () => {
+  const f = fixture({ destinations: [{ purchase_route: 'kariv_direct', verified_at: '2026-09-21' }] });
   const policy = await f.getProductPurchasePolicy(karivProduct);
-
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.KARIV_DIRECT);
-  assert.equal(policy.directEligible, true);
+  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.MANUAL_REVIEW);
+  assert.equal(policy.directEligible, false);
+  assert.equal(policy.sellerName, '');
   assert.equal(policy.sourceValueEur, 3500);
-  assert.deepEqual(policy.reasonCodes, ['kariv_owned_inventory']);
-  assert.deepEqual(f.reads, []);
-});
-
-test('dealer-routing payment records do not reclassify Kariv-owned inventory', async () => {
-  for (const destination of [
-    { purchase_route: 'kariv_direct', beneficiary_name: 'Kariv Glamour s.r.o.', iban: 'CZ00', bank_name: 'Bank', verified_at: null },
-    { purchase_route: 'kariv_direct', beneficiary_name: 'Kariv Glamour s.r.o.', iban: '', bank_name: 'Bank', verified_at: '2026-09-21T00:00:00Z' },
-  ]) {
-    const f = fixture({ destinations: [destination] });
-    const policy = await f.getProductPurchasePolicy(karivProduct);
-    assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.KARIV_DIRECT);
-    assert.deepEqual(policy.reasonCodes, ['kariv_owned_inventory']);
-    assert.deepEqual(f.reads, []);
-  }
-});
-
-test('Kariv checkout remains direct with a complete platform payment account', async () => {
-  const f = fixture({ destinations: [{
-    purchase_route: 'kariv_direct',
-    beneficiary_name: 'Kariv Glamour s.r.o.',
-    iban: 'CZ6508000000001234567899',
-    bank_name: 'Czech Bank',
-    verified_at: '2026-09-21T00:00:00Z',
-  }] });
-  const policy = await f.getProductPurchasePolicy(karivProduct);
-
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.KARIV_DIRECT);
-  assert.equal(policy.directEligible, true);
-  assert.equal(policy.sourceValueEur, 3500);
+  assert.deepEqual(policy.reasonCodes, ['seller_unassigned']);
   assert.deepEqual(f.reads, []);
 });
 
@@ -147,7 +125,7 @@ test('an approved dealer immediately uses ordinary marketplace checkout', async 
   assert.equal(policy.escrowRequired, false);
   assert.equal(policy.directEligible, true);
   assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
-  assert.deepEqual(f.reads.map(({ table }) => table), ['dealer_applications']);
+  assert.deepEqual(f.reads.map(({ table }) => table).sort(), ['dealer_applications', 'stores']);
 });
 
 test('a missing routing migration does not block an approved dealer checkout', async () => {
@@ -242,4 +220,16 @@ test('sales history, tiers and dispute metrics are not queried for approved deal
   assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.DEALER_DIRECT);
   assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
   assert.equal(f.reads.some(({ table }) => ['dealer_commerce_profiles', 'orders', 'disputes'].includes(table)), false);
+});
+
+test('a store owner and dealers with conflicting latest approvals cannot sell through checkout', async () => {
+  const latest = { company_name: 'Dealer', status: 'approved', created_at: '2026-11-01T12:00:00Z' };
+  for (const options of [
+    { application: latest, ownerId: 'dealer-new' },
+    { application: [latest, { ...latest, status: 'revoked' }] },
+  ]) {
+    const f = fixture(options);
+    const policy = await f.getProductPurchasePolicy(dealerProduct);
+    assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.MANUAL_REVIEW);
+  }
 });

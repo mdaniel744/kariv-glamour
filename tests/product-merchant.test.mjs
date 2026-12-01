@@ -8,9 +8,11 @@ import {
 } from '../src/lib/productMerchant.js';
 import { selectShopResults } from '../src/lib/shopSearch.js';
 
-const options = { locale: 'en', url: 'https://24kariv.com/en/product/watch' };
+const dealerId = 'dealer-alpha';
+const purchasePolicy = { dealerId, sellerApproved: true, sellerName: 'Atelier Alpha' };
+const options = { locale: 'en', url: 'https://24kariv.com/en/product/watch', purchasePolicy };
 const product = {
-  id: 'watch', isPublished: true, productTitle_en: 'Example watch', productTitle_de: 'Beispieluhr',
+  id: 'watch', dealerId, isPublished: true, productTitle_en: 'Example watch', productTitle_de: 'Beispieluhr',
   productDescription_en: '<p>Blue dial &amp; steel case.</p>', productDescription_de: '<p>Blaues Zifferblatt &amp; Stahlgehäuse.</p>',
   price: 3000, salePrice: 2500, currency: 'EUR', stockQuantity: 1, availability: 'In Stock', condition: 'Excellent',
 };
@@ -163,6 +165,22 @@ test('real product images resolve to absolute URLs and unsupported image schemes
   assert.equal(schema.offers.hasMerchantReturnPolicy, undefined);
 });
 
+test('structured offers identify the approved assigned dealer across languages', () => {
+  for (const locale of ['de', 'en']) {
+    const { seller } = buildProductMerchantSchema(product, { ...options, locale }).offers;
+    assert.deepEqual(seller, {
+      '@type': 'Organization', '@id': 'https://24kariv.com/de/dealer-profile/dealer-alpha#dealer',
+      name: 'Atelier Alpha', url: `https://24kariv.com/${locale}/dealer-profile/dealer-alpha`,
+    });
+  }
+  assert.equal(buildProductMerchantSchema({ ...product, dealerId: null }, options).offers, undefined);
+  for (const assessment of [null, { ...purchasePolicy, sellerApproved: false }, { ...purchasePolicy, dealerId: 'other' }]) {
+    assert.equal(buildProductMerchantSchema(product, { ...options, purchasePolicy: assessment }).offers, undefined);
+  }
+  const unnamed = buildProductMerchantSchema(product, { ...options, purchasePolicy: { ...purchasePolicy, sellerName: 'Dealer' } });
+  assert.equal(unnamed.offers.seller.name, undefined);
+});
+
 test('visible product and card prices use the same helpers as structured data and unavailable purchases are disabled', () => {
   const detail = readFileSync(new URL('../src/page-content/ProductDetail.jsx', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../src/components/shared/ProductCard.jsx', import.meta.url), 'utf8');
@@ -175,6 +193,6 @@ test('visible product and card prices use the same helpers as structured data an
   assert.match(detail, /disabled=\{!canPurchase\}/);
   assert.match(detail, /if \(!canPurchase\) return/);
   const route = readFileSync(new URL('../app/[locale]/product/[slug]/page.jsx', import.meta.url), 'utf8');
-  assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, exchangeRates \}\)/);
+  assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy \}\)/);
   assert.doesNotMatch(route, /PreOrder|referenceNumber \|\| undefined|salePrice \|\| product\.price/);
 });

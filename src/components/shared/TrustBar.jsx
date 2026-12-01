@@ -10,7 +10,7 @@ export default function TrustBar() {
     { icon: ShieldCheck, to: '/authentication', title: t('components.trustBar.authenticated'), desc: t('components.trustBar.authenticatedDesc') },
     { icon: Lock, to: '/buyer-protection', title: t('components.trustBar.securePayment'), desc: t('components.trustBar.securePaymentDesc') },
     { icon: Truck, to: '/legal/shipping-policy', title: t('components.trustBar.insuredShipping'), desc: t('components.trustBar.insuredShippingDesc') },
-    { icon: Award, to: '/buyer-protection', title: t('components.trustBar.conditionReport'), desc: t('components.trustBar.conditionReportDesc') }
+    { icon: Award, to: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service', title: t('components.trustBar.conditionReport'), desc: t('components.trustBar.conditionReportDesc') }
   ];
 
   return (

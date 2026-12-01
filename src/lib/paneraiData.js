@@ -176,8 +176,8 @@ export const PANERAI_INTERNAL_LINKS = [
 export const PANERAI_FAQS = [
   {
     q_en: 'Where can I buy a Panerai watch online?', q_de: 'Wo kann ich eine Panerai Uhr online kaufen?',
-    a_en: "You can buy Panerai watches online at Kariv Glamour. Browse new and <a href='/panerai-gebraucht'>pre-owned Panerai watches</a> with transparent product details, reference numbers, and condition grading.",
-    a_de: "Sie können Panerai Uhren online bei Kariv Glamour kaufen. Stöbern Sie durch neue und <a href='/panerai-gebraucht'>gebrauchte Panerai Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
+    a_en: "Independent dealers list Panerai watches on the Kariv Glamour marketplace. Browse new and <a href='/panerai-gebraucht'>pre-owned Panerai watches</a> with transparent product details, reference numbers, and condition grading.",
+    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Panerai an. Stöbern Sie durch neue und <a href='/panerai-gebraucht'>gebrauchte Panerai Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
   {
     q_en: 'What is the most popular Panerai watch?', q_de: 'Was ist die beliebteste Panerai Uhr?',
     a_en: "The most popular Panerai watch is the <a href='/panerai/luminor-marina'>Luminor Marina</a> — a bold chronometer with small seconds sub-dial that embodies Panerai's strongest identity with crown-protecting bridge and luminous dial.",
@@ -378,12 +378,12 @@ export const PANERAI_SEO_PAGES = {
     guideContent_en: [
       "Panerai is known for bold Italian design, large cases and military diving tradition. The main collections are <a href='/panerai/luminor'>Luminor</a> (crown-protecting bridge), <a href='/panerai/luminor-marina'>Luminor Marina</a> (small seconds), <a href='/panerai/radiomir'>Radiomir</a> (historic cushion case), <a href='/panerai/submersible'>Submersible</a> (dive watches) and <a href='/panerai/luminor-due'>Luminor Due</a> (slimmer).",
       "For the classic Panerai experience, the <a href='/panerai/luminor'>Luminor</a> with crown-protecting bridge is the best choice. For small seconds enthusiasts, the <a href='/panerai/luminor-marina'>Luminor Marina</a> is ideal. For historic vintage charm, the <a href='/panerai/radiomir'>Radiomir</a> is recommended. For dive watches, the <a href='/panerai/submersible'>Submersible</a> is the right choice. For slimmer proportions, the <a href='/panerai/luminor-due'>Luminor Due</a> is perfect.",
-      "At Kariv Glamour, each Panerai timepiece is presented with transparent product details, clear condition grading, and reference number visibility. We do not sell replica or counterfeit watches.",
+      "Compare the reference and condition in each Panerai listing. Ask the dealer about any replacement parts and the records that come with the watch. Counterfeits are prohibited on Kariv Glamour.",
     ],
     guideContent_de: [
       "Panerai ist bekannt für markantes italienisches Design, große Gehäuse und militärische Taucher-Tradition. Die wichtigsten Kollektionen sind <a href='/panerai/luminor'>Luminor</a> (kronenschützende Brücke), <a href='/panerai/luminor-marina'>Luminor Marina</a> (kleine Sekunden), <a href='/panerai/radiomir'>Radiomir</a> (historisches Cushion-Gehäuse), <a href='/panerai/submersible'>Submersible</a> (Tauchuhren) und <a href='/panerai/luminor-due'>Luminor Due</a> (schlanker).",
       "Für das klassische Panerai-Erlebnis ist die <a href='/panerai/luminor'>Luminor</a> mit kronenschützender Brücke die beste Wahl. Für Liebhaber des kleinen Sekundenzählers ist die <a href='/panerai/luminor-marina'>Luminor Marina</a> ideal. Für historischen Vintage-Charme empfiehlt sich die <a href='/panerai/radiomir'>Radiomir</a>. Für Tauchuhren ist die <a href='/panerai/submersible'>Submersible</a> die richtige Wahl. Für schlankere Proportionen ist die <a href='/panerai/luminor-due'>Luminor Due</a> perfekt.",
-      "Bei Kariv Glamour wird jede Panerai Uhr mit transparenten Produktdetails, klarer Zustandsbewertung und Referenznummer-Sichtbarkeit präsentiert. Wir verkaufen keine Replikate oder gefälschte Uhren.",
+      "Vergleichen Sie Referenz und Zustand im jeweiligen Angebot für Panerai. Fragen Sie den Händler nach ausgetauschten Teilen und den mitgelieferten Unterlagen. Fälschungen sind auf Kariv Glamour verboten.",
     ],
   },
   'panerai-luminor-vs-radiomir': {
@@ -454,12 +454,12 @@ export const PANERAI_SEO_PAGES = {
     guideContent_en: [
       "Panerai was founded in 1860 in Florence, Italy, and is known for bold Italian design, Swiss watchmaking and military diving tradition. The brand originally supplied watches to the Italian Navy.",
       "The <a href='/panerai/luminor'>Luminor</a> with its iconic crown-protecting bridge is Panerai's most recognizable collection. The <a href='/panerai/radiomir'>Radiomir</a> is the historic collection with cushion case and wire lugs. The <a href='/panerai/submersible'>Submersible</a> is the technical dive watch collection.",
-      "At Kariv Glamour, you'll find a curated selection of Panerai watches — from new models to <a href='/panerai-gebraucht'>pre-owned Panerai watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Panerai watches — from new models to <a href='/panerai-gebraucht'>pre-owned Panerai watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Panerai wurde 1860 in Florenz, Italien, gegründet und ist bekannt für markantes italienisches Design, Schweizer Uhrmacherkunst und militärische Taucher-Tradition. Die Marke lieferte ursprünglich Uhren an die italienische Marine.",
       "Die <a href='/panerai/luminor'>Luminor</a> mit ihrer ikonischen kronenschützenden Brücke ist Panerais bekannteste Kollektion. Die <a href='/panerai/radiomir'>Radiomir</a> ist die historische Kollektion mit Cushion-Gehäuse und Drahtbandstegen. Die <a href='/panerai/submersible'>Submersible</a> ist die technische Tauchuhr-Kollektion.",
-      "Bei Kariv Glamour finden Sie eine kuratierte Auswahl an Panerai Uhren — von neuen Modellen bis zu <a href='/panerai-gebraucht'>gebrauchten Panerai Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Panerai Uhren — von neuen Modellen bis zu <a href='/panerai-gebraucht'>gebrauchten Panerai Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
 };
