@@ -23,11 +23,11 @@ const BRAND_PAGES = {
   'girard-perregaux': dynamic(() => import('@/page-content/GirardPerregauxPage')),
 };
 
-export default function BrandRouteClient({ slug, brand, products, collections }) {
+export default function BrandRouteClient({ slug, brand, products, collections, directory }) {
   const BrandPage = BRAND_PAGES[slug];
   if (BrandPage) return (
     <BrandCatalogProvider key={slug} slug={slug} brand={brand} products={products} collections={collections}>
-      <BrandPage />
+      <BrandPage directory={directory} />
     </BrandCatalogProvider>
   );
 

@@ -1,18 +1,18 @@
-import { ROLEX_COLLECTIONS } from './rolexData.js';
-import { PATEK_COLLECTIONS } from './patekData.js';
-import { OMEGA_COLLECTIONS } from './omegaData.js';
-import { CARTIER_COLLECTIONS } from './cartierData.js';
-import { HUBLOT_COLLECTIONS } from './hublotData.js';
-import { BREITLING_COLLECTIONS } from './breitlingData.js';
-import { AP_COLLECTIONS } from './audemarsPiguetData.js';
-import { GS_COLLECTIONS } from './grandSeikoData.js';
-import { IWC_COLLECTIONS } from './iwcData.js';
-import { JLC_COLLECTIONS } from './jaegerLeCoultreData.js';
-import { TH_COLLECTIONS } from './tagHeuerData.js';
-import { TUDOR_BLACK_BAY_SUBFAMILIES, TUDOR_COLLECTIONS } from './tudorData.js';
-import { PANERAI_COLLECTIONS } from './paneraiData.js';
-import { BVLGARI_COLLECTIONS } from './bvlgariData.js';
-import { GP_COLLECTIONS } from './girardPerregauxData.js';
+import { ROLEX_COLLECTIONS, ROLEX_INTERNAL_LINKS } from './rolexData.js';
+import { PATEK_COLLECTIONS, PATEK_INTERNAL_LINKS } from './patekData.js';
+import { OMEGA_COLLECTIONS, OMEGA_INTERNAL_LINKS } from './omegaData.js';
+import { CARTIER_COLLECTIONS, CARTIER_INTERNAL_LINKS } from './cartierData.js';
+import { HUBLOT_COLLECTIONS, HUBLOT_INTERNAL_LINKS } from './hublotData.js';
+import { BREITLING_COLLECTIONS, BREITLING_INTERNAL_LINKS } from './breitlingData.js';
+import { AP_COLLECTIONS, AP_INTERNAL_LINKS } from './audemarsPiguetData.js';
+import { GS_COLLECTIONS, GS_INTERNAL_LINKS } from './grandSeikoData.js';
+import { IWC_COLLECTIONS, IWC_INTERNAL_LINKS } from './iwcData.js';
+import { JLC_COLLECTIONS, JLC_INTERNAL_LINKS } from './jaegerLeCoultreData.js';
+import { TH_COLLECTIONS, TH_INTERNAL_LINKS } from './tagHeuerData.js';
+import { TUDOR_BLACK_BAY_SUBFAMILIES, TUDOR_COLLECTIONS, TUDOR_INTERNAL_LINKS } from './tudorData.js';
+import { PANERAI_COLLECTIONS, PANERAI_INTERNAL_LINKS } from './paneraiData.js';
+import { BVLGARI_COLLECTIONS, BVLGARI_INTERNAL_LINKS } from './bvlgariData.js';
+import { GP_COLLECTIONS, GP_INTERNAL_LINKS } from './girardPerregauxData.js';
 import { normalizeCollectionKey } from './collectionOrdering.js';
 
 export const BRAND_COLLECTION_GROUPS = {
@@ -31,6 +31,24 @@ export const BRAND_COLLECTION_GROUPS = {
   panerai: { pageKey: 'panerai', brandName: 'Panerai', brandSlug: 'panerai', pathPrefix: 'panerai', collections: PANERAI_COLLECTIONS },
   bvlgari: { pageKey: 'bvlgari', brandName: 'Bvlgari', brandSlug: 'bvlgari', pathPrefix: 'bvlgari', collections: BVLGARI_COLLECTIONS },
   girardPerregaux: { pageKey: 'girardPerregaux', brandName: 'Girard-Perregaux', brandSlug: 'girard-perregaux', pathPrefix: 'girard-perregaux', collections: GP_COLLECTIONS },
+};
+
+export const BRAND_DIRECTORY_LINKS = {
+  rolex: ROLEX_INTERNAL_LINKS,
+  patekPhilippe: PATEK_INTERNAL_LINKS,
+  omega: OMEGA_INTERNAL_LINKS,
+  cartier: CARTIER_INTERNAL_LINKS,
+  hublot: HUBLOT_INTERNAL_LINKS,
+  breitling: BREITLING_INTERNAL_LINKS,
+  audemarsPiguet: AP_INTERNAL_LINKS,
+  grandSeiko: GS_INTERNAL_LINKS,
+  iwc: IWC_INTERNAL_LINKS,
+  jaegerLeCoultre: JLC_INTERNAL_LINKS,
+  tagHeuer: TH_INTERNAL_LINKS,
+  tudor: TUDOR_INTERNAL_LINKS,
+  panerai: PANERAI_INTERNAL_LINKS,
+  bvlgari: BVLGARI_INTERNAL_LINKS,
+  girardPerregaux: GP_INTERNAL_LINKS,
 };
 
 export const BRAND_COLLECTION_ROUTES = Object.values(BRAND_COLLECTION_GROUPS).flatMap((group) =>

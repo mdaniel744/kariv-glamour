@@ -14,5 +14,5 @@ export default function PaneraiHero() {
     { label: 'Luminor Due', to: '/panerai/luminor-due' },
   ];
 
-  return <BrandHero brand={BRAND} image="/brand-assets/panerai/collections/panerai-luminor-collection.png" imageAlt={locale === 'cs' ? "Hodinky Panerai Luminor" : "Panerai Luminor watch"} shopTo="/panerai-uhr" links={links} />;
+  return <BrandHero brand={BRAND} image="/brand-assets/panerai/collections/panerai-luminor-collection.png" imageAlt={locale === 'cs' ? "Hodinky Panerai Luminor" : "Panerai Luminor watch"} shopTo="/panerai-kaufen" links={links} />;
 }

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireAdmin, requireDealer } from '@/lib/serverAuth';
-import { STORE_ID, shapeProductRows, Products } from '@/lib/supabaseData';
+import { STORE_ID, listProductEditorSummaries, shapeProductRows, Products } from '@/lib/supabaseData';
 import { slugify } from '@/lib/slug';
 import { translateMissingProductContent } from '@/lib/productTranslation';
 import { loadCatalogTranslations } from '@/lib/catalogTranslations';
@@ -21,6 +21,21 @@ import { accessoryIncluded, UNAVAILABLE_REASONS } from '@/lib/listingFacts';
 function invalidateCatalog() {
   Products.invalidate();
   revalidatePath('/', 'layout');
+}
+
+export async function getAdminProductSummaries() {
+  await requireAdmin();
+  return listProductEditorSummaries(supabaseAdmin);
+}
+
+export async function getAdminProductForEditor(id) {
+  await requireAdmin();
+  const { data, error } = await supabaseAdmin.from('products').select('*')
+    .eq('store_id', STORE_ID).eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const [product] = await shapeProductRows([data], supabaseAdmin);
+  return product;
 }
 
 async function upsertTranslations(entityType, entityId, fieldValues, automaticKeys = new Set(), savedTranslations = {}) {
@@ -256,6 +271,20 @@ export async function deleteProduct(id) {
 
 // ---- Dealer's own listings (ownership-scoped, not admin) ----
 
+// Apply ownership inside the SELECT/UPDATE/DELETE itself. Older Kariv
+// installations only have dealer_id; newer imports may use either column.
+async function ownedDealerQuery(dealerId, build, finish) {
+  if (!/^[a-zA-Z0-9_-]+$/.test(dealerId)) throw new Error('Invalid dealer identity.');
+  const query = () => build().eq('store_id', STORE_ID);
+  const owner = `and(dealer_id.eq.${dealerId},or(dealer_user_id.is.null,dealer_user_id.eq."",dealer_user_id.eq.${dealerId}))`;
+  const legacy = `and(dealer_user_id.eq.${dealerId},or(dealer_id.is.null,dealer_id.eq.""))`;
+  const result = await finish(query().or(`${owner},${legacy}`));
+  if (result.error?.code === '42703' && /dealer_user_id/.test(result.error.message)) {
+    return finish(query().eq('dealer_id', dealerId));
+  }
+  return result;
+}
+
 function validateDealerListingPayload(payload, requireComplete = false) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new Error('A watch listing is required.');
@@ -325,20 +354,16 @@ export async function createDealerListing(payload) {
 export async function updateDealerListing(id, payload) {
   const dealer = await requireDealer();
   validateDealerListingPayload(payload);
-  const { data: existingRow, error: fetchError } = await supabaseAdmin
-    .from('products')
-    .select('*')
-    .eq('id', id)
-    .eq('store_id', STORE_ID)
-    .eq('dealer_id', dealer.id)
-    .single();
+  const { data: existingRow, error: fetchError } = await ownedDealerQuery(dealer.id,
+    () => supabaseAdmin.from('products').select('*').eq('id', id), query => query.single());
   if (fetchError || !existingRow) throw new Error('Listing not found or not owned by you');
 
   const prepared = await prepareProductPayload(payload, existingRow);
   const row = await buildProductRow(prepared.payload, existingRow);
   row.is_featured = existingRow.is_featured;
   preserveDealerAuthentication(row, existingRow.attributes?.Authentication);
-  const { error } = await supabaseAdmin.from('products').update(row).eq('store_id', STORE_ID).eq('id', id).eq('dealer_id', dealer.id);
+  const { error } = await ownedDealerQuery(dealer.id,
+    () => supabaseAdmin.from('products').update(row).eq('id', id), query => query.select('id').single());
   if (error) throw new Error(error.message);
 
   await saveProductTranslations(id, prepared.payload, prepared.automaticKeys, prepared.savedTranslations);
@@ -349,34 +374,27 @@ export async function updateDealerListing(id, payload) {
 
 export async function deleteDealerListing(id) {
   const dealer = await requireDealer();
-  const { error } = await supabaseAdmin.from('products').delete().eq('store_id', STORE_ID).eq('id', id).eq('dealer_id', dealer.id);
+  const { error } = await ownedDealerQuery(dealer.id,
+    () => supabaseAdmin.from('products').delete().eq('id', id), query => query.select('id').single());
   if (error) throw new Error(error.message);
   invalidateCatalog();
 }
 
 export async function getMyDealerListings() {
   const dealer = await requireDealer();
-  const { data, error } = await supabaseAdmin
-    .from('products')
-    .select('*')
-    .eq('store_id', STORE_ID)
-    .eq('dealer_id', dealer.id)
-    .order('created_at', { ascending: false });
+  const { data, error } = await ownedDealerQuery(dealer.id,
+    () => supabaseAdmin.from('products').select('*'), query => query.order('created_at', { ascending: false }));
   if (error) throw new Error(error.message);
-  return shapeProductRows(data || []);
+  return shapeProductRows(data || [], supabaseAdmin);
 }
 
 export async function getMyDealerListing(id) {
   const dealer = await requireDealer();
-  const { data, error } = await supabaseAdmin
-    .from('products')
-    .select('*')
-    .eq('id', id)
-    .eq('store_id', STORE_ID)
-    .eq('dealer_id', dealer.id)
-    .single();
-  if (error || !data) return null;
-  const [shaped] = await shapeProductRows([data]);
+  const { data, error } = await ownedDealerQuery(dealer.id,
+    () => supabaseAdmin.from('products').select('*').eq('id', id), query => query.maybeSingle());
+  if (error) throw error;
+  if (!data) return null;
+  const [shaped] = await shapeProductRows([data], supabaseAdmin);
   return shaped;
 }
 

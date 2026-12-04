@@ -49,7 +49,7 @@ test('dedicated guide route exposes article, breadcrumb, and FAQ metadata', () =
   assert.match(route, /'@type': 'FAQPage'/);
   assert.match(article, /article\.sections\.map/);
   assert.match(article, /article\.faq\.map/);
-  assert.match(article, /href=\{`\/\$\{locale\}\/shop`\}/);
+  assert.match(article, /href="\/shop"/);
   assert.match(sitemap, /EDITORIAL_GUIDES/);
   assert.match(sitemap, /guides\/\$\{guide\.slug\}/);
 });

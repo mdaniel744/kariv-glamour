@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useLocalizedField } from '@/lib/localize';
 import { useSEO } from '@/hooks/useSEO';
 import CartierHero from '@/components/cartier/CartierHero';
@@ -8,13 +8,12 @@ import CartierProductGrid from '@/components/cartier/CartierProductGrid';
 import CartierSeoCardGrid from '@/components/cartier/CartierSeoCardGrid';
 import CartierStorySection from '@/components/cartier/CartierStorySection';
 import CartierReadMoreCarousel from '@/components/cartier/CartierReadMoreCarousel';
-import CartierInternalLinks from '@/components/cartier/CartierInternalLinks';
 import CartierFAQ from '@/components/cartier/CartierFAQ';
 import CartierFinalCTA from '@/components/cartier/CartierFinalCTA';
 
 const BRAND = 'Cartier';
 
-export default function CartierPage() {
+export default function CartierPage({ directory }) {
   const { localize } = useLocalizedField();
   const seo = {
     title_de: `${BRAND} Uhr kaufen | Neue & gebrauchte ${BRAND} Uhren | Kariv Glamour`,
@@ -24,24 +23,6 @@ export default function CartierPage() {
   };
   useSEO({ title: localize(seo, 'title'), description: localize(seo, 'description') });
 
-  useEffect(() => {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        { '@type': 'WebPage', name: `${BRAND} Watches at Kariv Glamour`, description: localize(seo, 'description'), url: window.location.href },
-        { '@type': 'Organization', name: 'Kariv Glamour', url: window.location.origin },
-        { '@type': 'BreadcrumbList', itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: window.location.origin + '/' },
-          { '@type': 'ListItem', position: 2, name: BRAND, item: window.location.href },
-        ] },
-      ],
-    };
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.text = JSON.stringify(schema);
-    document.head.appendChild(script);
-    return () => document.head.removeChild(script);
-  }, []);
 
   return (
     <div className="bg-background">
@@ -52,7 +33,7 @@ export default function CartierPage() {
       <CartierSeoCardGrid />
       <CartierStorySection />
       <CartierReadMoreCarousel />
-      <CartierInternalLinks />
+      {directory}
       <CartierFAQ />
       <CartierFinalCTA />
     </div>

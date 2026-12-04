@@ -21,18 +21,18 @@ import {
   SUPPORTED_LOCALES,
 } from '@/lib/seo';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
   if (!SUPPORTED_LOCALES.includes(locale)) return {};
 
   const product = await getProductBySlug(slug);
-  if (product?.isPublished !== true) {
+  if (!isProductIndexable(product, locale)) {
     return localizedMetadata({
       locale,
       path: `product/${slug}`,
-      title: locale === 'cs' ? 'Hodinky nebyly nalezeny' : locale === 'de' ? 'Uhr nicht gefunden' : 'Watch not found',
+      title: 'Uhr nicht gefunden',
       description: '',
       index: false,
       availableLocales: [],
@@ -42,7 +42,6 @@ export async function generateMetadata({ params }) {
   const displayProduct = applyListingEditorial(product, locale);
   const title = productMetaTitle(displayProduct, locale);
 
-  const availableLocales = SUPPORTED_LOCALES.filter((candidate) => isProductIndexable(product, candidate));
   return localizedMetadata({
     locale,
     path: `product/${productSlug(product)}`,
@@ -50,8 +49,6 @@ export async function generateMetadata({ params }) {
     description: productMetaDescription(displayProduct, locale),
     image: product.featuredImage || product.productImages?.[0],
     type: 'website',
-    index: availableLocales.includes(locale),
-    availableLocales,
   });
 }
 
@@ -76,7 +73,7 @@ export default async function ProductPage({ params }) {
 
   const name = localizedField(displayProduct, 'productTitle', locale);
   const siteUrl = getSiteUrl();
-  const productUrl = `${siteUrl}/${locale}/product/${canonicalSlug}`;
+  const productUrl = `${siteUrl}/product/${canonicalSlug}`;
 
   const jsonLd = [
     buildProductMerchantSchema(displayProduct, { locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy }),
@@ -84,10 +81,10 @@ export default async function ProductPage({ params }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/${locale}` },
-        { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Obchod' : 'Shop', item: `${siteUrl}/${locale}/shop` },
+        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Obchod' : 'Shop', item: `${siteUrl}/shop` },
         ...(product.brand && navigation.brandSlug ? [{
-          '@type': 'ListItem', position: 3, name: product.brand, item: `${siteUrl}/${locale}/brands/${encodeURIComponent(navigation.brandSlug)}`,
+          '@type': 'ListItem', position: 3, name: product.brand, item: `${siteUrl}/brands/${encodeURIComponent(navigation.brandSlug)}`,
         }] : []),
         { '@type': 'ListItem', position: product.brand && navigation.brandSlug ? 4 : 3, name, item: productUrl },
       ],

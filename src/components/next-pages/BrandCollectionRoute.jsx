@@ -54,11 +54,11 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
     if (!seoRoute) notFound();
 
     // One researched article per intent, also when an old nested URL is used.
-    permanentRedirect(`/${locale}/${canonicalSeoSlug(seoRoute, SEO_LANDING_ROUTES)}`);
+    permanentRedirect(`/${canonicalSeoSlug(seoRoute, SEO_LANDING_ROUTES)}`);
   }
 
   const siteUrl = getSiteUrl();
-  const url = `${siteUrl}/${locale}/${route.pathPrefix}/${slug}`;
+  const url = `${siteUrl}/${route.pathPrefix}/${slug}`;
   const name = `${route.brandName} ${route.collection.name}`;
   const description = collectionDescription(route.collection, locale);
   const family = relatedCollections(route);
@@ -79,9 +79,9 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/${locale}` },
-        { '@type': 'ListItem', position: 2, name: { en: 'Brands', de: 'Marken', cs: 'Značky' }[locale], item: `${siteUrl}/${locale}/brands` },
-        { '@type': 'ListItem', position: 3, name: route.brandName, item: `${siteUrl}/${locale}/brands/${route.brandSlug}` },
+        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: { en: 'Brands', de: 'Marken', cs: 'Značky' }[locale], item: `${siteUrl}/brands` },
+        { '@type': 'ListItem', position: 3, name: route.brandName, item: `${siteUrl}/brands/${route.brandSlug}` },
         { '@type': 'ListItem', position: 4, name, item: url },
       ],
     },
@@ -96,10 +96,10 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
           <h2 className="mb-3 text-sm font-semibold text-foreground">{navigationTitle}</h2>
           <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-primary underline underline-offset-4">
             {family.map((item) => (
-              <li key={item.slug}><Link href={`/${locale}/${route.pathPrefix}/${item.slug}`}>{route.brandName} {item.name}</Link></li>
+              <li key={item.slug}><Link href={`/${route.pathPrefix}/${item.slug}`}>{route.brandName} {item.name}</Link></li>
             ))}
             {guide && (
-              <li><Link href={`/${locale}/${canonicalSeoSlug(guide, SEO_LANDING_ROUTES)}`}>{localizedField(guide.pageData, 'h1', locale)}</Link></li>
+              <li><Link href={`/${canonicalSeoSlug(guide, SEO_LANDING_ROUTES)}`}>{localizedField(guide.pageData, 'h1', locale)}</Link></li>
             )}
           </ul>
         </nav>

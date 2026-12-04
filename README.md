@@ -56,6 +56,10 @@ submission reaches the support inbox before treating delivery as live.
 pnpm run dev -p 5511
 ```
 
+Open [the German storefront](http://localhost:5511/). Public URLs start at the root. The German Merchant XML feed is served by the ECOM dashboard.
+
+The [migration runbook](docs/seo/german-storefront-release.md) covers historical URL mapping, dealer and draft access, staging, coordinated release and rollback. The [crawl checks](docs/seo/CRAWL-QA.md) verify sitemap entries, old URLs and Merchant landing pages.
+
 ## Build
 
 ```bash

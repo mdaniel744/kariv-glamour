@@ -18,10 +18,6 @@ const DICTIONARIES = {
   cs: csCommon,
 };
 
-export function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
-}
-
 // Share one catalogue read between the document head and product cards.
 const readPage = cache(async (locale, search) => {
   const { filters, page, sort } = parseShopRequest(new URLSearchParams(search));

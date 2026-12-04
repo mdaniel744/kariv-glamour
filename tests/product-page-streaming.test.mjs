@@ -1,3 +1,4 @@
+import { localizedHref } from '../src/lib/localizedHref.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -49,6 +50,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
   let locale = 'en';
   const imports = {
     'server-only': {},
+    '@/lib/localizedHref': { localizedHref },
     react: { ...React, useEffect: (effect) => effects.push(effect) },
     'react/jsx-runtime': jsxRuntime,
     'next/navigation': { useRouter: () => ({ push() {} }), notFound: () => { throw new Error('Not found'); } },
@@ -61,7 +63,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     '@/lib/base44Data': { asArray: (rows) => rows || [] },
     '@/lib/cartContext': { useCart: () => ({ addToCart() {}, toggleWishlist() {}, isInCart: () => false, isInWishlist: () => false }) },
     '@/lib/AuthContext': { useAuth: () => ({ isAuthenticated: false }) },
-    '@/lib/languageContext': { useLanguage: () => ({ locale, localePath: (path) => `/${locale}${path}` }) },
+    '@/lib/languageContext': { useLanguage: () => ({ locale, localePath: localizedHref }) },
     '@/lib/constants': { formatPrice: (price) => `EUR ${price}` },
     '@/lib/locales': locales,
     '@/hooks/useAttributeLabel': { useAttributeLabel: () => (value) => attributeLabel(value, locale) },
@@ -173,12 +175,14 @@ test('reviewed public routes render the localized heading, seller description, m
 }, async () => {
   const products = JSON.parse(readFileSync(process.env.KARIV_EDITORIAL_QA_RECORDS, 'utf8'));
   assert.ok(products.length);
-  for (const product of products) {
+  for (const raw of products) {
+    const product = { ...raw, dealerName: raw.dealerId ? 'Verified fixture business' : '' };
+    if (!productIndexing.isProductIndexable(product, 'de')) continue;
     const { route, setLocale } = fixture({ selectedProduct: product, productionSeo: true });
-    for (const locale of ['de', 'en', 'cs']) {
+    for (const locale of ['de']) {
       setLocale(locale);
       const params = { locale, slug: slugs.productSlug(product) };
-      const canonical = '/' + locale + '/product/' + params.slug;
+      const canonical = '/product/' + params.slug;
       const [tree, meta] = await Promise.all([route.default({ params }), route.generateMetadata({ params })]);
       const client = clientElement(tree);
       const display = client.props.product;
@@ -198,7 +202,7 @@ test('reviewed public routes render the localized heading, seller description, m
         assert.match(expectedBody, locale === 'cs' ? /záruční karta chybí/ : /Garantiekarte fehlt/);
         assert.equal(display['productDescription_' + locale], product['productDescription_' + locale]);
         assert.equal(meta.robots.index, true);
-        assert.equal(meta.alternates.languages.cs, '/cs/product/' + params.slug);
+        assert.equal(meta.alternates.languages, undefined);
         if (locale === 'cs') {
           assert.equal(productIndexing.isProductIndexable(product, 'cs'), true);
           assert.equal(productIndexing.isProductIndexable({ ...product, dealerId: 'different seller' }, 'cs'), false);
@@ -288,8 +292,8 @@ test('product route returns the selected watch before unresolved dealer and rela
   const script = React.Children.toArray(tree.props.children).find((element) => element.type === 'script');
   const breadcrumb = JSON.parse(script.props.dangerouslySetInnerHTML.__html).find((entry) => entry['@type'] === 'BreadcrumbList');
   assert.deepEqual(breadcrumb.itemListElement.map(({ position, item }) => [position, item]), [
-    [1, 'https://example.test/en'], [2, 'https://example.test/en/shop'],
-    [3, 'https://example.test/en/brands/catalogue-rolex'], [4, 'https://example.test/en/product/rolex-daytona'],
+    [1, 'https://example.test/'], [2, 'https://example.test/shop'],
+    [3, 'https://example.test/brands/catalogue-rolex'], [4, 'https://example.test/product/rolex-daytona'],
   ]);
   assert.equal(client.props.product.id, watch.id);
   assert.equal(client.props.dealerSlot.type, React.Suspense);
@@ -399,15 +403,13 @@ test('a listing links to its registered collection using the saved slug or a mat
 test('the initial HTML links to the registered brand, specific family and its guide in each storefront language', async () => {
   const product = { ...watch, brand: 'Tudor', brandSlug: '', collection: 'Black Bay', model: 'Black Bay 58' };
   const { route, Detail, setLocale } = fixture({ selectedProduct: product, localizedLinks: true });
-  for (const [locale, label] of Object.entries({
-    en: 'Browse Tudor Black Bay 58 watches', de: 'Tudor Black Bay 58 Uhren ansehen', cs: 'Prohlédnout hodinky Tudor Black Bay 58',
-  })) {
+  for (const [locale, label] of Object.entries({ de: 'Tudor Black Bay 58 Uhren ansehen' })) {
     setLocale(locale);
     const selected = clientElement(await route.default({ params: { locale, slug: product.slug } })).props.product;
     const html = renderToStaticMarkup(React.createElement(Detail, { initialProduct: selected }));
-    assert.ok(html.includes(`href="/${locale}/brands/tudor"`));
-    assert.match(html, new RegExp(`<a[^>]*href="/${locale}/tudor/black-bay-58"[^>]*>${label}</a>`));
-    assert.match(html, new RegExp(`<a[^>]*href="/${locale}/tudor-black-bay-guide"[^>]*>[^<]+</a>`));
+    assert.ok(html.includes(`href="/brands/tudor"`));
+    assert.match(html, new RegExp(`<a[^>]*href="/tudor/black-bay-58"[^>]*>${label}</a>`));
+    assert.match(html, new RegExp(`<a[^>]*href="/tudor-black-bay-guide"[^>]*>[^<]+</a>`));
   }
 });
 

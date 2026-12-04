@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import GuideArticle from '@/components/guides/GuideArticle';
 import PublishedGuideArticle from '@/components/guides/PublishedGuideArticle';
 import { getPublishedGuide } from '@/lib/publishedGuides';
+import { germanEditorialField } from '@/lib/contentIndexing';
 import { indexableGuideLocales } from '@/lib/guideIndexing';
 import { EDITORIAL_GUIDES, getEditorialGuide, localizeEditorialGuide } from '@/lib/editorialGuides';
 import {
@@ -9,7 +10,6 @@ import {
   localizedMetadata,
   safeJsonLd,
   SUPPORTED_LOCALES,
-  localizedField,
 } from '@/lib/seo';
 
 export function generateStaticParams() {
@@ -22,22 +22,20 @@ export async function generateMetadata({ params }) {
 
   if (!guide && SUPPORTED_LOCALES.includes(locale)) {
     const published = await getPublishedGuide(slug);
-    if (published && localizedField(published, 'content', locale)) {
-      const availableLocales = indexableGuideLocales(published);
+    if (indexableGuideLocales(published).includes(locale)) {
       return localizedMetadata({
         locale, path: `guides/${published.slug || published.id}`,
-        title: localizedField(published, 'title', locale),
-        description: localizedField(published, 'excerpt', locale), type: 'article',
-        availableLocales, index: availableLocales.includes(locale),
+        title: germanEditorialField(published, 'title'),
+        description: germanEditorialField(published, 'excerpt'), type: 'article',
       });
     }
   }
 
   if (!SUPPORTED_LOCALES.includes(locale) || !guide) {
     return localizedMetadata({
-      locale: SUPPORTED_LOCALES.includes(locale) ? locale : 'en',
+      locale,
       path: `guides/${slug}`,
-      title: locale === 'cs' ? 'Průvodce nenalezen' : locale === 'de' ? 'Guide nicht gefunden' : 'Guide not found',
+      title: 'Guide nicht gefunden',
       description: '',
       index: false,
     });
@@ -61,14 +59,14 @@ export default async function EditorialGuidePage({ params }) {
   const guide = getEditorialGuide(slug);
   if (!guide) {
     const published = await getPublishedGuide(slug);
-    if (!published || !localizedField(published, 'content', locale)) notFound();
-    if (published.slug && published.slug !== slug) permanentRedirect(`/${locale}/guides/${published.slug}`);
+    if (!indexableGuideLocales(published).includes(locale)) notFound();
+    if (published.slug && published.slug !== slug) permanentRedirect(`/guides/${encodeURIComponent(published.slug)}`);
     return <PublishedGuideArticle guide={published} locale={locale} />;
   }
 
   const article = localizeEditorialGuide(guide, locale);
   const siteUrl = getSiteUrl();
-  const url = `${siteUrl}/${locale}/guides/${guide.slug}`;
+  const url = `${siteUrl}/guides/${guide.slug}`;
   const image = guide.image.startsWith('http') ? guide.image : `${siteUrl}${guide.image}`;
   const jsonLd = [
     {
@@ -88,8 +86,8 @@ export default async function EditorialGuidePage({ params }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/${locale}` },
-        { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Průvodce hodinkami' : locale === 'de' ? 'Uhren-Guides' : 'Watch Guides', item: `${siteUrl}/${locale}/guides` },
+        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Průvodce hodinkami' : locale === 'de' ? 'Uhren-Guides' : 'Watch Guides', item: `${siteUrl}/guides` },
         { '@type': 'ListItem', position: 3, name: article.title, item: url },
       ],
     },

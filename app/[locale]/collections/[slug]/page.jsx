@@ -5,7 +5,7 @@ import { legacyCollectionDestination } from '@/lib/legacyCollectionSearch';
 export default async function LegacyCollectionAlias({ params }) {
   const { locale, slug } = await params;
   if (!SUPPORTED_LOCALES.includes(locale)) notFound();
-  const destination = legacyCollectionDestination(locale, slug);
+  const destination = legacyCollectionDestination(slug);
   if (!destination) notFound();
   permanentRedirect(destination);
 }

@@ -20,7 +20,7 @@ const baseProduct = {
   name: 'Watch', price: 3000, sale_price: 2500, currency: 'CHF', brands: { name: 'Example' },
 };
 
-function fixture({ product = baseProduct, existing = null, signedIn = true, emailVerified = true, policyResolver = null } = {}) {
+function fixture({ product = baseProduct, existing = null, signedIn = true, emailVerified = true, policyResolver = null, published = true } = {}) {
   // Copy defensively: the stock-claim update below mutates this object in
   // place, and callers that omit `product` all share the same baseProduct
   // reference by default. Without this, one test's claimed stock would leak
@@ -102,6 +102,7 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
     },
   };
   const imports = {
+    './publicProducts.js': { readPublicProducts: async () => published && product ? [{ productTitle_de: 'Uhr', dealerId: resolveListingDealerId(product) }] : [] },
     '@/lib/supabaseAdmin': { supabaseAdmin: database },
     '@/lib/serverAuth': {
       requireUser: async () => { authCalls++; if (!signedIn) throw new Error('Sign in required'); return { id: 'buyer', emailVerified }; },
@@ -144,7 +145,7 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
   return { createOrder: module.exports.createOrder, reads, writes, rpcCalls, policyCalls, authCalls: () => authCalls };
 }
 
-const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', country: 'CZ' }, idempotencyKey: 'test-key', locale: 'en', expectedPrice: 2500, expectedCurrency: 'CHF', expectedPurchaseRoute: 'dealer_direct', expectedSellerKey: 'dealer:dealer-1' };
+const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', country: 'CZ' }, idempotencyKey: 'test-key', locale: 'de', expectedPrice: 2500, expectedCurrency: 'CHF', expectedPurchaseRoute: 'dealer_direct', expectedSellerKey: 'dealer:dealer-1' };
 
 test('real order action snapshots the shared validated current price and recorded currency', async () => {
   for (const [sale_price, expected] of [[2500, 2500], [null, 3000], [0, 3000], [-20, 3000], [4000, 3000], [3000, 3000]]) {
@@ -186,7 +187,7 @@ test('invalid offers fail before any order or profile write', async () => {
     const f = fixture({ product: { ...baseProduct, ...updates } });
     const result = await f.createOrder(input);
     assert.equal(result.ok, false);
-    assert.match(result.error, /valid purchase price/);
+    assert.match(result.error, /gültiger Kaufpreis/);
     assert.equal(f.writes.length, 0);
   }
 });
@@ -209,7 +210,7 @@ test('a one-off watch cannot be sold twice: the second order sees it already cla
   assert.equal(first.ok, true);
   const second = await f.createOrder({ ...input, idempotencyKey: 'buyer-two' });
   assert.equal(second.ok, false);
-  assert.match(second.error, /already sold/);
+  assert.match(second.error, /bereits verkauft/);
   assert.equal(f.writes.filter(({ table }) => table === 'orders').length, 1);
 });
 
@@ -393,4 +394,10 @@ test('order presentation preserves the checkout-time verified seller of record',
     purchase_policy_snapshot: { seller_name: 'Prague Timepieces s.r.o.' },
   }, { identities });
   assert.equal(shaped.dealerName, 'Prague Timepieces s.r.o.');
+});
+
+test('a listing excluded from German publication cannot be reserved or purchased by ID', async () => {
+  const state = fixture({ published: false });
+  assert.equal((await state.createOrder(input)).ok, false);
+  assert.equal(state.writes.length, 0);
 });

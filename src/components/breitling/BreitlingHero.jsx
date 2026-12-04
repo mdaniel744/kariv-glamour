@@ -15,8 +15,8 @@ export default function BreitlingHero() {
     { label: 'Superocean', to: '/breitling/superocean' },
     { label: 'Avenger', to: '/breitling/avenger' },
     { label: 'Premier', to: '/breitling/premier' },
-    { label: t('hero.anchorPreOwned', { brand: BRAND }), to: '/breitling-uhr-gebraucht' },
+    { label: t('hero.anchorPreOwned', { brand: BRAND }), to: '/breitling-gebraucht-kaufen' },
   ];
 
-  return <BrandHero brand={BRAND} image={BREITLING_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky Breitling Navitimer" : "Breitling Navitimer watch"} shopTo="/breitling-uhr" links={links} />;
+  return <BrandHero brand={BRAND} image={BREITLING_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky Breitling Navitimer" : "Breitling Navitimer watch"} shopTo="/breitling-kaufen" links={links} />;
 }

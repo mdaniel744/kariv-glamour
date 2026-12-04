@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSignedInPath, preferredHostUrl } from '../src/lib/publicRoutes.js';
+import { isSignedInPath, preferredHostUrl, splitStorefrontPath, isServicePath, storefrontAccess } from '../src/lib/publicRoutes.js';
 import { shopCardProduct } from '../src/lib/shopCardProduct.js';
 import { matchesBrandIdentity } from '../src/lib/seoProductIdentity.js';
 import { brandCatalogProduct } from '../src/lib/brandCatalogProduct.js';
-import { readFileSync } from 'node:fs';
+import { resolveLegacyDestination, migrationLocation } from '../src/lib/legacyStorefront.js';
+import { productSlug } from '../src/lib/slug.js';
 import nextConfig from '../next.config.mjs';
 
 test('only whole private route segments require sign-in', () => {
@@ -18,7 +19,12 @@ test('only whole private route segments require sign-in', () => {
     assert.equal(isSignedInPath(`/${locale}/brands/cartier`), false);
     assert.equal(isSignedInPath(`/${locale}/cartography`), false);
   }
-  assert.equal(isSignedInPath('/cart'), false);
+  assert.ok(storefrontAccess('/%61dmin/products').admin);
+  assert.ok(storefrontAccess('/portal/%73ales').dealer);
+  assert.ok(storefrontAccess('/portal%2Flistings').invalid);
+  assert.equal(isSignedInPath('/cart'), true);
+  assert.equal(isSignedInPath('/admin/products'), true);
+  assert.equal(isSignedInPath('/cartier/tank'), false);
 });
 
 test('www host redirects to the preferred HTTPS host without losing path or query', async () => {
@@ -36,15 +42,40 @@ test('www host redirects to the preferred HTTPS host without losing path or quer
     preferredHostUrl('http://localhost:5511/sitemap.xml', 'www.24kariv.com').href,
     'https://24kariv.com/sitemap.xml',
   );
-  const middleware = readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(middleware, /'\/robots\.txt'|'\/sitemap\.xml'/);
   const rules = await nextConfig.redirects();
-  const documents = rules.find((rule) => rule.source === '/:path*' && rule.has?.[0]?.type === 'host');
-  assert.ok(new RegExp('^' + documents.has[0].value + '$').test('www.24kariv.com'));
-  assert.equal(documents.destination, 'https://24kariv.com/:path*');
-  const legacy = rules.find((rule) => rule.source.endsWith('/gebrauchte-rolex-uhren'));
-  assert.equal(legacy.statusCode, 301);
-  assert.equal(legacy.destination, '/:locale/rolex-gebraucht-kaufen');
+  assert.ok(rules.every(rule => rule.permanent === true));
+  const alias = rules.find(rule => rule.source === '/gebrauchte-rolex-uhren' && rule.has);
+  assert.ok(new RegExp('^' + alias.has[0].value + '$').test('www.24kariv.com'));
+  assert.equal(alias.destination, 'https://24kariv.com/rolex-gebraucht-kaufen');
+});
+
+test('historical language, host and slug aliases resolve to a single available German destination', async () => {
+  const active = { id: 'id-qa', slug_de: 'uhr', slug: 'watch', isPublished: true };
+  const data = { getProductBySlug: async slug => slug === 'watch' ? active : null };
+  for (const prefix of ['/de', '/en', '/cs', '/cz']) {
+    assert.deepEqual(splitStorefrontPath(prefix + '/product/watch/'), { legacy: true, path: '/product/watch' });
+    assert.equal(await resolveLegacyDestination(splitStorefrontPath(prefix).path, data), '/');
+  }
+  assert.equal(await resolveLegacyDestination('/product/watch', data), '/product/uhr');
+  assert.equal(await resolveLegacyDestination('/product/missing', data), null);
+  assert.equal(await resolveLegacyDestination('/product/watch', { getProductBySlug: async () => ({ ...active, isPublished: false }) }), null);
+  await assert.rejects(resolveLegacyDestination('/product/watch', { getProductBySlug: async () => { throw new Error('outage'); } }));
+  for (const invalid of ['/invalid-page', '/product/%2F%2Fexample.com', '/de/brands/rolex', '/api/internal', '/portfolio/private']) {
+    assert.equal(await resolveLegacyDestination(invalid, data), null);
+  }
+  assert.equal(await resolveLegacyDestination('/brands/rolex', data), '/brands/rolex');
+  assert.equal(await resolveLegacyDestination('/gebrauchte-rolex-uhren', data), '/rolex-gebraucht-kaufen');
+  assert.equal(await resolveLegacyDestination('/watch-guides/service-history', data), '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service');
+  const alias = await resolveLegacyDestination('/mens-watches', data);
+  assert.equal(migrationLocation(alias, new URLSearchParams('gender=Other&a=1&a=2'), 'https://24kariv.com'), 'https://24kariv.com/shop?gender=Men&a=1&a=2');
+  assert.equal(migrationLocation('/brands/rolex', new URLSearchParams(), ''), '/brands/rolex');
+  assert.equal(productSlug({ slug_de: 'bad/slug', slug: 'valid', id: '123' }), 'valid');
+  assert.equal(productSlug({ productTitle: 'Editable name', id: '123' }), '123');
+});
+
+test('service paths remain outside the German storefront rewrite', () => {
+  for (const path of ['/api/contact', '/api/internal/dealer-role-sync', '/robots.txt', '/sitemap-products.xml', '/fonts/font.woff2', '/sw.js']) assert.ok(isServicePath(path));
+  for (const path of ['/de/api/contact', '/product/watch.ref99', '/shop']) assert.equal(isServicePath(path), false);
 });
 
 test('server-rendered shop cards retain visible details without serializing descriptions', () => {

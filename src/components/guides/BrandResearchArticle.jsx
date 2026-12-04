@@ -34,9 +34,9 @@ export default function BrandResearchArticle({ route, locale, compact = false })
     <div className="mx-auto max-w-6xl px-5 py-9 sm:px-7 md:py-12">
       {!compact && <header>
         <nav aria-label={cs ? 'Drobečková navigace' : de ? 'Brotkrumennavigation' : 'Breadcrumb'} className="mb-5 flex flex-wrap gap-2 text-sm text-muted-foreground">
-          <Link href={`/${locale}`}>{cs ? 'Úvod' : de ? 'Startseite' : 'Home'}</Link><span aria-hidden="true">/</span>
-          <Link href={`/${locale}/guides`}>{cs ? 'Průvodce hodinkami' : de ? 'Uhren-Guides' : 'Watch guides'}</Link><span aria-hidden="true">/</span>
-          <Link href={`/${locale}/brands/${route.brandSlug}`}>{route.brandName}</Link>
+          <Link href="/">{cs ? 'Úvod' : de ? 'Startseite' : 'Home'}</Link><span aria-hidden="true">/</span>
+          <Link href="/guides">{cs ? 'Průvodce hodinkami' : de ? 'Uhren-Guides' : 'Watch guides'}</Link><span aria-hidden="true">/</span>
+          <Link href={`/brands/${route.brandSlug}`}>{route.brandName}</Link>
         </nav>
         <div className="grid items-center gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10">
           <div className="min-w-0">
@@ -76,14 +76,14 @@ export default function BrandResearchArticle({ route, locale, compact = false })
             <h2 id="guide-models-heading" className="text-xl font-semibold">{cs ? 'Prohlédnout modely z průvodce' : de ? 'Modelle aus dem Guide ansehen' : 'Browse the models in this guide'}</h2>
             <ul className="mt-3 flex flex-wrap gap-3">
               {collectionLinks.map(({ path, label }) => <li key={path}>
-                <Link href={`/${locale}${path}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-primary hover:border-primary">{label}</Link>
+                <Link href={path} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-primary hover:border-primary">{label}</Link>
               </li>)}
             </ul>
           </nav>}
           <nav aria-label={cs ? 'Další průvodce nákupem' : de ? 'Weiterführende Kaufleitfäden' : 'Further buying guides'} className="mt-9 border-t border-border pt-6">
             <h2 className="text-xl font-semibold">{cs ? 'Před dalším krokem' : de ? 'Für den nächsten Schritt' : 'For your next step'}</h2>
-            <ul className="mt-4 space-y-3">{editorialLinks.map(([slug, title]) => <li key={slug}><Link className="text-primary underline underline-offset-4" href={`/${locale}/guides/${slug}`}>{title}</Link></li>)}</ul>
-            <Link href={`/${locale}${browse.path}`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground">{cs ? `Prohlédnout hodinky ${browse.label}` : de ? `Uhren von ${browse.label} ansehen` : `Browse ${browse.label} watches`}</Link>
+            <ul className="mt-4 space-y-3">{editorialLinks.map(([slug, title]) => <li key={slug}><Link className="text-primary underline underline-offset-4" href={`/guides/${slug}`}>{title}</Link></li>)}</ul>
+            <Link href={browse.path} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground">{cs ? `Prohlédnout hodinky ${browse.label}` : de ? `Uhren von ${browse.label} ansehen` : `Browse ${browse.label} watches`}</Link>
           </nav>
           {!compact && <ResearchSources ids={article.sources} locale={locale} />}
         </div>
@@ -91,7 +91,7 @@ export default function BrandResearchArticle({ route, locale, compact = false })
           <h2 className="font-semibold">{cs ? 'Obsah průvodce' : de ? 'In diesem Guide' : 'In this guide'}</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6">{sections.map((section) => <li key={section.id}><a href={`#${section.id}`} className="hover:text-primary underline-offset-4 hover:underline">{section.title}</a></li>)}</ul>
           <h2 className="mt-6 border-t border-border pt-5 font-semibold">{cs ? 'Více o značce' : de ? 'Mehr über' : 'More about'} {route.brandName}</h2>
-          <ul className="mt-4 space-y-3 text-sm leading-6">{related.map((item) => <li key={item.slug}><Link href={`/${locale}/${item.slug}`} className="text-primary hover:underline">{getResearchArticle(item, locale).title}</Link></li>)}</ul>
+          <ul className="mt-4 space-y-3 text-sm leading-6">{related.map((item) => <li key={item.slug}><Link href={`/${item.slug}`} className="text-primary hover:underline">{getResearchArticle(item, locale).title}</Link></li>)}</ul>
         </aside>}
       </div>
     </div>

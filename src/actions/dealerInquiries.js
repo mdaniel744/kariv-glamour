@@ -2,6 +2,8 @@
 
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireAdmin, requireDealer, requireUser } from '@/lib/serverAuth';
+import { readPublicProducts } from './publicProducts.js';
+import { productSlug } from '@/lib/slug';
 import { loadVerifiedMarketplaceDealers, resolveListingDealerId } from '@/lib/marketplaceDealers';
 import { STORE_ID } from '@/lib/supabaseData';
 
@@ -162,11 +164,8 @@ export async function createDealerInquiry(input = {}) {
     return failed('The listing currency changed. Please review the watch and try again.');
   }
 
-  const applicationResult = await verifiedDealerApplication(dealerId);
-  if (applicationResult.error) return failed(inquiryServiceError(applicationResult.error));
-  if (applicationResult.data?.status !== 'approved') {
-    return failed('This dealer is not currently approved to receive purchase inquiries.');
-  }
+  const [listing] = await readPublicProducts({ id: product.id });
+  if (!listing || listing.dealerId !== dealerId) return failed('Dieses Angebot ist derzeit nicht verfügbar.');
 
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const { count, error: countError } = await supabaseAdmin
@@ -188,10 +187,10 @@ export async function createDealerInquiry(input = {}) {
     dealer_user_id: dealerId,
     seller_kind: SELLER_KIND_DEALER,
     buyer_name: cleanText(user.fullName, 160) || 'Buyer',
-    dealer_name: cleanText(applicationResult.data.company_name, 200) || 'Dealer',
-    product_name: cleanText(product.name, 500) || 'Watch',
-    product_slug: cleanText(product.slug, 500) || product.id,
-    product_image: firstProductImage(product.images),
+    dealer_name: cleanText(listing.dealerName, 200) || 'Dealer',
+    product_name: cleanText(listing.productTitle_de, 500) || 'Watch',
+    product_slug: productSlug(listing),
+    product_image: firstProductImage(listing.productImages),
     intent,
     status: 'pending',
     listing_price: listingPrice,
@@ -212,8 +211,8 @@ export async function createDealerInquiry(input = {}) {
   await notifyUser({
     userId: dealerId,
     type: 'dealer_inquiry_created',
-    title: intent === 'offer' ? 'New offer received' : 'New quote request',
-    body: `${row.buyer_name} contacted you about ${row.product_name}.`,
+    title: intent === 'offer' ? 'Neues Angebot erhalten' : 'Neue Preisanfrage',
+    body: `${row.buyer_name} hat Ihnen zu folgender Uhr geschrieben: ${row.product_name}.`,
     linkPath: '/portal/sales-inquiries',
   });
   return { ok: true, error: null, inquiry: shapeInquiry(data) };
@@ -348,16 +347,16 @@ export async function respondToDealerInquiry(input = {}, legacyAction, legacyDat
   if (!data) return failed('This inquiry changed while you were responding. Refresh and try again.');
 
   const titleByStatus = {
-    accepted: 'Your offer was accepted',
-    declined: 'Dealer inquiry update',
-    countered: 'You received a counteroffer',
-    quoted: 'Your quote is ready',
+    accepted: 'Ihr Angebot wurde angenommen',
+    declined: 'Antwort auf Ihre Anfrage',
+    countered: 'Sie haben ein Gegenangebot erhalten',
+    quoted: 'Ihr Preisangebot liegt vor',
   };
   await notifyUser({
     userId: data.buyer_user_id,
     type: 'dealer_inquiry_updated',
     title: titleByStatus[status],
-    body: `${data.dealer_name} responded about ${data.product_name}.`,
+    body: `${data.dealer_name} hat Ihnen zu folgender Uhr geantwortet: ${data.product_name}.`,
     linkPath: '/portal/inquiries',
   });
   return { ok: true, error: null, inquiry: shapeInquiry(data) };
@@ -429,8 +428,8 @@ export async function respondToKarivOffer(input = {}) {
   await notifyUser({
     userId: data.buyer_user_id,
     type: 'kariv_offer_updated',
-    title: 'Your offer was declined',
-    body: `Kariv Glamour responded to your offer for ${data.product_name}.`,
+    title: 'Ihr Angebot wurde abgelehnt',
+    body: `Kariv Glamour hat auf Ihr Angebot für diese Uhr geantwortet: ${data.product_name}.`,
     linkPath: '/portal/inquiries',
   });
   return { ok: true, error: null, inquiry: shapeInquiry(data) };
@@ -462,8 +461,8 @@ export async function withdrawDealerInquiry(input) {
     await notifyUser({
       userId: data.dealer_user_id,
       type: 'dealer_inquiry_withdrawn',
-      title: 'Inquiry withdrawn',
-      body: `${data.buyer_name} withdrew the inquiry about ${data.product_name}.`,
+      title: 'Anfrage zurückgezogen',
+      body: `${data.buyer_name} hat die Anfrage zu dieser Uhr zurückgezogen: ${data.product_name}.`,
       linkPath: '/portal/sales-inquiries',
     });
   }

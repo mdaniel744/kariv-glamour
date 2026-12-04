@@ -30,10 +30,10 @@ export default function JLCStoryTeaser() {
             {localize({ text_cs: " a hodinářsky náročný ", text_en: ', and the high-watchmaking ', text_de: ', und die High-Watchmaking-Kollektion ' }, 'text')}
             <LocalizedLink to="/jaeger-lecoultre/duometre" className="text-primary underline">{localize({ text_cs: "Duometre", text_en: 'Duometre', text_de: 'Duometre' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " spojuje JLC technické mistrovství s nadčasovou elegancí. Prohlédněte si nabídky prodejců v kategorii ", text_en: ', JLC combines technical mastery with timeless elegance. Explore dealer listings for ', text_de: ' verbindet JLC technische Meisterschaft mit zeitloser Eleganz. Entdecken Sie Händlerangebote zu ' }, 'text')}
-            <LocalizedLink to="/gebrauchte-jaeger-lecoultre" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Jaeger-LeCoultre", text_en: 'pre-owned Jaeger-LeCoultre', text_de: 'gebrauchten Jaeger-LeCoultre' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/jaeger-lecoultre-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Jaeger-LeCoultre", text_en: 'pre-owned Jaeger-LeCoultre', text_de: 'gebrauchten Jaeger-LeCoultre' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/jaeger-lecoultre/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: 'JLC' })}</LocalizedLink>
+          <LocalizedLink to="/jaeger-lecoultre-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: 'JLC' })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden bg-secondary">
           <img src={JLC_STORY_IMAGE} alt={`${BRAND} watch`} className="w-full h-full object-cover" />

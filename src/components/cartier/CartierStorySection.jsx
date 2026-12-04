@@ -24,7 +24,7 @@ export default function CartierStorySection() {
             {localize({ text_cs: "a ", text_en: 'and ', text_de: 'und ' }, 'text')}
             <LocalizedLink to="/cartier-herren" className="underline text-primary">{localize({ text_cs: "pánské hodinky Cartier", text_en: 'Cartier watches for men', text_de: 'Cartier Uhren für Herren' }, 'text')}</LocalizedLink>.
           </p>
-          <LocalizedLink to="/cartier/story" className="inline-flex items-center justify-center px-7 py-3.5 text-[11px] tracking-[0.15em] uppercase font-medium transition-opacity hover:opacity-90 bg-primary text-primary-foreground">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
+          <LocalizedLink to="/cartier-story" className="inline-flex items-center justify-center px-7 py-3.5 text-[11px] tracking-[0.15em] uppercase font-medium transition-opacity hover:opacity-90 bg-primary text-primary-foreground">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden border border-border">
           <img src={CARTIER_STORY_IMAGE} alt={`${BRAND} watch story`} loading="lazy" className="w-full h-full object-cover" />

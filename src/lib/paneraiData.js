@@ -65,14 +65,14 @@ export const PANERAI_QUICK_FILTERS = [
   { label_en: 'Submersible', label_de: 'Submersible', link: '/panerai/submersible', filter: { collection: 'Submersible' } },
   { label_en: 'Luminor Due', label_de: 'Luminor Due', link: '/panerai/luminor-due', filter: { collection: 'Luminor Due' } },
   { label_en: "Men's", label_de: 'Herren', link: '/panerai-uhr-herren', filter: { gender: 'Men' } },
-  { label_en: 'Pre-Owned', label_de: 'Gebraucht', link: '/panerai-gebraucht', filter: { preOwned: true } },
+  { label_en: 'Pre-Owned', label_de: 'Gebraucht', link: '/panerai-gebraucht-kaufen', filter: { preOwned: true } },
 ];
 
 export const PANERAI_SEO_CARDS = [
-  { title_en: 'Panerai Watch', title_de: 'Panerai Uhr', link: '/panerai-uhr', image: PANERAI_PAGE_IMAGES.hero,
+  { title_en: 'Panerai Watch', title_de: 'Panerai Uhr', link: '/panerai-kaufen', image: PANERAI_PAGE_IMAGES.hero,
     description_en: 'Explore Panerai watches at Kariv Glamour — Luminor, Radiomir, Submersible and Luminor Due with bold design and diving heritage.',
     description_de: 'Entdecken Sie Panerai Uhren bei Kariv Glamour — Luminor, Radiomir, Submersible und Luminor Due mit markantem Design und Taucher-Heritage.' },
-  { title_en: 'Panerai Watches', title_de: 'Panerai Uhren', link: '/panerai-uhren', image: PANERAI_PAGE_IMAGES.luminor,
+  { title_en: 'Panerai Watches', title_de: 'Panerai Uhren', link: '/panerai-kaufen', image: PANERAI_PAGE_IMAGES.luminor,
     description_en: 'Panerai watches at Kariv Glamour — cushion cases, crown-protecting bridge and luminous dials.',
     description_de: 'Panerai Uhren bei Kariv Glamour — Cushion-Gehäuse, kronenschützende Brücke und leuchtende Zifferblätter.' },
   { title_en: "Panerai Men's Watches", title_de: 'Panerai Uhr Herren', link: '/panerai-uhr-herren', image: PANERAI_PAGE_IMAGES.preOwned,
@@ -90,7 +90,7 @@ export const PANERAI_SEO_CARDS = [
 ];
 
 export const PANERAI_READ_MORE = [
-  { title_en: 'Panerai Story', title_de: 'Panerai Story', link: '/panerai/story', image: PANERAI_PAGE_IMAGES.story,
+  { title_en: 'Panerai Story', title_de: 'Panerai Story', link: '/panerai-story', image: PANERAI_PAGE_IMAGES.story,
     description_en: "Explore Panerai's heritage of Italian design, Swiss watchmaking and military diving tradition.",
     description_de: 'Entdecken Sie Panerais Heritage von italienischem Design, Schweizer Uhrmacherkunst und militärischer Taucher-Tradition.' },
   { title_en: 'Panerai Luminor Guide', title_de: 'Panerai Luminor Guide', link: '/panerai/luminor', image: PANERAI_PAGE_IMAGES.luminor,
@@ -102,7 +102,7 @@ export const PANERAI_READ_MORE = [
   { title_en: 'Panerai Submersible Guide', title_de: 'Panerai Submersible Guide', link: '/panerai/submersible', image: PANERAI_PAGE_IMAGES.submersible,
     description_en: 'Understand the Panerai Submersible — technical dive watches with rotating bezel and sporty design.',
     description_de: 'Verstehen Sie die Panerai Submersible — technische Tauchuhren mit drehbarer Lünette und sportlichem Design.' },
-  { title_en: 'Buying Pre-Owned Panerai', title_de: 'Gebrauchte Panerai kaufen', link: '/panerai-gebraucht', image: PANERAI_PAGE_IMAGES.preOwned,
+  { title_en: 'Buying Pre-Owned Panerai', title_de: 'Gebrauchte Panerai kaufen', link: '/panerai-gebraucht-kaufen', image: PANERAI_PAGE_IMAGES.preOwned,
     description_en: 'What to check before buying a used Panerai — condition, box and papers, reference number, and authentication.',
     description_de: 'Was Sie vor dem Kauf einer gebrauchten Panerai prüfen sollten — Zustand, Box und Papiere, Referenznummer und Authentifizierung.' },
 ];
@@ -111,8 +111,8 @@ export const PANERAI_INTERNAL_LINKS = [
   {
     title_en: 'Popular Panerai Searches', title_de: 'Beliebte Panerai Suchen',
     links: [
-      { label_en: 'Panerai Watch', label_de: 'Panerai Uhr', to: '/panerai-uhr' },
-      { label_en: 'Panerai Watches', label_de: 'Panerai Uhren', to: '/panerai-uhren' },
+      { label_en: 'Panerai Watch', label_de: 'Panerai Uhr', to: '/panerai-kaufen' },
+      { label_en: 'Panerai Watches', label_de: 'Panerai Uhren', to: '/panerai-kaufen' },
       { label_en: "Panerai Men's Watches", label_de: 'Panerai Uhr Herren', to: '/panerai-uhr-herren' },
       { label_en: 'Panerai Luminor', label_de: 'Panerai Luminor', to: '/panerai/luminor' },
       { label_en: 'Panerai Luminor Marina', label_de: 'Panerai Luminor Marina', to: '/panerai/luminor-marina' },
@@ -133,9 +133,9 @@ export const PANERAI_INTERNAL_LINKS = [
     title_en: 'Buy & Pre-Owned', title_de: 'Kaufen & Gebraucht',
     links: [
       { label_en: 'Buy Panerai', label_de: 'Panerai kaufen', to: '/panerai-kaufen' },
-      { label_en: 'Buy Panerai Watch', label_de: 'Panerai Uhr kaufen', to: '/panerai-uhr-kaufen' },
-      { label_en: 'Pre-Owned Panerai', label_de: 'Panerai gebraucht', to: '/panerai-gebraucht' },
-      { label_en: 'Pre-Owned Panerai Watches', label_de: 'Gebrauchte Panerai Uhren', to: '/gebrauchte-panerai-uhren' },
+      { label_en: 'Buy Panerai Watch', label_de: 'Panerai Uhr kaufen', to: '/panerai-kaufen' },
+      { label_en: 'Pre-Owned Panerai', label_de: 'Panerai gebraucht', to: '/panerai-gebraucht-kaufen' },
+      { label_en: 'Pre-Owned Panerai Watches', label_de: 'Gebrauchte Panerai Uhren', to: '/panerai-gebraucht-kaufen' },
       { label_en: 'Buy Panerai Luminor', label_de: 'Panerai Luminor kaufen', to: '/panerai-luminor-kaufen' },
     ],
   },
@@ -157,7 +157,7 @@ export const PANERAI_INTERNAL_LINKS = [
       { label_en: 'Luminor vs Radiomir', label_de: 'Luminor vs Radiomir', to: '/panerai-luminor-vs-radiomir' },
       { label_en: 'Luminor vs Submersible', label_de: 'Luminor vs Submersible', to: '/panerai-luminor-vs-submersible' },
       { label_en: 'Panerai Watch Price', label_de: 'Panerai Uhr Preis', to: '/panerai-uhr-preis' },
-      { label_en: 'Panerai Story', label_de: 'Panerai Story', to: '/panerai/story' },
+      { label_en: 'Panerai Story', label_de: 'Panerai Story', to: '/panerai-story' },
     ],
   },
   {
@@ -176,8 +176,8 @@ export const PANERAI_INTERNAL_LINKS = [
 export const PANERAI_FAQS = [
   {
     q_en: 'Where can I buy a Panerai watch online?', q_de: 'Wo kann ich eine Panerai Uhr online kaufen?',
-    a_en: "Independent dealers list Panerai watches on the Kariv Glamour marketplace. Browse new and <a href='/panerai-gebraucht'>pre-owned Panerai watches</a> with transparent product details, reference numbers, and condition grading.",
-    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Panerai an. Stöbern Sie durch neue und <a href='/panerai-gebraucht'>gebrauchte Panerai Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
+    a_en: "Independent dealers list Panerai watches on the Kariv Glamour marketplace. Browse new and <a href='/panerai-gebraucht-kaufen'>pre-owned Panerai watches</a> with transparent product details, reference numbers, and condition grading.",
+    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Panerai an. Stöbern Sie durch neue und <a href='/panerai-gebraucht-kaufen'>gebrauchte Panerai Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
   {
     q_en: 'What is the most popular Panerai watch?', q_de: 'Was ist die beliebteste Panerai Uhr?',
     a_en: "The most popular Panerai watch is the <a href='/panerai/luminor-marina'>Luminor Marina</a> — a bold chronometer with small seconds sub-dial that embodies Panerai's strongest identity with crown-protecting bridge and luminous dial.",
@@ -200,12 +200,12 @@ export const PANERAI_FAQS = [
     a_de: "Ja, Panerai ist bekannt für große Gehäuse und starke Handgelenkspräsenz, was sie traditionell zu <a href='/panerai-uhr-herren'>Herrenuhren</a> macht. Die <a href='/panerai/luminor-due'>Luminor Due</a> Kollektion bietet jedoch schlankere Proportionen und vielseitigere Größen." },
   {
     q_en: 'Is it safe to buy a pre-owned Panerai watch?', q_de: 'Ist es sicher, eine gebrauchte Panerai Uhr zu kaufen?',
-    a_en: "Before buying a <a href='/panerai-gebraucht'>pre-owned Panerai</a>, review the seller's identity, PAM reference, condition, service history and any disclosed replacement parts. Ask for supporting photographs and documents and read the applicable return terms. Kariv reviews submitted listing information; this does not establish that the individual watch has been physically authenticated. Sellers must offer genuine watches.",
-    a_de: "Prüfen Sie vor dem Kauf einer <a href='/panerai-gebraucht'>gebrauchten Panerai</a> die Identität des Verkäufers, PAM-Referenz, Zustand, Servicehistorie und Angaben zu Ersatzteilen. Fragen Sie nach Fotos und Belegen und lesen Sie die geltenden Rückgabebedingungen. Kariv prüft eingereichte Angebotsinformationen; dies belegt keine physische Echtheitsprüfung der einzelnen Uhr. Verkäufer müssen echte Uhren anbieten." },
+    a_en: "Before buying a <a href='/panerai-gebraucht-kaufen'>pre-owned Panerai</a>, review the seller's identity, PAM reference, condition, service history and any disclosed replacement parts. Ask for supporting photographs and documents and read the applicable return terms. Kariv reviews submitted listing information; this does not establish that the individual watch has been physically authenticated. Sellers must offer genuine watches.",
+    a_de: "Prüfen Sie vor dem Kauf einer <a href='/panerai-gebraucht-kaufen'>gebrauchten Panerai</a> die Identität des Verkäufers, PAM-Referenz, Zustand, Servicehistorie und Angaben zu Ersatzteilen. Fragen Sie nach Fotos und Belegen und lesen Sie die geltenden Rückgabebedingungen. Kariv prüft eingereichte Angebotsinformationen; dies belegt keine physische Echtheitsprüfung der einzelnen Uhr. Verkäufer müssen echte Uhren anbieten." },
   {
     q_en: 'What should I check before buying a used Panerai?', q_de: 'Was sollte ich vor dem Kauf einer gebrauchten Panerai prüfen?',
-    a_en: "Check the condition of the case and bracelet, verify the movement (automatic or manual-winding), confirm box and papers, and review the reference number. Visit our <a href='/panerai-gebraucht'>pre-owned Panerai</a> page for transparent listings.",
-    a_de: "Prüfen Sie den Zustand von Gehäuse und Armband, verifizieren Sie das Uhrwerk (Automatik oder Handaufzug), bestätigen Sie Box und Papiere, und überprüfen Sie die Referenznummer. Besuchen Sie unsere Seite für <a href='/panerai-gebraucht'>gebrauchte Panerai Uhren</a> mit transparenten Einträgen." },
+    a_en: "Check the condition of the case and bracelet, verify the movement (automatic or manual-winding), confirm box and papers, and review the reference number. Visit our <a href='/panerai-gebraucht-kaufen'>pre-owned Panerai</a> page for transparent listings.",
+    a_de: "Prüfen Sie den Zustand von Gehäuse und Armband, verifizieren Sie das Uhrwerk (Automatik oder Handaufzug), bestätigen Sie Box und Papiere, und überprüfen Sie die Referenznummer. Besuchen Sie unsere Seite für <a href='/panerai-gebraucht-kaufen'>gebrauchte Panerai Uhren</a> mit transparenten Einträgen." },
 ];
 
 export const PANERAI_SEO_PAGES = {
@@ -434,12 +434,12 @@ export const PANERAI_SEO_PAGES = {
     isGuide: true,
     guideContent_en: [
       "Panerai watches offer bold Italian design and Swiss watchmaking. The <a href='/panerai/luminor'>Luminor</a> typically starts in the mid-price range, while the <a href='/panerai/submersible'>Submersible</a> as a technical dive watch is often higher. The <a href='/panerai/radiomir'>Radiomir</a> offers historic vintage charm.",
-      "The price of a Panerai watch depends on collection, material (stainless steel, titanium, Carbotech, Goldtech, bronze), movement (automatic, manual-winding, manufacture calibre), case size and condition. <a href='/panerai-gebraucht'>Pre-owned Panerai watches</a> often offer better value.",
+      "The price of a Panerai watch depends on collection, material (stainless steel, titanium, Carbotech, Goldtech, bronze), movement (automatic, manual-winding, manufacture calibre), case size and condition. <a href='/panerai-gebraucht-kaufen'>Pre-owned Panerai watches</a> often offer better value.",
       "At Kariv Glamour, you'll find transparent prices for all Panerai models with detailed product information and condition grading.",
     ],
     guideContent_de: [
       "Panerai Uhren bieten markantes italienisches Design und Schweizer Uhrmacherkunst. Die <a href='/panerai/luminor'>Luminor</a> beginnt typischerweise im mittleren Preissegment, während die <a href='/panerai/submersible'>Submersible</a> als technische Tauchuhr oft höher liegt. Die <a href='/panerai/radiomir'>Radiomir</a> bietet historischen Vintage-Charme.",
-      "Der Preis einer Panerai Uhr hängt von Kollektion, Material (Edelstahl, Titan, Carbotech, Goldtech, Bronze), Uhrwerk (Automatik, Handaufzug, Manufakturkaliber), Gehäusegröße und Zustand ab. <a href='/panerai-gebraucht'>Gebrauchte Panerai Uhren</a> bieten oft ein besseres Preis-Leistungs-Verhältnis.",
+      "Der Preis einer Panerai Uhr hängt von Kollektion, Material (Edelstahl, Titan, Carbotech, Goldtech, Bronze), Uhrwerk (Automatik, Handaufzug, Manufakturkaliber), Gehäusegröße und Zustand ab. <a href='/panerai-gebraucht-kaufen'>Gebrauchte Panerai Uhren</a> bieten oft ein besseres Preis-Leistungs-Verhältnis.",
       "Bei Kariv Glamour finden Sie transparente Preise für alle Panerai Modelle mit detaillierten Produktinformationen und Zustandsbewertungen.",
     ],
   },
@@ -454,12 +454,12 @@ export const PANERAI_SEO_PAGES = {
     guideContent_en: [
       "Panerai was founded in 1860 in Florence, Italy, and is known for bold Italian design, Swiss watchmaking and military diving tradition. The brand originally supplied watches to the Italian Navy.",
       "The <a href='/panerai/luminor'>Luminor</a> with its iconic crown-protecting bridge is Panerai's most recognizable collection. The <a href='/panerai/radiomir'>Radiomir</a> is the historic collection with cushion case and wire lugs. The <a href='/panerai/submersible'>Submersible</a> is the technical dive watch collection.",
-      "On Kariv Glamour, compare dealer listings for Panerai watches — from new models to <a href='/panerai-gebraucht'>pre-owned Panerai watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Panerai watches — from new models to <a href='/panerai-gebraucht-kaufen'>pre-owned Panerai watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Panerai wurde 1860 in Florenz, Italien, gegründet und ist bekannt für markantes italienisches Design, Schweizer Uhrmacherkunst und militärische Taucher-Tradition. Die Marke lieferte ursprünglich Uhren an die italienische Marine.",
       "Die <a href='/panerai/luminor'>Luminor</a> mit ihrer ikonischen kronenschützenden Brücke ist Panerais bekannteste Kollektion. Die <a href='/panerai/radiomir'>Radiomir</a> ist die historische Kollektion mit Cushion-Gehäuse und Drahtbandstegen. Die <a href='/panerai/submersible'>Submersible</a> ist die technische Tauchuhr-Kollektion.",
-      "Auf Kariv Glamour finden Sie Händlerangebote zu Panerai Uhren — von neuen Modellen bis zu <a href='/panerai-gebraucht'>gebrauchten Panerai Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Panerai Uhren — von neuen Modellen bis zu <a href='/panerai-gebraucht-kaufen'>gebrauchten Panerai Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
 };

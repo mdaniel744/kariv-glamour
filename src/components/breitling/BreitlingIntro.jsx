@@ -22,7 +22,7 @@ export default function BreitlingIntro() {
           {localize({ text_cs: " a elegantních hodinek ", text_en: ' and the elegant ', text_de: ' und die elegante ' }, 'text')}
           <LocalizedLink to="/breitling/premier" className="text-primary underline">{localize({ text_cs: "Premier", text_en: 'Premier', text_de: 'Premier' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " oslovují hodinky Breitling sběratele, kteří oceňují technický charakter, přesnost a účelný design. Prohlédněte si nabídky prodejců v kategorii ", text_en: ', Breitling watches appeal to collectors who value technical character, precision and purpose-built design. Explore dealer listings for ', text_de: ', sprechen Breitling Uhren Sammler an, die technischen Charakter, Präzision und zweckmäßiges Design schätzen. Entdecken Sie Händlerangebote zu ' }, 'text')}
-          <LocalizedLink to="/breitling-uhr-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Breitling", text_en: 'pre-owned Breitling watches', text_de: 'gebrauchten Breitling Uhren' }, 'text')}</LocalizedLink>
+          <LocalizedLink to="/breitling-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Breitling", text_en: 'pre-owned Breitling watches', text_de: 'gebrauchten Breitling Uhren' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " vedle nových modelů.", text_en: ' alongside new models.', text_de: ' neben neuen Modellen.' }, 'text')}
         </p>
       </div>

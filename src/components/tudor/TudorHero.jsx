@@ -15,5 +15,5 @@ export default function TudorHero() {
     { label: 'Clair de Rose', to: '/tudor/clair-de-rose' },
   ];
 
-  return <BrandHero brand={BRAND} image="/brand-assets/tudor/collections/tudor-black-bay-collection.png" imageAlt={locale === 'cs' ? "Hodinky Tudor Black Bay" : "Tudor Black Bay watch"} shopTo="/tudor-uhr" links={links} />;
+  return <BrandHero brand={BRAND} image="/brand-assets/tudor/collections/tudor-black-bay-collection.png" imageAlt={locale === 'cs' ? "Hodinky Tudor Black Bay" : "Tudor Black Bay watch"} shopTo="/tudor-kaufen" links={links} />;
 }

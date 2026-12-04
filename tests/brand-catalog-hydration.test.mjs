@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import * as ordering from '../src/lib/collectionOrdering.js';
 import * as base44Data from '../src/lib/base44Data.js';
+import * as content from '../src/lib/contentIndexing.js';
 import * as seo from '../src/lib/seo.js';
 
 // Compile JSX with the project's existing compiler. Only page presentation and
@@ -130,25 +131,26 @@ test('brand search previews preserve editorial metadata for the matching storefr
     shortDescription_en: 'English collection notes', seoTitle_de: 'Deutscher Titel',
   };
   const route = loadSource('app/[locale]/brands/[slug]/page.jsx', {
-    'next/navigation': {}, '@/components/next-pages/BrandRouteClient': () => null,
+    'next/navigation': {}, '@/components/next-pages/BrandRouteClient': () => null, '@/components/seo/BrandDirectory': () => null,
     '@/lib/base44Server': { getBrandBySlug: async () => brand },
     '@/lib/constants': { BRAND_DATA: [{ slug: 'rolex', name: 'Rolex' }] },
-    '@/lib/brandCatalogProduct': {}, '@/lib/contentIndexing': {}, '@/lib/seo': seo,
+    '@/lib/brandCatalogProduct': {}, '@/lib/contentIndexing': content, '@/lib/seo': seo,
   });
   const metadata = (locale) => route.generateMetadata({ params: { locale, slug: 'rolex' } });
   assert.equal((await metadata('de')).title, 'Deutscher Titel');
   assert.equal((await metadata('de')).description, 'German editorial copy');
-  assert.equal((await metadata('en')).description, 'English collection notes');
-  assert.match((await metadata('cs')).description, /Kariv Glamour/);
-  brand.seoDescription_en = 'Updated English search text';
-  assert.equal((await metadata('en')).description, 'Updated English search text');
+  assert.deepEqual(await metadata('en'), {});
+  assert.deepEqual(await metadata('cs'), {});
+  brand.seoDescription_de = '';
+  brand.language = 'en';
+  assert.match((await metadata('de')).description, /Unabhängiger Marktplatz/);
 });
 
 test('generic brand FAQ markup contains precisely the questions rendered in that locale', () => {
-  let locale = 'en';
+  const locale = 'de';
   const Detail = loadSource('src/page-content/BrandDetail.jsx', {
     react: React, 'framer-motion': { motion: { h1: ({ children }) => React.createElement('h1', null, children) } },
-    '@/lib/base44Data': base44Data, '@/lib/seo': seo, '@/lib/constants': { BRAND_DATA: [] },
+    '@/lib/base44Data': base44Data, '@/lib/contentIndexing': content, '@/lib/seo': seo, '@/lib/constants': { BRAND_DATA: [] },
     '@/lib/dataClient': {}, '@/actions/publicBrandCards': {},
     '@/lib/localize': { useLocalizedField: () => ({
       locale, localize: (brand, field) => seo.localizedField(brand, field, locale),
@@ -157,15 +159,16 @@ test('generic brand FAQ markup contains precisely the questions rendered in that
     '@/components/LocalizedLink': ({ children }) => React.createElement('a', null, children),
     '@/components/shared/TrustBar': () => null, '@/components/shared/ProductCard': () => null,
   }).default;
-  const brand = { brandName: 'Example', faqs: [{ question: 'Who sells the watch?', answer: 'The listed dealer.' }, { question: 'Incomplete' }] };
+  const brand = { brandName: 'Example', faqs_de: [{ question: 'Wer verkauft die Uhr?', answer: 'Der angegebene Händler.' }, { question: 'Incomplete' }] };
   const render = () => renderToStaticMarkup(React.createElement(Detail, { initialBrand: brand, slug: 'example' }));
   const html = render();
-  assert.match(html, />Who sells the watch\?<\/h3>/);
+  assert.match(html, />Wer verkauft die Uhr\?<\/h3>/);
   assert.doesNotMatch(html, /Incomplete/);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-  assert.deepEqual(schema.mainEntity, [{ '@type': 'Question', name: brand.faqs[0].question, acceptedAnswer: { '@type': 'Answer', text: brand.faqs[0].answer } }]);
-  locale = 'cs';
-  assert.doesNotMatch(render(), /Who sells the watch|FAQPage/);
+  assert.deepEqual(schema.mainEntity, [{ '@type': 'Question', name: brand.faqs_de[0].question, acceptedAnswer: { '@type': 'Answer', text: brand.faqs_de[0].answer } }]);
+  brand.faqs = brand.faqs_de;
+  delete brand.faqs_de;
+  assert.doesNotMatch(render(), /Wer verkauft die Uhr|FAQPage/);
 });
 
 test('a nested consumer never receives products for another brand', () => {

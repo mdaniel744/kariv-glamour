@@ -15,5 +15,5 @@ export default function TAGHeuerHero() {
     { label: 'Link', to: '/tag-heuer/link' },
   ];
 
-  return <BrandHero brand={BRAND} image="/brand-assets/tag-heuer/collections/tag-heuer-carrera-collection.png" imageAlt={locale === 'cs' ? "Hodinky TAG Heuer Carrera" : "TAG Heuer Carrera watch"} shopTo="/tag-heuer-uhr" links={links} />;
+  return <BrandHero brand={BRAND} image="/brand-assets/tag-heuer/collections/tag-heuer-carrera-collection.png" imageAlt={locale === 'cs' ? "Hodinky TAG Heuer Carrera" : "TAG Heuer Carrera watch"} shopTo="/tag-heuer-kaufen" links={links} />;
 }

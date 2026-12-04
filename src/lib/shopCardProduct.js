@@ -1,10 +1,12 @@
+import { productSlug } from './slug.js';
+
 // The initial shop cards are server-rendered for crawlers. Send only fields
 // those cards (including the image gallery and wishlist action) need; full
 // catalogue records can carry long descriptions and inflate the HTML heavily.
 export function shopCardProduct(product) {
   return {
     id: product.id,
-    slug: product.slug,
+    slug: productSlug(product),
     productTitle: product.productTitle,
     productTitle_en: product.productTitle_en,
     productTitle_de: product.productTitle_de,

@@ -9,6 +9,6 @@ export async function getPublicProductAtRoute(locale, slug) {
   const product = await getProductBySlug(slug);
   if (product?.isPublished !== true) notFound();
   const canonicalSlug = productSlug(product);
-  if (slug !== canonicalSlug) permanentRedirect(`/${locale}/product/${encodeURIComponent(canonicalSlug)}`);
+  if (slug !== canonicalSlug) permanentRedirect(`/product/${encodeURIComponent(canonicalSlug)}`);
   return product;
 }

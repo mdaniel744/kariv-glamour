@@ -22,7 +22,7 @@ export default function GirardPerregauxIntro() {
           {localize({ text_cs: " a vzácný ", text_en: ', and the rare ', text_de: ', und der seltene ' }, 'text')}
           <LocalizedLink to="/girard-perregaux-jackpot" className="text-primary underline">{localize({ text_cs: "Jackpot Tourbillon", text_en: 'Jackpot Tourbillon', text_de: 'Jackpot Tourbillon' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " přináší Girard-Perregaux nenápadné vysoké hodinářství se silnou přitažlivostí pro sběratele. Prohlédněte si všechny kolekce nebo ", text_en: ' — Girard-Perregaux delivers understated haute horlogerie with strong collector appeal. Explore our full collection or browse ', text_de: ' — Girard-Perregaux liefert zurückhaltende Haute Horlogerie mit starker Sammler-Anziehungskraft. Entdecken Sie unsere gesamte Kollektion oder stöbern Sie durch ' }, 'text')}
-          <LocalizedLink to="/girard-perregaux-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Girard-Perregaux", text_en: 'pre-owned Girard-Perregaux', text_de: 'gebrauchte Girard-Perregaux' }, 'text')}</LocalizedLink>
+          <LocalizedLink to="/girard-perregaux-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Girard-Perregaux", text_en: 'pre-owned Girard-Perregaux', text_de: 'gebrauchte Girard-Perregaux' }, 'text')}</LocalizedLink>
           {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
         </p>
       </div>

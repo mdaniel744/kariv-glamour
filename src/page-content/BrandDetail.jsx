@@ -5,6 +5,7 @@ import { readPublicBrandCards } from '@/actions/publicBrandCards';
 import { asArray } from '@/lib/base44Data';
 import { BRAND_DATA } from '@/lib/constants';
 import { useLocalizedField } from '@/lib/localize';
+import { germanBrandFaqs, germanEditorialField } from '@/lib/contentIndexing';
 import { safeJsonLd } from '@/lib/seo';
 import ProductCard from '@/components/shared/ProductCard';
 import TrustBar from '@/components/shared/TrustBar';
@@ -63,7 +64,7 @@ export default function BrandDetail({
   const [products, setProducts] = useState(initialProducts);
   const [collections, setCollections] = useState(initialCollections);
   const [loading, setLoading] = useState(!initialBrand && initialProducts.length === 0 && initialCollections.length === 0);
-  const { localize, localizeArray, locale } = useLocalizedField();
+  const { localize, locale } = useLocalizedField();
   const copy = COPY[locale] || COPY.en;
 
   const staticBrand = BRAND_DATA.find((b) => b.slug === slug);
@@ -98,10 +99,7 @@ export default function BrandDetail({
   }, [slug, locale, initialBrand, initialProducts, initialCollections]);
 
   const brandName = brand?.brandName || staticBrand?.name || slug;
-  const savedFaqs = locale === 'cs' ? brand?.faqs_cs : localizeArray(brand, 'faqs');
-  const faqs = Array.isArray(savedFaqs) ? savedFaqs.filter((faq) =>
-    typeof faq?.question === 'string' && faq.question.trim() && typeof faq.answer === 'string' && faq.answer.trim()
-  ) : [];
+  const faqs = germanBrandFaqs(brand);
 
   if (loading) {
     return (
@@ -137,7 +135,7 @@ export default function BrandDetail({
         <div className="max-w-3xl">
           <span className="text-[10px] tracking-[0.3em] uppercase text-primary mb-4 block">{copy.manufacture}</span>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            {localize(brand, 'longDescription') || localize(brand, 'shortDescription') || copy.fallback(brandName)}
+            {germanEditorialField(brand, 'longDescription') || germanEditorialField(brand, 'shortDescription') || copy.fallback(brandName)}
           </p>
         </div>
       </section>

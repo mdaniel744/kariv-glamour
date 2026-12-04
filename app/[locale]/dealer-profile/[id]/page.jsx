@@ -8,7 +8,7 @@ import {
   SUPPORTED_LOCALES,
 } from '@/lib/seo';
 
-export const revalidate = 900;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { locale, id } = await params;

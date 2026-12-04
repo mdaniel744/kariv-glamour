@@ -24,7 +24,7 @@ export default function TudorIntro() {
           {localize({ text_cs: " a elegantní ", text_en: ', and the elegant ', text_de: ', und der eleganten ' }, 'text')}
           <LocalizedLink to="/tudor/clair-de-rose" className="text-primary underline">{localize({ text_cs: "Clair de Rose", text_en: 'Clair de Rose', text_de: 'Clair de Rose' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " přináší Tudor hodinky zaměřené na výkon. Prohlédněte si všechny kolekce nebo ", text_en: ' — Tudor delivers performance-driven timepieces. Explore our full collection or browse ', text_de: ' — Tudor liefert Performance-getriebene Zeitmesser. Entdecken Sie unsere gesamte Kollektion oder stöbern Sie durch ' }, 'text')}
-          <LocalizedLink to="/tudor-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Tudor", text_en: 'pre-owned Tudor', text_de: 'gebrauchte Tudor' }, 'text')}</LocalizedLink>
+          <LocalizedLink to="/tudor-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Tudor", text_en: 'pre-owned Tudor', text_de: 'gebrauchte Tudor' }, 'text')}</LocalizedLink>
           {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
         </p>
       </div>

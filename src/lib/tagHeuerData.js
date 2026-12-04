@@ -83,7 +83,7 @@ export const TH_QUICK_FILTERS = [
 ];
 
 export const TH_SEO_CARDS = [
-  { title_en: 'TAG Heuer Watch', title_de: 'TAG Heuer Uhr', link: '/tag-heuer-uhr',
+  { title_en: 'TAG Heuer Watch', title_de: 'TAG Heuer Uhr', link: '/tag-heuer-kaufen',
     image: TH_PAGE_IMAGES.hero,
     description_en: 'Explore TAG Heuer watches at Kariv Glamour — motorsport heritage, racing chronographs, Aquaracer dive watches, Formula 1 sport models, Monaco, and Connected smartwatches.',
     description_de: 'Entdecken Sie TAG Heuer Uhren bei Kariv Glamour — Motorsport-Heritage, Renn-Chronographen, Aquaracer Tauchuhren, Formula 1 Sportmodelle, Monaco und Connected Smartwatches.' },
@@ -110,7 +110,7 @@ export const TH_SEO_CARDS = [
 ];
 
 export const TH_READ_MORE = [
-  { title_en: 'TAG Heuer Story', title_de: 'TAG Heuer Story', link: '/tag-heuer/story',
+  { title_en: 'TAG Heuer Story', title_de: 'TAG Heuer Story', link: '/tag-heuer-story',
     image: TH_PAGE_IMAGES.story,
     description_en: "Explore TAG Heuer's heritage of motorsport, timing, and chronograph excellence — from Carrera to Monaco.",
     description_de: 'Entdecken Sie TAG Heuers Heritage von Motorsport, Zeitmessung und Chronographen-Exzellenz — von Carrera bis Monaco.' },
@@ -140,9 +140,9 @@ export const TH_INTERNAL_LINKS = [
   {
     title_en: 'Popular TAG Heuer Searches', title_de: 'Beliebte TAG Heuer Suchen',
     links: [
-      { label_en: 'TAG Heuer Watch', label_de: 'TAG Heuer Uhr', to: '/tag-heuer-uhr' },
-      { label_en: 'TAG Heuer Watches', label_de: 'TAG Heuer Uhren', to: '/tag-heuer-uhren' },
-      { label_en: 'TAG Heuer Watches', label_de: 'TAG Heuer watches', to: '/tag-heuer-watches' },
+      { label_en: 'TAG Heuer Watch', label_de: 'TAG Heuer Uhr', to: '/tag-heuer-kaufen' },
+      { label_en: 'TAG Heuer Watches', label_de: 'TAG Heuer Uhren', to: '/tag-heuer-kaufen' },
+      { label_en: 'TAG Heuer Watches', label_de: 'TAG Heuer watches', to: '/tag-heuer-kaufen' },
       { label_en: 'TAG Heuer Carrera Chronograph', label_de: 'TAG Heuer Carrera Chronograph', to: '/tag-heuer-carrera-chronograph' },
       { label_en: 'TAG Heuer Aquaracer 300M', label_de: 'TAG Heuer Aquaracer 300M', to: '/tag-heuer-aquaracer-300m' },
       { label_en: 'TAG Heuer Connected Calibre E5', label_de: 'TAG Heuer Connected Calibre E5', to: '/tag-heuer/connected-calibre-e5' },
@@ -164,7 +164,7 @@ export const TH_INTERNAL_LINKS = [
     title_en: 'Buy & Pre-Owned', title_de: 'Kaufen & Gebraucht',
     links: [
       { label_en: 'Buy TAG Heuer', label_de: 'TAG Heuer kaufen', to: '/tag-heuer-kaufen' },
-      { label_en: 'Buy TAG Heuer Watch', label_de: 'TAG Heuer Uhr kaufen', to: '/tag-heuer-uhr-kaufen' },
+      { label_en: 'Buy TAG Heuer Watch', label_de: 'TAG Heuer Uhr kaufen', to: '/tag-heuer-kaufen' },
       { label_en: 'Pre-Owned TAG Heuer', label_de: 'TAG Heuer gebraucht', to: '/tag-heuer-gebraucht' },
       { label_en: 'Buy TAG Heuer Carrera', label_de: 'TAG Heuer Carrera kaufen', to: '/tag-heuer-carrera-kaufen' },
       { label_en: 'Buy TAG Heuer Aquaracer', label_de: 'TAG Heuer Aquaracer kaufen', to: '/tag-heuer-aquaracer-kaufen' },
@@ -177,7 +177,7 @@ export const TH_INTERNAL_LINKS = [
       { label_en: 'Which TAG Heuer to Buy?', label_de: 'Welche TAG Heuer kaufen?', to: '/welche-tag-heuer-kaufen' },
       { label_en: 'Carrera vs Formula 1', label_de: 'Carrera vs Formula 1', to: '/tag-heuer-carrera-vs-formula-1' },
       { label_en: 'Connected Calibre E5 Guide', label_de: 'Connected Calibre E5 Guide', to: '/tag-heuer-connected-calibre-e5-guide' },
-      { label_en: 'TAG Heuer Story', label_de: 'TAG Heuer Story', to: '/tag-heuer/story' },
+      { label_en: 'TAG Heuer Story', label_de: 'TAG Heuer Story', to: '/tag-heuer-story' },
     ],
   },
   {

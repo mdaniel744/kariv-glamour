@@ -80,8 +80,7 @@ export function selectShopResults(products, payload = {}) {
 }
 
 export async function searchShopProducts(productsEntity, payload) {
-  // listPublished caches and shares in-flight public catalogue reads.
-  // Deliberately omit a limit: the database loader follows every response page.
+  // Count every eligible listing before slicing the requested page.
   const products = await productsEntity.listPublished();
   return selectShopResults(Array.isArray(products) ? products : [], payload);
 }

@@ -28,7 +28,7 @@ export default function GrandSeikoIntro() {
           {localize({ text_cs: " a ", text_en: ', and ', text_de: ' und ' }, 'text')}
           <LocalizedLink to="/grand-seiko/masterpiece" className="text-primary underline">{localize({ text_cs: "Masterpiece", text_en: 'Masterpiece', text_de: 'Masterpiece' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " nebo si prohlédněte nabídky prodejců v kategorii ", text_en: ' collections, or browse dealer listings for ', text_de: ' Kollektionen, oder stöbern Sie durch Händlerangebote zu ' }, 'text')}
-          <LocalizedLink to="/grand-seiko-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Grand Seiko", text_en: 'pre-owned Grand Seiko', text_de: 'gebrauchten Grand Seiko' }, 'text')}</LocalizedLink>
+          <LocalizedLink to="/grand-seiko-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Grand Seiko", text_en: 'pre-owned Grand Seiko', text_de: 'gebrauchten Grand Seiko' }, 'text')}</LocalizedLink>
           {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
         </p>
       </div>

@@ -101,7 +101,7 @@ export default function APProductGrid() {
             ) : filtered.length === 0 ? (
               <div className="text-center py-20">
                 <p className="text-sm text-muted-foreground">{t('productGrid.noMatches', { brand: BRAND })}</p>
-                <LocalizedLink to="/audemars-piguet-uhr" className="text-[11px] tracking-[0.12em] uppercase underline mt-4 inline-block text-primary">{t('seoLanding.viewAll', { brand: BRAND })}</LocalizedLink>
+                <LocalizedLink to="/audemars-piguet-kaufen" className="text-[11px] tracking-[0.12em] uppercase underline mt-4 inline-block text-primary">{t('seoLanding.viewAll', { brand: BRAND })}</LocalizedLink>
               </div>
             ) : (
               <>

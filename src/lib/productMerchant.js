@@ -232,7 +232,7 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
     ...productIdentifiers(product),
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     model: knownIdentifier(product.model),
-    category: 'Luxury Watches',
+    category: locale === 'de' ? 'Luxusuhren' : 'Luxury Watches',
     ...(approvedSeller && product.isPublished === true && pricing.price != null && pricing.currency && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
       offers: {
         '@type': 'Offer', url, price: pricing.price, priceCurrency: pricing.currency,
@@ -240,7 +240,7 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
         seller: {
           '@type': 'Organization',
           '@id': `${dealerProfileUrl(dealerId)}#dealer`,
-          url: dealerProfileUrl(dealerId, locale),
+          url: dealerProfileUrl(dealerId),
           ...(sellerName && sellerName !== 'Dealer' ? { name: sellerName } : {}),
         },
       },

@@ -17,5 +17,5 @@ export default function OmegaHero() {
     { label: t('hero.anchorBuyingGuide', { brand: BRAND }), to: '/welche-omega-kaufen' },
   ];
 
-  return <BrandHero brand={BRAND} image="/brand-assets/omega/collections/omega-speedmaster-collection.png" imageAlt={locale === 'cs' ? "Hodinky Omega Speedmaster" : "Omega Speedmaster watch"} shopTo="/omega-uhr-kaufen" collectionsHref="#omega-collections" links={links} />;
+  return <BrandHero brand={BRAND} image="/brand-assets/omega/collections/omega-speedmaster-collection.png" imageAlt={locale === 'cs' ? "Hodinky Omega Speedmaster" : "Omega Speedmaster watch"} shopTo="/omega-kaufen" collectionsHref="#omega-collections" links={links} />;
 }

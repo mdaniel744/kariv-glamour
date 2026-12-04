@@ -11,12 +11,16 @@ import { getResearchArticle, canonicalSeoSlug } from '../src/lib/watchResearch/a
 import { SOURCES, REVIEW_DATE } from '../src/lib/watchResearch/sources.js';
 import { COMPARISONS } from '../src/lib/watchResearch/comparisons.js';
 import { guideCollectionLinks, landingCollectionLink } from '../src/lib/watchResearch/guideCollections.js';
-import { BRAND_COLLECTION_ROUTES } from '../src/lib/brandCollectionRegistry.js';
+import { BRAND_COLLECTION_GROUPS, BRAND_COLLECTION_ROUTES, BRAND_DIRECTORY_LINKS } from '../src/lib/brandCollectionRegistry.js';
+import { localizedHref } from '../src/lib/localizedHref.js';
 import { BRAND_RESEARCH } from '../src/lib/watchResearch/brands.js';
 import { CZECH_BRAND_PROFILES } from '../src/lib/watchResearch/czech.js';
 import { EDITORIAL_GUIDES } from '../src/lib/editorialGuides.js';
 import { getGuideMedia } from '../src/lib/watchResearch/media.js';
-import { getSiteUrl, localizedMetadata, localeAlternates } from '../src/lib/seo.js';
+import { BRAND_DATA } from '../src/lib/constants.js';
+import * as seo from '../src/lib/seo.js';
+import * as contentIndexing from '../src/lib/contentIndexing.js';
+import { getSiteUrl, localizedMetadata } from '../src/lib/seo.js';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 function loadSource(path, imports) {
@@ -67,16 +71,16 @@ test('canonical aliases have no chains, preserve brand and cannot cross differen
   }
 });
 
-test('canonical identity stays on 24kariv despite old environment values and keeps reciprocal locales', () => {
+test('canonical identity stays on 24kariv despite old environment values and indexes just the German canonical', () => {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
   process.env.NEXT_PUBLIC_SITE_URL = 'https://karivglamour.com';
   try {
     assert.equal(getSiteUrl(), 'https://24kariv.com');
     for (const locale of ['en', 'de']) {
       const metadata = localizedMetadata({ locale, path: 'rolex-maintenance', title: 'Rolex care', description: 'Care guide' });
-      assert.equal(metadata.alternates.canonical, '/' + locale + '/rolex-maintenance');
-      assert.deepEqual(metadata.alternates.languages, localeAlternates('rolex-maintenance'));
-      assert.equal(metadata.robots.index, true);
+      assert.equal(metadata.alternates.canonical, '/rolex-maintenance');
+      assert.equal(metadata.alternates.languages, undefined);
+      assert.equal(metadata.robots.index, locale === 'de');
     }
   } finally {
     if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
@@ -152,21 +156,21 @@ test('every brand guide server-renders one heading, meaningful content and click
   ]) for (const locale of ['de', 'en', 'cs']) {
     const route = routes.find((item) => item.slug === slug);
     const html = renderToStaticMarkup(React.createElement(Article, { route, locale, compact: true }));
-    assert.ok(html.includes(`href="/${locale}${path}"`), `${locale}/${slug} should link to ${path}`);
+    assert.ok(html.includes(`href="${path}"`), `${locale}/${slug} should link to ${path}`);
   }
   const knownPaths = new Set([
-    '/en', '/de', '/cs', '/en/guides', '/de/guides', '/cs/guides',
-    ...BRAND_COLLECTION_ROUTES.flatMap((route) => ['en', 'de', 'cs'].map((locale) => `/${locale}/${route.pathPrefix}/${route.collection.slug}`)),
-    ...routes.flatMap((route) => ['en', 'de', 'cs'].flatMap((locale) => ['/' + locale + '/' + route.slug, '/' + locale + '/brands/' + route.brandSlug])),
-    ...EDITORIAL_GUIDES.flatMap((guide) => ['en', 'de', 'cs'].map((locale) => '/' + locale + '/guides/' + guide.slug)),
+    '/', '/guides',
+    ...BRAND_COLLECTION_ROUTES.map((route) => `/${route.pathPrefix}/${route.collection.slug}`),
+    ...routes.flatMap((route) => ['/' + route.slug, '/brands/' + route.brandSlug]),
+    ...EDITORIAL_GUIDES.map((guide) => '/guides/' + guide.slug),
   ]);
   for (const route of routes.filter((item) => item.pageData.isGuide)) for (const locale of ['en', 'de', 'cs']) {
     const html = renderToStaticMarkup(React.createElement(Article, { route, locale }));
     if (route.slug === 'omega-speedmaster-oder-seamaster') {
-      for (const slug of ['speedmaster', 'seamaster']) assert.ok(html.includes(`href="/${locale}/omega/${slug}"`));
+      for (const slug of ['speedmaster', 'seamaster']) assert.ok(html.includes(`href="/omega/${slug}"`));
     }
     if (route.slug === 'grand-seiko-snowflake-vs-shunbun') {
-      for (const slug of ['grand-seiko-snowflake', 'grand-seiko-shunbun']) assert.ok(html.includes(`href="/${locale}/${slug}"`));
+      for (const slug of ['grand-seiko-snowflake', 'grand-seiko-shunbun']) assert.ok(html.includes(`href="/${slug}"`));
     }
     assert.equal((html.match(/<h1\b/g) || []).length, 1, route.slug);
     assert.doesNotMatch(html, /<time\b|min read|Min\. Lesezeit|Sources checked on/);
@@ -192,4 +196,65 @@ test('all guide images are existing local assets with translated alt text and no
   }
   assert.doesNotMatch(read('src/components/guides/GuideArticle.jsx'), /CalendarDays|Clock3|formatDate|article\.readTime/);
   assert.match(read('app/[locale]/[slug]/page.jsx'), /image:.*getGuideMedia/);
+});
+
+test('each brand directory renders its entire canonical collection, shopping and guide graph as direct HTML links', () => {
+  const Directory = loadSource('src/components/seo/BrandDirectory.jsx', {
+    'react/jsx-runtime': jsxRuntime,
+    'next/link': ({ href, children }) => React.createElement('a', { href }, children),
+    '@/lib/brandCollectionRegistry': { BRAND_COLLECTION_GROUPS, BRAND_DIRECTORY_LINKS },
+    '@/lib/brandSeoRegistry': { SEO_LANDING_ROUTES: routes },
+    '@/lib/watchResearch/articles': { canonicalSeoSlug, getResearchArticle },
+    '@/lib/localizedHref': { localizedHref },
+  }).default;
+  const canonicalTopics = routes.filter(route => canonicalSeoSlug(route, routes) === route.slug);
+  for (const brand of Object.values(BRAND_COLLECTION_GROUPS)) {
+    const html = renderToStaticMarkup(React.createElement(Directory, { slug: brand.brandSlug }));
+    const emitted = [...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+    const links = new Set(emitted.map(match => match[1]));
+    assert.equal(links.size, emitted.length, brand.brandName + ' has duplicate links');
+    const required = [
+      ...brand.collections.map(collection => '/' + brand.pathPrefix + '/' + collection.slug),
+      ...canonicalTopics.filter(route => route.brandSlug === brand.brandSlug).map(route => '/' + route.slug),
+    ];
+    for (const path of required) assert.ok(links.has(path), brand.brandName + ' is missing ' + path);
+    for (const [, path, label] of emitted) {
+      assert.equal(localizedHref(path), path, 'redirecting href ' + path);
+      assert.ok(label.trim());
+    }
+  }
+  assert.equal(renderToStaticMarkup(React.createElement(Directory, { slug: 'unregistered' })), '');
+});
+
+test('German brand pages have one server-rendered canonical collection and breadcrumb graph after hydration', async () => {
+  const summaries = { seoDescription_de: 'Angebote für Uhren unabhängiger Händler vergleichen.' };
+  const BrandPage = loadSource('app/[locale]/brands/[slug]/page.jsx', {
+    'react/jsx-runtime': jsxRuntime, 'next/navigation': {},
+    '@/components/seo/BrandDirectory': () => null, '@/components/next-pages/BrandRouteClient': () => null,
+    '@/lib/base44Server': { getBrandPageData: async () => ({ brand: summaries, products: [], collections: [] }) },
+    '@/lib/constants': { BRAND_DATA }, '@/lib/brandCatalogProduct': { brandCatalogProduct: product => product },
+    '@/lib/seo': seo, '@/lib/contentIndexing': contentIndexing,
+  }).default;
+  for (const brand of BRAND_DATA) {
+    const html = renderToStaticMarkup(await BrandPage({ params: { locale: 'de', slug: brand.slug } }));
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)];
+    assert.equal(scripts.length, 1, brand.slug);
+    const [page, breadcrumb] = JSON.parse(scripts[0][1]);
+    const target = 'https://24kariv.com/brands/' + brand.slug;
+    assert.equal(page['@type'], 'CollectionPage');
+    assert.equal(page.inLanguage, 'de');
+    assert.equal(page.url, target);
+    assert.equal(page.description, summaries.seoDescription_de);
+    assert.equal(page.about.name, brand.name);
+    assert.equal(page.publisher['@id'], 'https://24kariv.com/#organization');
+    assert.equal(page.breadcrumb['@id'], breadcrumb['@id']);
+    assert.deepEqual(breadcrumb.itemListElement.map(item => item.name), ['Startseite', 'Marken', brand.name]);
+    assert.equal(breadcrumb.itemListElement.at(-1).item, target);
+  }
+  const routeClient = read('src/components/next-pages/BrandRouteClient.jsx');
+  const clients = [...routeClient.matchAll(/import\('@\/(page-content\/[^']+)'\)/g)];
+  assert.equal(clients.length, BRAND_DATA.length);
+  for (const [, path] of clients) {
+    assert.doesNotMatch(read('src/' + path + '.jsx'), /application\/ld\+json|document\.head\.appendChild/);
+  }
 });

@@ -169,8 +169,8 @@ test('structured offers identify the approved assigned dealer across languages',
   for (const locale of ['de', 'en']) {
     const { seller } = buildProductMerchantSchema(product, { ...options, locale }).offers;
     assert.deepEqual(seller, {
-      '@type': 'Organization', '@id': 'https://24kariv.com/de/dealer-profile/dealer-alpha#dealer',
-      name: 'Atelier Alpha', url: `https://24kariv.com/${locale}/dealer-profile/dealer-alpha`,
+      '@type': 'Organization', '@id': 'https://24kariv.com/dealer-profile/dealer-alpha#dealer',
+      name: 'Atelier Alpha', url: 'https://24kariv.com/dealer-profile/dealer-alpha',
     });
   }
   assert.equal(buildProductMerchantSchema({ ...product, dealerId: null }, options).offers, undefined);

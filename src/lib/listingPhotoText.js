@@ -6,14 +6,14 @@ function plainText(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export function listingPhotoText({ productId, src, locale, alt, title, description }) {
+export function listingPhotoText({ productId, src, locale, alt, title, description, allowUntranslated = true }) {
   const saved = { alt: plainText(alt), title: plainText(title), description: plainText(description) };
   const reviewed = reviewedListingPhotos[productId]?.[src];
   const translated = reviewed?.[locale];
   if (!translated || photoFields.some((field) => saved[field] !== plainText(reviewed.source[field]))) {
-    return saved;
+    return allowUntranslated ? saved : { alt: '', title: '', description: '' };
   }
-  return { ...saved, ...translated };
+  return { ...(allowUntranslated ? saved : { alt: '', title: '', description: '' }), ...translated };
 }
 
 // Project only this offer's selected locale into the existing gallery fields.

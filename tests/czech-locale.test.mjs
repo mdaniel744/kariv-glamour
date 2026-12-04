@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_LOCALE, PRODUCT_SOURCE_LOCALE, SUPPORTED_LOCALES, normalizeLocale, localizedValue } from '../src/lib/locales.js';
-import { localeAlternates, localizedMetadata } from '../src/lib/seo.js';
+import { localizedMetadata } from '../src/lib/seo.js';
 import { sitemapUrlsetXml } from '../src/lib/sitemapXml.js';
 import { mergeCatalogTranslations } from '../src/lib/catalogTranslations.js';
 import { selectShopResults } from '../src/lib/shopSearch.js';
@@ -19,12 +19,12 @@ test('Czech language tags remain distinct from the country and existing defaults
   assert.equal(normalizeLocale('fr'), 'de');
 });
 
-test('Czech storefront metadata includes all reciprocal language alternatives', () => {
-  assert.deepEqual(localeAlternates('shop'), { de: '/de/shop', en: '/en/shop', cs: '/cs/shop', 'x-default': '/de/shop' });
-  const metadata = localizedMetadata({ locale: 'cs', path: 'shop', title: 'Hodinky', description: 'Luxusní hodinky' });
-  assert.equal(metadata.alternates.canonical, '/cs/shop');
-  assert.equal(metadata.openGraph.locale, 'cs_CZ');
-  assert.deepEqual(metadata.openGraph.alternateLocale, ['de_DE', 'en_US']);
+test('only German metadata and German sitemap entries are published', () => {
+  const metadata = localizedMetadata({ locale: 'de', path: 'shop', title: 'Uhren', description: 'Luxusuhren' });
+  assert.deepEqual(metadata.alternates, { canonical: '/shop' });
+  assert.equal(metadata.openGraph.locale, 'de_DE');
+  assert.equal(metadata.openGraph.url, '/shop');
+  assert.equal(metadata.openGraph.alternateLocale, undefined);
   const fontCss = read('src/fonts/poppins.css');
   for (const weight of [400, 500, 600, 700]) {
     const face = fontCss.split('@font-face').find((block) => block.includes(`/latin-ext-${weight}.`));
@@ -33,8 +33,7 @@ test('Czech storefront metadata includes all reciprocal language alternatives', 
     assert.equal(readFileSync(new URL(`../public${fontPath}`, import.meta.url)).toString('ascii', 0, 4), 'wOF2');
   }
   const xml = sitemapUrlsetXml([{ path: 'product/watch', locales: ['en', 'cs'] }]);
-  assert.match(xml, /hreflang="cs" href="https:\/\/24kariv\.com\/cs\/product\/watch"/);
-  assert.doesNotMatch(xml, /hreflang="de"|hreflang="x-default"/);
+  assert.doesNotMatch(xml, /<loc>|hreflang/);
 });
 
 test('existing catalog translation rows normalize and select Czech copy', () => {

@@ -1,19 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
-import { useLanguage } from '@/lib/languageContext';
+import { localizedHref } from '@/lib/localizedHref';
 
-/**
- * A drop-in replacement for <Link> that automatically prefixes
- * the current locale to the target path.
- *
- * Usage: <LocalizedLink to="/shop">Shop</LocalizedLink>
- * Renders the same path with the active locale prefix.
- */
 export default function LocalizedLink({ to, children, ...props }) {
-  const { localePath } = useLanguage();
-  const href = localePath(to);
+  const href = localizedHref(to);
 
-  if (typeof href === 'string' && (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:'))) {
+  if (typeof href === 'string' && (href.startsWith('//') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:'))) {
     return (
       <a href={href} {...props}>
         {children}

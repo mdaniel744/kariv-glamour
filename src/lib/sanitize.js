@@ -7,6 +7,7 @@
 // own editor (a trusted source, not public user input), but sanitizing
 // before dangerouslySetInnerHTML is kept as a baseline regardless.
 import createDOMPurify from 'dompurify';
+import { localizedHref } from './localizedHref.js';
 
 const ALLOWED_TAGS = [
   'a', 'p', 'br', 'strong', 'em', 'b', 'i', 'u', 'mark', 'ul', 'ol', 'li',
@@ -64,6 +65,9 @@ function registerDomPurifyHooks(purifier) {
   // This is a scheme check, not a domain allowlist — tighten to a specific
   // host allowlist only if that's ever actually needed.
   purifier.addHook('uponSanitizeAttribute', (node, data) => {
+    if (data.attrName === 'href' && node.tagName?.toLowerCase() === 'a' && isSafeUri(data.attrValue)) {
+      data.attrValue = localizedHref(data.attrValue.trim());
+    }
     if (data.attrName === 'style') {
       const tag = node.tagName?.toLowerCase();
       if (!ALIGNABLE_TAGS.has(tag) || !isSafeStyleValue(data.attrValue)) {
@@ -93,9 +97,11 @@ function sanitizeServerSide(dirty) {
       const safeAttrs = [];
 
       if (tag === 'a') {
-        const href = attrs.match(/\bhref\s*=\s*(['"])(.*?)\1/i)?.[2] || '';
+        // DOMPurify sees a decoded DOM attribute in the browser. Decode query
+        // separators once before resolving the URL and re-escaping it for SSR.
+        const href = (attrs.match(/\bhref\s*=\s*(['"])(.*?)\1/i)?.[2] || '').replace(/&(?:amp|#38|#x26);/gi, '&');
         const title = attrs.match(/\btitle\s*=\s*(['"])(.*?)\1/i)?.[2] || '';
-        if (href && isSafeUri(href)) safeAttrs.push(`href="${escapeAttribute(href)}"`);
+        if (href && isSafeUri(href)) safeAttrs.push(`href="${escapeAttribute(localizedHref(href.trim()))}"`);
         if (title) safeAttrs.push(`title="${escapeAttribute(title)}"`);
       }
 

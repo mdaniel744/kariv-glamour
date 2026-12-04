@@ -41,23 +41,41 @@ test('the sitemap index contains distinct child files at the canonical origin ro
   ]);
 });
 
-test('sitemap output is escaped, reciprocal, deduplicated and only dated on evidence', () => {
-  const record = { path: 'guides/two&three', locales: ['en', 'cs'], lastModified: '2026-08-17' };
-  const result = xml.sitemapUrlsetXml([record, record, { path: 'brands/other', locales: ['de'], lastModified: 'invalid' }]);
-  assert.equal((result.match(/<url>/g) || []).length, 3);
-  assert.equal((result.match(/hreflang="cs"/g) || []).length, 2);
-  assert.equal((result.match(/hreflang="x-default"/g) || []).length, 1);
-  assert.equal((result.match(/<lastmod>2026-08-17T00:00:00\.000Z<\/lastmod>/g) || []).length, 2);
-  assert.match(result, /<loc>https:\/\/24kariv\.com\/cs\/guides\/two&amp;three<\/loc>/);
+test('preview and manual staging builds emit noindex for otherwise eligible pages', () => {
+  for (const [name, value] of [['KARIV_NOINDEX', '1'], ['VERCEL_ENV', 'preview'], ['NODE_ENV', 'development']]) {
+    const previous = process.env[name];
+    try {
+      process.env[name] = value;
+      const meta = seo.localizedMetadata({ locale: 'de', path: 'shop?page=2', title: 'Uhren' });
+      assert.equal(meta.robots.index, false);
+      assert.equal(meta.robots.googleBot.index, false);
+      assert.deepEqual(meta.alternates, { canonical: '/shop?page=2' });
+    } finally {
+      if (previous === undefined) delete process.env[name];
+      else process.env[name] = previous;
+    }
+  }
+});
+
+test('sitemap output is German-only, escaped, deduplicated and only dated on evidence', () => {
+  const record = { path: 'guides/two&three', locales: ['de', 'en', 'cs'], lastModified: '2026-08-17' };
+  const result = xml.sitemapUrlsetXml([record, record, { path: 'brands/other', locales: ['de'], lastModified: 'invalid' }, { path: 'guides/foreign', locales: ['en'] }]);
+  assert.equal((result.match(/<url>/g) || []).length, 2);
+  assert.doesNotMatch(result, /hreflang|xhtml|guides\/foreign/);
+  assert.equal((result.match(/<lastmod>2026-08-17T00:00:00\.000Z<\/lastmod>/g) || []).length, 1);
+  assert.match(result, /<loc>https:\/\/24kariv\.com\/guides\/two&amp;three<\/loc>/);
   for (const invalid of ['..', '%2e%2e', '/en', 'slug#fragment', 'slug?user=1', 'space ']) assert.equal(xml.isRouteSegment(invalid), false);
 });
 
 test('a cold database outage does not publish a partial inventory or suppress an independent child', async () => {
   let available = false;
+  let published = true;
   const generate = catalog({
     readProducts: () => {
       if (!available) throw new Error('network unavailable');
-      return [{ slug: 'watch', brand: 'Independent', isPublished: true, productTitle_en: 'Watch', productTitle_de: 'Uhr' },
+      return [{ id: 'p1', slug: 'watch', brand: 'Independent', isPublished: published, dealerId: 'dealer', dealerName: 'Musteruhren',
+        productTitle_de: 'Independent Uhr', productDescription_de: 'Diese Uhr hat ein silbernes Zifferblatt und ein Armband aus Edelstahl.',
+        productImages: ['https://cdn.example.com/watch.jpg'], referenceNumber: '126200', condition: 'gebraucht' },
         { slug: 'archived', isPublished: false }];
     },
     readBrands: () => [{ slug: 'empty', brandName: 'Empty', shortDescription: 'Empty' },
@@ -71,19 +89,23 @@ test('a cold database outage does not publish a partial inventory or suppress an
   assert.doesNotMatch(await cold.text(), /<urlset>/);
   const other = await generate('content');
   assert.equal(other.status, 200);
-  assert.match(await other.text(), /\/cs\/legal\/impressum/);
+  assert.match(await other.text(), /\/legal\/impressum/);
   available = true;
   const recovered = await generate('products');
   assert.equal(recovered.status, 200);
   const body = await recovered.text();
-  assert.match(body, /\/en\/product\/watch/);
-  assert.match(body, /\/cs\/brands\/independent/);
-  assert.match(body, /\/de\/brands\/written/);
-  assert.doesNotMatch(body, /\/cs\/product\/watch|archived|brands\/empty|\/(?:en|cs)\/brands\/written/);
+  assert.match(body, /\.com\/product\/watch/);
+  assert.match(body, /\.com\/brands\/independent/);
+  assert.match(body, /\.com\/brands\/written/);
+  assert.match(body, /\.com\/dealer-profile\/dealer/);
+  assert.doesNotMatch(body, /archived|brands\/empty|\/(?:de|en|cs)\/|hreflang/);
+  published = false;
+  const afterWithdrawal = await (await generate('products')).text();
+  assert.doesNotMatch(afterWithdrawal, /product\/watch|dealer-profile\/dealer|brands\/independent/);
   assert.equal((await catalog({ configured: false })('products')).status, 503);
   const empty = await catalog()('products');
   assert.equal(empty.status, 200);
-  assert.equal((await empty.text()).match(/<url>/g).length, 3);
+  assert.equal((await empty.text()).match(/<url>/g).length, 1);
 });
 
 test('empty legal bodies and guide fallbacks are absent from canonical entries and alternates', async () => {
@@ -94,8 +116,8 @@ test('empty legal bodies and guide fallbacks are absent from canonical entries a
       { slug: 'built-in', title: 'Legacy', content: 'Text' }],
   });
   const body = await (await generate('content')).text();
-  assert.match(body, /\/de\/legal\/published/);
-  assert.match(body, /\/cs\/guides\/no-slug/);
+  assert.match(body, /\.com\/legal\/published/);
+  assert.doesNotMatch(body, /guides\/no-slug|hreflang/);
   assert.doesNotMatch(body, /empty|built-in|\/(?:de|en)\/guides\/no-slug|\/(?:en|cs)\/legal\/published/);
   const fail = catalog({ readLegal: () => { throw new Error('failed after first page'); } });
   assert.equal((await fail('content')).status, 503);

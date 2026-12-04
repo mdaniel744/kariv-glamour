@@ -1,63 +1,71 @@
-import { clerkMiddleware, createRouteMatcher, clerkClient } from '@clerk/nextjs/server';
+import { clerkMiddleware, clerkClient } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
-import { normalizeLocale } from './src/lib/locales';
-import { isSignedInPath, preferredHostUrl } from './src/lib/publicRoutes';
+import { storefrontAccess, preferredHostUrl, splitStorefrontPath, isServicePath } from './src/lib/publicRoutes';
 
-const isAdminRoute = createRouteMatcher(['/:locale/admin(.*)']);
-const isDealerRoute = createRouteMatcher(['/:locale/portal/listings(.*)', '/:locale/portal/sales(.*)']);
-
-function localeFromPath(pathname) {
-  const segment = pathname.split('/')[1];
-  return normalizeLocale(segment);
-}
-
-export default clerkMiddleware(async (auth, request) => {
+const storefront = clerkMiddleware(async (auth, request) => {
   const { pathname, search } = request.nextUrl;
-  const preferredUrl = preferredHostUrl(request.url, request.headers.get('host'));
-  if (preferredUrl) return NextResponse.redirect(preferredUrl, 308);
 
-  if (pathname === '/') {
-    return NextResponse.redirect(new URL(`/de${search}`, request.url), 308);
-  }
 
-  if (/^\/(login|register|forgot-password|reset-password)(\/|$)/.test(pathname)) {
-    return NextResponse.redirect(new URL(`/de${pathname}${search}`, request.url), 308);
-  }
-
-  if (/^\/admin(\/|$)/.test(pathname)) {
-    return NextResponse.redirect(new URL(`/de${pathname}${search}`, request.url), 308);
-  }
-
-  if (isAdminRoute(request) || isDealerRoute(request) || isSignedInPath(pathname)) {
+  const { signedIn, admin, dealer, invalid } = storefrontAccess(pathname);
+  if (invalid) return new NextResponse(null, { status: 404 });
+  if (signedIn) {
     const { userId } = await auth();
-    const locale = localeFromPath(pathname);
-
     if (!userId) {
-      const loginUrl = new URL(`/${locale}/login`, request.url);
-      // Preserve route choices such as ?protection=kariv through sign-in.
-      // pathname + search is same-origin by construction and the login page
-      // still validates return targets before navigating.
-      loginUrl.searchParams.set('returnTo', `${pathname}${search}`);
-      return NextResponse.redirect(loginUrl);
+      const login = new URL('/login', request.url);
+      login.searchParams.set('returnTo', pathname + search);
+      return NextResponse.redirect(login);
     }
-
-    if (isAdminRoute(request) || isDealerRoute(request)) {
+    if (admin || dealer) {
       const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const role = user.publicMetadata?.role;
-
-      if (isAdminRoute(request) && role !== 'admin' && role !== 'super_admin') {
-        return NextResponse.redirect(new URL(`/${locale}/portal`, request.url));
-      }
-      if (isDealerRoute(request) && role !== 'dealer') {
-        return NextResponse.redirect(new URL(`/${locale}/portal`, request.url));
+      const { publicMetadata } = await client.users.getUser(userId);
+      const role = publicMetadata?.role;
+      if ((admin && role !== 'admin' && role !== 'super_admin') || (dealer && role !== 'dealer')) {
+        return NextResponse.redirect(new URL('/portal', request.url));
       }
     }
   }
-
-  return NextResponse.next();
+  const headers = new Headers(request.headers);
+  headers.set('x-kariv-route', isServicePath(pathname) ? 'service' : 'render');
+  return NextResponse.next({ request: { headers } });
 });
 
+export default async function middleware(request, event) {
+  const { pathname } = request.nextUrl;
+  if (pathname === '/migration-redirect' || pathname.startsWith('/migration-redirect/')) {
+    return new NextResponse(null, { status: 404 });
+  }
+  const preferred = preferredHostUrl(request.url, request.headers.get('host'), request.headers.get('x-forwarded-proto'));
+  const service = isServicePath(pathname);
+  if (service) {
+    if (preferred) return NextResponse.redirect(preferred, 308);
+    if (!/^\/api(?:\/|$)/.test(pathname)) {
+      const headers = new Headers(request.headers);
+      headers.set('x-kariv-route', 'service');
+      return NextResponse.next({ request: { headers } });
+    }
+  }
+  const { path, legacy } = splitStorefrontPath(pathname);
+  if (!service && (legacy || preferred || path !== pathname)) {
+    // The Node handler resolves the original slug against eligible records.
+    // A header provided by the caller can never supply the path or origin.
+    const headers = new Headers(request.headers);
+    headers.set('x-kariv-legacy-path', path);
+    headers.set('x-kariv-legacy-origin', preferred ? 'https://24kariv.com' : '');
+    headers.set('x-kariv-route', 'legacy');
+    return NextResponse.next({ request: { headers } });
+  }
+  const result = await storefront(request, event);
+  // Clerk transports verified auth headers on a same-URL rewrite. Resume
+  // routing with those headers intact so Next can use a local beforeFiles
+  // rewrite even behind a proxy or on an IPv4 loopback address.
+  const rewrite = result.headers.get('x-middleware-rewrite');
+  if (rewrite && new URL(rewrite).href === new URL(request.url).href) {
+    result.headers.delete('x-middleware-rewrite');
+    result.headers.set('x-middleware-next', '1');
+  }
+  return result;
+}
+
 export const config = {
-  matcher: ['/((?!_next|.*\\..*).*)'],
+  matcher: ['/((?!_next/|__clerk/).*)'],
 };

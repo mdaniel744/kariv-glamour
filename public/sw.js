@@ -21,7 +21,16 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const linkPath = event.notification.data?.linkPath || '/';
+  let linkPath = '/';
+  try {
+    const destination = new URL(event.notification.data?.linkPath || '/', self.location.origin);
+    if (destination.origin === self.location.origin) {
+      const path = destination.pathname.replace(/^\/(?:de|en|cs|cz)(?:\/+|$)/i, '/').replace(/^\/+/, '/');
+      linkPath = path + destination.search + destination.hash;
+    }
+  } catch {
+    // Use the home page if a stored notification has an invalid destination.
+  }
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {

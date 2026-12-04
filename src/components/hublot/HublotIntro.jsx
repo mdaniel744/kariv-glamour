@@ -18,7 +18,7 @@ export default function HublotIntro() {
           {localize({ text_cs: " až po soudkovitý ", text_en: ' and the tonneau-shaped ', text_de: ' und der tonneauförmigen ' }, 'text')}
           <LocalizedLink to="/hublot/spirit-of-big-bang" className="text-primary underline">{localize({ text_cs: "Spirit of Big Bang", text_en: 'Spirit of Big Bang', text_de: 'Spirit of Big Bang' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " oslovují hodinky Hublot sběratele, kteří hledají moderní design, výrazný dojem na zápěstí a technický charakter. Prohlédněte si nabídky prodejců v kategorii ", text_en: ', Hublot watches appeal to collectors who want modern design, wrist presence, and technical character. Explore dealer listings for ', text_de: ', sprechen Hublot Uhren Sammler an, die modernes Design, Handgelenkspräsenz und technischen Charakter suchen. Entdecken Sie Händlerangebote zu ' }, 'text')}
-          <LocalizedLink to="/hublot-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Hublot", text_en: 'pre-owned Hublot watches', text_de: 'gebrauchten Hublot Uhren' }, 'text')}</LocalizedLink>
+          <LocalizedLink to="/hublot-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Hublot", text_en: 'pre-owned Hublot watches', text_de: 'gebrauchten Hublot Uhren' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " vedle nových modelů.", text_en: ' alongside new models.', text_de: ' neben neuen Modellen.' }, 'text')}
         </p>
       </div>

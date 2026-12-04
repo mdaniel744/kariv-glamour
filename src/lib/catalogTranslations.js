@@ -47,10 +47,14 @@ export function mergeCatalogTranslations(entityType, rows) {
 const ID_BATCH_SIZE = 50;
 const PAGE_SIZE = 500;
 
-export async function loadCatalogTranslations(client, storeId, entityType, ids, fieldNames) {
-  const uniqueIds = [...new Set(ids.filter(Boolean))];
-  if (!client || !uniqueIds.length) return {};
+export async function loadCatalogTranslations(client, storeId, entityType, ids, fieldNames, fieldValues) {
+  // A route index needs only a few fields across the store. Fetch those in
+  // one paged query instead of sending a request per 50 catalog IDs.
+  const allIds = ids === null && fieldNames?.length > 0;
+  const uniqueIds = [...new Set((ids || []).filter(Boolean))];
+  if (!client || (!allIds && !uniqueIds.length)) return {};
   const batches = [];
+  if (allIds) batches.push(null);
   for (let start = 0; start < uniqueIds.length; start += ID_BATCH_SIZE) {
     batches.push(uniqueIds.slice(start, start + ID_BATCH_SIZE));
   }
@@ -64,9 +68,10 @@ export async function loadCatalogTranslations(client, storeId, entityType, ids, 
         // change on shared/legacy databases. Only localized values leave here.
         .select('*', { count: 'exact' })
         .eq('store_id', storeId)
-        .eq('entity_type', entityType)
-        .in('entity_id', batch);
+        .eq('entity_type', entityType);
+      if (batch) query = query.in('entity_id', batch);
       if (fieldNames) query = query.in('field_name', fieldNames);
+      if (fieldValues) query = query.in('value', fieldValues);
       const { data, error, count } = await query
         .order('entity_id').order('field_name').order('locale')
         .range(offset, offset + PAGE_SIZE - 1);

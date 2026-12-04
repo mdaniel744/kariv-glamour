@@ -1,5 +1,7 @@
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, OPEN_GRAPH_LOCALES, localizedValue } from './locales.js';
-export { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locales.js';
+import { DEFAULT_LOCALE, OPEN_GRAPH_LOCALES, localizedValue } from './locales.js';
+export { DEFAULT_LOCALE } from './locales.js';
+// Public route generation is independent of the languages retained in the catalogue.
+export const SUPPORTED_LOCALES = [DEFAULT_LOCALE];
 export const SITE_NAME = 'Kariv Glamour';
 // Public identity is deliberately independent of preview hosts and obsolete
 // deployment environment values. The owner selected 24kariv.com.
@@ -9,8 +11,8 @@ export function getSiteUrl() {
   return CANONICAL_SITE_URL;
 }
 
-export function dealerProfileUrl(dealerId, locale = DEFAULT_LOCALE) {
-  return `${getSiteUrl()}/${locale}/dealer-profile/${encodeURIComponent(dealerId)}`;
+export function dealerProfileUrl(dealerId) {
+  return `${getSiteUrl()}/dealer-profile/${encodeURIComponent(dealerId)}`;
 }
 
 export function localizedField(record, fieldName, locale = DEFAULT_LOCALE) {
@@ -23,12 +25,10 @@ export function localizedArray(record, fieldName, locale = DEFAULT_LOCALE) {
   return Array.isArray(value) ? value : [];
 }
 
-export function localeAlternates(pathWithoutLocale = '', availableLocales = SUPPORTED_LOCALES) {
-  const cleanPath = pathWithoutLocale ? `/${String(pathWithoutLocale).replace(/^\/+/, '')}` : '';
-  return {
-    ...Object.fromEntries(availableLocales.map((locale) => [locale, `/${locale}${cleanPath}`])),
-    ...(availableLocales.includes(DEFAULT_LOCALE) ? { 'x-default': `/${DEFAULT_LOCALE}${cleanPath}` } : {}),
-  };
+export function isSearchIndexingEnabled() {
+  return !['1', 'true'].includes(process.env.KARIV_NOINDEX?.toLowerCase())
+    && process.env.NODE_ENV !== 'development'
+    && !['preview', 'development'].includes(process.env.VERCEL_ENV);
 }
 
 export function localizedMetadata({
@@ -41,7 +41,8 @@ export function localizedMetadata({
   index = true,
   availableLocales = SUPPORTED_LOCALES,
 }) {
-  const canonical = `/${locale}${path ? `/${String(path).replace(/^\/+/, '')}` : ''}`;
+  const canonical = `/${String(path || '').replace(/^\/+/, '')}`;
+  const indexable = index && locale === DEFAULT_LOCALE && availableLocales.includes(DEFAULT_LOCALE) && isSearchIndexingEnabled();
   const images = image ? [{ url: image }] : undefined;
   const documentTitle = typeof title === 'string' && title.toLowerCase().includes(SITE_NAME.toLowerCase())
     ? { absolute: title }
@@ -50,15 +51,12 @@ export function localizedMetadata({
   return {
     title: documentTitle,
     description,
-    alternates: {
-      canonical,
-      languages: localeAlternates(path, availableLocales),
-    },
+    alternates: { canonical },
     robots: {
-      index,
+      index: indexable,
       follow: true,
       googleBot: {
-        index,
+        index: indexable,
         follow: true,
         'max-image-preview': 'large',
         'max-snippet': -1,
@@ -70,8 +68,7 @@ export function localizedMetadata({
       description,
       type,
       siteName: SITE_NAME,
-      locale: OPEN_GRAPH_LOCALES[locale],
-      alternateLocale: availableLocales.filter((other) => other !== locale).map((other) => OPEN_GRAPH_LOCALES[other]),
+      locale: OPEN_GRAPH_LOCALES[DEFAULT_LOCALE],
       url: canonical,
       images,
     },

@@ -32,6 +32,7 @@ test('the server action rejects missing evidence and forwards a completed transa
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   });
   const imports = {
+    './publicProducts.js': {},
     '@/lib/supabaseAdmin': { supabaseAdmin: { rpc: async (name, args) => { calls.push({ name, args }); return { data: true, error: null }; } } },
     '@/lib/serverAuth': { requireUser: async () => ({}), requireDealer: async () => ({}), requireAdmin: async () => ({ id: 'admin-1' }) },
     '@/lib/supabaseData': { STORE_ID: '7efd71bc-0287-4f40-8a2f-1de330c49522' },

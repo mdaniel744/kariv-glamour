@@ -198,6 +198,7 @@ function createFixture({
     ['dealer-2', { fullName: 'Other Dealer', email: 'other@example.com' }],
   ]);
   const imports = {
+    './publicProducts.js': {},
     '@/lib/supabaseAdmin': { supabaseAdmin: database },
     '@/lib/serverAuth': {
       requireUser: async () => ({ id: 'buyer-1' }),

@@ -7,10 +7,15 @@ export function slugify(text) {
 }
 
 /**
- * A product's canonical slug. Only 8 of 35 live products have a real
- * `slug` value in Base44 today — the rest fall back to a slug generated
- * from the title so every product still resolves to a stable URL.
+ * The German storefront and feed share a saved slug or an immutable ID.
+ * A title change cannot move a listing whose slug has never been supplied.
  */
 export function productSlug(product) {
-  return product?.slug || slugify(product?.productTitle) || product?.id || '';
+  return [product?.slug_de, product?.slug, product?.id].find(isRouteSegment) || '';
+}
+
+export function isRouteSegment(value) {
+  return typeof value === 'string' && value.length > 0 && value.trim() === value
+    && value !== '.' && value !== '..' && !/[%/?#\\]/.test(value)
+    && [...value].every((character) => character.charCodeAt(0) >= 32);
 }

@@ -87,7 +87,7 @@ export default function IWCSeoLanding({ slug }) {
             </div>
             <div className="mt-10 flex flex-wrap gap-4">
               <LocalizedLink to="/brands/iwc-schaffhausen" className="inline-flex items-center px-8 py-4 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('seoLanding.shopWatches', { brand: BRAND })}</LocalizedLink>
-              <LocalizedLink to="/iwc-schaffhausen-gebraucht" className="inline-flex items-center px-8 py-4 border border-primary text-primary text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-secondary transition-colors">{t('seoLanding.preOwned', { brand: BRAND })}</LocalizedLink>
+              <LocalizedLink to="/iwc-schaffhausen-gebraucht-kaufen" className="inline-flex items-center px-8 py-4 border border-primary text-primary text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-secondary transition-colors">{t('seoLanding.preOwned', { brand: BRAND })}</LocalizedLink>
             </div>
           </div>
         </section>

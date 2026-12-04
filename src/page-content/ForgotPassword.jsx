@@ -14,7 +14,7 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const { signIn, isLoaded } = useSignIn();
-  const { locale, localePath } = useLanguage();
+  const { locale } = useLanguage();
   const text = (value) => getAuthText(locale, value);
 
   const handleSubmit = async (e) => {

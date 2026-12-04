@@ -55,7 +55,7 @@ export default function BrandCollectionPageClient({ pageKey, slug, locale, initi
       <summary className="cursor-pointer py-2 text-sm font-semibold text-primary">{MORE_LISTINGS[locale]} ({links.length})</summary>
       <ul className="mt-3 grid gap-x-6 gap-y-3 text-sm md:grid-cols-2">
         {links.map(({ slug: productSlug, title }) => <li key={productSlug}>
-          <Link prefetch={false} href={`/${locale}/product/${productSlug}`} className="text-primary underline underline-offset-4">{title}</Link>
+          <Link prefetch={false} href={`/product/${productSlug}`} className="text-primary underline underline-offset-4">{title}</Link>
         </li>)}
       </ul>
     </details>}

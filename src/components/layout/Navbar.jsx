@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { useCart } from '@/lib/cartContext';
 import { useAuth } from '@/lib/AuthContext';
 import { BRAND_DATA } from '@/lib/constants';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import KarivLogo from '@/components/shared/KarivLogo';
 
@@ -104,7 +103,6 @@ export default function Navbar() {
             <div className="flex gap-6 items-center">
               <LocalizedLink to="/about" className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-primary">{t('about')}</LocalizedLink>
               <LocalizedLink to="/customer-service" className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-primary">{t('customerService')}</LocalizedLink>
-              <LanguageSwitcher />
             </div>
           </div>
         </div>
@@ -341,7 +339,6 @@ export default function Navbar() {
               <LocalizedLink to="/about" onClick={closeMobile} className="block py-2 text-base font-semibold tracking-normal text-foreground transition-colors hover:text-primary">{t('about')}</LocalizedLink>
               <LocalizedLink to="/customer-service" onClick={closeMobile} className="block py-2 text-base font-semibold tracking-normal text-foreground transition-colors hover:text-primary">{t('customerService')}</LocalizedLink>
               <div className="mt-3 flex flex-wrap items-center gap-3 border-y border-border py-4">
-                <LanguageSwitcher />
                 <ThemeSwitcher />
               </div>
               {!isAuthenticated && (

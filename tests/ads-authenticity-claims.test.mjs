@@ -23,7 +23,11 @@ test('brand pages identify the independent marketplace without claiming the manu
   const brandRoute = read('app/[locale]/brands/[slug]/page.jsx');
   const hero = read('src/components/shared/BrandHero.jsx');
 
-  assert.doesNotMatch(brandRoute, /'@type': 'Brand'/);
+  // The brand is the topic of the marketplace collection. Only the publisher
+  // and the CollectionPage may claim the storefront's identity and address.
+  const subject = "about: { '@type': 'Brand', name }";
+  assert.ok(brandRoute.includes(subject));
+  assert.doesNotMatch(brandRoute.replace(subject, ''), /'@type': 'Brand'/);
   assert.match(hero, /hero\.independent/);
   for (const locale of ['en', 'de', 'cs']) {
     const copy = JSON.parse(read(`src/locales/${locale}/brandComponents.json`));

@@ -24,10 +24,10 @@ export default function HublotStoryTeaser() {
             {localize({ text_cs: ", ", text_en: ', ', text_de: ', ' }, 'text')}
             <LocalizedLink to="/guides" className="text-primary underline">{localize({ text_cs: "moderní materiály", text_en: 'modern materials', text_de: 'modernen Materialien' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " a nabídky prodejců v kategorii ", text_en: ' and dealer listings for ', text_de: ' und Händlerangebote zu ' }, 'text')}
-            <LocalizedLink to="/hublot-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Hublot", text_en: 'pre-owned Hublot', text_de: 'gebrauchten Hublot' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/hublot-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Hublot", text_en: 'pre-owned Hublot', text_de: 'gebrauchten Hublot' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/hublot/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
+          <LocalizedLink to="/hublot-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] border border-border bg-card overflow-hidden">
           <img src={HUBLOT_STORY_IMAGE} alt={`${BRAND} watchmaking story`} className="w-full h-full object-cover" />

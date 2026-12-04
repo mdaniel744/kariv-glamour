@@ -8,12 +8,12 @@ import { ROLEX_TRUST_LINKS } from '../src/lib/rolexData.js';
 import { OMEGA_TRUST_LINKS } from '../src/lib/omegaData.js';
 import { PATEK_TRUST_LINKS } from '../src/lib/patekData.js';
 
-test('contact links stay actionable in every storefront language', () => {
+test('contact links stay actionable and internal links use the German storefront', () => {
   for (const locale of ['en', 'de', 'cs']) {
     assert.equal(localizedHref('mailto:info@24kariv.com', locale), 'mailto:info@24kariv.com');
     assert.equal(localizedHref('tel:+420123456789', locale), 'tel:+420123456789');
     assert.equal(localizedHref('https://coi.gov.cz/en/', locale), 'https://coi.gov.cz/en/');
-    assert.equal(localizedHref('/legal/returns-refund-policy', locale), `/${locale}/legal/returns-refund-policy`);
+    assert.equal(localizedHref('/legal/returns-refund-policy', locale), '/legal/returns-refund-policy');
   }
 });
 
@@ -40,16 +40,15 @@ test('brand trust links open the actual policies and contact page', () => {
 
 test('old category links retain their intended search topic', () => {
   for (const [slug, term] of Object.entries(LEGACY_COLLECTION_SEARCH)) {
-    for (const locale of ['en', 'de', 'cs']) {
-      const destination = legacyCollectionDestination(locale, slug);
-      assert.equal(new URL(destination, 'https://24kariv.com').searchParams.get('search'), term);
-    }
+    const url = new URL(legacyCollectionDestination(slug), 'https://24kariv.com');
+    assert.equal(url.pathname, '/shop');
+    assert.equal(url.searchParams.get('search'), term);
   }
-  assert.equal(legacyCollectionDestination('en', 'unknown-category'), null);
+  assert.equal(legacyCollectionDestination('unknown-category'), null);
 });
 
 test('old shipping and returns URLs no longer send shoppers to customer service', () => {
-  const route = readFileSync(new URL('../next.config.mjs', import.meta.url), 'utf8');
+  const route = readFileSync(new URL('../src/lib/storefrontAliases.js', import.meta.url), 'utf8');
   assert.match(route, /'returns-and-refunds': '\/legal\/returns-refund-policy'/);
   assert.match(route, /'shipping-policy': '\/legal\/shipping-policy'/);
 });

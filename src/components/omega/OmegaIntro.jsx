@@ -26,7 +26,7 @@ export default function OmegaIntro() {
           {localize({ text_cs: "nabízí kolekce Omega široký výběr luxusních hodinek pro sběratele, profesionály i každodenní nošení. Objevte ", text_en: 'collections, Omega offers a wide range of luxury watches for collectors, professionals and everyday wear. Explore ', text_de: 'Kollektionen bietet Omega eine breite Palette von Luxusuhren für Sammler, Profis und den täglichen Gebrauch. Entdecken Sie ' }, 'text')}
           <LocalizedLink to="/omega-gebraucht-kaufen" className="underline decoration-dotted hover:opacity-70 text-primary">{localize({ text_cs: "již nošené hodinky Omega", text_en: 'pre-owned Omega watches', text_de: 'gebrauchte Omega Uhren' }, 'text')}</LocalizedLink>{' '}
           {localize({ text_cs: "s přehledným ", text_en: 'with clear ', text_de: 'mit klarer ' }, 'text')}
-          <LocalizedLink to="/condition-grading" className="underline decoration-dotted hover:opacity-70 text-primary">{localize({ text_cs: "hodnocením stavu", text_en: 'condition grading', text_de: 'Zustandsbewertung' }, 'text')}</LocalizedLink>{' '}
+          <LocalizedLink to="/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service" className="underline decoration-dotted hover:opacity-70 text-primary">{localize({ text_cs: "hodnocením stavu", text_en: 'condition grading', text_de: 'Zustandsbewertung' }, 'text')}</LocalizedLink>{' '}
           {localize({ text_cs: "a kultivovaným zážitkem z nákupu.", text_en: 'and a refined shopping experience.', text_de: 'und einem verfeinerten Einkaufserlebnis.' }, 'text')}
         </motion.p>
       </div>

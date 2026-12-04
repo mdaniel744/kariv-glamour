@@ -31,6 +31,7 @@ test('new English originals generate German and Czech independent of UI language
   assert.equal(result.payload.productTitle_cs, 'Translated: Blue dial watch');
   assert.ok(requests.some(({ system }) => system.includes('from English to Czech')));
   assert.ok(requests.some(({ system }) => system.includes('from English to German')));
+  assert.ok(requests.every(({ system }) => system.includes("original author's voice and point of view")));
   assert.equal(result.warning, '');
 });
 

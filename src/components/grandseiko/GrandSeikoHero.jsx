@@ -15,5 +15,5 @@ export default function GrandSeikoHero() {
     { label: 'Masterpiece', to: '/grand-seiko/masterpiece' },
   ];
 
-  return <BrandHero brand={BRAND} image={GS_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky Grand Seiko Spring Drive" : "Grand Seiko Spring Drive watch"} shopTo="/grand-seiko-uhr" links={links} />;
+  return <BrandHero brand={BRAND} image={GS_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky Grand Seiko Spring Drive" : "Grand Seiko Spring Drive watch"} shopTo="/grand-seiko-kaufen" links={links} />;
 }

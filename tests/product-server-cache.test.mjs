@@ -16,6 +16,7 @@ const { outputText } = ts.transpileModule(source, {
 
 function createFixture(initialProducts = [], {
   filter,
+  lookup,
   get,
   projectCard = withReviewedCardTitle,
   mode = 'production',
@@ -58,6 +59,10 @@ function createFixture(initialProducts = [], {
         return value;
       },
     },
+    '@/actions/publicProducts': { findPublicProductBySlug: async slug => {
+      if (lookup) return lookup(slug);
+      return products.find(p => p.isPublished && [p.slug, p.slug_de, p.slug_cs, p.id].includes(slug)) || null;
+    } },
     '@/lib/slug': slugHelpers,
     '@/lib/relatedProducts': relatedProducts,
     '@/lib/listingEditorial': { withReviewedCardTitle: projectCard },
@@ -164,76 +169,25 @@ test('missing catalogue configuration cannot cache a false not-found response', 
   assert.equal(fixture.filterCalls.length, 0);
 });
 
-test('repeated public product visits reuse a short cache without losing translated fields', async () => {
+test('an ECOM draft or price update is visible on the next product visit', async () => {
   const fixture = createFixture([watch]);
   assert.deepEqual(await fixture.getProductBySlug(watch.slug), watch);
   fixture.setProducts([{ ...watch, price: 9500 }]);
-  assert.deepEqual(await fixture.getProductBySlug(watch.slug), watch);
-  assert.equal(fixture.filterCalls.length, 1);
-  fixture.advance(61_000);
   assert.equal((await fixture.getProductBySlug(watch.slug)).price, 9500);
-  assert.equal(fixture.filterCalls.length, 2);
+  fixture.setProducts([{ ...watch, isPublished: false }]);
+  assert.equal(await fixture.getProductBySlug(watch.slug), null);
 });
 
-test('a failed exact product read rejects without declaring a missing page, then retries', async () => {
-  let fail = true;
-  const fixture = createFixture([watch], {
-    filter: (...args) => {
-      if (fail) { fail = false; throw new Error('temporary database failure'); }
-      return args.at(-1)(...args.slice(0, -1));
-    },
-  });
+test('a temporary route lookup failure propagates and is retried', async () => {
+  let calls = 0;
+  const fixture = createFixture([watch], { lookup() {
+    if (!calls++) throw new Error('temporary database failure');
+    return watch;
+  } });
   await assert.rejects(fixture.getProductBySlug(watch.slug), /temporary database failure/);
   assert.deepEqual(await fixture.getProductBySlug(watch.slug), watch);
-  assert.equal(fixture.filterCalls.length, 2);
-});
-
-test('legacy title-derived product slugs still resolve and blank requests skip the database', async () => {
-  const legacyWatch = { ...watch, slug: '', productTitle: 'Rolex Datejust 36' };
-  const fixture = createFixture([legacyWatch]);
   assert.equal(await fixture.getProductBySlug(''), null);
-  assert.equal(fixture.filterCalls.length, 0);
-  assert.deepEqual(await fixture.getProductBySlug('rolex-datejust-36'), legacyWatch);
-  assert.deepEqual(fixture.filterCalls.map(([query]) => query), [
-    { slug: 'rolex-datejust-36', isPublished: true }, { isPublished: true },
-  ]);
-});
-
-test('a successfully checked missing product remains null', async () => {
-  const fixture = createFixture([watch]);
-  assert.equal(await fixture.getProductBySlug('missing-watch'), null);
-  assert.deepEqual(fixture.filterCalls.map(([query]) => query), [
-    { slug: 'missing-watch', isPublished: true }, { isPublished: true },
-  ]);
-});
-
-test('legacy title-derived slugs resolve beyond the first 500 published watches', async () => {
-  const newerWatches = Array.from({ length: 500 }, (_, index) => ({
-    ...watch, id: `newer-${index}`, slug: `newer-${index}`, updated_date: '2026-09-01',
-  }));
-  const legacyWatch = {
-    ...watch, id: 'legacy-501', slug: '', productTitle: 'Legacy Watch 501', updated_date: '2026-01-01',
-  };
-  const fixture = createFixture([...newerWatches, legacyWatch]);
-  assert.deepEqual(await fixture.getProductBySlug('legacy-watch-501'), legacyWatch);
-  assert.deepEqual(fixture.filterCalls[1], [{ isPublished: true }, '-updated_date']);
-});
-
-test('a failed legacy-slug fallback cannot poison the public product cache', async () => {
-  const legacyWatch = { ...watch, slug: '', productTitle: 'Rolex Datejust 36' };
-  let failFallback = true;
-  const fixture = createFixture([legacyWatch], {
-    filter: (...args) => {
-      if (!args[0].slug && args[0].isPublished && failFallback) {
-        failFallback = false;
-        throw new Error('temporary fallback database failure');
-      }
-      return args.at(-1)(...args.slice(0, -1));
-    },
-  });
-  await assert.rejects(fixture.getProductBySlug('rolex-datejust-36'), /temporary fallback database failure/);
-  assert.deepEqual(await fixture.getProductBySlug('rolex-datejust-36'), legacyWatch);
-  assert.equal(fixture.filterCalls.length, 4);
+  assert.equal(calls, 2);
 });
 
 test('sitemap catalogue failures reject instead of publishing an empty product list', async () => {
@@ -266,7 +220,7 @@ test('related products reuse the live brand catalog and rank individual offers b
     { ...unit, id: 'reserved', slug: 'reserved', availability: 'Reserved' },
     { ...unit, id: 'empty', slug: 'empty', stockQuantity: 0 },
     { ...unit, id: 'omega', slug: 'omega', brand: 'Omega' },
-    { ...unit, id: 'invalid-path', slug: '../invalid' },
+    { ...unit, id: '../invalid-id', slug: '../invalid' },
     { ...unit, id: 'duplicate-url' },
   ]);
   await fixture.getBrandPageData('rolex', 'Rolex');
@@ -278,7 +232,7 @@ test('related products reuse the live brand catalog and rank individual offers b
   const [first] = await fixture.getRelatedProducts(unit, 1);
   assert.equal(first.slug, 'black');
   assert.equal(first.comparisonFacts, undefined);
-  assert.equal(fixture.filterCalls.length, 1);
+  assert.equal(fixture.filterCalls.length, 3);
   assert.deepEqual(fixture.filterCalls[0], [{ brand: 'Rolex', isPublished: true }, '-created_date']);
 });
 
@@ -297,7 +251,7 @@ test('brand and related cards project reviewed titles before locale trimming and
   assert.equal(card.price, watch.price);
   const related = await fixture.getRelatedProducts({ ...origin, id: 'another', slug: 'another' }, 4, 'de');
   assert.deepEqual(related, [card]);
-  assert.equal(fixture.filterCalls.length, 1);
+  assert.equal(fixture.filterCalls.length, 2);
 });
 
 test('development brand reads bypass the 2 MB persistent-cache limit without losing product data', async () => {
@@ -319,7 +273,7 @@ test('development brand reads bypass the 2 MB persistent-cache limit without los
   assert.deepEqual(fixture.errors, []);
 });
 
-test('production brand reads keep the short cache and preserve galleries and translations', async () => {
+test('production brand reads reflect external price changes and preserve gallery data', async () => {
   const translatedWatch = {
     ...watch,
     productImages: ['front.jpg', 'side.jpg', 'clasp.jpg'],
@@ -328,11 +282,11 @@ test('production brand reads keep the short cache and preserve galleries and tra
 
   assert.deepEqual((await fixture.getBrandPageData('rolex', 'Rolex')).products, [translatedWatch]);
   fixture.setProducts([{ ...translatedWatch, price: 9500 }]);
-  assert.deepEqual((await fixture.getBrandPageData('rolex', 'Rolex')).products, [translatedWatch]);
-  assert.equal(fixture.filterCalls.length, 1);
+  assert.deepEqual((await fixture.getBrandPageData('rolex', 'Rolex')).products, [{ ...translatedWatch, price: 9500 }]);
+  assert.equal(fixture.filterCalls.length, 2);
 });
 
-test('checkout product-by-id reads stay fresh across requests even when the public page is cached', async () => {
+test('checkout product-by-id reads stay fresh across requests after a product-page visit', async () => {
   const fixture = createFixture([watch]);
   await fixture.getProductBySlug(watch.slug);
   assert.equal((await fixture.getProductById(watch.id)).price, 9000);
@@ -341,5 +295,5 @@ test('checkout product-by-id reads stay fresh across requests even when the publ
   assert.equal(refreshed.price, 9500);
   assert.equal(refreshed.stockQuantity, 0);
   assert.deepEqual(fixture.getCalls, [watch.id, watch.id]);
-  assert.equal(fixture.filterCalls.length, 1);
+  assert.equal(fixture.filterCalls.length, 0);
 });

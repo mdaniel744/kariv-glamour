@@ -39,7 +39,7 @@ export default function RolexIntro() {
             text_cs: " s přehlednými údaji o produktu, transparentním ", text_en: ' with clear product details, transparent ',
             text_de: ' mit klaren Produktdetails, transparenter '
           }, 'text')}
-          <LocalizedLink to="/condition-grading" className="underline decoration-dotted hover:opacity-70 text-primary">
+          <LocalizedLink to="/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service" className="underline decoration-dotted hover:opacity-70 text-primary">
             {localize({ text_cs: "hodnocením stavu", text_en: 'condition grading', text_de: 'Zustandsbewertung' }, 'text')}
           </LocalizedLink>
           {localize({

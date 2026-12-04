@@ -6,6 +6,7 @@
   "next": "Weiter",
   "page": "Seite",
   "error": "Etwas ist schief gelaufen",
+  "retry": "Erneut versuchen",
   "addToCart": "In den Warenkorb",
   "addToWishlist": "Zur Wunschliste hinzufügen",
   "removeFromWishlist": "Von Wunschliste entfernen",
@@ -63,6 +64,7 @@
     "mensWatches": "Herrenuhren",
     "womensWatches": "Damenuhren",
     "searchResults": "Ergebnisse für \"{{query}}\"",
+    "loadError": "Die Uhrenangebote konnten nicht geladen werden.",
     "noWatchesFound": "Keine Uhren gefunden, die Ihren Kriterien entsprechen.",
     "showResults": "{{count}} Ergebnisse anzeigen",
     "filters": "Filter",
@@ -376,6 +378,7 @@
       "free": "Kostenlos",
       "total": "Gesamt",
       "checkout": "Zur Kasse",
+      "checkoutFirstItemNote": "Uhren werden einzeln bestellt. Sie beginnen mit der ersten Uhr in Ihrem Warenkorb.",
       "trustSecure": "Sicherer verschlüsselter Checkout",
       "trustShipping": "Der anbietende Händler organisiert den versicherten Versand an verfügbare EU-Ziele.",
       "trustAuth": "Echtheitsangaben zur einzelnen Uhr prüfen"

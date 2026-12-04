@@ -1,4 +1,4 @@
-import { getAuthText } from '@/lib/authCopy';
+import { getAuthError, getAuthText } from '@/lib/authCopy';
 import React, { useState, useEffect } from "react";
 import { useSignUp } from "@clerk/nextjs/legacy";
 import { Button } from "@/components/ui/button";
@@ -33,10 +33,9 @@ export default function Register() {
   useEffect(() => {
     if (isAuthenticated) {
       const returnTo = getSafeReturnUrl(searchParams.get('returnTo'));
-      const destination = /^\/(de|en|cs|admin)(\/|$)/.test(returnTo) ? returnTo : localePath(returnTo);
-      window.location.replace(destination);
+      window.location.replace(returnTo);
     }
-  }, [isAuthenticated, localePath, searchParams]);
+  }, [isAuthenticated, searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -52,7 +51,7 @@ export default function Register() {
       await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
       setShowOtp(true);
     } catch (err) {
-      setError(err.errors?.[0]?.message || text("Registration failed"));
+      setError(getAuthError(locale, err, "Registration failed"));
     } finally {
       setLoading(false);
     }
@@ -70,9 +69,9 @@ export default function Register() {
       }
       await setActive({ session: result.createdSessionId });
       const returnTo = getSafeReturnUrl(searchParams.get('returnTo'));
-      window.location.href = /^\/(de|en|cs|admin)(\/|$)/.test(returnTo) ? returnTo : localePath(returnTo);
+      window.location.href = returnTo;
     } catch (err) {
-      setError(err.errors?.[0]?.message || text("Invalid verification code"));
+      setError(getAuthError(locale, err, "Invalid verification code"));
     } finally {
       setLoading(false);
     }
@@ -88,18 +87,17 @@ export default function Register() {
         description: text("Check your email for the new code."),
       });
     } catch (err) {
-      setError(err.errors?.[0]?.message || text("Failed to resend code"));
+      setError(getAuthError(locale, err, "Failed to resend code"));
     }
   };
 
   const handleGoogle = () => {
     if (!isLoaded) return;
     const returnTo = getSafeReturnUrl(searchParams.get('returnTo'));
-    const destination = /^\/(de|en|cs|admin)(\/|$)/.test(returnTo) ? returnTo : localePath(returnTo);
     signUp.authenticateWithRedirect({
       strategy: "oauth_google",
       redirectUrl: localePath("/sso-callback"),
-      redirectUrlComplete: destination,
+      redirectUrlComplete: returnTo,
     });
   };
 
@@ -108,7 +106,7 @@ export default function Register() {
       <AuthLayout
         icon={Mail}
         title={text("Verify your email")}
-        subtitle={locale === 'cs' ? `Kód jsme odeslali na ${email}` : `We sent a code to ${email}`}
+        subtitle={locale === 'de' ? `Wir haben einen Code an ${email} gesendet.` : locale === 'cs' ? `Kód jsme odeslali na ${email}` : `We sent a code to ${email}`}
       >
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">

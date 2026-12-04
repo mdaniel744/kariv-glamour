@@ -116,7 +116,7 @@ export default function Shop({ initialResults = null, initialSearch }) {
       } catch (e) {
         if (currentRequestId !== requestIdRef.current) return;
         console.error(e);
-        setError(e.response?.data?.error || t('common:error') || 'Failed to load products');
+        setError(t('common:shop.loadError'));
       } finally {
         if (currentRequestId === requestIdRef.current) {
           setLoading(false);
@@ -145,7 +145,7 @@ export default function Shop({ initialResults = null, initialSearch }) {
 
   const pageHref = (nextPage) => {
     const query = serializeFiltersToURL(filters, nextPage, sortBy);
-    return `/${locale}${shopPath(query.toString())}`;
+    return shopPath(query.toString());
   };
 
   const handleClearFilters = () => {
@@ -174,9 +174,9 @@ export default function Shop({ initialResults = null, initialSearch }) {
           syncURL(filters, results.page, sortBy);
         }
       })
-      .catch(e => {
+      .catch(() => {
         if (currentRequestId !== requestIdRef.current) return;
-        setError(e.response?.data?.error || 'Failed to load products');
+        setError(t('common:shop.loadError'));
       })
       .finally(() => {
         if (currentRequestId === requestIdRef.current) setLoading(false);
@@ -259,7 +259,7 @@ export default function Shop({ initialResults = null, initialSearch }) {
             aria-label={t('common:shop.searchPlaceholder')}
             value={filters.search}
             onChange={e => handleFiltersChange({ ...filters, search: e.target.value })}
-            placeholder={t('common:shop.searchPlaceholder') || 'Search watches...'}
+            placeholder={t('common:shop.searchPlaceholder')}
             className="w-full pl-9 pr-4 py-2.5 bg-card border border-border text-sm text-foreground outline-none focus:border-primary"
           />
         </div>
@@ -343,7 +343,7 @@ export default function Shop({ initialResults = null, initialSearch }) {
               <AlertCircle size={32} className="text-destructive mx-auto mb-4" />
               <p className="text-destructive text-sm mb-4">{error}</p>
               <button onClick={handleRetry} className="flex items-center gap-2 text-xs px-4 py-2 border border-border hover:border-foreground transition-colors mx-auto">
-                <RotateCcw size={14} /> {t('common:retry') || 'Retry'}
+                <RotateCcw size={14} /> {t('common:retry')}
               </button>
             </div>
           ) : products.length === 0 ? (

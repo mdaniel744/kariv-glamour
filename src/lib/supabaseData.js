@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { createPublicReferenceLoader, loadFilteredCatalogRows } from './catalogQueries.js';
 import { PUBLIC_DEALER_BATCH_SIZE, resolveListingDealerId } from './marketplaceDealers.js';
+import { listingSourceLocale } from './germanPublication.js';
 import { loadCatalogTranslations } from './catalogTranslations.js';
 import { accessoryIncluded, UNAVAILABLE_REASONS } from './listingFacts.js';
 import { publicCollectionRoute, withReviewedCatalogRelationship } from './reviewedCatalogRelationships.js';
@@ -64,7 +65,7 @@ async function fetchTranslationsById(entityType, ids) {
     return await loadCatalogTranslations(client, STORE_ID, entityType, ids);
   } catch (error) {
     console.error(`Unable to load translations for ${entityType}:`, error.message);
-    // Product indexing and Czech merchant eligibility depend on this result.
+    // Missing translations exclude a listing from German publication.
     // An outage must not become a cached "missing translation" / noindex page.
     if (entityType === 'product') throw error;
     return {};
@@ -108,13 +109,14 @@ const COLLECTION_LOCALE_FIELDS = ['collectionName', 'description'];
 
 // ---- shape adapters ----
 
-function mapProduct(row, brandsById, collectionsById, translationsById) {
+export function mapProduct(row, brandsById, collectionsById, translationsById) {
   const attrs = row.attributes || {};
   const images = Array.isArray(row.images) ? row.images : [];
   const unavailableState = UNAVAILABLE_REASONS.includes(attrs.Availability) ? attrs.Availability : 'Out of Stock';
   return {
     id: row.id,
     slug: row.slug,
+    sourceLocale: listingSourceLocale(row),
     productTitle: row.name,
     ...(translationsById[row.id] || {}),
     brand: brandsById[row.brand_id]?.name || '',
@@ -165,7 +167,7 @@ function mapProduct(row, brandsById, collectionsById, translationsById) {
     isCertifiedPreOwned: attrs.isCertifiedPreOwned === true || attrs.isCertifiedPreOwned === 'true',
     isVintage: attrs.isVintage === true || attrs.isVintage === 'true',
     badge: row.badge || '',
-    merchantCondition: row.condition || 'used',
+    merchantCondition: row.condition || '',
     shortDescription: row.short_description || '',
     productDescription: row.description || '',
     metaTitle: row.meta_title || '',
@@ -256,17 +258,20 @@ function invalidatePublicCatalogCaches() {
 // Shapes product rows already fetched by a caller (e.g. a service-role
 // query that needs to see draft/dealer rows RLS would otherwise hide).
 // Brand/collection/translation lookups are public data either way.
-export async function shapeProductRows(rows) {
+export async function shapeProductRows(rows, translationClient) {
   if (!rows.length) return [];
   const [brandsById, collectionsById, translationsById] = await Promise.all([
     loadBrandsById(),
     loadCollectionsById(),
-    fetchTranslationsById('product', rows.map((r) => r.id)),
+    translationClient ? loadCatalogTranslations(translationClient, STORE_ID, 'product', rows.map(r => r.id))
+      : fetchTranslationsById('product', rows.map(r => r.id)),
   ]);
   return rows.map((row) => mapProduct(row, brandsById, collectionsById, translationsById));
 }
 
-export async function loadAllProductsShaped(query = {}, locale) {
+export async function loadVerifiedProductRows(query = {}, translationClient) {
+  if (query.isPublished === false) return [];
+  query = { ...query, isPublished: true };
   const client = getSupabase();
   if (!client) return [];
 
@@ -293,7 +298,11 @@ export async function loadAllProductsShaped(query = {}, locale) {
     }
     rows = rows.filter((row) => verifiedDealers.has(resolveListingDealerId(row)));
   }
-  const translationsById = await fetchTranslationsById('product', rows.map((p) => p.id));
+  const ids = rows.map(row => row.id);
+  // Historic English/Czech fields are private and are used on the server only
+  // to compare a reviewed revision before projecting the public German record.
+  const translationsById = translationClient ? await loadCatalogTranslations(translationClient, STORE_ID, 'product', ids)
+    : await fetchTranslationsById('product', ids);
   return rows.map((row) => {
     const publicRow = withReviewedCatalogRelationship(row, brandsById, collectionsById);
     const product = mapProduct(publicRow, brandsById, collectionsById, translationsById);
@@ -303,7 +312,7 @@ export async function loadAllProductsShaped(query = {}, locale) {
       product.collectionRouteName = route.name;
       product.collectionSlug = route.slug;
     }
-    return resolveProductLocale(product, locale);
+    return product;
   });
 }
 
@@ -391,44 +400,45 @@ function makeEntity(loadAll, scoped = false) {
   };
 }
 
-const loadPublishedProductList = createPublicReferenceLoader(() => loadAllProductsShaped({ isPublished: true }), 30_000);
-publicCatalogCaches.add(loadPublishedProductList);
+export async function listProductEditorSummaries(client) {
+  const columns = 'id,slug,name,brand_id,collection_id,reference_number,price,stock_quantity,images,created_at,model:attributes->>Model,condition:attributes->>Condition,availability:attributes->>Availability,collection_name:attributes->>Collection';
+  const [rows, brandsById, collectionsById] = await Promise.all([
+    loadFilteredCatalogRows(client, STORE_ID, 'products', {}, {}, columns),
+    loadBrandsById(),
+    loadCollectionsById(),
+  ]);
+  const titles = await loadCatalogTranslations(client, STORE_ID, 'product', rows.map((row) => row.id), ['name', 'productTitle']);
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    productTitle: row.name,
+    ...titles[row.id],
+    brand: brandsById[row.brand_id]?.name || '',
+    collection: collectionsById[row.collection_id]?.name || row.collection_name || '',
+    referenceNumber: row.reference_number || '',
+    price: row.price,
+    model: row.model,
+    condition: row.condition,
+    availability: row.stock_quantity > 0 ? 'In Stock' : UNAVAILABLE_REASONS.includes(row.availability) ? row.availability : 'Out of Stock',
+    featuredImage: row.images?.[0] || '',
+    created_date: row.created_at,
+  })).sort((a, b) => (b.created_date || '').localeCompare(a.created_date || '') || a.id.localeCompare(b.id));
+}
+
+// ECOM writes directly to Supabase. Never retain product rows across requests.
+// Send only the eligible German projection across the server action boundary.
+export async function loadAllProductsShaped(query = {}, locale) {
+  const { readPublicProducts } = await import('../actions/publicProducts.js');
+  const products = await readPublicProducts(query);
+  return locale ? products.map(product => resolveProductLocale(product, locale)) : products;
+}
+
 export const Products = {
   ...makeEntity(loadAllProductsShaped, true),
-  async getForEditor(id) {
-    if (typeof id !== 'string' || !id) return null;
-    const rows = await loadFilteredCatalogRows(requireSupabase(), STORE_ID, 'products', { id });
-    const [product] = await shapeProductRows(rows);
-    return product || null;
+  listPublished: () => loadAllProductsShaped({ isPublished: true }),
+  async list(sort, limit, offset = 0) {
+    return Products.filter({ isPublished: true }, sort, limit, offset);
   },
-  async listEditorSummaries() {
-    const client = requireSupabase();
-    const columns = 'id,slug,name,brand_id,collection_id,reference_number,price,stock_quantity,images,created_at,model:attributes->>Model,condition:attributes->>Condition,availability:attributes->>Availability,collection_name:attributes->>Collection';
-    const [rows, brandsById, collectionsById] = await Promise.all([
-      loadFilteredCatalogRows(client, STORE_ID, 'products', {}, {}, columns),
-      loadBrandsById(),
-      loadCollectionsById(),
-    ]);
-    const titles = await loadCatalogTranslations(client, STORE_ID, 'product', rows.map((row) => row.id), ['name', 'productTitle']);
-    return rows.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      productTitle: row.name,
-      ...titles[row.id],
-      brand: brandsById[row.brand_id]?.name || '',
-      collection: collectionsById[row.collection_id]?.name || row.collection_name || '',
-      referenceNumber: row.reference_number || '',
-      price: row.price,
-      model: row.model,
-      condition: row.condition,
-      availability: row.stock_quantity > 0 ? 'In Stock' : UNAVAILABLE_REASONS.includes(row.availability) ? row.availability : 'Out of Stock',
-      featuredImage: row.images?.[0] || '',
-      created_date: row.created_at,
-    })).sort((a, b) => (b.created_date || '').localeCompare(a.created_date || '') || a.id.localeCompare(b.id));
-  },
-  // Storefront searches must not load draft/dealer-pending rows. Keep the
-  // full list API for existing callers and share a public-only cache for shop.
-  listPublished: loadPublishedProductList,
 };
 export const Brands = makeEntity(loadAllBrandsShaped, true);
 export const Collections = makeEntity(loadAllCollectionsShaped, true);

@@ -34,10 +34,10 @@ export default function GrandSeikoStoryTeaser() {
             {localize({ text_cs: " a ", text_en: ', and ', text_de: ' und ' }, 'text')}
             <LocalizedLink to="/grand-seiko/masterpiece" className="text-primary underline">{localize({ text_cs: "Masterpiece", text_en: 'Masterpiece', text_de: 'Masterpiece' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " nebo si prohlédněte ", text_en: ' collections, or browse ', text_de: ' Kollektionen, oder stöbern Sie durch ' }, 'text')}
-            <LocalizedLink to="/grand-seiko-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Grand Seiko", text_en: 'pre-owned Grand Seiko', text_de: 'gebrauchte Grand Seiko' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/grand-seiko-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Grand Seiko", text_en: 'pre-owned Grand Seiko', text_de: 'gebrauchte Grand Seiko' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/grand-seiko/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
+          <LocalizedLink to="/grand-seiko-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden bg-secondary">
           <img src={GS_STORY_IMAGE} alt={`${BRAND} watch detail`} className="w-full h-full object-cover" />

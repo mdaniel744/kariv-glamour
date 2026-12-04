@@ -26,10 +26,10 @@ export default function BreitlingStoryTeaser() {
             {localize({ text_cs: " a řadu ", text_en: ' and the ', text_de: ' und die ' }, 'text')}
             <LocalizedLink to="/breitling/professional" className="text-primary underline">{localize({ text_cs: "Professional", text_en: 'Professional', text_de: 'Professional' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " spojují hodinky Breitling technický charakter s účelným designem. Prohlédněte si nabídky prodejců v kategorii ", text_en: ' line, Breitling watches combine technical character with purpose-built design. Explore dealer listings for ', text_de: ' Linie verbinden Breitling Uhren technischen Charakter mit zweckmäßigem Design. Entdecken Sie Händlerangebote zu ' }, 'text')}
-            <LocalizedLink to="/breitling-uhr-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Breitling", text_en: 'pre-owned Breitling', text_de: 'gebrauchten Breitling' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/breitling-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošených hodinek Breitling", text_en: 'pre-owned Breitling', text_de: 'gebrauchten Breitling' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/breitling/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
+          <LocalizedLink to="/breitling-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden border border-border bg-card">
           <img src={BREITLING_STORY_IMAGE} alt={`${BRAND} Story`} className="w-full h-full object-cover" />

@@ -4,7 +4,6 @@ import React, { createContext, useContext, useMemo } from 'react';
 import { useLanguage } from './languageContext';
 import { getProductPricing } from './productMerchant';
 import { formatPrice } from './constants';
-import { convertToCzk } from './currencyConversion';
 
 const CurrencyContext = createContext(null);
 
@@ -17,9 +16,9 @@ export function useStorefrontPricing() {
   const exchangeRates = useContext(CurrencyContext);
   return useMemo(() => ({
     locale, exchangeRates,
-    currency: locale === 'cs' ? 'CZK' : 'EUR',
+    currency: 'EUR',
     getPricing: (product) => getProductPricing(product, { locale, exchangeRates }),
-    formatMoney: (amount, currency = locale === 'cs' ? 'CZK' : 'EUR') => formatPrice(amount, currency, locale),
-    fromEuro: (amount) => locale === 'cs' ? convertToCzk(amount, 'EUR', exchangeRates) : amount,
+    formatMoney: (amount, currency = 'EUR') => formatPrice(amount, currency, locale),
+    fromEuro: (amount) => amount,
   }), [locale, exchangeRates]);
 }

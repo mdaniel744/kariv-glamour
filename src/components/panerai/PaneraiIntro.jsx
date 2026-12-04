@@ -20,7 +20,7 @@ export default function PaneraiIntro() {
           {localize({ text_cs: " pro potápění a štíhlejší ", text_en: ' dive watch, and the slimmer ', text_de: ' Tauchuhr und der schlankeren ' }, 'text')}
           <LocalizedLink to="/panerai/luminor-due" className="text-primary underline">{localize({ text_cs: "Luminor Due", text_en: 'Luminor Due', text_de: 'Luminor Due' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " přináší Panerai výrazné hodinky s robustním charakterem a nápadnou přítomností na zápěstí. Prohlédněte si všechny kolekce nebo ", text_en: ' — Panerai delivers bold, masculine timepieces with strong wrist presence. Explore our full collection or browse ', text_de: ' — Panerai liefert markante, maskuline Zeitmesser mit starker Handgelenkspräsenz. Entdecken Sie unsere gesamte Kollektion oder stöbern Sie durch ' }, 'text')}
-          <LocalizedLink to="/panerai-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Panerai", text_en: 'pre-owned Panerai', text_de: 'gebrauchte Panerai' }, 'text')}</LocalizedLink>
+          <LocalizedLink to="/panerai-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Panerai", text_en: 'pre-owned Panerai', text_de: 'gebrauchte Panerai' }, 'text')}</LocalizedLink>
           {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
         </p>
       </div>

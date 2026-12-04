@@ -146,7 +146,7 @@ test('a verified buyer can revise feedback without admin approval or changing th
       ['eq', 'dealer_user_id', 'dealer-1'], ['eq', 'order_id', 'order-1'], ['eq', 'updated_at', VERSION],
     ]);
     assert.deepEqual(invalidated, [
-      ['/de/dealer-profile/dealer-1'], ['/en/dealer-profile/dealer-1'], ['/cs/dealer-profile/dealer-1'],
+      ['/dealer-profile/dealer-1'], ['/de/dealer-profile/dealer-1'],
       ['/[locale]/product/[slug]', 'page'],
     ]);
   }
@@ -164,7 +164,9 @@ test('a completed purchase publishes a review immediately without an administrat
   assert.equal(tables.dealer_reviews[0].reviewed_by, null);
   assert.equal(tables.dealer_reviews[0].order_id, 'order-1');
   assert.equal(calls.find((call) => call.action === 'insert').values.store_id, STORE_ID);
-  assert.equal(invalidated.length, 4);
+  assert.deepEqual(invalidated, [
+    ['/dealer-profile/dealer-1'], ['/de/dealer-profile/dealer-1'], ['/[locale]/product/[slug]', 'page'],
+  ]);
 });
 
 test('a buyer cannot publish twice or submit against another tenant or buyer order', async () => {
@@ -402,7 +404,9 @@ test('admin can approve the exact reviewed version and the dashboard passes the 
   assert.deepEqual(calls[2].filters, [
     ['eq', 'id', 'review-1'], ['eq', 'store_id', STORE_ID], ['eq', 'updated_at', VERSION],
   ]);
-  assert.equal(invalidated.length, 4);
+  assert.deepEqual(invalidated, [
+    ['/dealer-profile/dealer-1'], ['/de/dealer-profile/dealer-1'], ['/[locale]/product/[slug]', 'page'],
+  ]);
   const dashboardSource = readFileSync(new URL('../src/page-content/admin/AdminDealerReviews.jsx', import.meta.url), 'utf8');
   assert.match(dashboardSource, /moderateDealerReview\(reviewId, nextStatus, updatedAt\)/);
   assert.match(dashboardSource, /review\.updated_date/);

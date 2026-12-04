@@ -38,6 +38,7 @@ function fixture({
     company_name: 'Trusted Dealer',
     created_at: '2026-09-20T00:00:00.000Z',
   }],
+  published = true,
   inquiries = [],
 } = {}) {
   const tables = {
@@ -133,6 +134,12 @@ function fixture({
         requireAdmin: async () => admin,
       };
     }
+    if (specifier === './publicProducts.js') return { readPublicProducts: async ({ id }) => {
+      const row = tables.products.find((product) => product.id === id);
+      return published && row ? [{ id, productTitle_de: 'Deutsche Uhr', slug_de: 'deutsche-uhr', dealerId: row.dealer_id,
+        dealerName: 'Trusted Dealer', productImages: row.images }] : [];
+    } };
+    if (specifier === '@/lib/slug') return { productSlug: (row) => row.slug_de };
     if (specifier === '@/lib/marketplaceDealers') return marketplaceDealers;
     if (specifier === '@/lib/supabaseData') return { STORE_ID };
     throw new Error(`Unexpected import: ${specifier}`);
@@ -274,4 +281,10 @@ test('an admin can close a pending historical offer but cannot accept a sale for
   assert.equal(state.tables.products[0].stock_quantity, 1);
   assert.equal(state.tables.orders, undefined);
   assert.equal(state.tables.notifications[0].user_id, 'buyer-1');
+});
+
+test('direct enquiries cannot expose a listing excluded by German publication', async () => {
+  const state = fixture({ published: false });
+  assert.equal((await state.actions.createDealerInquiry({ productId: 'watch-1', requestType: 'quote' })).ok, false);
+  assert.equal(state.tables.dealer_inquiries.length, 0);
 });

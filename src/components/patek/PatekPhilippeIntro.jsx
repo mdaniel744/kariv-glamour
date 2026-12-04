@@ -26,7 +26,7 @@ export default function PatekPhilippeIntro() {
             {localize({ text_de: 'und entdecken Sie die ', text_cs: "a poznejte ", text_en: 'and discover the ' }, 'text')}
             <LocalizedLink to="/welche-patek-philippe-kaufen" className="underline decoration-dotted hover:opacity-70 text-primary">{localize({ text_de: 'Sammleranziehungskraft', text_cs: "přitažlivost pro sběratele", text_en: 'collector appeal' }, 'text')}</LocalizedLink>{' '}
             {localize({ text_de: ', die diese außergewöhnliche Marke definiert. Das Verständnis der ', text_cs: "typickou pro tuto mimořádnou značku. Znalost ", text_en: ' that defines this extraordinary brand. Understanding ' }, 'text')}
-            <LocalizedLink to="/condition-grading" className="underline decoration-dotted hover:opacity-70 text-primary">{localize({ text_de: 'Zustandsbewertung', text_cs: "hodnocení stavu", text_en: 'condition grading' }, 'text')}</LocalizedLink>{' '}
+            <LocalizedLink to="/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service" className="underline decoration-dotted hover:opacity-70 text-primary">{localize({ text_de: 'Zustandsbewertung', text_cs: "hodnocení stavu", text_en: 'condition grading' }, 'text')}</LocalizedLink>{' '}
             {localize({ text_de: 'ist beim Kauf einer Patek Philippe unerlässlich.', text_cs: "je při výběru hodinek Patek Philippe zásadní.", text_en: 'is essential when considering a Patek Philippe purchase.' }, 'text')}
           </p>
         </motion.div>

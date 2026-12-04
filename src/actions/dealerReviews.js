@@ -29,9 +29,8 @@ function reviewServiceError(error) {
 }
 
 function revalidateDealerProfile(dealerId) {
+  revalidatePath(`/dealer-profile/${dealerId}`);
   revalidatePath(`/de/dealer-profile/${dealerId}`);
-  revalidatePath(`/en/dealer-profile/${dealerId}`);
-  revalidatePath(`/cs/dealer-profile/${dealerId}`);
   revalidatePath('/[locale]/product/[slug]', 'page');
 }
 

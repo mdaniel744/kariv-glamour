@@ -114,14 +114,14 @@ export const TUDOR_QUICK_FILTERS = [
   { label_en: 'Ranger', label_de: 'Ranger', link: '/tudor/ranger', filter: { collection: 'Ranger' } },
   { label_en: "Men's", label_de: 'Herren', link: '/tudor-uhr-herren', filter: { gender: 'Men' } },
   { label_en: "Women's", label_de: 'Damen', link: '/tudor-uhr-damen', filter: { gender: 'Women' } },
-  { label_en: 'Pre-Owned', label_de: 'Gebraucht', link: '/tudor-gebraucht', filter: { preOwned: true } },
+  { label_en: 'Pre-Owned', label_de: 'Gebraucht', link: '/tudor-gebraucht-kaufen', filter: { preOwned: true } },
 ];
 
 export const TUDOR_SEO_CARDS = [
-  { title_en: 'Tudor Watch', title_de: 'Tudor Uhr', link: '/tudor-uhr', image: TUDOR_PAGE_IMAGES.hero,
+  { title_en: 'Tudor Watch', title_de: 'Tudor Uhr', link: '/tudor-kaufen', image: TUDOR_PAGE_IMAGES.hero,
     description_en: 'Explore Tudor watches at Kariv Glamour — Black Bay heritage, Pelagos dive watches, Tudor Royal, 1926 and Ranger models.',
     description_de: 'Entdecken Sie Tudor Uhren bei Kariv Glamour — Black Bay Heritage, Pelagos Tauchuhren, Tudor Royal, 1926 und Ranger Modelle.' },
-  { title_en: 'Buy Tudor Watch', title_de: 'Tudor Uhr kaufen', link: '/tudor-uhr-kaufen', image: TUDOR_PAGE_IMAGES.blackBay,
+  { title_en: 'Buy Tudor Watch', title_de: 'Tudor Uhr kaufen', link: '/tudor-kaufen', image: TUDOR_PAGE_IMAGES.blackBay,
     description_en: 'Buy Tudor watches at Kariv Glamour — new and pre-owned models with transparent product information and condition grading.',
     description_de: 'Tudor Uhren kaufen bei Kariv Glamour — neue und gebrauchte Modelle mit transparenter Produktinformation und Zustandsbewertung.' },
   { title_en: 'Tudor Black Bay Watch', title_de: 'Tudor Black Bay Uhr', link: '/tudor-black-bay-uhr', image: TUDOR_PAGE_IMAGES.blackBay,
@@ -139,7 +139,7 @@ export const TUDOR_SEO_CARDS = [
 ];
 
 export const TUDOR_READ_MORE = [
-  { title_en: 'Tudor Story', title_de: 'Tudor Story', link: '/tudor/story', image: TUDOR_PAGE_IMAGES.story,
+  { title_en: 'Tudor Story', title_de: 'Tudor Story', link: '/tudor-story', image: TUDOR_PAGE_IMAGES.story,
     description_en: "Explore Tudor's heritage of robust Swiss watchmaking, tool-watch character and Black Bay dive-watch tradition.",
     description_de: 'Entdecken Sie Tudors Heritage von robuster Schweizer Uhrmacherkunst, Tool-Watch-Charakter und Black Bay Tauchuhr-Tradition.' },
   { title_en: 'Tudor Black Bay Guide', title_de: 'Tudor Black Bay Guide', link: '/tudor-black-bay-guide', image: TUDOR_PAGE_IMAGES.blackBay,
@@ -151,7 +151,7 @@ export const TUDOR_READ_MORE = [
   { title_en: 'Tudor Royal Guide', title_de: 'Tudor Royal Guide', link: '/tudor/tudor-royal', image: TUDOR_PAGE_IMAGES.royal,
     description_en: 'Understand Tudor Royal — integrated bracelet, day-date and everyday luxury for men and women.',
     description_de: 'Verstehen Sie Tudor Royal — integriertes Armband, Day-Date und Alltagsluxus für Herren und Damen.' },
-  { title_en: 'Buying Pre-Owned Tudor', title_de: 'Gebrauchte Tudor kaufen', link: '/tudor-gebraucht', image: TUDOR_PAGE_IMAGES.preOwned,
+  { title_en: 'Buying Pre-Owned Tudor', title_de: 'Gebrauchte Tudor kaufen', link: '/tudor-gebraucht-kaufen', image: TUDOR_PAGE_IMAGES.preOwned,
     description_en: 'What to check before buying a used Tudor — condition, box and papers, reference number, and authentication.',
     description_de: 'Was Sie vor dem Kauf einer gebrauchten Tudor prüfen sollten — Zustand, Box und Papiere, Referenznummer und Authentifizierung.' },
 ];
@@ -160,9 +160,9 @@ export const TUDOR_INTERNAL_LINKS = [
   {
     title_en: 'Popular Tudor Searches', title_de: 'Beliebte Tudor Suchen',
     links: [
-      { label_en: 'Tudor Watch', label_de: 'Tudor Uhr', to: '/tudor-uhr' },
-      { label_en: 'Tudor Watches', label_de: 'Tudor Uhren', to: '/tudor-uhren' },
-      { label_en: 'Tudor Watches', label_de: 'Tudor watches', to: '/tudor-watches' },
+      { label_en: 'Tudor Watch', label_de: 'Tudor Uhr', to: '/tudor-kaufen' },
+      { label_en: 'Tudor Watches', label_de: 'Tudor Uhren', to: '/tudor-kaufen' },
+      { label_en: 'Tudor Watches', label_de: 'Tudor watches', to: '/tudor-kaufen' },
       { label_en: 'Tudor Black Bay Watch', label_de: 'Tudor Black Bay Uhr', to: '/tudor-black-bay-uhr' },
       { label_en: 'Tudor Royal Watch', label_de: 'Tudor Royal Uhr', to: '/tudor-royal-uhr' },
       { label_en: 'Buy Tudor Black Bay', label_de: 'Tudor Black Bay kaufen', to: '/tudor-black-bay-kaufen' },
@@ -195,9 +195,9 @@ export const TUDOR_INTERNAL_LINKS = [
     title_en: 'Buy & Pre-Owned', title_de: 'Kaufen & Gebraucht',
     links: [
       { label_en: 'Buy Tudor', label_de: 'Tudor kaufen', to: '/tudor-kaufen' },
-      { label_en: 'Buy Tudor Watch', label_de: 'Tudor Uhr kaufen', to: '/tudor-uhr-kaufen' },
-      { label_en: 'Pre-Owned Tudor', label_de: 'Tudor gebraucht', to: '/tudor-gebraucht' },
-      { label_en: 'Pre-Owned Tudor Watches', label_de: 'Gebrauchte Tudor Uhren', to: '/gebrauchte-tudor-uhren' },
+      { label_en: 'Buy Tudor Watch', label_de: 'Tudor Uhr kaufen', to: '/tudor-kaufen' },
+      { label_en: 'Pre-Owned Tudor', label_de: 'Tudor gebraucht', to: '/tudor-gebraucht-kaufen' },
+      { label_en: 'Pre-Owned Tudor Watches', label_de: 'Gebrauchte Tudor Uhren', to: '/tudor-gebraucht-kaufen' },
       { label_en: 'Buy Tudor Black Bay', label_de: 'Tudor Black Bay kaufen', to: '/tudor-black-bay-kaufen' },
       { label_en: 'Buy Tudor Pelagos', label_de: 'Tudor Pelagos kaufen', to: '/tudor-pelagos-kaufen' },
     ],
@@ -209,7 +209,7 @@ export const TUDOR_INTERNAL_LINKS = [
       { label_en: 'Black Bay vs Pelagos', label_de: 'Black Bay vs Pelagos', to: '/tudor-black-bay-vs-pelagos' },
       { label_en: 'Tudor Black Bay Guide', label_de: 'Tudor Black Bay Guide', to: '/tudor-black-bay-guide' },
       { label_en: 'Tudor Watch Price', label_de: 'Tudor Uhr Preis', to: '/tudor-uhr-preis' },
-      { label_en: 'Tudor Story', label_de: 'Tudor Story', to: '/tudor/story' },
+      { label_en: 'Tudor Story', label_de: 'Tudor Story', to: '/tudor-story' },
       { label_en: "Tudor Men's Watches", label_de: 'Tudor Uhr Herren', to: '/tudor-uhr-herren' },
       { label_en: "Tudor Women's Watches", label_de: 'Tudor Uhr Damen', to: '/tudor-uhr-damen' },
     ],
@@ -230,8 +230,8 @@ export const TUDOR_INTERNAL_LINKS = [
 export const TUDOR_FAQS = [
   {
     q_en: 'Where can I buy a Tudor watch online?', q_de: 'Wo kann ich eine Tudor Uhr online kaufen?',
-    a_en: "Independent dealers list Tudor watches on the Kariv Glamour marketplace. Browse new and <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent product details, reference numbers, and condition grading.",
-    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Tudor an. Stöbern Sie durch neue und <a href='/tudor-gebraucht'>gebrauchte Tudor Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
+    a_en: "Independent dealers list Tudor watches on the Kariv Glamour marketplace. Browse new and <a href='/tudor-gebraucht-kaufen'>pre-owned Tudor watches</a> with transparent product details, reference numbers, and condition grading.",
+    a_de: "Auf dem Kariv-Glamour-Marktplatz bieten unabhängige Händler Uhren von Tudor an. Stöbern Sie durch neue und <a href='/tudor-gebraucht-kaufen'>gebrauchte Tudor Uhren</a> mit transparenten Produktdetails, Referenznummern und Zustandsbewertung." },
   {
     q_en: 'What is the most popular Tudor watch?', q_de: 'Was ist die beliebteste Tudor Uhr?',
     a_en: "The most popular Tudor watch is the <a href='/tudor/black-bay'>Black Bay</a> — a vintage-inspired dive watch with snowflake hands, which is Tudor's strongest identity and most searched product family.",
@@ -254,12 +254,12 @@ export const TUDOR_FAQS = [
     a_de: "Ja. Tudor bietet <a href='/tudor-uhr-damen'>Damenuhren</a> in mehreren Kollektionen, einschließlich <a href='/tudor/clair-de-rose'>Clair de Rose</a> mit eleganten Gehäusegrößen, <a href='/tudor/1926'>1926</a> mit klassischen Proportionen und <a href='/tudor/tudor-royal'>Tudor Royal</a> in kleineren Größen." },
   {
     q_en: 'Is it safe to buy a pre-owned Tudor watch?', q_de: 'Ist es sicher, eine gebrauchte Tudor Uhr zu kaufen?',
-    a_en: "Before buying a <a href='/tudor-gebraucht'>pre-owned Tudor</a>, review the seller's identity, reference number, condition, service history and any disclosed replacement parts. Ask for supporting photographs and documents and read the applicable return terms. Kariv reviews submitted listing information; this does not establish that the individual watch has been physically authenticated. Sellers must offer genuine watches.",
-    a_de: "Prüfen Sie vor dem Kauf einer <a href='/tudor-gebraucht'>gebrauchten Tudor</a> die Identität des Verkäufers, Referenznummer, Zustand, Servicehistorie und Angaben zu Ersatzteilen. Fragen Sie nach Fotos und Belegen und lesen Sie die geltenden Rückgabebedingungen. Kariv prüft eingereichte Angebotsinformationen; dies belegt keine physische Echtheitsprüfung der einzelnen Uhr. Verkäufer müssen echte Uhren anbieten." },
+    a_en: "Before buying a <a href='/tudor-gebraucht-kaufen'>pre-owned Tudor</a>, review the seller's identity, reference number, condition, service history and any disclosed replacement parts. Ask for supporting photographs and documents and read the applicable return terms. Kariv reviews submitted listing information; this does not establish that the individual watch has been physically authenticated. Sellers must offer genuine watches.",
+    a_de: "Prüfen Sie vor dem Kauf einer <a href='/tudor-gebraucht-kaufen'>gebrauchten Tudor</a> die Identität des Verkäufers, Referenznummer, Zustand, Servicehistorie und Angaben zu Ersatzteilen. Fragen Sie nach Fotos und Belegen und lesen Sie die geltenden Rückgabebedingungen. Kariv prüft eingereichte Angebotsinformationen; dies belegt keine physische Echtheitsprüfung der einzelnen Uhr. Verkäufer müssen echte Uhren anbieten." },
   {
     q_en: 'What should I check before buying a used Tudor?', q_de: 'Was sollte ich vor dem Kauf einer gebrauchten Tudor prüfen?',
-    a_en: "Check the condition of the case and bracelet, verify the movement (automatic, manufacture calibre), confirm box and papers, and review the reference number. Visit our <a href='/tudor-gebraucht'>pre-owned Tudor</a> page for transparent listings.",
-    a_de: "Prüfen Sie den Zustand von Gehäuse und Armband, verifizieren Sie das Uhrwerk (Automatik, Manufaktur-Kaliber), bestätigen Sie Box und Papiere, und überprüfen Sie die Referenznummer. Besuchen Sie unsere Seite für <a href='/tudor-gebraucht'>gebrauchte Tudor Uhren</a> mit transparenten Einträgen." },
+    a_en: "Check the condition of the case and bracelet, verify the movement (automatic, manufacture calibre), confirm box and papers, and review the reference number. Visit our <a href='/tudor-gebraucht-kaufen'>pre-owned Tudor</a> page for transparent listings.",
+    a_de: "Prüfen Sie den Zustand von Gehäuse und Armband, verifizieren Sie das Uhrwerk (Automatik, Manufaktur-Kaliber), bestätigen Sie Box und Papiere, und überprüfen Sie die Referenznummer. Besuchen Sie unsere Seite für <a href='/tudor-gebraucht-kaufen'>gebrauchte Tudor Uhren</a> mit transparenten Einträgen." },
 ];
 
 export const TUDOR_SEO_PAGES = {
@@ -422,13 +422,13 @@ export const TUDOR_SEO_PAGES = {
       "The <a href='/tudor/black-bay'>Tudor Black Bay</a> is a vintage-inspired dive watch family with 200M water resistance, snowflake hands and rotating bezel. It is Tudor's most recognizable and most searched collection.",
       "The Black Bay family includes several sub-families: the <a href='/tudor/black-bay-58'>Black Bay 58</a> (39mm, classic proportions), the <a href='/tudor/black-bay-54'>Black Bay 54</a> (37mm, compact), the <a href='/tudor/black-bay-gmt'>Black Bay GMT</a> (second time zone), the <a href='/tudor/black-bay-chrono'>Black Bay Chrono</a> (chronograph), the <a href='/tudor/black-bay-bronze'>Black Bay Bronze</a> (bronze case) and the <a href='/tudor/black-bay-ceramic'>Black Bay Ceramic</a> (black).",
       "For comparisons between Black Bay and Pelagos, read our <a href='/tudor-black-bay-vs-pelagos'>Black Bay vs Pelagos Guide</a>. For general buying advice, visit <a href='/welche-tudor-uhr-kaufen'>Which Tudor to Buy?</a>.",
-      "On Kariv Glamour, compare dealer listings for Black Bay models — from new to <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Black Bay models — from new to <a href='/tudor-gebraucht-kaufen'>pre-owned Tudor watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Die <a href='/tudor/black-bay'>Tudor Black Bay</a> ist eine vintage-inspirierte Tauchuhr-Familie mit 200M Wasserfestigkeit, Snowflake-Zeigern und drehbarer Lünette. Sie ist Tudors bekannteste und meistgesuchte Kollektion.",
       "Die Black Bay Familie umfasst mehrere Sub-Familien: Die <a href='/tudor/black-bay-58'>Black Bay 58</a> (39mm, klassische Proportionen), die <a href='/tudor/black-bay-54'>Black Bay 54</a> (37mm, kompakter), die <a href='/tudor/black-bay-gmt'>Black Bay GMT</a> (zweite Zeitzone), die <a href='/tudor/black-bay-chrono'>Black Bay Chrono</a> (Chronograph), die <a href='/tudor/black-bay-bronze'>Black Bay Bronze</a> (Bronze-Gehäuse) und die <a href='/tudor/black-bay-ceramic'>Black Bay Ceramic</a> (Schwarz).",
       "Für Vergleiche zwischen Black Bay und Pelagos lesen Sie unseren <a href='/tudor-black-bay-vs-pelagos'>Black Bay vs Pelagos Guide</a>. Für allgemeine Kaufberatung besuchen Sie <a href='/welche-tudor-uhr-kaufen'>Welche Tudor kaufen?</a>.",
-      "Auf Kariv Glamour finden Sie Händlerangebote zu Black Bay Modellen — von neuen bis zu <a href='/tudor-gebraucht'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Black Bay Modellen — von neuen bis zu <a href='/tudor-gebraucht-kaufen'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
   'tudor-black-bay-vs-pelagos': {
@@ -460,12 +460,12 @@ export const TUDOR_SEO_PAGES = {
     isGuide: true,
     guideContent_en: [
       "Tudor watches offer excellent value for Swiss luxury watches. The <a href='/tudor/black-bay'>Black Bay</a> typically starts in the mid-price range, while the <a href='/tudor/pelagos'>Pelagos</a> as a professional dive watch is slightly higher. The <a href='/tudor/tudor-royal'>Tudor Royal</a> offers accessible everyday luxury.",
-      "The price of a Tudor watch depends on collection, material (stainless steel, titanium, bronze, gold), movement (manufacture calibre, COSC/METAS certified), condition and box/papers. <a href='/tudor-gebraucht'>Pre-owned Tudor watches</a> often offer better value.",
+      "The price of a Tudor watch depends on collection, material (stainless steel, titanium, bronze, gold), movement (manufacture calibre, COSC/METAS certified), condition and box/papers. <a href='/tudor-gebraucht-kaufen'>Pre-owned Tudor watches</a> often offer better value.",
       "At Kariv Glamour, you'll find transparent prices for all Tudor models with detailed product information and condition grading.",
     ],
     guideContent_de: [
       "Tudor Uhren bieten hervorragenden Wert für Schweizer Luxusuhren. Die <a href='/tudor/black-bay'>Black Bay</a> beginnt typischerweise im mittleren Preissegment, während die <a href='/tudor/pelagos'>Pelagos</a> als professionelle Tauchuhr etwas höher liegt. Der <a href='/tudor/tudor-royal'>Tudor Royal</a> bietet zugänglichen Alltagsluxus.",
-      "Der Preis einer Tudor Uhr hängt von Kollektion, Material (Edelstahl, Titan, Bronze, Gold), Uhrwerk (Manufaktur-Kaliber, COSC/METAS-zertifiziert), Zustand und Box/Papiere ab. <a href='/tudor-gebraucht'>Gebrauchte Tudor Uhren</a> bieten oft ein besseres Preis-Leistungs-Verhältnis.",
+      "Der Preis einer Tudor Uhr hängt von Kollektion, Material (Edelstahl, Titan, Bronze, Gold), Uhrwerk (Manufaktur-Kaliber, COSC/METAS-zertifiziert), Zustand und Box/Papiere ab. <a href='/tudor-gebraucht-kaufen'>Gebrauchte Tudor Uhren</a> bieten oft ein besseres Preis-Leistungs-Verhältnis.",
       "Bei Kariv Glamour finden Sie transparente Preise für alle Tudor Modelle mit detaillierten Produktinformationen und Zustandsbewertungen.",
     ],
   },
@@ -480,12 +480,12 @@ export const TUDOR_SEO_PAGES = {
     guideContent_en: [
       "Tudor was founded in 1926 by Hans Wilsdorf, the founder of Rolex, in Switzerland. The brand stands for robust Swiss luxury with tool-watch character and is known for the <a href='/tudor/black-bay'>Black Bay</a> dive watch family.",
       "The <a href='/tudor/black-bay'>Black Bay</a> is Tudor's strongest identity — a vintage-inspired dive watch with snowflake hands, first introduced in the 1960s. The <a href='/tudor/pelagos'>Pelagos</a> is Tudor's professional dive watch with titanium and 500M water resistance. The <a href='/tudor/tudor-royal'>Tudor Royal</a> offers everyday luxury with integrated bracelet.",
-      "On Kariv Glamour, compare dealer listings for Tudor watches — from new models to <a href='/tudor-gebraucht'>pre-owned Tudor watches</a> with transparent condition grading.",
+      "On Kariv Glamour, compare dealer listings for Tudor watches — from new models to <a href='/tudor-gebraucht-kaufen'>pre-owned Tudor watches</a> with transparent condition grading.",
     ],
     guideContent_de: [
       "Tudor wurde 1926 von Hans Wilsdorf, dem Gründer von Rolex, in der Schweiz gegründet. Die Marke steht für robusten Schweizer Luxus mit Tool-Watch-Charakter und ist bekannt für die <a href='/tudor/black-bay'>Black Bay</a> Tauchuhr-Familie.",
       "Die <a href='/tudor/black-bay'>Black Bay</a> ist Tudors stärkste Identität — eine vintage-inspirierte Tauchuhr mit Snowflake-Zeigern, die erstmals in den 1960er Jahren erschien. Die <a href='/tudor/pelagos'>Pelagos</a> ist Tudors professionelle Tauchuhr mit Titan und 500M Wasserfestigkeit. Der <a href='/tudor/tudor-royal'>Tudor Royal</a> bietet Alltagsluxus mit integriertem Armband.",
-      "Auf Kariv Glamour finden Sie Händlerangebote zu Tudor Uhren — von neuen Modellen bis zu <a href='/tudor-gebraucht'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
+      "Auf Kariv Glamour finden Sie Händlerangebote zu Tudor Uhren — von neuen Modellen bis zu <a href='/tudor-gebraucht-kaufen'>gebrauchten Tudor Uhren</a> mit transparenter Zustandsbewertung.",
     ],
   },
 };

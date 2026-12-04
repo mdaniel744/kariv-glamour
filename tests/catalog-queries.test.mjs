@@ -9,6 +9,7 @@ import { searchShopProducts } from '../src/lib/shopSearch.js';
 // Next replaces its server-only marker at build time. This Node test runs the
 // actual server action with a fixture service key and an in-memory HTTP endpoint.
 register('data:text/javascript,' + encodeURIComponent(`export function resolve(specifier, context, next) {
+  if (specifier === 'react' && context.parentURL.endsWith('/publicInventoryRoutes.js')) return { url: 'data:text/javascript,export const cache = fn => fn', shortCircuit: true };
   return specifier === 'server-only' ? { url: 'data:text/javascript,export {}', shortCircuit: true } : next(specifier, context);
 }`), import.meta.url);
 const envNames = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_STORE_ID', 'SUPABASE_SERVICE_ROLE_KEY'];
@@ -17,12 +18,20 @@ process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://catalog.test';
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'catalog-test-anon-key';
 process.env.NEXT_PUBLIC_STORE_ID = 'kariv';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'catalog-test-server-key';
-const { Products, Brands, Collections } = await import('../src/lib/supabaseData.js');
+const { Products, Brands, Collections, supabase, shapeProductRows, listProductEditorSummaries } = await import('../src/lib/supabaseData.js');
 await import('../src/actions/publicCatalogDealers.js');
 envNames.forEach((name, index) => {
   if (previousEnv[index] === undefined) delete process.env[name];
   else process.env[name] = previousEnv[index];
 });
+
+const germanDescription = 'Diese Uhr hat ein blaues Zifferblatt und ein Armband aus Edelstahl.';
+const completeWatch = { dealer_id: 'dealer1', source_locale: 'de', brand_id: 'rolex', reference_number: 'REF-1', condition: 'used',
+  images: ['https://catalog.test/photos/watch.jpg'], description: germanDescription, name: 'Armbanduhr' };
+async function readEditorProduct(id) {
+  const rows = await loadFilteredCatalogRows(supabase, 'kariv', 'products', { id });
+  return (await shapeProductRows(rows, supabase))[0] || null;
+}
 
 const fixtures = {
   stores: [{ id: 'kariv', owner_user_id: 'house' }],
@@ -49,7 +58,7 @@ const fixtures = {
     { entity_type: 'product', entity_id: 'p1', field_name: 'productTitle', locale: 'de', value: 'Daytona Deutsch' },
     { entity_type: 'product', entity_id: 'p2', field_name: 'productTitle', locale: 'de', value: 'Speedmaster Deutsch' },
     { entity_type: 'product', entity_id: 'p3', field_name: 'name', locale: 'de', value: 'Vintage Daytona Deutsch' },
-    { entity_type: 'product', entity_id: 'p3', field_name: 'description', locale: 'de', value: 'Produktbeschreibung' },
+    { entity_type: 'product', entity_id: 'p3', field_name: 'description', locale: 'de', value: germanDescription },
     { entity_type: 'product', entity_id: 'p3', field_name: 'short_description', locale: 'de', value: 'Kurzbeschreibung' },
     { entity_type: 'brand', entity_id: 'rolex', field_name: 'name', locale: 'de', value: 'Rolex Deutsch' },
     { entity_type: 'brand', entity_id: 'rolex', field_name: 'disclaimer', locale: 'de', value: 'Markenhinweis' },
@@ -57,7 +66,7 @@ const fixtures = {
   ],
 };
 fixtures.translations = fixtures.translations.map((row) => ({ store_id: 'kariv', ...row }));
-fixtures.products = fixtures.products.map((row) => ({ dealer_id: 'dealer1', ...row }));
+fixtures.products = fixtures.products.map((row) => ({ ...completeWatch, dealer_id: 'dealer1', ...row }));
 
 function splitExpressions(value) {
   const parts = [];
@@ -153,7 +162,7 @@ test('admin search receives titles past item 200 and opens only the selected ful
     value: field_name === 'name' ? 'Starší hodinky' : 'Český popis',
   }));
   const requests = useFixtureEndpoint(t, { catalog: { ...fixtures, products: productRows, translations }, rowLimit: 80 });
-  const summaries = await Products.listEditorSummaries();
+  const summaries = await listProductEditorSummaries(supabase);
   assert.equal(summaries.length, 205);
   const old = summaries.at(-1);
   assert.equal(old.id, oldId);
@@ -164,7 +173,7 @@ test('admin search receives titles past item 200 and opens only the selected ful
   assert.ok(listReads.every(({ params }) => !/\*|description/i.test(params.get('select'))));
   assert.ok(requests.filter(({ table }) => table === 'translations').every(({ params }) => params.get('field_name') === 'in.(name,productTitle)'));
   requests.length = 0;
-  const detail = await Products.get(oldId);
+  const detail = await readEditorProduct(oldId);
   assert.equal(detail.productDescription_cs, 'Český popis');
   assert.equal(detail.productDescription, 'Full listing text');
   assert.ok(requests.filter(({ table }) => table === 'products').every(({ params }) => params.get('id') === `eq.${oldId}`));
@@ -196,7 +205,7 @@ test('product ID/slug reads request only that product and keep its translated fi
   assert.equal(requests.find((request) => request.table === 'translations').params.get('entity_id'), 'in.(p1)');
   const bySlug = await Products.filter({ slug: 'speedmaster' });
   assert.deepEqual(bySlug.map((row) => row.id), ['p2']);
-  assert.equal(requests.findLast((request) => request.table === 'products').params.get('slug'), 'eq.speedmaster');
+  assert.equal(requests.findLast((request) => request.table === 'products' && request.params.get('select') === '*').params.get('slug'), 'eq.speedmaster');
 });
 
 test('product translation failures reject rather than caching untranslated noindex candidates', async (t) => {
@@ -222,7 +231,7 @@ test('translation pagination does not drop saved fields when a smaller server ca
   useFixtureEndpoint(t, { rowLimit: 1, omitCount: true });
   const product = await Products.get('p3');
   assert.equal(product.productTitle_de, 'Vintage Daytona Deutsch');
-  assert.equal(product.productDescription_de, 'Produktbeschreibung');
+  assert.equal(product.productDescription_de, germanDescription);
   assert.equal(product.shortDescription_de, 'Kurzbeschreibung');
 });
 
@@ -237,7 +246,7 @@ test('public reads require an unambiguous approved independent dealer before tra
     id: `${dealer}/${at}/${status}`, dealer_user_id: dealer, status, created_at: at, store_id, company_name,
   });
   const watch = (id, dealer_id, dealer_user_id, status = 'active') => ({
-    id, dealer_id, dealer_user_id, status, store_id: 'kariv', slug: id, price: Number(id.slice(1)),
+    ...completeWatch, id, dealer_id, dealer_user_id, status, store_id: 'kariv', slug: id, price: Number(id.slice(1)),
   });
   const catalog = {
     ...fixtures,
@@ -263,7 +272,7 @@ test('public reads require an unambiguous approved independent dealer before tra
   const page = await Products.filter({ dealerId: 'dealer', isPublished: true }, 'price', 1, 1);
   assert.deepEqual(page.map((p) => p.id), ['p9']);
   assert.deepEqual(await Products.filter({ slug: 'p1', isPublished: true }), []);
-  assert.equal((await Products.getForEditor('p1')).dealerId, 'house');
+  assert.equal((await readEditorProduct('p1')).dealerId, 'house');
 });
 
 test('dealer verification failure rejects the read and is retried without caching an empty public catalogue', async (t) => {
@@ -331,7 +340,7 @@ test('warm list caches never replace scoped brand, ID or slug queries', async (t
   const requests = useFixtureEndpoint(t);
   await Products.list();
   await Products.list();
-  assert.equal(requests.filter((request) => request.table === 'products').length, 1);
+  assert.equal(requests.filter((request) => request.table === 'products').length, 2);
   const rolex = await Products.filter({ brand: 'Rolex', isPublished: true });
   const omega = await Products.filter({ brand: 'Omega', isPublished: true });
   assert.deepEqual(rolex.map((row) => row.id), ['p1', 'p3', 'p6']);
@@ -339,7 +348,7 @@ test('warm list caches never replace scoped brand, ID or slug queries', async (t
   await Products.get('p1');
   const slugResult = await Products.filter({ slug: 'speedmaster' });
   assert.deepEqual(slugResult.map((row) => row.id), ['p2']);
-  const productRequests = requests.filter((request) => request.table === 'products');
+  const productRequests = requests.filter((request) => request.table === 'products' && request.params.get('select') === '*').slice(1);
   assert.equal(productRequests.length, 5);
   assert.equal(productRequests[1].params.get('brand_id'), 'in.(rolex)');
   assert.equal(productRequests[2].params.get('brand_id'), 'in.(omega)');
@@ -353,7 +362,7 @@ test('product invalidation refreshes the public list immediately', async (t) => 
   t.after(() => { fixtures.products[0].price = originalPrice; Products.invalidate(); });
   assert.equal((await Products.list()).find((row) => row.id === 'p1').price, originalPrice);
   fixtures.products[0].price = 999;
-  assert.equal((await Products.list()).find((row) => row.id === 'p1').price, originalPrice);
+  assert.equal((await Products.list()).find((row) => row.id === 'p1').price, 999);
   Products.invalidate();
   assert.equal((await Products.list()).find((row) => row.id === 'p1').price, 999);
 });
@@ -383,7 +392,7 @@ test('raw dashboard translation fields still map to the public UI fields', async
   useFixtureEndpoint(t);
   const product = await Products.get('p3');
   assert.equal(product.productTitle_de, 'Vintage Daytona Deutsch');
-  assert.equal(product.productDescription_de, 'Produktbeschreibung');
+  assert.equal(product.productDescription_de, germanDescription);
   assert.equal(product.shortDescription_de, 'Kurzbeschreibung');
   const brand = await Brands.get('rolex');
   assert.equal(brand.brandName_de, 'Rolex Deutsch');
@@ -422,13 +431,13 @@ test('the latest dashboard title and rich description win over older aliases in 
     { store_id: 'kariv', entity_type: 'product', entity_id: 'p1', field_name: 'productDescription', locale, value: 'Old untranslated description', updated_at: '2026-09-09T10:00:00Z' },
   ]);
   useFixtureEndpoint(t);
-  const product = await Products.get('p1');
+  const product = await readEditorProduct('p1');
   for (const locale of ['en', 'de']) {
     assert.equal(product[`productTitle_${locale}`], `Current ${locale} title`);
     assert.equal(product[`productDescription_${locale}`], `<p>Current ${locale} description</p>`);
   }
   fixtures.translations.reverse();
-  assert.deepEqual(await Products.get('p1'), product);
+  assert.deepEqual(await readEditorProduct('p1'), product);
 });
 
 test('bulk catalog reads include all translations beyond a single response row limit', async (t) => {
@@ -446,7 +455,7 @@ test('bulk catalog reads include all translations beyond a single response row l
   // 1,320 translation rows overall; also test a server cap smaller than
   // one requested page so pagination uses the response's actual row count.
   const requests = useFixtureEndpoint(t, { rowLimit: 250 });
-  const products = await Products.list();
+  const products = await shapeProductRows(fixtures.products, supabase);
   assert.equal(products.length, 220);
   for (const product of products) for (const locale of ['de', 'en']) {
     assert.equal(product[`productTitle_${locale}`], `${product.id} name ${locale}`);
@@ -473,7 +482,7 @@ test('shop totals and searches include every catalogue page beyond 1000 rows whi
   const previous = fixtures.products;
   t.after(() => { fixtures.products = previous; Products.invalidate(); });
   fixtures.products = Array.from({ length: 1200 }, (_, index) => ({
-    id: `watch-${String(index).padStart(4, '0')}`, store_id: 'kariv',
+    ...completeWatch, id: `watch-${String(index).padStart(4, '0')}`, store_id: 'kariv',
     name: `Watch ${index}`, brand_id: 'omega', status: 'active', dealer_id: 'dealer1', reference_number: `REF-${index}`,
   }));
   fixtures.products.push(
@@ -486,45 +495,74 @@ test('shop totals and searches include every catalogue page beyond 1000 rows whi
   assert.equal(results.totalPages, 50);
   assert.equal((await searchShopProducts(Products, { search: 'Omega REF-1199' })).items[0].id, 'watch-1199');
   const reads = requests.filter(({ table }) => table === 'products');
-  assert.deepEqual(reads.map(({ params }) => Number(params.get('offset'))), [0, 200, 400, 600, 800, 1000]);
+  assert.deepEqual(reads.map(({ params }) => Number(params.get('offset'))), [0, 200, 400, 600, 800, 1000, 0, 200, 400, 600, 800, 1000]);
   for (const { params } of reads) {
     assert.equal(params.get('store_id'), 'eq.kariv');
     assert.equal(params.get('status'), 'eq.active');
     assert.equal(params.get('order'), 'id.asc');
   }
-  assert.equal((await Products.list()).length, 1201, 'compatibility API retains non-public rows if an existing caller is allowed to read them');
+  assert.equal((await Products.list()).length, 1200, 'public lists exclude drafts');
 });
 
 test('catalogue pagination stops correctly at an exact response-page boundary', async (t) => {
   const previous = fixtures.products;
   t.after(() => { fixtures.products = previous; Products.invalidate(); });
   fixtures.products = Array.from({ length: 1000 }, (_, index) => ({
-    id: `watch-${String(index).padStart(4, '0')}`, store_id: 'kariv', name: `Watch ${index}`, status: 'active',
+    ...completeWatch, id: `watch-${String(index).padStart(4, '0')}`, store_id: 'kariv', name: `Watch ${index}`, status: 'active',
   }));
   const requests = useFixtureEndpoint(t);
   assert.equal((await Products.list()).length, 1000);
   assert.deepEqual(requests.filter(({ table }) => table === 'products').map(({ params }) => Number(params.get('offset'))), [0, 500]);
 });
 
-test('published shop reads share the public cache and refresh after catalogue invalidation', async (t) => {
-  const requests = useFixtureEndpoint(t);
-  const originalPrice = fixtures.products[0].price;
-  t.after(() => { fixtures.products[0].price = originalPrice; Products.invalidate(); });
-  const [first, second] = await Promise.all([Products.listPublished(), Products.listPublished()]);
-  assert.equal(first, second);
-  assert.ok(first.every((row) => row.isPublished));
-  fixtures.products[0].price = 567;
-  assert.equal((await Products.listPublished()).find(({ id }) => id === 'p1').price, originalPrice);
-  assert.equal(requests.filter(({ table }) => table === 'products').length, 1);
-  Products.invalidate();
-  assert.equal((await Products.listPublished()).find(({ id }) => id === 'p1').price, 567);
-  assert.equal(requests.filter(({ table }) => table === 'products').length, 2);
+test('external ECOM edits reach search, slug and ID lookup on the next read', async (t) => {
+  const catalog = { ...fixtures, products: fixtures.products.map(row => ({ ...row })) };
+  useFixtureEndpoint(t, { catalog });
+  const item = catalog.products.find(row => row.id === 'p1');
+  assert.ok((await Products.listPublished()).some(p => p.id === item.id));
+  item.status = 'draft';
+  assert.equal(await Products.get(item.id), null);
+  const { findPublicProductBySlug } = await import('../src/actions/publicProducts.js');
+  assert.equal(await findPublicProductBySlug(item.slug), null);
+  assert.ok(!(await Products.listPublished()).some(p => p.id === item.id));
+  item.status = 'active';
+  assert.equal((await findPublicProductBySlug(item.slug)).id, item.id);
+  assert.equal((await Products.get(item.id)).productTitle, 'Daytona Deutsch');
+});
+
+test('conflicting canonical URLs and ambiguous old titles never identify a different watch', async (t) => {
+  const rows = [1, 2].map(i => ({ ...completeWatch, id: 't' + i, name: 'Historischer Titel', slug: 'watch-' + i,
+    status: 'active', store_id: 'kariv' }));
+  const catalog = { ...fixtures, products: rows, translations: [] };
+  useFixtureEndpoint(t, { catalog });
+  const { findPublicProductBySlug } = await import('../src/actions/publicProducts.js');
+  assert.equal(await findPublicProductBySlug('historischer-titel'), null);
+  assert.equal((await findPublicProductBySlug('t2')).id, 't2');
+  rows[1].slug = rows[0].slug;
+  assert.deepEqual(await Products.listPublished(), []);
+  assert.equal(await Products.get('t2'), null);
+  assert.equal(await findPublicProductBySlug(rows[0].slug), null);
+  rows[1].status = 'draft';
+  assert.equal((await findPublicProductBySlug('historischer-titel')).id, 't1');
+});
+
+test('an ordinary translated canonical PDP lookup fetches only matching slugs and product IDs', async (t) => {
+  const catalog = { ...fixtures, translations: [...fixtures.translations, {
+    entity_type: 'product', store_id: 'kariv', entity_id: 'p1', field_name: 'slug', locale: 'de', value: 'deutsche-daytona',
+  }] };
+  const requests = useFixtureEndpoint(t, { catalog });
+  const { findPublicProductBySlug } = await import('../src/actions/publicProducts.js');
+  assert.equal((await findPublicProductBySlug('deutsche-daytona')).id, 'p1');
+  for (const { table, params } of requests) {
+    if (table === 'products') assert.ok(params.has('slug') || params.has('id'));
+    if (table === 'translations') assert.ok(params.has('entity_id') || params.has('value'));
+  }
 });
 
 test('catalogue pagination handles a lower server cap even when a count is unavailable', async (t) => {
   const requests = useFixtureEndpoint(t, { rowLimit: 2, omitCount: true });
-  assert.equal((await Products.list()).length, 5);
-  assert.deepEqual(requests.filter(({ table }) => table === 'products').map(({ params }) => Number(params.get('offset'))), [0, 2, 4, 5]);
+  assert.equal((await Products.list()).length, 4);
+  assert.deepEqual(requests.filter(({ table }) => table === 'products').map(({ params }) => Number(params.get('offset'))), [0, 2, 4]);
 });
 
 test('failed or incomplete catalogue pages reject the count rather than returning partial results', async (t) => {
@@ -572,95 +610,9 @@ test('public catalog repairs only reviewed offers in named and ID filters before
     });
   }
   useFixtureEndpoint(t, { catalog });
-  const { sourceFingerprint } = await import('../src/lib/listingEditorialEvidence.js');
-
-  for (const filters of [
-    { brand: 'Breitling' }, { collection: 'Top Time' },
-    { brandId: newBrand, collectionId: newCollection }, { slug: offer.slug },
-  ]) {
-    const [product] = await adapter.Products.filter(filters);
-    assert.equal(product.id, offer.id);
-    assert.equal(product.brandSlug, 'breitling');
-    assert.equal(product.collectionSlug, 'top-time');
-    assert.equal(product.brandId, newBrand);
-    assert.equal(product.collectionId, newCollection);
-  }
-  assert.deepEqual(await adapter.Products.filter({ brand: 'Audemars Piguet' }), []);
-  assert.deepEqual(await adapter.Products.filter({ collection: 'Code 11.59' }), []);
-  const [previous] = await adapter.shapeProductRows([offer]);
-  assert.equal(previous.brandId, oldBrand, 'dealer editors read the stored relationship');
-  assert.deepEqual(await adapter.Products.getForEditor(offer.id), previous);
-  assert.deepEqual(await adapter.Products.listPublished(), [], 'the reviewed house offer has no assigned dealer');
-  const publicProduct = await adapter.Products.get(offer.id);
-  for (const locale of ['en', 'de', 'cs']) {
-    const signature = sourceFingerprint(previous, locale);
-    assert.equal(sourceFingerprint(publicProduct, locale), signature);
-    assert.notEqual(sourceFingerprint({ ...publicProduct, collectionId: oldCollection }, locale), signature);
-    assert.notEqual(sourceFingerprint({ ...publicProduct, productDescription: 'Updated account' }, locale), signature);
-  }
-  Object.assign(offer, { brand_id: newBrand, collection_id: newCollection });
-  assert.deepEqual(await adapter.Products.get(offer.id), publicProduct);
-
-  Object.assign(offer, { brand_id: oldBrand, collection_id: oldCollection, reference_number: 'changed' });
-  assert.deepEqual(await adapter.Products.filter({ brand: 'Breitling' }), []);
-  assert.equal((await adapter.Products.get(offer.id)).brandId, oldBrand);
-
-  const rolex = '4e231d0c-5e3e-4f64-aaa8-b383cafcb675';
-  const yacht = 'ebcace9a-5507-43b6-add7-5a8178eae89f';
-  const yachtII = '2fccbd08-e0f3-4d16-b127-4d92e4fd538b';
-  const regatta = {
-    ...offer, id: '9264d965-cbbb-4336-871e-790898579110', brand: 'Rolex', brand_id: rolex, collection_id: yacht,
-    name: 'Rolex Yacht Master II Oyster 18K Yellow Gold White Dial Automatic Mens Watch 44mm, 116688',
-    slug: 'rolex-yacht-master-ii-oyster-18k-yellow-gold-white-dial-automatic-mens-watch-44m', reference_number: '116688',
-  };
-  catalog.brands.push({ id: rolex, store_id: storeId, name: 'Rolex', slug: 'rolex' });
-  catalog.collections.push(
-    { id: yacht, store_id: storeId, brand_id: rolex, name: 'Yacht Master', slug: 'yacht-master' },
-    { id: yachtII, store_id: storeId, brand_id: rolex, name: 'Yacht Master ii', slug: 'yacht-master' },
-  );
-  catalog.products.push(regatta);
-  adapter.Products.invalidate();
-  const { listingCollectionPath } = await import('../src/lib/brandCollectionRegistry.js');
-  for (const storedCollection of [yacht, yachtII]) {
-    regatta.collection_id = storedCollection;
-    const [product] = await adapter.Products.filter({ brand: 'Rolex', collection: 'Yacht-Master II' });
-    assert.equal(product.id, regatta.id);
-    assert.equal(listingCollectionPath(product), '/rolex/yacht-master-ii');
-    assert.deepEqual(await adapter.Products.filter({ brand: 'Rolex', collection: 'Yacht-Master' }), []);
-  }
-});
-
-test('reviewed null relationships only apply to the matching store, offer and destination', async () => {
-  const { withReviewedCatalogRelationship } = await import('../src/lib/reviewedCatalogRelationships.js');
-  const storeId = '7efd71bc-0287-4f40-8a2f-1de330c49522';
-  const brandId = '4e231d0c-5e3e-4f64-aaa8-b383cafcb675';
-  const datejust = '040bc1a1-cc60-4649-b46e-2448ecc06a81';
-  const brands = { [brandId]: { id: brandId, name: 'Rolex' } };
-  const collections = { [datejust]: { id: datejust, name: 'Datejust', brand_id: brandId } };
-  const unassigned = {
-    id: 'd47b6f39-913e-494d-b1de-aa68170da304', store_id: storeId, status: 'active',
-    name: 'Rolex Datejust 41 Silver Index Dial Oyster 2021, 126334', reference_number: '126334',
-    slug: 'rolex-datejust-41-silver-index-dial-oyster-2021-126334',
-    sku: null, family_id: null, dealer_id: null, brand: null, brand_id: null, collection_id: null,
-  };
-  assert.deepEqual(withReviewedCatalogRelationship(unassigned, brands, collections), {
-    ...unassigned, brand_id: brandId, collection_id: datejust,
-  });
-  for (const changes of [
-    { store_id: 'another-store' }, { name: 'replacement' }, { reference_number: 'updated' },
-    { family_id: 'new-family' }, { dealer_id: 'seller' }, { sku: 'new' },
-    { brand_id: brandId }, { collection_id: datejust }, { attributes: { Collection: 'new' } },
-  ]) {
-    const row = { ...unassigned, ...changes };
-    assert.equal(withReviewedCatalogRelationship(row, brands, collections), row);
-  }
-  const wrongParent = { [datejust]: { ...collections[datejust], brand_id: 'different-brand' } };
-  assert.equal(withReviewedCatalogRelationship(unassigned, brands, wrongParent).collection_id, null);
-
-  const vintage = {
-    ...unassigned, id: '4e831ef5-1b93-4d21-bd05-4e0f6139c360', brand: 'Rolex', brand_id: brandId,
-    name: 'Rolex GMT Master Vintage Pepsi, 1675', reference_number: '1675',
-    slug: 'rolex-gmt-master-vintage-pepsi-1675', collection_id: 'f0c5ad7c-ae58-45b4-a449-36ad72a52349',
-  };
-  assert.deepEqual(withReviewedCatalogRelationship(vintage, brands, collections), { ...vintage, collection_id: null });
+  const [editable] = await adapter.shapeProductRows([offer]);
+  assert.equal(editable.brandId, oldBrand);
+  assert.equal(editable.collectionId, oldCollection);
+  assert.equal(await adapter.Products.get(offer.id), null);
+  assert.deepEqual(await adapter.Products.listPublished(), []);
 });

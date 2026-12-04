@@ -16,8 +16,8 @@ export const LEGACY_COLLECTION_SEARCH = Object.freeze({
   'collectible-watches': 'collectible',
 });
 
-export function legacyCollectionDestination(locale, slug) {
-  const search = LEGACY_COLLECTION_SEARCH[slug];
+export function legacyCollectionDestination(slug) {
+  const search = Object.hasOwn(LEGACY_COLLECTION_SEARCH, slug) && LEGACY_COLLECTION_SEARCH[slug];
   if (!search) return null;
-  return `/${locale}/shop?${new URLSearchParams({ search })}`;
+  return `/shop?${new URLSearchParams({ search })}`;
 }

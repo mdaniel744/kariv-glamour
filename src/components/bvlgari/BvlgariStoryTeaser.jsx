@@ -28,10 +28,10 @@ export default function BvlgariStoryTeaser() {
             {localize({ text_cs: " představuje elegantní dámské hodinky a ", text_en: " brings elegant women's watches, and the ", text_de: " bringt elegante Damenuhren, und die " }, 'text')}
             <LocalizedLink to="/bvlgari/bulgari-bulgari" className="text-primary underline">{localize({ text_cs: "Bulgari Bulgari", text_en: 'Bulgari Bulgari', text_de: 'Bulgari Bulgari' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " je charakteristická řada s logem na lunetě. Prohlédněte si nabídky prodejců nebo ", text_en: ' is the signature logo-bezel line. Compare dealer listings or browse ', text_de: ' ist die signature Logo-Lünette Linie. Entdecken Sie die Händlerangebote oder stöbern Sie durch ' }, 'text')}
-            <LocalizedLink to="/bvlgari-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Bvlgari", text_en: 'pre-owned Bvlgari', text_de: 'gebrauchte Bvlgari' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/bvlgari-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Bvlgari", text_en: 'pre-owned Bvlgari', text_de: 'gebrauchte Bvlgari' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/bvlgari/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
+          <LocalizedLink to="/bvlgari-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden bg-secondary">
           <img src={BVLGARI_STORY_IMAGE} alt={`${BRAND} Aluminium watch detail`} className="w-full h-full object-cover" />

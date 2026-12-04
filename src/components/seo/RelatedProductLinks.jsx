@@ -15,7 +15,7 @@ export default function RelatedProductLinks({ locale, products }) {
         {products.map((product) => (
           <li key={product.slug}>
             <Link
-              href={`/${locale}/product/${product.slug}`}
+              href={`/product/${product.slug}`}
               className="inline-flex rounded-full border border-border px-3 py-2 text-sm text-primary hover:border-primary"
             >
               {product.title}

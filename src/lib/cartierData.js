@@ -98,7 +98,7 @@ export const CARTIER_SEO_CARDS = [
 ];
 
 export const CARTIER_READ_MORE = [
-  { title_en: 'Cartier Story', title_de: 'Cartier Story', description_en: 'Explore Cartier\u2019s design heritage, watchmaking elegance, and most recognizable watch families.', description_de: 'Entdecken Sie Cartiers Design-Erbe, Uhrmacher-Eleganz und die erkennbarsten Uhrenfamilien.', link: '/cartier/story', image: CARTIER_STORY_IMAGE },
+  { title_en: 'Cartier Story', title_de: 'Cartier Story', description_en: 'Explore Cartier\u2019s design heritage, watchmaking elegance, and most recognizable watch families.', description_de: 'Entdecken Sie Cartiers Design-Erbe, Uhrmacher-Eleganz und die erkennbarsten Uhrenfamilien.', link: '/cartier-story', image: CARTIER_STORY_IMAGE },
   { title_en: 'Cartier Tank Guide', title_de: 'Cartier Tank Guide', description_en: 'Learn about the Tank collection and compare Tank Must, Tank Française, Tank Louis Cartier and Tank Américaine.', description_de: 'Erfahren Sie über die Tank-Kollektion und vergleichen Sie Tank Must, Tank Française, Tank Louis Cartier und Tank Américaine.', link: '/cartier-tank-kaufen', image: CARTIER_HERO_IMAGE },
   { title_en: 'Santos de Cartier Guide', title_de: 'Santos de Cartier Guide', description_en: 'Discover the design, history, and buying considerations behind Santos de Cartier watches.', description_de: 'Entdecken Sie Design, Geschichte und Kaufüberlegungen hinter Santos de Cartier Uhren.', link: '/cartier-santos-kaufen', image: CARTIER_SANTOS_IMAGE },
   { title_en: 'Cartier Watches for Women', title_de: 'Cartier Uhren für Damen', description_en: 'Explore elegant Cartier watches such as Panthère, Baignoire, Tank and Ballon Bleu.', description_de: 'Entdecken Sie elegante Cartier Uhren wie Panthère, Baignoire, Tank und Ballon Bleu.', link: '/cartier-damen', image: CARTIER_SANTOS_IMAGE },
@@ -112,7 +112,7 @@ export const CARTIER_INTERNAL_LINKS = [
     links: [
       { label_en: 'Buy Cartier watch', label_de: 'Cartier Uhr kaufen', to: '/cartier-uhr-kaufen' },
       { label_en: 'Buy pre-owned Cartier', label_de: 'Cartier gebraucht kaufen', to: '/cartier-gebraucht-kaufen' },
-      { label_en: 'Used Cartier watches', label_de: 'Gebrauchte Cartier Uhren', to: '/gebrauchte-cartier-uhren' },
+      { label_en: 'Used Cartier watches', label_de: 'Gebrauchte Cartier Uhren', to: '/cartier-gebraucht-kaufen' },
       { label_en: 'Cartier for women', label_de: 'Cartier für Damen', to: '/cartier-damen' },
       { label_en: 'Cartier for men', label_de: 'Cartier für Herren', to: '/cartier-herren' },
       { label_en: 'Cartier with box and papers', label_de: 'Cartier mit Box und Papieren', to: '/guides' },

@@ -48,9 +48,9 @@ export default function GuideArticle({ guide, locale }) {
       <header className="border-b border-border bg-secondary/55">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:px-7 md:py-16 lg:px-10">
           <nav aria-label={locale === 'cs' ? 'Drobečková navigace' : locale === 'de' ? 'Brotkrumennavigation' : 'Breadcrumb'} className="mb-8 flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Link href={`/${locale}`} className="transition-colors hover:text-primary">{copy.home}</Link>
+            <Link href="/" className="transition-colors hover:text-primary">{copy.home}</Link>
             <ChevronRight size={13} aria-hidden="true" />
-            <Link href={`/${locale}/guides`} className="transition-colors hover:text-primary">{copy.guides}</Link>
+            <Link href="/guides" className="transition-colors hover:text-primary">{copy.guides}</Link>
             <ChevronRight size={13} aria-hidden="true" />
             <span className="max-w-[20rem] truncate text-foreground">{article.title}</span>
           </nav>
@@ -122,7 +122,7 @@ export default function GuideArticle({ guide, locale }) {
                     {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                   </div>
                   <SourceLinks ids={section.sources} locale={locale} />
-                  {section.linkPath && <Link className="mt-4 inline-block text-primary underline underline-offset-4" href={`/${locale}/${section.linkPath}`}>{section.linkLabel}</Link>}
+                  {section.linkPath && <Link className="mt-4 inline-block text-primary underline underline-offset-4" href={`/${section.linkPath}`}>{section.linkLabel}</Link>}
                 </section>
               ))}
             </div>
@@ -134,7 +134,7 @@ export default function GuideArticle({ guide, locale }) {
             )}
 
             {guide.sources && <ResearchSources ids={guide.sources} locale={locale} />}
-            <p className="mt-6 text-base leading-7"><Link className="text-primary underline underline-offset-4" href={`/${locale}/guides#brand-guides`}>{locale === 'cs' ? 'Prozkoumat reference, techniku a historii podle značky hodinek' : locale === 'de' ? 'Referenzen, Technik und Geschichte nach Uhrenmarke vertiefen' : 'Explore reference, technology and history guides by watch brand'}</Link></p>
+            <p className="mt-6 text-base leading-7"><Link className="text-primary underline underline-offset-4" href="/guides#brand-guides">{locale === 'cs' ? 'Prozkoumat reference, techniku a historii podle značky hodinek' : locale === 'de' ? 'Referenzen, Technik und Geschichte nach Uhrenmarke vertiefen' : 'Explore reference, technology and history guides by watch brand'}</Link></p>
             <section aria-labelledby="guide-faq" className="mt-14 border-t border-border pt-10">
               <h2 id="guide-faq" className="text-2xl font-bold tracking-[-0.025em] text-foreground md:text-3xl">{copy.faq}</h2>
               <div className="mt-6 divide-y divide-border border-y border-border">
@@ -157,7 +157,7 @@ export default function GuideArticle({ guide, locale }) {
             {related.map((item) => {
               const relatedArticle = localizeEditorialGuide(item, locale);
               return (
-                <Link key={item.slug} href={`/${locale}/guides/${item.slug}`} className="group overflow-hidden rounded-2xl border border-border bg-background transition-colors hover:border-primary/45">
+                <Link key={item.slug} href={`/guides/${item.slug}`} className="group overflow-hidden rounded-2xl border border-border bg-background transition-colors hover:border-primary/45">
                   <div className="relative aspect-[16/8] bg-secondary"><MediaImage src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" /></div>
                   <div className="p-6">
                   <span className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">{relatedArticle.category}</span>
@@ -177,7 +177,7 @@ export default function GuideArticle({ guide, locale }) {
             <h2 className="text-2xl font-bold md:text-3xl">{copy.shopTitle}</h2>
             <p className="mt-2 max-w-2xl text-base leading-7 opacity-80">{copy.shopText}</p>
           </div>
-          <Link href={`/${locale}/shop`} className="inline-flex flex-none items-center gap-2 rounded-full bg-background px-5 py-3 text-sm font-bold text-foreground transition-transform hover:scale-[1.02]">
+          <Link href="/shop" className="inline-flex flex-none items-center gap-2 rounded-full bg-background px-5 py-3 text-sm font-bold text-foreground transition-transform hover:scale-[1.02]">
             {copy.shopCta}<ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>

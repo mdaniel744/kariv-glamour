@@ -10,20 +10,22 @@ import { indexableGuideLocales } from '@/lib/guideIndexing';
 import { indexableBrandLocales, indexableLegalLocales } from '@/lib/contentIndexing';
 import { productSlug } from '@/lib/slug';
 import { isProductIndexable } from '@/lib/productIndexing';
-import { SUPPORTED_LOCALES } from '@/lib/seo';
 import { isRouteSegment, sitemapUrlsetXml, xmlResponse } from '@/lib/sitemapXml';
 
-const loadProducts = unstable_cache(async () => {
+async function loadProducts() {
   const records = [{ path: 'shop' }];
   const [products, brands] = await Promise.all([getPublishedProducts(), Brands.list('brandName')]);
   const inventoryBrands = new Set();
+  const dealers = new Set();
   for (const product of products) {
-    if (product.isPublished && product.brand) inventoryBrands.add(product.brand);
+    if (!isProductIndexable(product, 'de')) continue;
     const slug = productSlug(product);
     if (!isRouteSegment(slug)) continue;
-    const locales = SUPPORTED_LOCALES.filter((locale) => isProductIndexable(product, locale));
-    if (locales.length) records.push({ path: `product/${slug}`, locales, lastModified: product.updated_date || product.created_date });
+    records.push({ path: `product/${slug}`, lastModified: product.updated_date || product.created_date });
+    if (product.brand) inventoryBrands.add(product.brand);
+    if (isRouteSegment(product.dealerId)) dealers.add(product.dealerId);
   }
+  for (const dealerId of dealers) records.push({ path: `dealer-profile/${encodeURIComponent(dealerId)}` });
   const curated = new Set(BRAND_DATA.map((brand) => brand.slug));
   for (const brand of brands) {
     if (!isRouteSegment(brand.slug) || curated.has(brand.slug)) continue;
@@ -31,7 +33,7 @@ const loadProducts = unstable_cache(async () => {
     if (locales.length) records.push({ path: `brands/${brand.slug}`, locales });
   }
   return records;
-}, ['sitemap-products-v3-dealer-listings', STORE_ID], { revalidate: 3600 });
+}
 
 const loadContent = unstable_cache(async () => {
   const [legal, guides] = await Promise.all([getLegalPages(), getPublishedGuides()]);
@@ -48,10 +50,9 @@ const loadContent = unstable_cache(async () => {
     if (locales.length) records.push({ path: `guides/${slug}`, locales, lastModified: guide.updated_date || guide.created_date });
   }
   return records;
-}, ['sitemap-content-v2-marketplace-policies', STORE_ID], { revalidate: 3600 });
+}, ['sitemap-content-v3-german', STORE_ID], { revalidate: 3600 });
 
-// Cache compact URL records only after a complete read. Next can serve the
-// previous successful data during revalidation. A cold outage asks for a retry.
+// Inventory can change in ECOM between requests. Only editorial records use ISR.
 export async function catalogSitemap(section) {
   await connection();
   try {

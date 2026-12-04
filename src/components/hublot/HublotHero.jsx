@@ -14,8 +14,8 @@ export default function HublotHero() {
     { label: 'Classic Fusion', to: '/hublot/classic-fusion' },
     { label: 'Spirit of Big Bang', to: '/hublot/spirit-of-big-bang' },
     { label: 'Square Bang', to: '/hublot/square-bang' },
-    { label: t('hero.anchorPreOwned', { brand: BRAND }), to: '/hublot-gebraucht' },
+    { label: t('hero.anchorPreOwned', { brand: BRAND }), to: '/hublot-gebraucht-kaufen' },
   ];
 
-  return <BrandHero brand={BRAND} image={HUBLOT_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky Hublot Big Bang" : "Hublot Big Bang watch"} shopTo="/hublot-uhr" links={links} />;
+  return <BrandHero brand={BRAND} image={HUBLOT_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky Hublot Big Bang" : "Hublot Big Bang watch"} shopTo="/hublot-kaufen" links={links} />;
 }

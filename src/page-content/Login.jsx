@@ -1,4 +1,4 @@
-import { getAuthText } from '@/lib/authCopy';
+import { getAuthError, getAuthText } from '@/lib/authCopy';
 import React, { useState, useEffect } from "react";
 import { useSignIn } from "@clerk/nextjs/legacy";
 import { Button } from "@/components/ui/button";
@@ -28,10 +28,9 @@ export default function Login() {
   useEffect(() => {
     if (isAuthenticated) {
       const returnTo = getSafeReturnUrl(searchParams.get('returnTo'));
-      const destination = /^\/(de|en|cs|admin)(\/|$)/.test(returnTo) ? returnTo : localePath(returnTo);
-      window.location.replace(destination);
+      window.location.replace(returnTo);
     }
-  }, [isAuthenticated, localePath, searchParams]);
+  }, [isAuthenticated, searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,9 +45,9 @@ export default function Login() {
       }
       await setActive({ session: result.createdSessionId });
       const returnTo = getSafeReturnUrl(searchParams.get('returnTo'));
-      window.location.href = /^\/(de|en|cs|admin)(\/|$)/.test(returnTo) ? returnTo : localePath(returnTo);
+      window.location.href = returnTo;
     } catch (err) {
-      setError(err.errors?.[0]?.message || text("Invalid email or password"));
+      setError(getAuthError(locale, err, "Invalid email or password"));
     } finally {
       setLoading(false);
     }
@@ -57,11 +56,10 @@ export default function Login() {
   const handleGoogle = () => {
     if (!isLoaded) return;
     const returnTo = getSafeReturnUrl(searchParams.get('returnTo'));
-    const destination = /^\/(de|en|cs|admin)(\/|$)/.test(returnTo) ? returnTo : localePath(returnTo);
     signIn.authenticateWithRedirect({
       strategy: "oauth_google",
       redirectUrl: localePath("/sso-callback"),
-      redirectUrlComplete: destination,
+      redirectUrlComplete: returnTo,
     });
   };
 

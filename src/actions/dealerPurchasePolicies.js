@@ -138,9 +138,9 @@ export async function updatePlatformPaymentDestination(input) {
     .single();
   if (error) return { ok: false, error: error.message };
 
-  for (const locale of ['en', 'de', 'cs']) {
-    revalidatePath(`/${locale}/admin/dealer-purchase-rules`);
-    revalidatePath(`/${locale}/shop`);
+  for (const prefix of ['', '/de']) {
+    revalidatePath(`${prefix}/admin/dealer-purchase-rules`);
+    revalidatePath(`${prefix}/shop`);
   }
   return { ok: true, destination: shapePaymentDestination(data, purchaseRoute) };
 }
@@ -356,9 +356,9 @@ export async function updateDealerPurchasePolicy(input) {
     .single();
   if (error) return { ok: false, error: error.message };
 
-  for (const locale of ['en', 'de', 'cs']) {
-    revalidatePath(`/${locale}/admin/dealer-purchase-rules`);
-    revalidatePath(`/${locale}/dealer-profile/${dealerUserId}`);
+  for (const prefix of ['', '/de']) {
+    revalidatePath(`${prefix}/admin/dealer-purchase-rules`);
+    revalidatePath(`${prefix}/dealer-profile/${dealerUserId}`);
   }
 
   return { ok: true, policy: shapePolicy(data) };

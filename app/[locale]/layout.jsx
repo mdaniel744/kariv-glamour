@@ -5,10 +5,9 @@ import SiteChrome from '@/components/layout/SiteChrome';
 import GoogleAdsConsent from '@/components/layout/GoogleAdsConsent';
 import Providers from '../providers';
 import '@/fonts/poppins.css';
-import { getSiteUrl, SITE_NAME } from '@/lib/seo';
+import { getSiteUrl, isSearchIndexingEnabled, SITE_NAME } from '@/lib/seo';
 import { publicSeoCopy } from '@/lib/publicPageMetadata';
-import { OPEN_GRAPH_LOCALES, SUPPORTED_LOCALES } from '@/lib/locales';
-import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
+import { OPEN_GRAPH_LOCALES, DEFAULT_LOCALE } from '@/lib/locales';
 import { googleAdsBootstrap } from '@/lib/googleAdsTag';
 
 const themeInitializationScript = `
@@ -57,6 +56,7 @@ export async function generateMetadata({ params }) {
   const { title, description } = publicSeoCopy(locale, 'home');
   return {
     ...sharedMetadata,
+    ...(!isSearchIndexingEnabled() && { robots: { index: false, follow: false } }),
     description,
     openGraph: { siteName: SITE_NAME, type: 'website', locale: OPEN_GRAPH_LOCALES[locale], title, description },
     twitter: { card: 'summary_large_image', title, description },
@@ -64,16 +64,15 @@ export async function generateMetadata({ params }) {
 }
 
 export function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
+  return [{ locale: DEFAULT_LOCALE }];
 }
 
 export default async function LocaleLayout({ children, params }) {
   const { locale } = await params;
 
-  if (!SUPPORTED_LOCALES.includes(locale)) {
+  if (locale !== DEFAULT_LOCALE) {
     notFound();
   }
-  const initialExchangeRates = locale === 'cs' ? await getCzkExchangeRates() : null;
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -84,7 +83,7 @@ export default async function LocaleLayout({ children, params }) {
       </head>
       <body data-next-native="true">
         <ClerkProvider>
-          <Providers initialLocale={locale} initialExchangeRates={initialExchangeRates}>
+          <Providers initialLocale={locale}>
             <SiteChrome>{children}</SiteChrome>
             <GoogleAdsConsent />
           </Providers>

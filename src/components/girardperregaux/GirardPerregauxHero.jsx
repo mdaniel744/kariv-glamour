@@ -13,8 +13,8 @@ export default function GirardPerregauxHero() {
     { label: '1966', to: '/girard-perregaux/1966' },
     { label: 'Vintage 1945', to: '/girard-perregaux/vintage-1945' },
     { label: 'Bridges', to: '/girard-perregaux/bridges' },
-    { label: t('hero.anchorPreOwned', { brand: 'GP' }), to: '/girard-perregaux-gebraucht' },
+    { label: t('hero.anchorPreOwned', { brand: 'GP' }), to: '/girard-perregaux-gebraucht-kaufen' },
   ];
 
-  return <BrandHero brand={BRAND} displayBrand="GP" image="/brand-assets/girard-perregaux/collections/girard-perregaux-laureato-collection.png" imageAlt={locale === 'cs' ? "Hodinky Girard-Perregaux Laureato" : "Girard-Perregaux Laureato watch"} shopTo="/girard-perregaux-uhr" links={links} />;
+  return <BrandHero brand={BRAND} displayBrand="GP" image="/brand-assets/girard-perregaux/collections/girard-perregaux-laureato-collection.png" imageAlt={locale === 'cs' ? "Hodinky Girard-Perregaux Laureato" : "Girard-Perregaux Laureato watch"} shopTo="/girard-perregaux-kaufen" links={links} />;
 }

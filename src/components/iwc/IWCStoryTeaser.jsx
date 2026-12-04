@@ -28,10 +28,10 @@ export default function IWCStoryTeaser() {
             {localize({ text_cs: " a potápěčské ", text_en: ', and the dive-focused ', text_de: ', und die tauch-fokussierte ' }, 'text')}
             <LocalizedLink to="/iwc-schaffhausen/aquatimer" className="text-primary underline">{localize({ text_cs: "Aquatimer", text_en: 'Aquatimer', text_de: 'Aquatimer' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " spojuje IWC technický design s nadčasovým stylem. Prohlédněte si nabídky prodejců v kategorii ", text_en: ', IWC combines technical design with timeless style. Explore dealer listings for ', text_de: ', verbindet IWC technisches Design mit zeitlosem Stil. Entdecken Sie Händlerangebote zu ' }, 'text')}
-            <LocalizedLink to="/iwc-schaffhausen-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošených hodinek IWC", text_en: 'pre-owned IWC', text_de: 'gebrauchten IWC' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/iwc-schaffhausen-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošených hodinek IWC", text_en: 'pre-owned IWC', text_de: 'gebrauchten IWC' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/iwc-schaffhausen/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: 'IWC' })}</LocalizedLink>
+          <LocalizedLink to="/iwc-schaffhausen-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: 'IWC' })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden bg-secondary">
           <img src={IWC_STORY_IMAGE} alt={`${BRAND} watch`} className="w-full h-full object-cover" />

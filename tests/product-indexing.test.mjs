@@ -53,140 +53,63 @@ function productRoute(getProductBySlug) {
 }
 
 const watch = {
-  slug: 'test-watch', isPublished: true, productTitle: 'English watch', productDescription: 'English description',
-  productTitle_en: 'English watch', productDescription_en: 'English description',
-  productTitle_de: 'Deutsche Uhr', productDescription_de: 'Deutsche Beschreibung',
-  productTitle_cs: 'České hodinky', productDescription_cs: '<p>Český popis hodinek.</p>',
+  id: 'p1', slug: 'test-watch', isPublished: true, dealerId: 'dealer', dealerName: 'Musteruhren',
+  brand: 'Rolex', referenceNumber: '126200', condition: 'gebraucht',
+  productImages: ['https://catalog.test/watch.jpg'], productTitle_de: 'Rolex Datejust',
+  productDescription_de: '<p>Diese Uhr hat ein silbernes Zifferblatt und ein Armband aus Edelstahl.</p>',
 };
-const params = (locale = 'en') => ({ params: Promise.resolve({ locale, slug: watch.slug }) });
+const params = (locale = 'de', slug = watch.slug) => ({ params: Promise.resolve({ locale, slug }) });
 
-test('new listings return product-specific localized metadata before hydration', async () => {
-  const product = { ...watch, referenceNumber: 'ABC-42', yearOfProduction: 2019, caseDiameter: '40 mm', sku: 'ONE-WATCH',
-    productDescription: '', productDescription_en: '', productDescription_de: '', productDescription_cs: '' };
-  for (const locale of ['en', 'de', 'cs']) {
-    const metadata = await productRoute(async () => product).generateMetadata(params(locale));
-    assert.ok(metadata.title.includes('ABC-42'));
-    assert.ok(metadata.title.includes('2019'));
-    assert.ok(metadata.description.includes('40 mm'));
-    assert.ok(metadata.description.includes('ONE-WATCH'));
-    assert.equal(metadata.openGraph.description, metadata.description);
-    assert.equal(metadata.twitter.title, metadata.title);
-    const projected = editorial.applyListingEditorial(product, locale);
-    assert.equal(projected['shortDescription_' + locale], metadata.description);
-    const schema = merchant.buildProductMerchantSchema(projected, { locale, url: 'https://24kariv.com/' + locale + '/product/test-watch' });
-    assert.equal(schema.description, metadata.description);
-    assert.equal(schema.offers, undefined);
-    assert.equal(product['shortDescription_' + locale], undefined);
-  }
-});
-
-test('published translated products explicitly allow indexing in all three storefront languages', async () => {
+test('eligible German metadata self-canonicalizes at the root product URL', async () => {
   const route = productRoute(async () => watch);
-  for (const locale of ['en', 'de', 'cs']) {
-    const metadata = await route.generateMetadata(params(locale));
-    assert.equal(metadata.robots.index, true);
-    assert.equal(metadata.robots.googleBot.index, true);
-    assert.equal(metadata.alternates.canonical, `/${locale}/product/test-watch`);
-    assert.equal(metadata.alternates.languages.cs, '/cs/product/test-watch');
-    assert.deepEqual(Object.keys(metadata.alternates.languages).sort(), ['cs', 'de', 'en', 'x-default']);
-    assert.equal(metadata.alternates.languages['x-default'], '/de/product/test-watch');
+  const meta = await route.generateMetadata(params());
+  assert.equal(meta.robots.index, true);
+  assert.deepEqual(meta.alternates, { canonical: '/product/test-watch' });
+  assert.deepEqual(await route.generateMetadata(params('en')), {});
+  assert.deepEqual(await route.generateMetadata(params('cs')), {});
+  await assert.rejects(route.layout(params('en')), /HTTP_404/);
+});
+
+test('German publication requires real copy, photos, essential facts and a verified seller', () => {
+  assert.equal(indexing.isProductIndexable(watch, 'de'), true);
+  for (const change of [
+    { isPublished: false }, { dealerName: '' }, { dealerId: null }, { brand: '' }, { condition: '' },
+    { referenceNumber: '' }, { productImages: ['data:image/svg+xml,123'] },
+    { productImages: ['https://catalog.test/placeholder.jpg'] },
+    { productTitle_de: '', productTitle: 'An English source title' },
+    { productDescription_de: '<p>&nbsp;</p>', productDescription: 'Full English dealer account.' },
+    { productDescription_de: watch.productTitle_de },
+    { productDescription_de: 'This example is fitted with a blue dial and a steel bracelet.' },
+  ]) assert.equal(indexing.isProductIndexable({ ...watch, ...change }, 'de'), false, JSON.stringify(change));
+  assert.equal(indexing.isProductIndexable(watch, 'en'), false);
+  const { productTitle_de: productTitle, productDescription_de: productDescription, ...facts } = watch;
+  assert.equal(indexing.isProductIndexable({ ...facts, sourceLocale: 'de', productTitle, productDescription }), true);
+  assert.equal(indexing.isProductIndexable({ ...facts, productTitle, productDescription }), false);
+});
+
+test('unpublished, incomplete and absent listings return generic noindex metadata', async () => {
+  const absent = productRoute(async () => null);
+  const meta = await absent.generateMetadata(params());
+  assert.equal(meta.robots.index, false);
+  await assert.rejects(absent.layout(params()), /HTTP_404/);
+  await assert.rejects(absent.default(params()), /HTTP_404/);
+  for (const change of [{ isPublished: false }, { productDescription_de: '' }, { dealerName: '' }]) {
+    const route = productRoute(async () => ({ ...watch, ...change }));
+    assert.deepEqual(await route.generateMetadata(params()), meta);
   }
 });
 
-test('a genuinely missing Czech description excludes only the incomplete Czech product page', async () => {
-  const route = productRoute(async () => ({ ...watch, productDescription_cs: '' }));
-  for (const locale of ['en', 'de', 'cs']) {
-    const metadata = await route.generateMetadata(params(locale));
-    assert.equal(metadata.robots.index, locale !== 'cs');
-    assert.equal(metadata.robots.googleBot.index, locale !== 'cs');
-    assert.equal(metadata.alternates.languages.cs, undefined);
-    assert.ok(!metadata.openGraph.alternateLocale.includes('cs_CZ'));
-    assert.deepEqual(Object.keys(metadata.alternates.languages).sort(), ['de', 'en', 'x-default']);
-  }
-});
-
-test('legacy English and German URLs retain their displayed watch name and existing eligibility', async () => {
-  const product = { isPublished: true, productTitle: 'Rolex 126234', slug: watch.slug };
-  const route = productRoute(async () => product);
-  for (const locale of ['de', 'en']) {
-    const metadata = await route.generateMetadata(params(locale));
-    assert.equal(metadata.title, product.productTitle);
-    assert.equal(metadata.robots.index, true);
-    assert.deepEqual(Object.keys(metadata.alternates.languages).sort(), ['de', 'en', 'x-default']);
-  }
-});
-
-test('published Czech watches with no description in any language remain searchable without relaxing Merchant checks', async () => {
-  const product = { ...watch, productDescription: '', productDescription_en: '', productDescription_de: '', productDescription_cs: '' };
-  const route = productRoute(async () => product);
-  const metadata = await route.generateMetadata(params('cs'));
-  assert.equal(metadata.robots.index, true);
-  assert.equal(metadata.robots.googleBot.index, true);
-  assert.equal(metadata.alternates.languages.cs, '/cs/product/test-watch');
-  assert.equal(merchant.hasCzechProductCopy(product), false);
-  assert.equal(merchant.buildProductMerchantSchema({ ...product, price: 1000, currency: 'CZK' }, {
-    locale: 'cs', url: 'https://24kariv.com/cs/product/test-watch',
-  }).offers, undefined);
-});
-
-test('Czech eligibility follows the actual description fallback and requires a saved Czech title', () => {
-  const product = { ...watch, productDescription: '', productDescription_en: '', productDescription_cs: '' };
-  assert.equal(indexing.isProductIndexable(product, 'cs'), false, 'a German fallback must not masquerade as Czech');
-  assert.equal(indexing.isProductIndexable({ ...product, productDescription_de: '' }, 'cs'), true);
-  assert.equal(indexing.isProductIndexable({ ...watch, productTitle_cs: '' }, 'cs'), false);
-});
-
-test('Czech Search snippets do not use untranslated descriptions when no Czech prose is saved', () => {
-  const product = { ...watch, productDescription_cs: '', shortDescription: 'English summary', metaDescription: 'English metadata' };
-  assert.equal(merchant.productMetaDescription(product, 'cs'), '');
-  assert.equal(merchant.productMetaDescription(product, 'en'), 'English metadata');
-  assert.equal(merchant.productMetaDescription({ ...product, shortDescription_cs: 'České shrnutí' }, 'cs'), 'České shrnutí');
-});
-
-test('empty markup is not mistaken for an untranslated description or a meaningful Czech title', () => {
-  const product = { ...watch, productDescription: '<p> </p>', productDescription_en: '', productDescription_de: '', productDescription_cs: '' };
-  assert.equal(indexing.isProductIndexable(product, 'cs'), true);
-  assert.equal(indexing.isProductIndexable({ ...product, productTitle_cs: '<p>&nbsp;</p>' }, 'cs'), false);
-});
-
-test('the sitemap uses the same Search eligibility helper as product metadata', () => {
-  const sitemap = readFileSync(new URL('../src/lib/sitemapCatalog.js', import.meta.url), 'utf8');
-  assert.match(sitemap, /SUPPORTED_LOCALES\.filter\(\(locale\) => isProductIndexable\(product, locale\)\)/);
-  assert.doesNotMatch(sitemap, /hasCzechProductCopy/);
-});
-
-test('unpublished products return the same metadata and 404 as an absent item', async () => {
-  const route = productRoute(async () => ({ ...watch, isPublished: false }));
-  const missing = productRoute(async () => null);
-  for (const locale of ['en', 'de', 'cs']) {
-    assert.deepEqual(await route.generateMetadata(params(locale)), await missing.generateMetadata(params(locale)));
-    await assert.rejects(route.layout(params(locale)), /HTTP_404/);
-    await assert.rejects(route.default(params(locale)), /HTTP_404/);
-  }
-});
-
-test('aliases permanently redirect to the listed canonical URL in the requested language', async () => {
+test('an eligible alias redirects straight to the canonical German product', async () => {
   const route = productRoute(async () => watch);
-  for (const locale of ['en', 'de', 'cs']) {
-    const alias = { params: Promise.resolve({ locale, slug: 'translated-title' }) };
-    assert.equal((await route.generateMetadata(alias)).alternates.canonical, `/${locale}/product/${watch.slug}`);
-    await assert.rejects(route.layout(alias), new Error(`HTTP_308 /${locale}/product/${watch.slug}`));
-    await assert.rejects(route.default(alias), new Error(`HTTP_308 /${locale}/product/${watch.slug}`));
-  }
+  const alias = params('de', 'historical-title');
+  assert.equal((await route.generateMetadata(alias)).alternates.canonical, '/product/test-watch');
+  await assert.rejects(route.layout(alias), new Error('HTTP_308 /product/test-watch'));
+  await assert.rejects(route.default(alias), new Error('HTTP_308 /product/test-watch'));
 });
 
-test('confirmed missing products remain not-found and noindex', async () => {
-  const route = productRoute(async () => null);
-  const metadata = await route.generateMetadata(params());
-  assert.equal(metadata.robots.index, false);
-  assert.deepEqual(metadata.alternates.languages, {});
-  await assert.rejects(route.layout(params()), /HTTP_404/);
-  await assert.rejects(route.default(params()), /HTTP_404/);
-});
-
-test('failed product or translation reads never produce successful noindex metadata or false 404s', async () => {
+test('temporary product failures never turn into missing or noindex pages', async () => {
   const failure = new Error('Temporary catalogue failure');
   const route = productRoute(async () => { throw failure; });
-  await assert.rejects(route.generateMetadata(params('cs')), failure);
-  await assert.rejects(route.default(params('cs')), failure);
+  await assert.rejects(route.generateMetadata(params()), failure);
+  await assert.rejects(route.default(params()), failure);
 });

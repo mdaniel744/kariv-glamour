@@ -13,9 +13,7 @@ const DICTIONARIES = {
   cs: csCommon,
 };
 
-export function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -58,7 +56,7 @@ export default async function LocaleHomePage({ params }) {
         '@type': 'SearchAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: `${siteUrl}/${locale}/shop?search={search_term_string}`,
+          urlTemplate: `${siteUrl}/shop?search={search_term_string}`,
         },
         'query-input': 'required name=search_term_string',
       },

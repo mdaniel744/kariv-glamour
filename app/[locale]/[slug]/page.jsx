@@ -14,7 +14,7 @@ import {
   SUPPORTED_LOCALES,
 } from '@/lib/seo';
 
-export const revalidate = 900;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
@@ -49,9 +49,9 @@ export default async function SeoLandingPage({ params }) {
   if (!route) notFound();
 
   const canonicalSlug = canonicalSeoSlug(route, SEO_LANDING_ROUTES);
-  if (slug !== canonicalSlug) permanentRedirect(`/${locale}/${canonicalSlug}`);
+  if (slug !== canonicalSlug) permanentRedirect(`/${canonicalSlug}`);
   const siteUrl = getSiteUrl();
-  const url = `${siteUrl}/${locale}/${canonicalSlug}`;
+  const url = `${siteUrl}/${canonicalSlug}`;
   const article = getResearchArticle(route, locale);
   const title = article?.title || localizedField(route.pageData, 'title', locale);
   const description = route.pageData.isGuide ? article?.excerpt : localizedField(route.pageData, 'description', locale);
@@ -89,9 +89,9 @@ export default async function SeoLandingPage({ params }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/${locale}` },
-        { '@type': 'ListItem', position: 2, name: route.pageData.isGuide ? (locale === 'cs' ? 'Průvodci hodinkami' : locale === 'de' ? 'Uhren-Guides' : 'Watch guides') : (locale === 'cs' ? 'Značky' : locale === 'de' ? 'Marken' : 'Brands'), item: `${siteUrl}/${locale}/${route.pageData.isGuide ? 'guides' : 'brands'}` },
-        { '@type': 'ListItem', position: 3, name: route.brandName, item: `${siteUrl}/${locale}/brands/${route.brandSlug}` },
+        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: route.pageData.isGuide ? (locale === 'cs' ? 'Průvodci hodinkami' : locale === 'de' ? 'Uhren-Guides' : 'Watch guides') : (locale === 'cs' ? 'Značky' : locale === 'de' ? 'Marken' : 'Brands'), item: `${siteUrl}/${route.pageData.isGuide ? 'guides' : 'brands'}` },
+        { '@type': 'ListItem', position: 3, name: route.brandName, item: `${siteUrl}/brands/${route.brandSlug}` },
         { '@type': 'ListItem', position: 4, name: title, item: url },
       ],
     },

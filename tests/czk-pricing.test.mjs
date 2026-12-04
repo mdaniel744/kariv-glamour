@@ -69,7 +69,7 @@ test('Czech structured offers use the same CZK amount and disappear when FX is u
   const schema = buildProductMerchantSchema(product, { ...options, exchangeRates });
   assert.equal(schema.offers.priceCurrency, 'CZK');
   assert.equal(schema.offers.price, getProductPricing(product, { locale: 'cs', exchangeRates }).price);
-  assert.equal(schema.offers.seller.url, 'https://24kariv.com/cs/dealer-profile/dealer-cz');
+  assert.equal(schema.offers.seller.url, 'https://24kariv.com/dealer-profile/dealer-cz');
   assert.equal(buildProductMerchantSchema(product, options).offers, undefined);
   assert.equal(buildProductMerchantSchema({ ...product, productDescription_cs: '' }, { ...options, exchangeRates }).offers, undefined);
 });

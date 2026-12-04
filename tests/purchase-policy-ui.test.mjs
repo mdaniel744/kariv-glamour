@@ -95,7 +95,7 @@ test('public policy projection excludes internal assessment metrics', () => {
 
 test('authentication redirect preserves an optional protection route', () => {
   const middleware = readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
-  assert.match(middleware, /searchParams\.set\('returnTo', `\$\{pathname\}\$\{search\}`\)/);
+  assert.ok(middleware.includes("login.searchParams.set('returnTo', pathname + search)"));
 });
 
 test('only a verified purchase route enables product purchase and seller contact', () => {

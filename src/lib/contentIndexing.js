@@ -1,28 +1,29 @@
-import { SUPPORTED_LOCALES } from './locales.js';
+import { normalizeLocale } from './locales.js';
 import { merchantPlainText } from './productMerchant.js';
 
-// The legacy bilingual editor saved the first available DE/EN value in the
-// unlabeled field. Preserve those established URLs when no translation exists.
-function contentLocales(record, hasCopy) {
-  if (!record) return [];
-  const translated = SUPPORTED_LOCALES.filter((locale) => hasCopy('_' + locale));
-  if (translated.length || !hasCopy('')) return translated;
-  if (record.language) return SUPPORTED_LOCALES.includes(record.language) ? [record.language] : [];
-  return ['de', 'en'];
+export function germanEditorialField(record, field) {
+  const translated = record?.[field + '_de'];
+  if (merchantPlainText(translated)) return translated;
+  if (normalizeLocale(record?.language, null) !== 'de') return '';
+  const source = record?.[field];
+  if (!merchantPlainText(source)) return '';
+  // Some bilingual editors copied the first translation into the unlabelled column.
+  return ['en', 'cs'].some((lang) => record[field + '_' + lang] === source) ? '' : source;
 }
 
 export function indexableLegalLocales(page) {
-  return contentLocales(page, (suffix) => merchantPlainText(page['content' + suffix])
-    && merchantPlainText(page['title' + suffix] || page.title));
+  return germanEditorialField(page, 'content') && germanEditorialField(page, 'title') ? ['de'] : [];
+}
+
+export function germanBrandFaqs(brand) {
+  const faqs = brand?.faqs_de || (normalizeLocale(brand?.language, null) === 'de' ? brand?.faqs : null);
+  return Array.isArray(faqs) ? faqs.filter((faq) => merchantPlainText(faq?.question) && merchantPlainText(faq?.answer)) : [];
 }
 
 export function indexableBrandLocales(brand, hasInventory) {
-  if (hasInventory) return SUPPORTED_LOCALES;
-  return contentLocales(brand, (suffix) => {
-    const name = merchantPlainText(brand['brandName' + suffix] || brand.brandName).toLowerCase();
-    const descriptions = ['longDescription', 'shortDescription'].map((field) => merchantPlainText(brand[field + suffix]));
-    if (descriptions.some((description) => description && description.toLowerCase() !== name)) return true;
-    const faqs = brand['faqs' + suffix];
-    return Array.isArray(faqs) && faqs.some((faq) => merchantPlainText(faq?.question) && merchantPlainText(faq?.answer));
-  });
+  if (hasInventory) return ['de'];
+  const name = merchantPlainText(brand?.brandName_de || brand?.brandName).toLowerCase();
+  const descriptions = ['longDescription', 'shortDescription'].map((field) => merchantPlainText(germanEditorialField(brand, field)));
+  if (descriptions.some((description) => description && description.toLowerCase() !== name)) return ['de'];
+  return germanBrandFaqs(brand).length ? ['de'] : [];
 }

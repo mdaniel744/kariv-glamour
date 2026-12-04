@@ -147,7 +147,7 @@ export default function Cart() {
             </button>
             {cartItems.length > 1 && (
               <p className="text-[10px] text-muted-foreground text-center -mt-3">
-                {t('pages.cart.checkoutFirstItemNote', { defaultValue: 'Checkout is one watch at a time — your first item will be ordered.' })}
+                {t('pages.cart.checkoutFirstItemNote')}
               </p>
             )}
             <BuyNowAuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} continueTo={checkoutPath} />

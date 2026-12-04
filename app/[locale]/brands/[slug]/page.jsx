@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation';
+import BrandDirectory from '@/components/seo/BrandDirectory';
 import BrandRouteClient from '@/components/next-pages/BrandRouteClient';
 import { getBrandBySlug, getBrandPageData } from '@/lib/base44Server';
 import { BRAND_DATA } from '@/lib/constants';
 import { brandCatalogProduct } from '@/lib/brandCatalogProduct';
-import { indexableBrandLocales } from '@/lib/contentIndexing';
+import { germanEditorialField, indexableBrandLocales } from '@/lib/contentIndexing';
 import {
   getSiteUrl,
   localizedField,
@@ -12,29 +13,15 @@ import {
   SUPPORTED_LOCALES,
 } from '@/lib/seo';
 
-export const revalidate = 900;
+export const dynamic = 'force-dynamic';
 
 function staticBrandForSlug(slug) {
   return BRAND_DATA.find((brand) => brand.slug === slug) || null;
 }
 
-function brandMetadataField(brand, field, locale) {
-  const translated = brand?.[`${field}_${locale}`]?.trim();
-  if (translated) return translated;
-  const source = brand?.[field]?.trim();
-  if (!source) return '';
-  const sourceLocale = brand.language?.toLowerCase().split(/[-_]/)[0];
-  if (sourceLocale) return sourceLocale === locale ? source : '';
-  // The legacy editor copied the first DE/EN translation into the base field.
-  const copiedTranslation = SUPPORTED_LOCALES.some((other) => other !== locale && brand[`${field}_${other}`]?.trim() === source);
-  return locale !== 'cs' && !copiedTranslation ? source : '';
-}
-
-function fallbackDescription(name, locale) {
-  if (locale === 'cs') return `Prohlédněte si nabídky hodinek ${name} na nezávislém tržišti Kariv Glamour. Porovnejte kolekce, reference, stav a údaje o prodejci. Kariv není propojen s výrobcem.`;
-  return locale === 'de'
-    ? `Vergleichen Sie Angebote für ${name} Uhren, Zustand und Verkäuferangaben auf Kariv Glamour. Unabhängiger Marktplatz ohne Verbindung zum Hersteller.`
-    : `Browse ${name} watch listings and compare condition and seller details on Kariv Glamour, an independent marketplace with no manufacturer affiliation.`;
+function brandDescription(brand, name) {
+  return germanEditorialField(brand, 'seoDescription') || germanEditorialField(brand, 'shortDescription')
+    || `Vergleichen Sie Angebote für ${name} Uhren, Zustand und Verkäuferangaben auf Kariv Glamour. Unabhängiger Marktplatz ohne Verbindung zum Hersteller.`;
 }
 
 export async function generateMetadata({ params }) {
@@ -51,10 +38,9 @@ export async function generateMetadata({ params }) {
     availableLocales = translated;
   }
   const name = localizedField(brand, 'brandName', locale) || staticBrand?.name || slug;
-  const title = brandMetadataField(brand, 'seoTitle', locale)
+  const title = germanEditorialField(brand, 'seoTitle')
     || (locale === 'cs' ? `Hodinky ${name}` : locale === 'de' ? `${name} Uhren kaufen` : `Buy ${name} Watches`);
-  const description = brandMetadataField(brand, 'seoDescription', locale)
-    || brandMetadataField(brand, 'shortDescription', locale) || fallbackDescription(name, locale);
+  const description = brandDescription(brand, name);
 
   return localizedMetadata({
     locale,
@@ -74,18 +60,36 @@ export default async function BrandPage({ params }) {
   const staticBrand = staticBrandForSlug(slug);
   const data = await getBrandPageData(slug, staticBrand?.name, locale);
   if (!staticBrand && !data.brand) notFound();
+  if (!staticBrand && !indexableBrandLocales(data.brand, Boolean(data.products?.length)).includes(locale)) {
+    if (!data.products) throw new Error('Brand inventory temporarily unavailable');
+    notFound();
+  }
 
   const name = localizedField(data.brand, 'brandName', locale) || staticBrand?.name || slug;
   const siteUrl = getSiteUrl();
-  const brandUrl = `${siteUrl}/${locale}/brands/${slug}`;
+  const brandUrl = `${siteUrl}/brands/${slug}`;
 
   const jsonLd = [
     {
       '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': brandUrl,
+      url: brandUrl,
+      name: `${name} Uhren`,
+      inLanguage: 'de',
+      description: brandDescription(data.brand, name),
+      about: { '@type': 'Brand', name },
+      publisher: { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'Kariv Glamour', url: siteUrl },
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      breadcrumb: { '@id': `${brandUrl}#breadcrumb` },
+    },
+    {
+      '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
+      '@id': `${brandUrl}#breadcrumb`,
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/${locale}` },
-        { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Značky' : locale === 'de' ? 'Marken' : 'Brands', item: `${siteUrl}/${locale}/brands` },
+        { '@type': 'ListItem', position: 1, name: 'Startseite', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: 'Marken', item: `${siteUrl}/brands` },
         { '@type': 'ListItem', position: 3, name, item: brandUrl },
       ],
     },
@@ -99,6 +103,7 @@ export default async function BrandPage({ params }) {
       />
       <BrandRouteClient
         slug={slug}
+        directory={staticBrand ? <BrandDirectory slug={slug} /> : null}
         brand={data.brand}
         products={data.products?.map(brandCatalogProduct) ?? null}
         collections={data.collections}

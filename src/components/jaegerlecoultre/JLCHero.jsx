@@ -14,5 +14,5 @@ export default function JLCHero() {
     { label: 'Rendez-Vous', to: '/jaeger-lecoultre/rendez-vous' },
   ];
 
-  return <BrandHero brand={BRAND} displayBrand="JLC" image="/brand-assets/jaeger-lecoultre/collections/jaeger-lecoultre-reverso-collection.png" imageAlt={locale === 'cs' ? "Hodinky Jaeger-LeCoultre Reverso" : "Jaeger-LeCoultre Reverso watch"} shopTo="/jaeger-lecoultre-uhr" links={links} />;
+  return <BrandHero brand={BRAND} displayBrand="JLC" image="/brand-assets/jaeger-lecoultre/collections/jaeger-lecoultre-reverso-collection.png" imageAlt={locale === 'cs' ? "Hodinky Jaeger-LeCoultre Reverso" : "Jaeger-LeCoultre Reverso watch"} shopTo="/jaeger-lecoultre-kaufen" links={links} />;
 }

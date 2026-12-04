@@ -12,8 +12,8 @@ import {
   deriveOrderStatus,
 } from '@/lib/orderShaping';
 import { isValidEscrowTransition } from '@/lib/escrowConstants';
+import { readPublicProducts } from './publicProducts.js';
 import { getProductPricing } from '@/lib/productMerchant';
-import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { matchesCheckoutPrice } from '@/lib/currencyConversion';
 import { loadCatalogTranslations } from '@/lib/catalogTranslations';
 import { getProductPurchasePolicy } from '@/lib/purchasePolicyServer';
@@ -227,7 +227,7 @@ export async function createOrder({
   productId,
   shippingDetails,
   idempotencyKey,
-  locale = 'en',
+  locale = 'de',
   expectedPrice,
   expectedCurrency,
   expectedPurchaseRoute,
@@ -235,8 +235,7 @@ export async function createOrder({
   buyerRequestsProtection = false,
 }) {
   const user = await requireUser();
-  if (!['en', 'de', 'cs'].includes(locale)) return { ok: false, error: 'Unsupported checkout language.' };
-  if (typeof idempotencyKey !== 'string' || !idempotencyKey || idempotencyKey.length > 150) return { ok: false, error: 'Invalid checkout reference.' };
+  if (typeof idempotencyKey !== 'string' || !idempotencyKey || idempotencyKey.length > 150) return { ok: false, error: 'Ungültige Bestellreferenz.' };
 
   const { data: existing } = await supabaseAdmin
     .from('orders')
@@ -246,6 +245,7 @@ export async function createOrder({
     .eq('buyer_user_id', user.id)
     .maybeSingle();
   if (existing) return { ok: true, order: await shapeOrderDetail(existing) };
+  if (locale !== 'de') return { ok: false, error: 'Bitte öffnen Sie die deutsche Kasse und prüfen Sie die Bestelldaten erneut.' };
   // These values only prove which terms the buyer reviewed. They never choose
   // the live route or seller: both are recalculated below from current,
   // tenant-scoped records. Check them after an idempotent replay so a retry of
@@ -254,7 +254,7 @@ export async function createOrder({
     ![PURCHASE_ROUTES.DEALER_DIRECT, PURCHASE_ROUTES.ESCROW].includes(expectedPurchaseRoute) ||
     !/^dealer:[^:\s]{1,200}$/.test(expectedSellerKey || '')
   ) {
-    return { ok: false, error: 'The purchase terms could not be verified. Please refresh checkout and try again.' };
+    return { ok: false, error: 'Bitte laden Sie die Kasse erneut, damit die Kaufbedingungen geprüft werden können.' };
   }
 
   const { data: product, error: productError } = await supabaseAdmin
@@ -263,20 +263,19 @@ export async function createOrder({
     .eq('id', productId)
     .eq('store_id', STORE_ID)
     .maybeSingle();
-  if (productError || !product) return { ok: false, error: 'This watch is no longer available.' };
-  if (product.status !== 'active') return { ok: false, error: 'This watch is no longer available for purchase.' };
-  if ((product.stock_quantity ?? 0) < 1) return { ok: false, error: 'This watch has already sold.' };
+  if (productError || !product) return { ok: false, error: 'Diese Uhr ist nicht mehr verfügbar.' };
+  if (product.status !== 'active') return { ok: false, error: 'Diese Uhr steht nicht mehr zum Verkauf.' };
+  if ((product.stock_quantity ?? 0) < 1) return { ok: false, error: 'Diese Uhr wurde bereits verkauft.' };
 
   const attrs = product.attributes || {};
   // Recompute from the fresh, tenant-scoped database row, never a client total.
-  const exchangeRates = locale === 'cs' ? await getCzkExchangeRates() : null;
-  const pricing = getProductPricing({ price: product.price, salePrice: product.sale_price, currency: product.currency }, { locale, exchangeRates });
-  if (pricing.price == null || !pricing.currency) return { ok: false, error: locale === 'cs' ? 'Cenu v Kč nyní nelze ověřit. Zkuste to prosím později. Objednávka nebyla vytvořena.' : 'This watch does not currently have a valid purchase price. Please contact us.' };
+  const pricing = getProductPricing({ price: product.price, salePrice: product.sale_price, currency: product.currency });
+  if (pricing.price == null || !pricing.currency) return { ok: false, error: 'Für diese Uhr liegt derzeit kein gültiger Kaufpreis vor. Bitte kontaktieren Sie uns.' };
   // Client amounts are only a confirmation check, never an input to pricing.
   // A changed listing/rate requires the buyer to see and accept the new total.
   if (!matchesCheckoutPrice(pricing, expectedPrice, expectedCurrency)) return {
     ok: false, code: 'PRICE_CHANGED', pricing,
-    error: locale === 'cs' ? 'Cena byla aktualizována. Zkontrolujte novou částku a znovu potvrďte objednávku.' : locale === 'de' ? 'Der Preis wurde aktualisiert. Bitte prüfen und bestätigen Sie den neuen Gesamtbetrag.' : 'The price has been updated. Please review and confirm the new total.',
+    error: 'Der Preis wurde aktualisiert. Bitte prüfen und bestätigen Sie den neuen Gesamtbetrag.',
   };
   const price = pricing.price;
   // The client may ask for additional protection, but never chooses or sends
@@ -285,12 +284,12 @@ export async function createOrder({
   const purchasePolicy = await getProductPurchasePolicy(product, {
     buyerRequestsProtection: buyerRequestsProtection === true,
   });
-  if (!purchasePolicy) return { ok: false, error: 'Unable to verify how this purchase should be processed.' };
+  if (!purchasePolicy) return { ok: false, error: 'Der Zahlungsweg für diese Bestellung konnte nicht geprüft werden.' };
   if (!purchasePolicy.dealerId || purchasePolicy.purchaseRoute === PURCHASE_ROUTES.MANUAL_REVIEW) {
     return {
       ok: false,
       code: 'MANUAL_REVIEW_REQUIRED',
-      error: 'This purchase needs a Kariv review before checkout. Please contact our support team.',
+      error: 'Kariv muss diese Bestellung vorab prüfen. Bitte kontaktieren Sie unseren Kundenservice.',
     };
   }
   // This is a confirmation check, not a client-selected route. If live dealer
@@ -304,20 +303,21 @@ export async function createOrder({
     return {
       ok: false,
       code: 'PURCHASE_ROUTE_CHANGED',
-      error: locale === 'cs'
-        ? 'Prodejce nebo podmínky platby a ochrany se během objednávky změnily. Zkontrolujte prosím aktualizované údaje a objednávku znovu potvrďte.'
-        : locale === 'de'
-          ? 'Der Verkäufer oder die Zahlungs- und Schutzbedingungen haben sich während des Checkouts geändert. Bitte prüfen Sie die aktualisierten Angaben und bestätigen Sie erneut.'
-          : 'The seller or payment and protection terms changed while checkout was open. Please review the updated details and confirm your order again.',
+      error: 'Der Verkäufer oder die Zahlungs- und Schutzbedingungen haben sich während des Checkouts geändert. Bitte prüfen Sie die aktualisierten Angaben und bestätigen Sie erneut.',
     };
   }
 
+  const [listing] = await readPublicProducts({ id: product.id });
+  if (!listing || listing.dealerId !== purchasePolicy.dealerId) {
+    return { ok: false, error: 'Dieses Angebot ist derzeit nicht verfügbar.' };
+  }
   const translations = await loadCatalogTranslations(supabaseAdmin, STORE_ID, 'product', [product.id]).catch(() => ({}));
   const translatedProduct = translations[product.id] || {};
   const lineItem = {
     product_id: product.id,
-    title: product.name,
+    title: listing.productTitle_de,
     ...Object.fromEntries(['en', 'de', 'cs'].flatMap((language) => translatedProduct[`productTitle_${language}`] ? [[`title_${language}`, translatedProduct[`productTitle_${language}`]]] : [])),
+    title_de: listing.productTitle_de,
     brand: product.brands?.name || '',
     condition: attrs['Condition'] || '',
     price,
@@ -341,6 +341,7 @@ export async function createOrder({
     .eq('store_id', STORE_ID)
     .eq('status', 'active')
     .eq('stock_quantity', product.stock_quantity);
+  if (product.updated_at) claim = claim.eq('updated_at', product.updated_at);
   // Some catalogues use dealer_user_id. Compare every assignment column
   // present on this row so that a reassignment cannot reserve the wrong watch.
   for (const column of ['dealer_id', 'dealer_user_id']) {
@@ -351,14 +352,12 @@ export async function createOrder({
   const { data: claimed, error: stockClaimError } = await claim
     .select('id')
     .maybeSingle();
-  if (stockClaimError) return { ok: false, error: 'Unable to reserve this watch. Please try again.' };
+  if (stockClaimError) return { ok: false, error: 'Die Uhr konnte nicht reserviert werden. Bitte versuchen Sie es erneut.' };
   if (!claimed) {
     return {
       ok: false,
       code: 'PURCHASE_ROUTE_CHANGED',
-      error: locale === 'cs' ? 'Nabídka se změnila. Zkontrolujte prosím její aktuální údaje.'
-        : locale === 'de' ? 'Das Angebot hat sich geändert. Bitte prüfen Sie die aktuellen Angaben.'
-          : 'This listing changed. Please review its current details.',
+      error: 'Das Angebot hat sich geändert. Bitte prüfen Sie die aktuellen Angaben.',
     };
   }
 

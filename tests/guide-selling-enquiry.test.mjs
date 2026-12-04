@@ -10,20 +10,20 @@ import { localizedMetadata } from '../src/lib/seo.js';
 const locales = ['de', 'en', 'cs'];
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('CMS guide alternates need a title and body in the same language', () => {
+test('CMS guides need an actual German title and body', () => {
   const record = { id: 'legacy', title: 'English title', content: 'English body', language: 'de',
     title_en: 'English title', content_en: 'English body', title_de: 'Titel', content_de: '', title_cs: 'Nadpis', content_cs: '  ' };
   const availableLocales = indexableGuideLocales(record);
-  assert.deepEqual(availableLocales, ['en']);
+  assert.deepEqual(availableLocales, []);
   for (const locale of locales) {
     const metadata = localizedMetadata({ locale, path: 'guides/legacy', title: record.title,
       availableLocales, index: availableLocales.includes(locale) });
-    assert.deepEqual(metadata.alternates.languages, { en: '/en/guides/legacy' });
-    assert.equal(metadata.robots.index, locale === 'en');
+    assert.deepEqual(metadata.alternates, { canonical: '/guides/legacy' });
+    assert.equal(metadata.robots.index, false);
   }
-  assert.deepEqual(indexableGuideLocales({ ...record, content_cs: 'Český obsah' }), ['en', 'cs']);
+  assert.deepEqual(indexableGuideLocales({ ...record, content_cs: 'Český obsah' }), []);
   assert.deepEqual(indexableGuideLocales({ id: '123', title: 'Alt', content: 'Inhalt', language: 'de' }), ['de']);
-  assert.deepEqual(indexableGuideLocales({ slug: 'legacy', title: 'Title', content: 'Body' }), ['de', 'en']);
+  assert.deepEqual(indexableGuideLocales({ slug: 'legacy', title: 'Title', content: 'Body' }), []);
   assert.deepEqual(indexableGuideLocales({ slug: 'empty', title: 'Empty' }), []);
   assert.deepEqual(indexableGuideLocales({ title: 'Orphan', content: 'Body' }), []);
   assert.deepEqual(indexableGuideLocales({ slug: 'empty', title_cs: 'Průvodce', content_cs: '<p>&nbsp;<br></p>' }), []);

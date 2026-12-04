@@ -5,7 +5,7 @@ import { compileFunction } from 'node:vm';
 import ts from 'typescript';
 import * as listingFacts from '../src/lib/listingFacts.js';
 
-function loadActions({ existingRow, translations = {}, generated = {}, translationWriteError = null } = {}) {
+function loadActions({ existingRow, translations = {}, generated = {}, translationWriteError = null, authorized = true } = {}) {
   const writes = [];
   const reads = [];
   const translationInputs = [];
@@ -16,12 +16,14 @@ function loadActions({ existingRow, translations = {}, generated = {}, translati
         filters: [], operation: 'read', value: undefined,
         select() { return this; },
         eq(field, value) { this.filters.push([field, value]); return this; },
+        or(filter) { this.filters.push(['or', filter]); return this; },
         limit() { return this; },
         update(value) { this.operation = 'update'; this.value = value; return this; },
         insert(value) { this.operation = 'insert'; this.value = value; return this; },
         upsert(value) { this.operation = 'upsert'; this.value = value; return this; },
         async single() {
           if (this.operation === 'insert') { writes.push({ table, ...this }); return { data: { id: 'new-watch' }, error: null }; }
+          if (this.operation === 'update') { writes.push({ table, ...this }); return { data: { id: existingRow.id }, error: null }; }
           reads.push({ table, filters: this.filters });
           return { data: existingRow, error: existingRow ? null : new Error('not found') };
         },
@@ -30,6 +32,7 @@ function loadActions({ existingRow, translations = {}, generated = {}, translati
           if (table === 'categories') {
             return { data: { id: this.filters.find(([key]) => key === 'id')?.[1] }, error: null };
           }
+          if (table === 'products') return { data: existingRow, error: null };
           return { data: null, error: null };
         },
         then(resolve) { writes.push({ table, ...this }); return Promise.resolve({ error: table === 'translations' ? translationWriteError : null }).then(resolve); },
@@ -41,8 +44,15 @@ function loadActions({ existingRow, translations = {}, generated = {}, translati
     'node:crypto': { randomUUID: () => String(++slugSequence).padStart(8, '0') },
     'next/cache': { revalidatePath() {} },
     '@/lib/supabaseAdmin': { supabaseAdmin: client },
-    '@/lib/serverAuth': { requireAdmin: async () => {}, requireDealer: async () => ({ id: 'dealer' }) },
-    '@/lib/supabaseData': { STORE_ID: 'kariv-store', shapeProductRows: async (rows) => rows, Products: { invalidate() {} } },
+    '@/lib/serverAuth': {
+      requireAdmin: async () => { if (!authorized) throw new Error('Admin access required'); },
+      requireDealer: async () => { if (!authorized) throw new Error('Dealer access required'); return { id: 'dealer' }; },
+    },
+    '@/lib/supabaseData': {
+      STORE_ID: 'kariv-store', shapeProductRows: async (rows, privateClient) => { assert.equal(privateClient, client); return rows; },
+      listProductEditorSummaries: async (privateClient) => { assert.equal(privateClient, client); return [existingRow]; },
+      Products: { invalidate() {} },
+    },
     '@/lib/slug': { slugify: (name) => name.toLowerCase().replaceAll(' ', '-') },
     '@/lib/locales': { SUPPORTED_LOCALES: ['de', 'en', 'cs'] },
     '@/lib/listingFacts': listingFacts,
@@ -123,7 +133,8 @@ test('dealer English source edits preserve saved target corrections and require 
   assert.equal(fixture.translationInputs[0].productTitle_cs, 'Opravený český název');
   for (const query of [...fixture.reads, ...fixture.writes.filter((write) => write.table === 'products')]) {
     assert.ok(query.filters.some(([key, value]) => key === 'store_id' && value === 'kariv-store'));
-    assert.ok(query.filters.some(([key, value]) => key === 'dealer_id' && value === 'dealer'));
+    assert.ok(query.filters.some(([key, value]) => key === 'or' &&
+      value === 'and(dealer_id.eq.dealer,or(dealer_user_id.is.null,dealer_user_id.eq."",dealer_user_id.eq.dealer)),and(dealer_user_id.eq.dealer,or(dealer_id.is.null,dealer_id.eq.""))'));
   }
   const rows = fixture.writes.find((write) => write.table === 'translations').value;
   assert.equal(rows.length, 1);
@@ -282,4 +293,22 @@ test('two watches with the same title receive distinct dealer listing URLs', asy
     .map((write) => write.value.slug);
   assert.equal(slugs.length, 2);
   assert.notEqual(slugs[0], slugs[1]);
+});
+
+test('private draft lists and translations are resolved after verified editor authorization', async () => {
+  const existingRow = { id: 'draft', status: 'draft', store_id: 'kariv-store', dealer_id: 'dealer' };
+  const denied = loadActions({ authorized: false, existingRow });
+  for (const action of ['getAdminProductSummaries', 'getAdminProductForEditor', 'getMyDealerListing']) {
+    await assert.rejects(denied.actions[action]('draft'), /access required/);
+  }
+  assert.deepEqual(denied.reads, []);
+  const allowed = loadActions({ existingRow });
+  assert.deepEqual(await allowed.actions.getAdminProductSummaries(), [existingRow]);
+  assert.deepEqual(await allowed.actions.getAdminProductForEditor('draft'), existingRow);
+  assert.deepEqual(await allowed.actions.getMyDealerListing('draft'), existingRow);
+  for (const { filters } of allowed.reads) {
+    assert.ok(filters.some(([key, value]) => key === 'store_id' && value === 'kariv-store'));
+    assert.ok(filters.some(([key, value]) => key === 'id' && value === 'draft'));
+  }
+  assert.ok(allowed.reads[1].filters.some(([key, value]) => key === 'or' && value.includes('dealer_user_id.eq.dealer')));
 });

@@ -26,10 +26,10 @@ export default function PaneraiStoryTeaser() {
             {localize({ text_cs: " nabízí výkon pro profesionální potápění a ", text_en: ' brings professional dive performance, and the ', text_de: ' bringt professionelle Tauch-Performance, und die ' }, 'text')}
             <LocalizedLink to="/panerai/luminor-due" className="text-primary underline">{localize({ text_cs: "Luminor Due", text_en: 'Luminor Due', text_de: 'Luminor Due' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " přináší štíhlejší, elegantnější proporce. Prohlédněte si nabídky prodejců nebo ", text_en: ' offers slimmer, more elegant proportions. Compare dealer listings or browse ', text_de: ' bietet schlankere, elegantere Proportionen. Entdecken Sie die Händlerangebote oder stöbern Sie durch ' }, 'text')}
-            <LocalizedLink to="/panerai-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Panerai", text_en: 'pre-owned Panerai', text_de: 'gebrauchte Panerai' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/panerai-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Panerai", text_en: 'pre-owned Panerai', text_de: 'gebrauchte Panerai' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/panerai/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
+          <LocalizedLink to="/panerai-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden bg-background">
           <img src={PANERAI_STORY_IMAGE} alt={`${BRAND} Luminor Marina watch detail`} className="w-full h-full object-contain p-5 md:p-7" />

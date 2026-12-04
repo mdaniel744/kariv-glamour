@@ -18,6 +18,31 @@ function applicationTime(value) {
   return BigInt(millis) * 1000n + BigInt(fraction.padEnd(6, '0').slice(3, 6));
 }
 
+// Also used by the offline inventory snapshot. Both paths classify the same
+// most recent application, including contradictory equal-time decisions.
+export function verifiedApplications(rows, owner) {
+  if (!owner?.trim()) throw new Error('Unable to verify the marketplace owner.');
+  const latest = new Map();
+  const invalidTime = new Set();
+  for (const row of rows) {
+    const id = row.dealer_user_id;
+    const time = applicationTime(row.created_at);
+    if (time == null) {
+      invalidTime.add(id);
+      continue;
+    }
+    const prior = latest.get(id);
+    const eligible = row.status === 'approved' && Boolean(row.company_name?.trim());
+    if (!prior || time > prior.time) latest.set(id, { time, eligible, row });
+    else if (time === prior.time && (!eligible || prior.row.company_name?.trim() !== row.company_name?.trim())) prior.eligible = false;
+  }
+  const approved = new Map();
+  for (const [id, state] of latest) {
+    if (id && id !== owner.trim() && state.eligible && !invalidTime.has(id)) approved.set(id, state.row);
+  }
+  return approved;
+}
+
 export async function loadVerifiedMarketplaceDealers(client, storeId, dealerIds) {
   const ids = [...new Set(dealerIds)].filter((id) => typeof id === 'string' && id && !/\s/.test(id));
   const approved = new Map();
@@ -31,36 +56,23 @@ export async function loadVerifiedMarketplaceDealers(client, storeId, dealerIds)
   const independentIds = ids.filter((id) => id !== owner);
   for (let start = 0; start < independentIds.length; start += PUBLIC_DEALER_BATCH_SIZE) {
     const batch = independentIds.slice(start, start + PUBLIC_DEALER_BATCH_SIZE);
-    const latest = new Map();
-    const invalidTime = new Set();
+    const applications = [];
     let offset = 0;
     while (true) {
       const { data, error, count } = await client.from('dealer_applications')
         .select('id, dealer_user_id, status, company_name, created_at, reviewed_at', { count: 'exact' })
         .eq('store_id', storeId).in('dealer_user_id', batch).order('id').range(offset, offset + 499);
       if (error) throw error;
-      if (!data?.length) {
+      if (!Array.isArray(data)) throw new Error('Incomplete dealer verification response.');
+      if (!data.length) {
         if (count != null && offset < count) throw new Error('Incomplete dealer verification response.');
         break;
       }
-      for (const row of data) {
-        const id = row.dealer_user_id;
-        const time = applicationTime(row.created_at);
-        if (time == null) {
-          invalidTime.add(id);
-          continue;
-        }
-        const prior = latest.get(id);
-        const eligible = row.status === 'approved' && Boolean(row.company_name?.trim());
-        if (!prior || time > prior.time) latest.set(id, { time, eligible, row });
-        else if (time === prior.time && (!eligible || prior.row.company_name?.trim() !== row.company_name?.trim())) prior.eligible = false;
-      }
+      applications.push(...data);
       offset += data.length;
       if (count != null && offset >= count) break;
     }
-    for (const [id, state] of latest) {
-      if (state.eligible && !invalidTime.has(id)) approved.set(id, state.row);
-    }
+    for (const [id, row] of verifiedApplications(applications, owner)) approved.set(id, row);
   }
   return approved;
 }

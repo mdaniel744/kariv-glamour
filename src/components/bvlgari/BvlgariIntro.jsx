@@ -22,7 +22,7 @@ export default function BvlgariIntro() {
           {localize({ text_cs: " a charakteristický ", text_en: ', and the signature ', text_de: ', und der signature ' }, 'text')}
           <LocalizedLink to="/bvlgari/bulgari-bulgari" className="text-primary underline">{localize({ text_cs: "Bulgari Bulgari", text_en: 'Bulgari Bulgari', text_de: 'Bulgari Bulgari' }, 'text')}</LocalizedLink>
           {localize({ text_cs: " přináší Bvlgari výrazné italské hodinky s osobitým charakterem. Prohlédněte si všechny kolekce nebo ", text_en: ' — Bvlgari delivers bold Italian timepieces with strong personality. Explore our full collection or browse ', text_de: ' — Bvlgari liefert markante italienische Zeitmesser mit starker Persönlichkeit. Entdecken Sie unsere gesamte Kollektion oder stöbern Sie durch ' }, 'text')}
-          <LocalizedLink to="/bvlgari-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Bvlgari", text_en: 'pre-owned Bvlgari', text_de: 'gebrauchte Bvlgari' }, 'text')}</LocalizedLink>
+          <LocalizedLink to="/bvlgari-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Bvlgari", text_en: 'pre-owned Bvlgari', text_de: 'gebrauchte Bvlgari' }, 'text')}</LocalizedLink>
           {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
         </p>
       </div>

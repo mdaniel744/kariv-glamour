@@ -102,7 +102,7 @@ export default function BreitlingProductGrid() {
               filtered.length === 0 ?
                 <div className="text-center py-20">
                   <p className="text-sm text-muted-foreground">{t('productGrid.noMatches', { brand: BRAND })}</p>
-                  <LocalizedLink to="/breitling-uhr" className="text-[11px] tracking-[0.12em] uppercase underline mt-4 inline-block text-primary">{t('seoLanding.viewAll', { brand: BRAND })}</LocalizedLink>
+                  <LocalizedLink to="/breitling-kaufen" className="text-[11px] tracking-[0.12em] uppercase underline mt-4 inline-block text-primary">{t('seoLanding.viewAll', { brand: BRAND })}</LocalizedLink>
                 </div> :
                 <>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-6">

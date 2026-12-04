@@ -81,7 +81,7 @@ export const PATEK_QUICK_FILTERS = [
   { label: 'Patek Philippe Complications', link: '/patek-philippe-complications-kaufen', filter: { collection: 'Complications' } },
   { label: 'Patek Philippe Twenty~4', link: '/patek-philippe-twenty-4-kaufen', filter: { collection: 'Twenty~4' } },
   { label: 'Pre-Owned Patek Philippe', link: '/patek-philippe-gebraucht-kaufen', filter: { preOwned: true } },
-  { label: 'Patek Philippe with Box and Papers', link: '/watch-guides/box-and-papers', filter: { fullSet: true } },
+  { label: 'Patek Philippe with Box and Papers', link: '/guides/what-box-and-papers-mean-for-luxury-watches', filter: { fullSet: true } },
 ];
 
 // Complication filter options
@@ -116,11 +116,11 @@ export const PATEK_EDITORIAL_SECTIONS = [
     description_en: 'Patek Philippe stands as one of the most revered names in haute horlogerie, with a heritage rooted in Geneva watchmaking and a legacy shaped by family ownership across generations. From the earliest pocket watches to the iconic Nautilus and the extraordinary Grand Complications, the Patek Philippe story is one of rare craftsmanship, collector prestige, and an unwavering commitment to fine watchmaking. At Kariv Glamour, we celebrate this heritage by offering carefully selected Patek Philippe timepieces, each presented with full transparency and expert insight.',
     description_de: 'Patek Philippe ist einer der respektiertesten Namen der Haute Horlogerie, mit einem Erbe, das in der Genfer Uhrmacherei verwurzelt ist und einer Legacy, die durch Familienbesitz über Generationen geprägt wurde. Von den frühesten Taschenuhren bis zur ikonischen Nautilus und den außergewöhnlichen Grand Complications — die Patek Philippe Geschichte ist eine von seltener Handwerkskunst, Sammlerprestige und unerschütterlichem Engagement für feine Uhrmacherei. Bei Kariv Glamour feiern wir dieses Erbe mit sorgfältig ausgewählten Patek Philippe Zeitmessern, die jeweils mit voller Transparenz und fachkundiger Einsicht präsentiert werden.',
     cta_en: 'Read the Patek Philippe Story', cta_de: 'Die Patek Philippe Geschichte lesen',
-    link: '/patek-philippe/story',
+    link: '/patek-philippe-story',
     image: IMG.story,
     internalLinks: [
-      { text_en: 'Patek Philippe heritage', text_de: 'Patek Philippe Erbe', link: '/patek-philippe/story' },
-      { text_en: 'Geneva watchmaking', text_de: 'Genfer Uhrmacherei', link: '/patek-philippe/watchmaking' },
+      { text_en: 'Patek Philippe heritage', text_de: 'Patek Philippe Erbe', link: '/patek-philippe-story' },
+      { text_en: 'Geneva watchmaking', text_de: 'Genfer Uhrmacherei', link: '/patek-philippe-watchmaking' },
       { text_en: 'collector prestige', text_de: 'Sammlerprestige', link: '/welche-patek-philippe-kaufen' },
       { text_en: 'rare craftsmanship', text_de: 'seltene Handwerkskunst', link: '/patek-philippe/rare-handcrafts' },
       { text_en: 'Grand Complications', text_de: 'Grand Complications', link: '/patek-philippe-grand-complications-kaufen' },
@@ -137,14 +137,14 @@ export const PATEK_EDITORIAL_SECTIONS = [
     description_en: 'Patek Philippe watchmaking represents the pinnacle of fine mechanical artistry, combining hand-finished movements, exquisite case design, and an extraordinary range of complications. From simple time-only Calatrava watches to perpetual calendars, minute repeaters, and tourbillons, each timepiece reflects a deep commitment to precision and tradition. Collectors value Patek Philippe for its reference numbers, movement types, case materials, and production periods, all of which contribute to the story behind every watch. At Kariv Glamour, we help you understand the craftsmanship behind each Patek Philippe, so you can make an informed and confident decision.',
     description_de: 'Die Patek Philippe Uhrmacherei repräsentiert den Höhepunkt feiner mechanischer Kunstfertigkeit, mit hand-finierten Werken, exquisitem Gehäusedesign und einer außergewöhnlichen Vielfalt an Komplikationen. Von einfachen Time-Only-Calatrava-Uhren bis zu ewigen Kalendern, Minutenrepetierern und Tourbillons — jeder Zeitmesser spiegelt ein tiefes Engagement für Präzision und Tradition wider. Sammler schätzen Patek Philippe für seine Referenznummern, Werktypen, Gehäusematerialien und Produktionszeiträume, die alle zur Geschichte hinter jeder Uhr beitragen. Bei Kariv Glamour helfen wir Ihnen, die Handwerkskunst hinter jeder Patek Philippe zu verstehen, damit Sie eine informierte und zuversichtliche Entscheidung treffen können.',
     cta_en: 'Explore Patek Philippe Watchmaking', cta_de: 'Patek Philippe Uhrmacherei entdecken',
-    link: '/patek-philippe/watchmaking',
+    link: '/patek-philippe-watchmaking',
     image: IMG.watchmaking,
     internalLinks: [
       { text_en: 'complications', text_de: 'Komplikationen', link: '/patek-philippe/complications' },
       { text_en: 'Grand Complications', text_de: 'Grand Complications', link: '/patek-philippe/grand-complications' },
-      { text_en: 'manual-winding and self-winding movements', text_de: 'Handaufzugs- und Automatikwerke', link: '/watch-guides/mechanical-vs-quartz-watches' },
-      { text_en: 'case materials', text_de: 'Gehäusematerialien', link: '/watch-guides/watch-case-materials' },
-      { text_en: 'reference numbers', text_de: 'Referenznummern', link: '/watch-guides/watch-reference-number-guide' },
+      { text_en: 'manual-winding and self-winding movements', text_de: 'Handaufzugs- und Automatikwerke', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#identify-watch' },
+      { text_en: 'case materials', text_de: 'Gehäusematerialien', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#identify-watch' },
+      { text_en: 'reference numbers', text_de: 'Referenznummern', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#identify-watch' },
     ],
   },
   {
@@ -158,13 +158,13 @@ export const PATEK_EDITORIAL_SECTIONS = [
     description_en: 'Proper care preserves the beauty, reliability, and value of a Patek Philippe watch. Regular servicing by qualified professionals, water resistance checks, safe storage, and avoiding shocks and magnetic exposure are all essential. Leather straps should be protected from moisture and perspiration, while complicated watches require special attention. For pre-owned and collectible Patek Philippe watches, preserving the box, papers, archives extract, service documents, and original invoices is especially important for long-term value. Kariv Glamour provides guidance to help you maintain your timepiece with confidence.',
     description_de: 'Die richtige Pflege erhält die Schönheit, Zuverlässigkeit und den Wert einer Patek Philippe Uhr. Regelmäßige Wartung durch qualifizierte Fachleute, Wasserdichtigkeitsprüfungen, sichere Aufbewahrung und das Vermeiden von Stößen und magnetischer Exposition sind wesentlich. Lederarmbänder sollten vor Feuchtigkeit und Schweiß geschützt werden, während komplizierte Uhren besondere Aufmerksamkeit erfordern. Für gebrauchte und sammelbare Patek Philippe Uhren ist die Erhaltung von Box, Papieren, Archives Extract, Service-Dokumenten und Originalrechnungen besonders wichtig für den langfristigen Wert. Kariv Glamour bietet Beratung, um Ihre Uhr zuverlässig zu pflegen.',
     cta_en: 'Learn About Patek Philippe Maintenance', cta_de: 'Mehr über Patek Philippe Wartung erfahren',
-    link: '/patek-philippe/maintenance',
+    link: '/patek-philippe-maintenance',
     image: IMG.maintenance,
     internalLinks: [
-      { text_en: 'service history', text_de: 'Service-Historie', link: '/watch-guides/service-history' },
-      { text_en: 'box and papers', text_de: 'Box und Papiere', link: '/watch-guides/box-and-papers' },
+      { text_en: 'service history', text_de: 'Service-Historie', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
+      { text_en: 'box and papers', text_de: 'Box und Papiere', link: '/guides/what-box-and-papers-mean-for-luxury-watches' },
       { text_en: 'archives extract', text_de: 'Archives Extract', link: '/patek-philippe-archives-extract-guide' },
-      { text_en: 'condition grading', text_de: 'Zustandsbewertung', link: '/condition-grading' },
+      { text_en: 'condition grading', text_de: 'Zustandsbewertung', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
       { text_en: 'pre-owned Patek Philippe', text_de: 'gebrauchte Patek Philippe', link: '/patek-philippe-gebraucht-kaufen' },
     ],
   },
@@ -172,9 +172,9 @@ export const PATEK_EDITORIAL_SECTIONS = [
 
 // Read More carousel cards
 export const PATEK_READ_MORE = [
-  { title_en: 'Patek Philippe Story', title_de: 'Patek Philippe Geschichte', description_en: 'Explore the heritage, family legacy, and collector appeal behind one of the most respected names in fine watchmaking.', description_de: 'Entdecken Sie das Erbe, die Familienlegacy und die Sammleranziehungskraft hinter einem der respektiertesten Namen der feinen Uhrmacherei.', link: '/patek-philippe/story', image: IMG.story },
-  { title_en: 'Patek Philippe Watchmaking', title_de: 'Patek Philippe Uhrmacherei', description_en: 'Learn about movements, complications, finishing, materials, and the details that define Patek Philippe watchmaking.', description_de: 'Erfahren Sie über Werke, Komplikationen, Finissierung, Materialien und die Details, die Patek Philippe Uhrmacherei definieren.', link: '/patek-philippe/watchmaking', image: IMG.watchmaking },
-  { title_en: 'Patek Philippe Maintenance', title_de: 'Patek Philippe Wartung', description_en: 'Understand how to care for a Patek Philippe watch and preserve its condition, documentation, and long-term appeal.', description_de: 'Verstehen Sie, wie Sie eine Patek Philippe Uhr pflegen und ihren Zustand, ihre Dokumentation und ihren langfristigen Wert erhalten.', link: '/patek-philippe/maintenance', image: IMG.maintenance },
+  { title_en: 'Patek Philippe Story', title_de: 'Patek Philippe Geschichte', description_en: 'Explore the heritage, family legacy, and collector appeal behind one of the most respected names in fine watchmaking.', description_de: 'Entdecken Sie das Erbe, die Familienlegacy und die Sammleranziehungskraft hinter einem der respektiertesten Namen der feinen Uhrmacherei.', link: '/patek-philippe-story', image: IMG.story },
+  { title_en: 'Patek Philippe Watchmaking', title_de: 'Patek Philippe Uhrmacherei', description_en: 'Learn about movements, complications, finishing, materials, and the details that define Patek Philippe watchmaking.', description_de: 'Erfahren Sie über Werke, Komplikationen, Finissierung, Materialien und die Details, die Patek Philippe Uhrmacherei definieren.', link: '/patek-philippe-watchmaking', image: IMG.watchmaking },
+  { title_en: 'Patek Philippe Maintenance', title_de: 'Patek Philippe Wartung', description_en: 'Understand how to care for a Patek Philippe watch and preserve its condition, documentation, and long-term appeal.', description_de: 'Verstehen Sie, wie Sie eine Patek Philippe Uhr pflegen und ihren Zustand, ihre Dokumentation und ihren langfristigen Wert erhalten.', link: '/patek-philippe-maintenance', image: IMG.maintenance },
   { title_en: 'Patek Philippe Buying Guide', title_de: 'Patek Philippe Kaufberatung', description_en: 'Compare popular Patek Philippe collections and learn what to check before buying new, pre-owned, or vintage models.', description_de: 'Vergleichen Sie beliebte Patek Philippe Kollektionen und erfahren Sie, worauf Sie vor dem Kauf neuer, gebraucher oder Vintage-Modelle achten sollten.', link: '/welche-patek-philippe-kaufen', image: IMG.buyingGuide },
   { title_en: 'Box, Papers and Archives Extract', title_de: 'Box, Papiere und Archives Extract', description_en: 'Learn why original documentation, archives extract, service history, and purchase records matter when buying Patek Philippe.', description_de: 'Erfahren Sie, warum Originaldokumentation, Archives Extract, Service-Historie und Kaufaufzeichnungen beim Patek Philippe Kauf wichtig sind.', link: '/patek-philippe-archives-extract-guide', image: IMG.boxPapers },
   { title_en: 'Patek Philippe Nautilus Guide', title_de: 'Patek Philippe Nautilus Guide', description_en: 'Explore the design, demand, and buying considerations behind the Patek Philippe Nautilus collection.', description_de: 'Entdecken Sie Design, Nachfrage und Kaufüberlegungen hinter der Patek Philippe Nautilus Kollektion.', link: '/patek-philippe-nautilus-kaufen', image: IMG.nautilusGuide },
@@ -186,10 +186,10 @@ export const PATEK_INTERNAL_LINKS = {
   popularSearches: [
     { text_en: 'Buy Patek Philippe', text_de: 'Patek Philippe kaufen', link: '/patek-philippe-kaufen' },
     { text_en: 'Buy Pre-Owned Patek Philippe', text_de: 'Patek Philippe gebraucht kaufen', link: '/patek-philippe-gebraucht-kaufen' },
-    { text_en: 'Buy a Patek Philippe Watch', text_de: 'Patek Philippe Uhr kaufen', link: '/patek-philippe-uhr-kaufen' },
+    { text_en: 'Buy a Patek Philippe Watch', text_de: 'Patek Philippe Uhr kaufen', link: '/patek-philippe-kaufen' },
     { text_en: 'Patek Philippe for Men', text_de: 'Patek Philippe für Herren', link: '/patek-philippe-herren' },
     { text_en: 'Patek Philippe for Women', text_de: 'Patek Philippe für Damen', link: '/patek-philippe-damen' },
-    { text_en: 'Patek Philippe with Box and Papers', text_de: 'Patek Philippe mit Box und Papieren', link: '/watch-guides/box-and-papers' },
+    { text_en: 'Patek Philippe with Box and Papers', text_de: 'Patek Philippe mit Box und Papieren', link: '/guides/what-box-and-papers-mean-for-luxury-watches' },
     { text_en: 'Patek Philippe Archives Extract Guide', text_de: 'Patek Philippe Archives Extract Guide', link: '/patek-philippe-archives-extract-guide' },
   ],
   iconicCollections: [
@@ -204,20 +204,20 @@ export const PATEK_INTERNAL_LINKS = {
   complicationsGuides: [
     { text_en: 'Patek Philippe Complications', text_de: 'Patek Philippe Complications', link: '/patek-philippe/complications' },
     { text_en: 'Patek Philippe Grand Complications', text_de: 'Patek Philippe Grand Complications', link: '/patek-philippe-grand-complications-kaufen' },
-    { text_en: 'Perpetual Calendar Watches', text_de: 'Ewige Kalender Uhren', link: '/collections/perpetual-calendar-watches' },
-    { text_en: 'Annual Calendar Watches', text_de: 'Jahreskalender Uhren', link: '/collections/annual-calendar-watches' },
-    { text_en: 'Moon Phase Watches', text_de: 'Mondphasen Uhren', link: '/collections/moon-phase-watches' },
-    { text_en: 'World Time Watches', text_de: 'Weltzeit Uhren', link: '/collections/world-time-watches' },
-    { text_en: 'Minute Repeater Watches', text_de: 'Minutenrepetierer Uhren', link: '/collections/minute-repeater-watches' },
-    { text_en: 'Chronograph Watches', text_de: 'Chronographen Uhren', link: '/collections/chronograph-watches' },
+    { text_en: 'Perpetual Calendar Watches', text_de: 'Ewige Kalender Uhren', link: '/shop?search=perpetual+calendar' },
+    { text_en: 'Annual Calendar Watches', text_de: 'Jahreskalender Uhren', link: '/shop?search=annual+calendar' },
+    { text_en: 'Moon Phase Watches', text_de: 'Mondphasen Uhren', link: '/shop?search=moon+phase' },
+    { text_en: 'World Time Watches', text_de: 'Weltzeit Uhren', link: '/shop?search=world+time' },
+    { text_en: 'Minute Repeater Watches', text_de: 'Minutenrepetierer Uhren', link: '/shop?search=minute+repeater' },
+    { text_en: 'Chronograph Watches', text_de: 'Chronographen Uhren', link: '/shop?search=chronograph' },
   ],
   learningGuides: [
     { text_en: 'Which Patek Philippe to Buy?', text_de: 'Welche Patek Philippe kaufen?', link: '/welche-patek-philippe-kaufen' },
     { text_en: 'Patek Philippe New or Pre-Owned?', text_de: 'Patek Philippe neu oder gebraucht kaufen?', link: '/patek-philippe-neu-oder-gebraucht' },
     { text_en: 'Patek Philippe Archives Extract Guide', text_de: 'Patek Philippe Archives Extract Guide', link: '/patek-philippe-archives-extract-guide' },
-    { text_en: 'Patek Philippe Maintenance and Care', text_de: 'Patek Philippe Wartung und Pflege', link: '/patek-philippe/maintenance' },
-    { text_en: 'Patek Philippe Story', text_de: 'Patek Philippe Geschichte', link: '/patek-philippe/story' },
-    { text_en: 'Patek Philippe Watchmaking', text_de: 'Patek Philippe Uhrmacherei', link: '/patek-philippe/watchmaking' },
+    { text_en: 'Patek Philippe Maintenance and Care', text_de: 'Patek Philippe Wartung und Pflege', link: '/patek-philippe-maintenance' },
+    { text_en: 'Patek Philippe Story', text_de: 'Patek Philippe Geschichte', link: '/patek-philippe-story' },
+    { text_en: 'Patek Philippe Watchmaking', text_de: 'Patek Philippe Uhrmacherei', link: '/patek-philippe-watchmaking' },
   ],
   relatedBrands: [
     { text_en: 'Rolex watches', text_de: 'Rolex Uhren', link: '/brands/rolex' },
@@ -231,13 +231,13 @@ export const PATEK_INTERNAL_LINKS = {
   ],
   relatedCategories: [
     { text_en: 'Selected Pre-Owned Watches', text_de: 'Ausgewählte gebrauchte Uhren', link: '/shop?isCertifiedPreOwned=true' },
-    { text_en: 'Vintage Watches', text_de: 'Vintage Uhren', link: '/vintage-watches' },
-    { text_en: 'Men\u2019s Luxury Watches', text_de: 'Herren-Luxusuhren', link: '/mens-watches' },
-    { text_en: 'Women\u2019s Luxury Watches', text_de: 'Damen-Luxusuhren', link: '/womens-watches' },
-    { text_en: 'Dress Watches', text_de: 'Dress-Watches', link: '/collections/dress-watches' },
-    { text_en: 'Luxury Sports Watches', text_de: 'Luxus-Sportuhren', link: '/collections/luxury-sports-watches' },
-    { text_en: 'Complication Watches', text_de: 'Komplikationsuhren', link: '/collections/complication-watches' },
-    { text_en: 'Investment-Conscious Watches', text_de: 'Investitionsorientierte Uhren', link: '/collections/collectible-watches' },
+    { text_en: 'Vintage Watches', text_de: 'Vintage Uhren', link: '/shop?isVintage=true' },
+    { text_en: 'Men\u2019s Luxury Watches', text_de: 'Herren-Luxusuhren', link: '/shop?gender=Men' },
+    { text_en: 'Women\u2019s Luxury Watches', text_de: 'Damen-Luxusuhren', link: '/shop?gender=Women' },
+    { text_en: 'Dress Watches', text_de: 'Dress-Watches', link: '/shop?search=dress' },
+    { text_en: 'Luxury Sports Watches', text_de: 'Luxus-Sportuhren', link: '/shop?search=sport' },
+    { text_en: 'Complication Watches', text_de: 'Komplikationsuhren', link: '/shop?search=complication' },
+    { text_en: 'Investment-Conscious Watches', text_de: 'Investitionsorientierte Uhren', link: '/shop?search=collectible' },
   ],
 };
 
@@ -332,9 +332,9 @@ export const PATEK_TRUST_POINTS = [
 ];
 
 export const PATEK_TRUST_LINKS = [
-  { text_en: 'Authentication Process', text_de: 'Authentifizierungsprozess', link: '/authentication-process' },
-  { text_en: 'Condition Grading', text_de: 'Zustandsbewertung', link: '/condition-grading' },
-  { text_en: 'Box and Papers Guide', text_de: 'Box-und-Papiere-Guide', link: '/watch-guides/box-and-papers' },
+  { text_en: 'Authentication Process', text_de: 'Authentifizierungsprozess', link: '/authentication' },
+  { text_en: 'Condition Grading', text_de: 'Zustandsbewertung', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
+  { text_en: 'Box and Papers Guide', text_de: 'Box-und-Papiere-Guide', link: '/guides/what-box-and-papers-mean-for-luxury-watches' },
   { text_en: 'Archives Extract Guide', text_de: 'Archives Extract Guide', link: '/patek-philippe-archives-extract-guide' },
   { text_en: 'Returns and Refunds', text_de: 'Rückgaben und Rückerstattungen', link: '/legal/returns-refund-policy' },
   { text_en: 'Shipping Policy', text_de: 'Versandrichtlinie', link: '/legal/shipping-policy' },

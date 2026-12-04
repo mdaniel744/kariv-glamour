@@ -8,7 +8,6 @@ import RolexProductGrid from '@/components/rolex/RolexProductGrid';
 import RolexSeoCardGrid from '@/components/rolex/RolexSeoCardGrid';
 import RolexEditorialSection from '@/components/rolex/RolexEditorialSection';
 import RolexReadMoreCarousel from '@/components/rolex/RolexReadMoreCarousel';
-import RolexInternalLinkingHub from '@/components/rolex/RolexInternalLinkingHub';
 import RolexFAQ from '@/components/rolex/RolexFAQ';
 import RolexTrustSection from '@/components/rolex/RolexTrustSection';
 import RolexFinalCTA from '@/components/rolex/RolexFinalCTA';
@@ -17,7 +16,7 @@ import { ROLEX_EDITORIAL_SECTIONS } from '@/lib/rolexData';
 
 const BRAND = 'Rolex';
 
-export default function RolexPage() {
+export default function RolexPage({ directory }) {
   const { localize } = useLocalizedField();
   const seo = {
     title_de: `${BRAND} kaufen | Neue & gebrauchte ${BRAND} Uhren | Kariv Glamour`,
@@ -27,22 +26,7 @@ export default function RolexPage() {
   };
   useSEO({ title: localize(seo, 'title'), description: localize(seo, 'description') });
 
-  useEffect(() => {
-    const breadcrumbSchema = {
-      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: window.location.origin + '/' },
-        { '@type': 'ListItem', position: 2, name: 'Brands', item: window.location.origin + '/brands' },
-        { '@type': 'ListItem', position: 3, name: BRAND, item: window.location.origin + '/brands/rolex' },
-      ],
-    };
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.text = JSON.stringify(breadcrumbSchema);
-    document.head.appendChild(script);
-    window.scrollTo(0, 0);
-    return () => { document.head.removeChild(script); };
-  }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (
     <div className="bg-background">
@@ -55,7 +39,7 @@ export default function RolexPage() {
       <RolexEditorialSection section={ROLEX_EDITORIAL_SECTIONS[1]} reverse />
       <RolexEditorialSection section={ROLEX_EDITORIAL_SECTIONS[2]} />
       <RolexReadMoreCarousel />
-      <RolexInternalLinkingHub />
+      {directory}
       <RolexFAQ />
       <RolexTrustSection />
       <RolexFinalCTA />

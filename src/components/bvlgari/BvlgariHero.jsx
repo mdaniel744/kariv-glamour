@@ -14,5 +14,5 @@ export default function BvlgariHero() {
     { label: locale === 'cs' ? 'Pánské hodinky' : locale === 'de' ? 'Herrenuhren' : "Men's watches", to: '/bvlgari-uhr-herren' },
   ];
 
-  return <BrandHero brand={BRAND} image="/brand-assets/bvlgari/collections/bvlgari-serpenti-collection.png" imageAlt={locale === 'cs' ? "Hodinky Bvlgari Serpenti" : "Bvlgari Serpenti watch"} shopTo="/bvlgari-uhr" links={links} />;
+  return <BrandHero brand={BRAND} image="/brand-assets/bvlgari/collections/bvlgari-serpenti-collection.png" imageAlt={locale === 'cs' ? "Hodinky Bvlgari Serpenti" : "Bvlgari Serpenti watch"} shopTo="/bvlgari-kaufen" links={links} />;
 }

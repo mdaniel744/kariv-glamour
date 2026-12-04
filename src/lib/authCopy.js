@@ -1,3 +1,55 @@
+const GERMAN_AUTH_COPY = {
+  "Welcome back": "Willkommen zurück",
+  "Log in to your account": "Melden Sie sich bei Ihrem Konto an.",
+  "Don't have an account?": "Sie haben noch kein Konto?",
+  "Create one": "Konto erstellen",
+  "Continue with Google": "Mit Google fortfahren",
+  "or": "oder",
+  "Email": "E-Mail-Adresse",
+  "Password": "Passwort",
+  "Forgot password?": "Passwort vergessen?",
+  "Logging in...": "Anmeldung läuft …",
+  "Log in": "Anmelden",
+  "Additional verification is required for this account.": "Für dieses Konto ist eine zusätzliche Bestätigung erforderlich.",
+  "Invalid email or password": "Anmeldung fehlgeschlagen. Prüfen Sie Ihre E-Mail-Adresse und Ihr Passwort.",
+  "Passwords do not match": "Die Passwörter stimmen nicht überein.",
+  "Registration failed": "Das Konto konnte nicht erstellt werden. Prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
+  "Verification incomplete — please try again.": "Die Bestätigung ist noch offen. Versuchen Sie es erneut.",
+  "Invalid verification code": "Der Bestätigungscode ist ungültig. Prüfen Sie den Code oder fordern Sie einen neuen an.",
+  "Code sent": "Code gesendet",
+  "Check your email for the new code.": "Den neuen Code finden Sie in Ihrem E-Mail-Postfach.",
+  "Failed to resend code": "Der Code konnte nicht erneut gesendet werden.",
+  "Verify your email": "E-Mail-Adresse bestätigen",
+  "Verifying...": "Code wird geprüft …",
+  "Verify": "Bestätigen",
+  "Didn't receive the code?": "Sie haben keinen Code erhalten?",
+  "Resend": "Erneut senden",
+  "Create your account": "Konto erstellen",
+  "Sign up to get started": "Registrieren Sie sich bei Kariv Glamour.",
+  "Already have an account?": "Sie haben bereits ein Konto?",
+  "Confirm Password": "Passwort bestätigen",
+  "Creating account...": "Konto wird erstellt …",
+  "Create account": "Konto erstellen",
+  "Verification incomplete — please check the code and try again.": "Die Bestätigung ist noch offen. Prüfen Sie den Code und versuchen Sie es erneut.",
+  "Failed to reset password": "Das Passwort konnte nicht zurückgesetzt werden. Prüfen Sie Ihren Code und versuchen Sie es erneut.",
+  "Missing email": "E-Mail-Adresse fehlt",
+  "Request a reset code first": "Fordern Sie zuerst einen Code zum Zurücksetzen an.",
+  "Request a new code": "Neuen Code anfordern",
+  "Please request a password reset code first.": "Um ein neues Passwort festzulegen, benötigen Sie einen Code aus Ihrem E-Mail-Postfach.",
+  "New password": "Neues Passwort",
+  "Reset code": "Bestätigungscode",
+  "New Password": "Neues Passwort",
+  "Resetting...": "Passwort wird zurückgesetzt …",
+  "Reset password": "Passwort zurücksetzen",
+  "We'll send you a link to reset it": "Wir senden Ihnen einen Code zum Zurücksetzen Ihres Passworts.",
+  "Back to log in": "Zurück zur Anmeldung",
+  "If an account exists with that email, you'll receive a code shortly.": "Wenn für diese E-Mail-Adresse ein Konto besteht, erhalten Sie in Kürze einen Code.",
+  "Enter code": "Code eingeben",
+  "Email address": "E-Mail-Adresse",
+  "Sending...": "Wird gesendet …",
+  "Send reset link": "Code anfordern",
+};
+
 const CZECH_AUTH_COPY = {
   "Welcome back": "Vítejte zpět",
   "Log in to your account": "Přihlaste se ke svému účtu",
@@ -51,5 +103,22 @@ const CZECH_AUTH_COPY = {
 };
 
 export function getAuthText(locale, text) {
+  if (locale === 'de') return GERMAN_AUTH_COPY[text] || text;
   return locale === 'cs' ? CZECH_AUTH_COPY[text] || text : text;
+}
+
+const GERMAN_AUTH_ERRORS = {
+  form_password_pwned: 'Dieses Passwort wurde bei einem Datenleck bekannt. Wählen Sie ein anderes Passwort.',
+  form_password_length_too_short: 'Das Passwort ist zu kurz. Wählen Sie ein längeres Passwort.',
+  form_identifier_exists: 'Diese E-Mail-Adresse ist bereits registriert. Melden Sie sich an oder setzen Sie Ihr Passwort zurück.',
+  form_identifier_not_found: GERMAN_AUTH_COPY['Invalid email or password'],
+  form_code_incorrect: GERMAN_AUTH_COPY['Invalid verification code'],
+  verification_expired: 'Der Code ist abgelaufen. Fordern Sie einen neuen Code an.',
+  too_many_requests: 'Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es erneut.',
+};
+
+export function getAuthError(locale, error, fallback) {
+  const detail = error?.errors?.[0];
+  if (locale !== 'de') return detail?.message || getAuthText(locale, fallback);
+  return Object.hasOwn(GERMAN_AUTH_ERRORS, detail?.code) ? GERMAN_AUTH_ERRORS[detail.code] : getAuthText(locale, fallback);
 }

@@ -103,7 +103,7 @@ export const ROLEX_QUICK_FILTERS = [
 export const ROLEX_SEO_CARDS = [
   { title_en: 'Buy Rolex', title_de: 'Rolex kaufen', description_en: 'Explore Rolex watches available through Kariv Glamour, with transparent product details and a refined online shopping experience.', description_de: 'Entdecken Sie bei Kariv Glamour verfügbare Rolex Uhren mit transparenten Produktdetails und einem verfeinerten Online-Einkaufserlebnis.', link: '/rolex-kaufen', image: IMG.dialMacro },
   { title_en: 'Buy Pre-Owned Rolex', title_de: 'Rolex gebraucht kaufen', description_en: 'Discover pre-owned Rolex watches with clear condition grading, box and papers information, and detailed product presentation.', description_de: 'Entdecken Sie gebrauchte Rolex Uhren mit klarer Zustandsbewertung, Box- und Papiere-Informationen und detaillierter Produktpräsentation.', link: '/rolex-gebraucht-kaufen', image: IMG.preOwnedLuxury },
-  { title_en: 'Used Rolex Watches', title_de: 'Gebrauchte Rolex Uhren', description_en: 'Browse used Rolex watches across popular collections such as Datejust, Submariner, Daytona, GMT-Master II and Oyster Perpetual.', description_de: 'Stöbern Sie durch gebrauchte Rolex Uhren beliebter Kollektionen wie Datejust, Submariner, Daytona, GMT-Master II und Oyster Perpetual.', link: '/gebrauchte-rolex-uhren', image: IMG.preOwnedRolex },
+  { title_en: 'Used Rolex Watches', title_de: 'Gebrauchte Rolex Uhren', description_en: 'Browse used Rolex watches across popular collections such as Datejust, Submariner, Daytona, GMT-Master II and Oyster Perpetual.', description_de: 'Stöbern Sie durch gebrauchte Rolex Uhren beliebter Kollektionen wie Datejust, Submariner, Daytona, GMT-Master II und Oyster Perpetual.', link: '/rolex-gebraucht-kaufen', image: IMG.preOwnedRolex },
   { title_en: 'Buy Rolex Submariner', title_de: 'Rolex Submariner kaufen', description_en: 'Explore one of the most iconic Rolex dive watches, known for its robust design and timeless appeal.', description_de: 'Entdecken Sie eine der ikonischsten Rolex Taucheruhren, bekannt für robustes Design und zeitlose Anziehungskraft.', link: '/rolex-submariner-kaufen', image: IMG.submarinerLifestyle },
   { title_en: 'Buy Rolex Daytona', title_de: 'Rolex Daytona kaufen', description_en: 'Discover Rolex Daytona watches, the legendary chronograph associated with motorsport and collectability.', description_de: 'Entdecken Sie Rolex Daytona Uhren, den legendären Chronographen, assoziiert mit Motorsport und Sammlerbegehrlichkeit.', link: '/rolex-daytona-kaufen', image: IMG.daytonaLifestyle },
   { title_en: 'Buy Rolex Datejust', title_de: 'Rolex Datejust kaufen', description_en: 'Shop Rolex Datejust watches, a versatile classic suitable for daily wear, formal style, and long-term ownership.', description_de: 'Shoppen Sie Rolex Datejust Uhren, ein vielseitiger Klassiker für täglichen Gebrauch, formellen Stil und langfristigen Besitz.', link: '/rolex-datejust-kaufen', image: IMG.datejustGroup },
@@ -124,9 +124,9 @@ export const ROLEX_EDITORIAL_SECTIONS = [
     description_en: 'Rolex has shaped the world of fine watchmaking for over a century, combining relentless innovation with an unmistakable design language. From the first waterproof Oyster case to the professional tool watches that accompanied explorers, divers, and aviators, the Rolex story is one of precision, prestige, and cultural recognition. At Kariv Glamour, we celebrate this heritage by offering carefully selected Rolex timepieces, each presented with full transparency and expert insight.',
     description_de: 'Rolex hat die Welt der feinen Uhrmacherei für über ein Jahrhundert geprägt und unermüdliche Innovation mit einer unverkennbaren Designsprache verbunden. Vom ersten wasserdichten Oyster-Gehäuse bis zu den professionellen Tool-Watches, die Entdecker, Taucher und Piloten begleiteten — die Rolex Story ist eine von Präzision, Prestige und kultureller Anerkennung. Bei Kariv Glamour feiern wir dieses Erbe mit sorgfältig ausgewählten Rolex Zeitmessern, die mit voller Transparenz und fachkundiger Einsicht präsentiert werden.',
     cta_en: 'Read the Rolex Story', cta_de: 'Die Rolex Story lesen',
-    link: '/rolex/story', image: IMG.story,
+    link: '/rolex-story', image: IMG.story,
     internalLinks: [
-      { text_en: 'Rolex heritage', text_de: 'Rolex Erbe', link: '/rolex/story' },
+      { text_en: 'Rolex heritage', text_de: 'Rolex Erbe', link: '/rolex-story' },
       { text_en: 'professional watches', text_de: 'professionelle Uhren', link: '/rolex/submariner' },
       { text_en: 'classic Rolex design', text_de: 'klassisches Rolex Design', link: '/rolex/datejust' },
     ],
@@ -142,12 +142,12 @@ export const ROLEX_EDITORIAL_SECTIONS = [
     description_en: 'Rolex watchmaking stands for precision, robust case construction, and reliable automatic movements. From the legendary Oyster case to carefully selected materials, bracelets, and bezels, every component is engineered for longevity and performance. At Kariv Glamour, we help you understand the craftsmanship behind each Rolex, so you can make an informed and confident decision.',
     description_de: 'Rolex Uhrmacherei steht für Präzision, robuste Gehäusekonstruktion und zuverlässige automatische Werke. Vom legendären Oyster-Gehäuse bis zu sorgfältig ausgewählten Materialien, Armbändern und Lünetten — jede Komponente ist für Langlebigkeit und Leistung konstruiert. Bei Kariv Glamour helfen wir Ihnen, die Handwerkskunst hinter jeder Rolex zu verstehen, damit Sie eine informierte und zuversichtliche Entscheidung treffen können.',
     cta_en: 'Explore Rolex Watchmaking', cta_de: 'Rolex Uhrmacherei entdecken',
-    link: '/rolex/watchmaking', image: IMG.watchmaking,
+    link: '/rolex-watchmaking', image: IMG.watchmaking,
     internalLinks: [
-      { text_en: 'Oyster case', text_de: 'Oyster-Gehäuse', link: '/rolex/watchmaking' },
-      { text_en: 'automatic movements', text_de: 'automatische Werke', link: '/watch-guides/mechanical-vs-quartz-watches' },
-      { text_en: 'materials', text_de: 'Materialien', link: '/watch-guides/watch-case-materials' },
-      { text_en: 'bracelets', text_de: 'Armbänder', link: '/watch-guides/watch-bracelet-guide' },
+      { text_en: 'Oyster case', text_de: 'Oyster-Gehäuse', link: '/rolex-watchmaking' },
+      { text_en: 'automatic movements', text_de: 'automatische Werke', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#identify-watch' },
+      { text_en: 'materials', text_de: 'Materialien', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#identify-watch' },
+      { text_en: 'bracelets', text_de: 'Armbänder', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
     ],
   },
   {
@@ -161,11 +161,11 @@ export const ROLEX_EDITORIAL_SECTIONS = [
     description_en: 'Proper care preserves the beauty, reliability, and value of a Rolex watch. Regular servicing, water resistance checks, bracelet and case care, careful storage, and avoiding shocks, magnets, and unauthorized modifications all contribute to long-term performance. For pre-owned Rolex watches, documentation and service history are especially important. Kariv Glamour provides guidance to help you maintain your timepiece with confidence.',
     description_de: 'Die richtige Pflege erhält die Schönheit, Zuverlässigkeit und den Wert einer Rolex Uhr. Regelmäßige Wartung, Wasserdichtigkeitsprüfungen, Armband- und Gehäusepflege, sorgfältige Aufbewahrung und das Vermeiden von Stößen, Magneten und unbefugten Modifikationen tragen zur langfristigen Leistung bei. Für gebrauchte Rolex Uhren sind Dokumentation und Service-Historie besonders wichtig. Kariv Glamour bietet Orientierung, damit Sie Ihren Zeitmesser zuversichtlich pflegen können.',
     cta_en: 'Learn About Rolex Maintenance', cta_de: 'Mehr über Rolex Wartung erfahren',
-    link: '/rolex/maintenance', image: IMG.service,
+    link: '/rolex-maintenance', image: IMG.service,
     internalLinks: [
-      { text_en: 'service history', text_de: 'Service-Historie', link: '/watch-guides/service-history' },
+      { text_en: 'service history', text_de: 'Service-Historie', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
       { text_en: 'box and papers', text_de: 'Box und Papiere', link: '/rolex-box-papers-guide' },
-      { text_en: 'condition grading', text_de: 'Zustandsbewertung', link: '/condition-grading' },
+      { text_en: 'condition grading', text_de: 'Zustandsbewertung', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
       { text_en: 'pre-owned Rolex', text_de: 'gebrauchte Rolex', link: '/rolex-gebraucht-kaufen' },
     ],
   },
@@ -173,9 +173,9 @@ export const ROLEX_EDITORIAL_SECTIONS = [
 
 // Read More carousel cards
 export const ROLEX_READ_MORE = [
-  { title_en: 'Rolex Story', title_de: 'Rolex Story', description_en: 'Explore the heritage, milestones, and enduring appeal behind one of the world\u2019s most recognized watchmakers.', description_de: 'Entdecken Sie das Erbe, die Meilensteine und die bleibende Anziehungskraft hinter einem der bekanntesten Uhrmacher der Welt.', link: '/rolex/story', image: IMG.story },
-  { title_en: 'Rolex Watchmaking', title_de: 'Rolex Uhrmacherei', description_en: 'Learn about the precision, materials, movements, and design principles that shape Rolex watches.', description_de: 'Erfahren Sie mehr über Präzision, Materialien, Werke und Designprinzipien, die Rolex Uhren formen.', link: '/rolex/watchmaking', image: IMG.watchmaking },
-  { title_en: 'Rolex Maintenance', title_de: 'Rolex Wartung', description_en: 'Understand how to care for a Rolex watch and preserve its condition, reliability, and long-term value.', description_de: 'Verstehen Sie, wie Sie eine Rolex Uhr pflegen und ihren Zustand, ihre Zuverlässigkeit und ihren langfristigen Wert erhalten.', link: '/rolex/maintenance', image: IMG.maintenance },
+  { title_en: 'Rolex Story', title_de: 'Rolex Story', description_en: 'Explore the heritage, milestones, and enduring appeal behind one of the world\u2019s most recognized watchmakers.', description_de: 'Entdecken Sie das Erbe, die Meilensteine und die bleibende Anziehungskraft hinter einem der bekanntesten Uhrmacher der Welt.', link: '/rolex-story', image: IMG.story },
+  { title_en: 'Rolex Watchmaking', title_de: 'Rolex Uhrmacherei', description_en: 'Learn about the precision, materials, movements, and design principles that shape Rolex watches.', description_de: 'Erfahren Sie mehr über Präzision, Materialien, Werke und Designprinzipien, die Rolex Uhren formen.', link: '/rolex-watchmaking', image: IMG.watchmaking },
+  { title_en: 'Rolex Maintenance', title_de: 'Rolex Wartung', description_en: 'Understand how to care for a Rolex watch and preserve its condition, reliability, and long-term value.', description_de: 'Verstehen Sie, wie Sie eine Rolex Uhr pflegen und ihren Zustand, ihre Zuverlässigkeit und ihren langfristigen Wert erhalten.', link: '/rolex-maintenance', image: IMG.maintenance },
   { title_en: 'Rolex Buying Guide', title_de: 'Rolex Kaufberatung', description_en: 'Compare popular Rolex collections and learn what to check before buying a new or pre-owned Rolex.', description_de: 'Vergleichen Sie beliebte Rolex Kollektionen und erfahren Sie, worauf Sie vor dem Kauf einer neuen oder gebrauchten Rolex achten sollten.', link: '/welche-rolex-kaufen', image: IMG.buyingGuide },
   { title_en: 'Box and Papers', title_de: 'Box und Papiere', description_en: 'Learn why original box, warranty card, service documents, and purchase history matter when buying a Rolex.', description_de: 'Erfahren Sie, warum Originalbox, Garantiekarte, Servicedokumente und Kaufhistorie beim Rolex Kauf wichtig sind.', link: '/rolex-box-papers-guide', image: IMG.boxPapers },
   { title_en: 'Rolex Submariner Guide', title_de: 'Rolex Submariner Guide', description_en: 'Explore the design, appeal, and buying considerations behind the Rolex Submariner.', description_de: 'Entdecken Sie Design, Anziehungskraft und Überlegungen zum Kauf der Rolex Submariner.', link: '/rolex-submariner-kaufen', image: IMG.submarinerGuide },
@@ -187,7 +187,7 @@ export const ROLEX_INTERNAL_LINKS = {
   popularSearches: [
     { text_en: 'Buy Rolex', text_de: 'Rolex kaufen', link: '/rolex-kaufen' },
     { text_en: 'Buy Pre-Owned Rolex', text_de: 'Rolex gebraucht kaufen', link: '/rolex-gebraucht-kaufen' },
-    { text_en: 'Used Rolex Watches', text_de: 'Gebrauchte Rolex Uhren', link: '/gebrauchte-rolex-uhren' },
+    { text_en: 'Used Rolex Watches', text_de: 'Gebrauchte Rolex Uhren', link: '/rolex-gebraucht-kaufen' },
     { text_en: 'Rolex for Men', text_de: 'Rolex für Herren', link: '/rolex-herren' },
     { text_en: 'Rolex for Women', text_de: 'Rolex für Damen', link: '/rolex-damen' },
     { text_en: 'Rolex with Box and Papers', text_de: 'Rolex mit Box und Papieren', link: '/rolex-box-papers-guide' },
@@ -204,9 +204,9 @@ export const ROLEX_INTERNAL_LINKS = {
     { text_en: 'Which Rolex to Buy?', text_de: 'Welche Rolex kaufen?', link: '/welche-rolex-kaufen' },
     { text_en: 'Rolex New or Pre-Owned?', text_de: 'Rolex neu oder gebraucht?', link: '/rolex-neu-oder-gebraucht' },
     { text_en: 'Rolex Box and Papers Guide', text_de: 'Rolex Box und Papiere Guide', link: '/rolex-box-papers-guide' },
-    { text_en: 'Rolex Maintenance and Care', text_de: 'Rolex Wartung und Pflege', link: '/rolex/maintenance' },
-    { text_en: 'Rolex Story', text_de: 'Rolex Story', link: '/rolex/story' },
-    { text_en: 'Rolex Watchmaking', text_de: 'Rolex Uhrmacherei', link: '/rolex/watchmaking' },
+    { text_en: 'Rolex Maintenance and Care', text_de: 'Rolex Wartung und Pflege', link: '/rolex-maintenance' },
+    { text_en: 'Rolex Story', text_de: 'Rolex Story', link: '/rolex-story' },
+    { text_en: 'Rolex Watchmaking', text_de: 'Rolex Uhrmacherei', link: '/rolex-watchmaking' },
   ],
   relatedBrands: [
     { text_en: 'Patek Philippe watches', text_de: 'Patek Philippe Uhren', link: '/brands/patek-philippe' },
@@ -218,13 +218,13 @@ export const ROLEX_INTERNAL_LINKS = {
   ],
   relatedCategories: [
     { text_en: 'Selected Pre-Owned Watches', text_de: 'Ausgewählte gebrauchte Uhren', link: '/shop?isCertifiedPreOwned=true' },
-    { text_en: 'Vintage Watches', text_de: 'Vintage Uhren', link: '/vintage-watches' },
-    { text_en: 'Men\u2019s Luxury Watches', text_de: 'Herren-Luxusuhren', link: '/mens-watches' },
-    { text_en: 'Women\u2019s Luxury Watches', text_de: 'Damen-Luxusuhren', link: '/womens-watches' },
-    { text_en: 'Dive Watches', text_de: 'Taucheruhren', link: '/collections/dive-watches' },
-    { text_en: 'Chronograph Watches', text_de: 'Chronographen-Uhren', link: '/collections/chronograph-watches' },
-    { text_en: 'Travel / GMT Watches', text_de: 'Reise- / GMT-Uhren', link: '/collections/gmt-watches' },
-    { text_en: 'Dress Watches', text_de: 'Dress-Watches', link: '/collections/dress-watches' },
+    { text_en: 'Vintage Watches', text_de: 'Vintage Uhren', link: '/shop?isVintage=true' },
+    { text_en: 'Men\u2019s Luxury Watches', text_de: 'Herren-Luxusuhren', link: '/shop?gender=Men' },
+    { text_en: 'Women\u2019s Luxury Watches', text_de: 'Damen-Luxusuhren', link: '/shop?gender=Women' },
+    { text_en: 'Dive Watches', text_de: 'Taucheruhren', link: '/shop?search=diver' },
+    { text_en: 'Chronograph Watches', text_de: 'Chronographen-Uhren', link: '/shop?search=chronograph' },
+    { text_en: 'Travel / GMT Watches', text_de: 'Reise- / GMT-Uhren', link: '/shop?search=gmt' },
+    { text_en: 'Dress Watches', text_de: 'Dress-Watches', link: '/shop?search=dress' },
   ],
 };
 
@@ -306,7 +306,7 @@ export const ROLEX_TRUST_POINTS = [
 
 export const ROLEX_TRUST_LINKS = [
   { text_en: 'Authentication Process', text_de: 'Authentifizierungsprozess', link: '/authentication' },
-  { text_en: 'Condition Grading', text_de: 'Zustandsbewertung', link: '/condition-grading' },
+  { text_en: 'Condition Grading', text_de: 'Zustandsbewertung', link: '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service' },
   { text_en: 'Returns and Refunds', text_de: 'Rückgaben und Rückerstattungen', link: '/legal/returns-refund-policy' },
   { text_en: 'Shipping Policy', text_de: 'Versandrichtlinie', link: '/legal/shipping-policy' },
   { text_en: 'Contact Customer Service', text_de: 'Kundenservice kontaktieren', link: '/customer-service' },

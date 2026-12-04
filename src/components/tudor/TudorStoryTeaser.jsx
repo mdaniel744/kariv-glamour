@@ -26,10 +26,10 @@ export default function TudorStoryTeaser() {
             {localize({ text_cs: " přináší všestranný každodenní luxus a ", text_en: ' delivers versatile everyday luxury, and the ', text_de: ' liefert vielseitigen Alltagsluxus, und der ' }, 'text')}
             <LocalizedLink to="/tudor/ranger" className="text-primary underline">{localize({ text_cs: "Ranger", text_en: 'Ranger', text_de: 'Ranger' }, 'text')}</LocalizedLink>
             {localize({ text_cs: " ztělesňuje jednoduchost terénních hodinek. Prohlédněte si nabídky prodejců nebo ", text_en: ' embodies field-watch simplicity. Compare dealer listings or browse ', text_de: ' verkörpert Field-Watch-Einfachheit. Entdecken Sie die Händlerangebote oder stöbern Sie durch ' }, 'text')}
-            <LocalizedLink to="/tudor-gebraucht" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Tudor", text_en: 'pre-owned Tudor', text_de: 'gebrauchte Tudor' }, 'text')}</LocalizedLink>
+            <LocalizedLink to="/tudor-gebraucht-kaufen" className="text-primary underline">{localize({ text_cs: "již nošené hodinky Tudor", text_en: 'pre-owned Tudor', text_de: 'gebrauchte Tudor' }, 'text')}</LocalizedLink>
             {localize({ text_cs: ".", text_en: ' watches.', text_de: ' Uhren.' }, 'text')}
           </p>
-          <LocalizedLink to="/tudor/story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
+          <LocalizedLink to="/tudor-story" className="inline-flex items-center justify-center px-7 py-3.5 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium hover:opacity-90 transition-opacity">{t('cta.readStory', { brand: BRAND })}</LocalizedLink>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="aspect-[4/5] overflow-hidden bg-secondary">
           <img src={TUDOR_STORY_IMAGE} alt={`${BRAND} Black Bay 58 watch detail`} className="w-full h-full object-cover" />

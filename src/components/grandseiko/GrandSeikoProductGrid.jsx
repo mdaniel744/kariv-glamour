@@ -115,7 +115,7 @@ export default function GrandSeikoProductGrid() {
             filtered.length === 0 ?
             <div className="text-center py-20">
                 <p className="text-sm text-muted-foreground">{t('productGrid.noMatches', { brand: BRAND })}</p>
-                <LocalizedLink to="/grand-seiko-uhr" className="text-[11px] tracking-[0.12em] uppercase underline mt-4 inline-block text-primary">{t('seoLanding.viewAll', { brand: BRAND })}</LocalizedLink>
+                <LocalizedLink to="/grand-seiko-kaufen" className="text-[11px] tracking-[0.12em] uppercase underline mt-4 inline-block text-primary">{t('seoLanding.viewAll', { brand: BRAND })}</LocalizedLink>
               </div> :
 
             <>

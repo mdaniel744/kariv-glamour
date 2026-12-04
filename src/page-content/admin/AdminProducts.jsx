@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { dataClient } from '@/lib/dataClient';
-import { createProduct, updateProduct, deleteProduct } from '@/actions/products';
+import { createProduct, updateProduct, deleteProduct, getAdminProductForEditor, getAdminProductSummaries } from '@/actions/products';
 import { useTranslation } from 'react-i18next';
 import { formatPrice, BRAND_DATA, CONDITIONS, GENDERS, CASE_MATERIALS, DIAL_COLORS, MOVEMENT_TYPES, WATCH_SHAPES } from '@/lib/constants';
 import { Plus, Pencil, Trash2, X, Save, Search } from 'lucide-react';
@@ -36,7 +35,7 @@ export default function AdminProducts() {
     setLoading(true);
     setLoadError('');
     try {
-      setProducts(await dataClient.entities.Products.listEditorSummaries());
+      setProducts(await getAdminProductSummaries());
     } catch (e) { setLoadError(e.message); }
     finally { setLoading(false); }
   };
@@ -51,7 +50,7 @@ export default function AdminProducts() {
   const openEdit = async (id) => {
     setOpening(true);
     try {
-      const product = await dataClient.entities.Products.getForEditor(id);
+      const product = await getAdminProductForEditor(id);
       if (!product) throw new Error(t('productUnavailable'));
       setForm({ ...product, featured: product.isFeatured });
       setEditing(product.id);

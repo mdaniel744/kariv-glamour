@@ -23,10 +23,9 @@ test('homepage watch tiles use compact transparent media without losing their li
   }
 });
 
-test('root language redirect is resolved before authentication middleware', async () => {
+test('the public homepage is served directly on the canonical host', async () => {
   const redirects = await nextConfig.redirects();
-  assert.deepEqual(redirects.find((rule) => rule.source === '/' && !rule.has),
-    { source: '/', destination: '/de', permanent: true });
+  assert.equal(redirects.some((rule) => rule.source === '/' && !rule.has), false);
 });
 
 test('home artwork uses responsive images and prioritizes the hero watch', () => {

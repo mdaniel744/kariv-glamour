@@ -1,39 +1,27 @@
-import { SEO_LANDING_ROUTES } from './src/lib/brandSeoRegistry.js';
-import { canonicalSeoSlug } from './src/lib/watchResearch/articles.js';
-
-const legacyRoutes = {
-  'authentication-process': '/authentication',
-  'certified-pre-owned': '/shop?isCertifiedPreOwned=true',
-  'condition-grading': '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service',
-  contact: '/customer-service',
-  'mens-watches': '/shop?gender=Men',
-  'returns-and-refunds': '/legal/returns-refund-policy',
-  'shipping-policy': '/legal/shipping-policy',
-  'vintage-watches': '/shop?isVintage=true',
-  'womens-watches': '/shop?gender=Women',
-};
+import { staticStorefrontAliases } from './src/lib/storefrontAliases.js';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
   serverExternalPackages: ['sharp'],
-  // Resolve the language entry point before Clerk middleware runs. This keeps
-  // a first visit to / from entering the auth handshake before its /de redirect.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    const forRoute = value => [{ type: 'header', key: 'x-kariv-route', value }];
+    return {
+      beforeFiles: [
+        { source: '/:path*', has: forRoute('legacy'), destination: '/migration-redirect' },
+        { source: '/:path*', has: forRoute('render'), destination: '/de/:path*' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
-    const wwwHost = [{ type: 'host', value: 'www\\.24kariv\\.com' }];
-    const aliases = new Map(Object.entries(legacyRoutes));
-    for (const route of SEO_LANDING_ROUTES) {
-      const slug = canonicalSeoSlug(route, SEO_LANDING_ROUTES);
-      if (slug !== route.slug) aliases.set(route.slug, '/' + slug);
-    }
-    return [
-      { source: '/', has: wwwHost, destination: 'https://24kariv.com/de', permanent: true },
-      { source: '/:path*', has: wwwHost, destination: 'https://24kariv.com/:path*', permanent: true },
-      { source: '/', destination: '/de', permanent: true },
-      ...Array.from(aliases, ([slug, destination]) => ({
-        source: '/:locale(de|en|cs)/' + slug, destination: '/:locale' + destination, statusCode: 301,
-      })),
-    ];
+    return Array.from(staticStorefrontAliases()).flatMap(([slug, destination]) => [
+      { source: '/' + slug, has: [{ type: 'host', value: '(?:www[.])?24kariv[.]com' }],
+        destination: 'https://24kariv.com' + destination, permanent: true },
+      { source: '/' + slug, destination, permanent: true },
+    ]);
   },
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -49,7 +37,12 @@ const nextConfig = {
     ],
   },
   async headers() {
+    const noindex = ['1', 'true'].includes(process.env.KARIV_NOINDEX?.toLowerCase()) || process.env.NODE_ENV === 'development' || ['preview', 'development'].includes(process.env.VERCEL_ENV);
+    const noindexHeaders = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
     return [
+      { source: '/:path*', headers: noindexHeaders, ...(noindex ? {} : {
+        has: [{ type: 'host', value: '(?:localhost|127[.]0[.]0[.]1|\[::1\])' }],
+      }) },
       {
         source: '/fonts/poppins/:font.woff2',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

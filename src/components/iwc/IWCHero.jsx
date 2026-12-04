@@ -15,5 +15,5 @@ export default function IWCHero() {
     { label: 'Aquatimer', to: '/iwc-schaffhausen/aquatimer' },
   ];
 
-  return <BrandHero brand={BRAND} displayBrand="IWC" image={IWC_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky IWC Pilot" : "IWC Pilot watch"} shopTo="/iwc-schaffhausen-uhr" links={links} />;
+  return <BrandHero brand={BRAND} displayBrand="IWC" image={IWC_HERO_IMAGE} imageAlt={locale === 'cs' ? "Hodinky IWC Pilot" : "IWC Pilot watch"} shopTo="/iwc-schaffhausen-kaufen" links={links} />;
 }

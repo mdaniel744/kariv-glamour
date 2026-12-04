@@ -248,11 +248,11 @@ test('review eligibility accepts completed purchases or released escrow, never m
   assert.doesNotMatch(eligibilityFilter, /verified/);
 });
 
-test('dealer-profile review invalidation includes every storefront locale', () => {
+test('dealer review changes invalidate the public and internally rewritten German profile', () => {
   const source = readFileSync(new URL('../src/actions/dealerReviews.js', import.meta.url), 'utf8');
-  for (const locale of ['en', 'de', 'cs']) {
-    const expected = 'revalidatePath(`/' + locale + '/dealer-profile/${dealerId}`)';
-    assert.ok(source.includes(expected), `missing ${locale} dealer-profile invalidation`);
+  for (const prefix of ['', '/de']) {
+    const expected = 'revalidatePath(`' + prefix + '/dealer-profile/${dealerId}`)';
+    assert.ok(source.includes(expected), expected);
   }
 });
 

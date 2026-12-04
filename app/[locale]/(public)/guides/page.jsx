@@ -38,11 +38,11 @@ export default async function GuidesPage({ params }) {
   return <div className="mx-auto max-w-7xl px-5 py-9 font-body text-foreground sm:px-7 md:py-12">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
       '@context': 'https://schema.org', '@type': 'CollectionPage',
-      name: cs ? 'Průvodce hodinkami' : de ? 'Uhren-Guides' : 'Watch guides', url: `${site}/${locale}/guides`, inLanguage: locale,
+      name: cs ? 'Průvodce hodinkami' : de ? 'Uhren-Guides' : 'Watch guides', url: `${site}/guides`, inLanguage: locale,
       hasPart: [
-        ...EDITORIAL_GUIDES.map((guide) => ({ '@type': 'Article', name: localizeEditorialGuide(guide, locale).title, url: `${site}/${locale}/guides/${guide.slug}` })),
-        ...routes.map((route) => ({ '@type': 'Article', name: getResearchArticle(route, locale).title, url: `${site}/${locale}/${route.slug}` })),
-        ...additional.map((guide) => ({ '@type': 'Article', name: localizedField(guide, 'title', locale), url: `${site}/${locale}/guides/${guide.slug || guide.id}` })),
+        ...EDITORIAL_GUIDES.map((guide) => ({ '@type': 'Article', name: localizeEditorialGuide(guide, locale).title, url: `${site}/guides/${guide.slug}` })),
+        ...routes.map((route) => ({ '@type': 'Article', name: getResearchArticle(route, locale).title, url: `${site}/${route.slug}` })),
+        ...additional.map((guide) => ({ '@type': 'Article', name: localizedField(guide, 'title', locale), url: `${site}/guides/${guide.slug || guide.id}` })),
       ],
     }) }} />
     <header className="mb-8 max-w-3xl">
@@ -53,7 +53,7 @@ export default async function GuidesPage({ params }) {
     <section aria-label={cs ? 'Základy nákupu hodinek' : de ? 'Grundlagen zum Uhrenkauf' : 'Watch-buying fundamentals'} className="grid gap-6 md:grid-cols-3">
       {EDITORIAL_GUIDES.map((guide) => {
         const article = localizeEditorialGuide(guide, locale);
-        return <Link key={guide.slug} href={`/${locale}/guides/${guide.slug}`} className="group overflow-hidden rounded-2xl border border-border">
+        return <Link key={guide.slug} href={`/guides/${guide.slug}`} className="group overflow-hidden rounded-2xl border border-border">
           <div className="relative aspect-[16/9] bg-card"><MediaImage src={guide.image} alt="" fill sizes="(max-width: 767px) 100vw, 33vw" className="object-cover" /></div>
           <div className="p-5"><h2 className="text-xl font-semibold leading-snug group-hover:text-primary">{article.title}</h2><p className="mt-3 text-base leading-7 text-muted-foreground">{article.excerpt}</p></div>
         </Link>;
@@ -61,7 +61,7 @@ export default async function GuidesPage({ params }) {
     </section>
     <p className="mt-6 text-base leading-7">
       {cs ? 'Chystáte hodinky k prodeji? ' : de ? 'Sie möchten Ihre Uhr verkaufen? ' : 'Preparing a watch for sale? '}
-      <Link className="text-primary underline underline-offset-4" href={`/${locale}/guides/what-box-and-papers-mean-for-luxury-watches#seller-inventory`}>
+      <Link className="text-primary underline underline-offset-4" href={`/guides/what-box-and-papers-mean-for-luxury-watches#seller-inventory`}>
         {cs ? 'Sepište, co přesně kupující dostane.' : de ? 'So dokumentieren Sie den genauen Lieferumfang.' : 'Build an itemised list of what the buyer will receive.'}
       </Link>
     </p>
@@ -78,12 +78,12 @@ export default async function GuidesPage({ params }) {
           <div className="relative aspect-[16/9] bg-secondary"><MediaImage src={media.src} alt={media.alt} fill sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw" className={media.contain ? 'object-contain p-4' : 'object-cover'} /></div>
           <div className="p-5">
           <h3 className="text-xl font-semibold">{name}</h3>
-          <ul className="mt-4 space-y-3">{group.map((route) => <li key={route.slug}><Link href={`/${locale}/${route.slug}`} className="text-base leading-7 text-primary underline-offset-4 hover:underline">{getResearchArticle(route, locale).title}</Link></li>)}</ul>
-          <Link href={`/${locale}/brands/${group[0].brandSlug}`} className="mt-5 inline-block text-sm font-medium underline underline-offset-4">{cs ? 'Dostupné hodinky' : de ? 'Verfügbare Uhren' : 'Available watches'} →</Link>
+          <ul className="mt-4 space-y-3">{group.map((route) => <li key={route.slug}><Link href={`/${route.slug}`} className="text-base leading-7 text-primary underline-offset-4 hover:underline">{getResearchArticle(route, locale).title}</Link></li>)}</ul>
+          <Link href={`/brands/${group[0].brandSlug}`} className="mt-5 inline-block text-sm font-medium underline underline-offset-4">{cs ? 'Dostupné hodinky' : de ? 'Verfügbare Uhren' : 'Available watches'} →</Link>
           </div>
         </section>;
       })}</div>
     </section>
-    {additional.length > 0 && <section className="mt-12"><h2 className="text-2xl font-semibold">{cs ? 'Další články' : de ? 'Weitere Artikel' : 'More articles'}</h2><ul className="mt-5 space-y-4">{additional.map((guide) => <li key={guide.id}><Link className="text-primary underline underline-offset-4" href={`/${locale}/guides/${guide.slug || guide.id}`}>{localizedField(guide, 'title', locale)}</Link></li>)}</ul></section>}
+    {additional.length > 0 && <section className="mt-12"><h2 className="text-2xl font-semibold">{cs ? 'Další články' : de ? 'Weitere Artikel' : 'More articles'}</h2><ul className="mt-5 space-y-4">{additional.map((guide) => <li key={guide.id}><Link className="text-primary underline underline-offset-4" href={`/guides/${guide.slug || guide.id}`}>{localizedField(guide, 'title', locale)}</Link></li>)}</ul></section>}
   </div>;
 }

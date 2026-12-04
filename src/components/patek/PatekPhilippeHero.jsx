@@ -16,5 +16,5 @@ export default function PatekPhilippeHero() {
     { label: t('hero.anchorWatchmaking'), href: '#patek-watchmaking' },
   ];
 
-  return <BrandHero brand={BRAND} image="/brand-assets/patek-philippe/collections/patek-philippe-nautilus-collection.png" imageAlt={locale === 'cs' ? "Hodinky Patek Philippe Nautilus" : "Patek Philippe Nautilus watch"} shopTo="/patek-philippe-uhr-kaufen" collectionsHref="#patek-collections" links={links} />;
+  return <BrandHero brand={BRAND} image="/brand-assets/patek-philippe/collections/patek-philippe-nautilus-collection.png" imageAlt={locale === 'cs' ? "Hodinky Patek Philippe Nautilus" : "Patek Philippe Nautilus watch"} shopTo="/patek-philippe-kaufen" collectionsHref="#patek-collections" links={links} />;
 }

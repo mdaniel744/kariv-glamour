@@ -1,4 +1,4 @@
-import { getAuthText } from '@/lib/authCopy';
+import { getAuthError, getAuthText } from '@/lib/authCopy';
 import React, { useState } from "react";
 import { useSignIn } from "@clerk/nextjs/legacy";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import LocalizedLink from "@/components/LocalizedLink";
 
 export default function ResetPassword() {
   const [searchParams] = useUrlSearchParams();
-  const { locale, localePath } = useLanguage();
+  const { locale } = useLanguage();
   const text = (value) => getAuthText(locale, value);
   const emailFromLink = searchParams.get("email") || "";
   const { signIn, setActive, isLoaded } = useSignIn();
@@ -46,9 +46,9 @@ export default function ResetPassword() {
       }
       await setActive({ session: result.createdSessionId });
       const returnTo = getSafeReturnUrl(searchParams.get('returnTo'));
-      window.location.href = /^\/(de|en|cs|admin)(\/|$)/.test(returnTo) ? returnTo : localePath(returnTo);
+      window.location.href = returnTo;
     } catch (err) {
-      setError(err.errors?.[0]?.message || text("Failed to reset password"));
+      setError(getAuthError(locale, err, "Failed to reset password"));
     } finally {
       setLoading(false);
     }
@@ -77,7 +77,7 @@ export default function ResetPassword() {
     <AuthLayout
       icon={Lock}
       title={text("New password")}
-      subtitle={locale === 'cs' ? `Zadejte kód zaslaný na ${email} a své nové heslo` : `Enter the code sent to ${email} and your new password`}
+      subtitle={locale === 'de' ? `Geben Sie den Code aus der E-Mail an ${email} und Ihr neues Passwort ein.` : locale === 'cs' ? `Zadejte kód zaslaný na ${email} a své nové heslo` : `Enter the code sent to ${email} and your new password`}
     >
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">

@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { productSlug } from '@/lib/slug';
+import { findPublicProductBySlug } from '@/actions/publicProducts';
 import { selectRelatedProducts } from '@/lib/relatedProducts';
 import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseConfigured, resolveProductLocale } from '@/lib/supabaseData';
 import { withReviewedCardTitle } from '@/lib/listingEditorial';
@@ -21,30 +22,11 @@ export const getProductById = cache(async (id) => {
   }
 });
 
-// Public product pages can share a short-lived lookup across visits. Checkout
-// deliberately keeps the uncached Products.get read in getProductById above.
-// Existing catalog writes invalidate this through revalidatePath('/', 'layout').
-const loadProductBySlug = unstable_cache(
-  async (slug) => {
-    if (!isCatalogDatabaseConfigured) throw new Error('Public product lookup requires a configured catalogue.');
-    const exactMatches = await Products.filter({ slug, isPublished: true }, '-created_date', 1, 0);
-    if (exactMatches[0]) return exactMatches[0];
-
-    // Fallback to a title-derived slug match for any product still missing
-    // a real `slug` value (should be rare now that Supabase is the source).
-    // Let failures escape the cache callback so a transient outage cannot
-    // turn a valid legacy product URL into a cached "not found" result.
-    const products = await Products.filter({ isPublished: true }, '-updated_date');
-    return products.find((p) => productSlug(p) === slug || ['de', 'en', 'cs'].some((locale) => p[`slug_${locale}`] === slug)) || null;
-  },
-  ['public-product-by-slug-v6-dealer-listings', STORE_ID],
-  { revalidate: 60 },
-);
-
 export const getProductBySlug = cache(async (slug) => {
   if (!slug) return null;
   try {
-    return await loadProductBySlug(slug);
+    if (!isCatalogDatabaseConfigured) throw new Error('Public product lookup requires a configured catalogue.');
+    return await findPublicProductBySlug(slug);
   } catch (error) {
     console.error('Unable to load product by slug from Supabase:', error?.message || error);
     // Only a successful lookup may declare a product missing. A failed read
@@ -82,10 +64,10 @@ const loadBrandBySlug = unstable_cache(
   { revalidate: 300 },
 );
 function localizeProductCards(products, locale) {
-  // The guard needs both source and translated copy. Project first, then trim the cached record.
+  // Project unshaped legacy records before trimming the display fields.
   return products.map((product) => {
-    const card = withReviewedCardTitle(product, locale);
-    // A title-derived legacy URL is based on the original name, before localization.
+    const card = product.reviewedCardTitle?.[locale] ? product : withReviewedCardTitle(product, locale);
+    // Keep the canonical segment when the source row has no neutral slug.
     const canonical = !product.slug && locale ? { ...card, slug: productSlug(product) } : card;
     return resolveProductLocale(canonical, locale);
   });
@@ -96,19 +78,9 @@ const fetchBrandProducts = async (brandName, locale) => {
   return localizeProductCards(products, locale);
 };
 
-// Next's development data cache rejects individual values larger than 2 MB.
-// Large brands can exceed that once their image galleries and translations are
-// included, causing the preview to show an empty catalogue. Request-local
-// memoization keeps duplicate reads out of a render in development. In
-// production, locale stays in the call signature so each language's shaped
-// result receives its own persistent cache entry.
-export const loadBrandProducts = process.env.NODE_ENV === 'development'
-  ? cache(fetchBrandProducts)
-  : unstable_cache(
-      fetchBrandProducts,
-      ['public-brand-products-v5-dealer-listings', STORE_ID],
-      { revalidate: 60 },
-    );
+// Requests coalesce duplicate reads during one render. ECOM inventory and
+// dealer approval changes must be visible on the next request.
+export const loadBrandProducts = cache(fetchBrandProducts);
 const loadBrandCollections = unstable_cache(
   (brandName) => Collections.filter({ brand: brandName }, 'collectionName'),
   ['public-brand-collections-v2', STORE_ID],

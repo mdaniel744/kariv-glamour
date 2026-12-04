@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useLanguage } from '@/lib/languageContext';
+import { localizedHref } from '@/lib/localizedHref';
 import { getSiteUrl } from '@/lib/seo';
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, OPEN_GRAPH_LOCALES } from '@/lib/locales';
 
 const SITE_NAME = 'Kariv Glamour';
 
@@ -16,13 +15,12 @@ function upsertMeta(attr, key, content) {
   el.setAttribute('content', content);
 }
 
-function upsertLink(rel, href, hreflang) {
+function upsertLink(rel, href) {
   if (!href) return;
-  let el = document.head.querySelector(`link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ''}`);
+  let el = document.head.querySelector(`link[rel="${rel}"]`);
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', rel);
-    if (hreflang) el.setAttribute('hreflang', hreflang);
     document.head.appendChild(el);
   }
   el.setAttribute('href', href);
@@ -46,7 +44,7 @@ function removeJsonLd(id) {
 }
 
 /**
- * Centralized SEO hook for locale-aware meta tags, hreflang alternates,
+ * Centralized SEO hook for German meta tags,
  * canonical URLs, Open Graph, Twitter Cards, and JSON-LD structured data.
  *
  * @param {Object} opts
@@ -58,8 +56,7 @@ function removeJsonLd(id) {
  * @param {boolean} [opts.noindex] - If true, add noindex robots directive
  */
 export function useSEO({ title, description, image, type = 'website', jsonLd, noindex = false }) {
-  const { locale } = useLanguage();
-  const [pathname, setPathname] = useState(() => (typeof window === 'undefined' ? `/${locale}` : window.location.pathname));
+  const [pathname, setPathname] = useState(() => (typeof window === 'undefined' ? '/' : window.location.pathname));
 
   useEffect(() => {
     const syncPathname = () => setPathname(window.location.pathname);
@@ -77,15 +74,8 @@ export function useSEO({ title, description, image, type = 'website', jsonLd, no
     if (document.body.dataset.nextNative === 'true') return;
 
     const origin = getSiteUrl();
-    const currentUrl = origin + pathname;
-
-    // Build hreflang alternate URLs by swapping the locale segment
-    const segments = pathname.split('/').filter(Boolean);
-    if (SUPPORTED_LOCALES.includes(segments[0])) segments.shift();
-    const path = segments.length ? '/' + segments.join('/') : '';
-
-    // Title
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — ${{ de: 'Luxusuhren entdecken', en: 'Explore Luxury Watches', cs: 'Objevte luxusní hodinky' }[locale]}`;
+    const currentUrl = origin + localizedHref(pathname);
+    const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} - Luxusuhren entdecken`;
     document.title = fullTitle;
 
     // Description
@@ -94,12 +84,8 @@ export function useSEO({ title, description, image, type = 'website', jsonLd, no
     // Robots
     upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
 
-    // Canonical — points to the current locale version
     upsertLink('canonical', currentUrl);
-
-    // hreflang alternates
-    for (const language of SUPPORTED_LOCALES) upsertLink('alternate', `${origin}/${language}${path}`, language);
-    upsertLink('alternate', `${origin}/${DEFAULT_LOCALE}${path}`, 'x-default');
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((element) => element.remove());
 
     // Open Graph
     upsertMeta('property', 'og:title', fullTitle);
@@ -107,14 +93,8 @@ export function useSEO({ title, description, image, type = 'website', jsonLd, no
     upsertMeta('property', 'og:url', currentUrl);
     upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:site_name', SITE_NAME);
-    upsertMeta('property', 'og:locale', OPEN_GRAPH_LOCALES[locale]);
+    upsertMeta('property', 'og:locale', 'de_DE');
     document.head.querySelectorAll('meta[property="og:locale:alternate"]').forEach((element) => element.remove());
-    for (const language of SUPPORTED_LOCALES.filter((language) => language !== locale)) {
-      const element = document.createElement('meta');
-      element.setAttribute('property', 'og:locale:alternate');
-      element.setAttribute('content', OPEN_GRAPH_LOCALES[language]);
-      document.head.appendChild(element);
-    }
     if (image) upsertMeta('property', 'og:image', image);
 
     // Twitter Card
@@ -133,5 +113,5 @@ export function useSEO({ title, description, image, type = 'website', jsonLd, no
     return () => {
       removeJsonLd('seo-jsonld');
     };
-  }, [title, description, image, type, jsonLd, noindex, locale, pathname]);
+  }, [title, description, image, type, jsonLd, noindex, pathname]);
 }

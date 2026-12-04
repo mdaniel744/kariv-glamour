@@ -3,6 +3,8 @@
  * Prevents open redirects by validating returnTo is a same-origin relative URL.
  */
 
+import { localizedHref } from './localizedHref.js';
+
 export function getSafeReturnUrl(returnTo = null, fallback = '/') {
   if (!returnTo || typeof returnTo !== 'string') return fallback;
 
@@ -12,12 +14,9 @@ export function getSafeReturnUrl(returnTo = null, fallback = '/') {
   if (!trimmed.startsWith('/')) return fallback;
 
   // Prevent protocol-based redirects (//example.com)
-  if (trimmed.startsWith('//')) return fallback;
+  if (trimmed.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(trimmed)) return fallback;
 
-  // Disallow javascript: and data: URIs
-  if (trimmed.startsWith('javascript:') || trimmed.startsWith('data:')) return fallback;
-
-  return trimmed;
+  return localizedHref(trimmed);
 }
 
 export function getReturnUrl() {

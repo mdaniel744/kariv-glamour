@@ -89,6 +89,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
     },
   };
   const imports = {
+    './publicProducts.js': { readPublicProducts: async () => [{ productTitle_de: 'Uhr', dealerId: watch.dealer_id }] },
     '@/lib/supabaseAdmin': { supabaseAdmin: client },
     '@/lib/serverAuth': { requireUser: async () => ({ id: 'buyer', emailVerified: true }), requireDealer() {}, requireAdmin() {} },
     '@/lib/supabaseData': { STORE_ID: 'kariv' },
@@ -120,73 +121,39 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
 
 const request = { productId: 'watch', shippingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Praha', country: 'CZ', postalCode: '18600' }, idempotencyKey: 'checkout-reference', locale: 'cs', expectedPrice: 19360, expectedCurrency: 'CZK', expectedPurchaseRoute: 'dealer_direct', expectedSellerKey: 'dealer:dealer' };
 
-test('Czech checkout stores real CZK order and line totals computed from fresh EUR sale price', async () => {
-  const fixture = checkout();
-  const response = await fixture.createOrder({ ...request, totalAmount: 1, exchangeRates: { EUR: 0.001 }, currency: 'EUR' });
-  assert.equal(response.ok, true);
-  assert.equal(response.order.totalAmount, 19360);
-  assert.equal(response.order.currency, 'CZK');
-  assert.equal(response.order.products[0].price, 19360);
-  assert.equal(response.order.products[0].currency, 'CZK');
-  assert.equal(response.order.products[0].productTitle_cs, 'České hodinky');
-  const saved = fixture.writes.find(({ table }) => table === 'orders').value;
-  assert.equal(saved.products[0].conversion.source_price, 800);
-  assert.equal(saved.products[0].conversion.source_currency, 'EUR');
-  assert.equal(saved.products[0].conversion.rate, 24.2);
-  assert.equal(saved.products[0].conversion.rate_date, today);
-  assert.equal(saved.payment_method, 'bank_transfer');
-  assert.equal(saved.purchase_route, 'dealer_direct');
-  assert.equal(saved.purchase_status, 'awaiting_seller_confirmation');
-  assert.equal(saved.purchase_policy_snapshot.purchase_route, 'dealer_direct');
-  assert.equal(saved.store_id, 'kariv');
-  assert.equal(saved.buyer_user_id, 'buyer');
-  for (const read of fixture.reads) assert.ok(read.filters.some(([key, value]) => key === 'store_id' && value === 'kariv'));
-  assert.ok(fixture.reads.find(({ table }) => table === 'orders').filters.some(([key, value]) => key === 'buyer_user_id' && value === 'buyer'));
-});
-
-test('changed conversion requires explicit reapproval and never stores the stale or tampered total', async () => {
-  const fixture = checkout({ rates: { ...snapshot, rates: { ...snapshot.rates, EUR: 25 } } });
-  const response = await fixture.createOrder(request);
-  assert.equal(response.ok, false);
-  assert.equal(response.code, 'PRICE_CHANGED');
-  assert.equal(response.pricing.price, 20000);
-  assert.equal(response.pricing.currency, 'CZK');
-  assert.equal(fixture.writes.length, 0);
-  const retry = await fixture.createOrder({ ...request, expectedPrice: response.pricing.price });
-  assert.equal(retry.ok, true);
-  assert.equal(retry.order.totalAmount, 20000);
-});
-
-test('unavailable or stale rates stop Czech checkout instead of falling back to euros', async () => {
-  for (const rates of [null, { ...snapshot, date: '2000-01-01' }, { ...snapshot, rates: { USD: 22 } }]) {
-    const fixture = checkout({ rates });
-    const response = await fixture.createOrder(request);
+test('retired storefront locales cannot start another order or reserve inventory', async () => {
+  for (const locale of ['cs', 'en']) {
+    const fixture = checkout();
+    const response = await fixture.createOrder({ ...request, locale });
     assert.equal(response.ok, false);
     assert.equal(fixture.writes.length, 0);
+    assert.equal(fixture.rateCalls, 0);
   }
 });
 
-test('English/German orders retain the saved catalogue currency and never request CNB rates', async () => {
-  for (const locale of ['en', 'de']) for (const currency of ['EUR', 'USD']) {
+test('German checkout preserves the reviewed currency and actual shipping country', async () => {
+  for (const currency of ['EUR', 'USD']) {
     const fixture = checkout({ watch: { ...product, currency }, rates: null });
-    const response = await fixture.createOrder({ ...request, locale, expectedPrice: 800, expectedCurrency: currency });
+    const response = await fixture.createOrder({ ...request, locale: 'de', expectedPrice: 800, expectedCurrency: currency });
     assert.equal(response.ok, true);
     assert.equal(response.order.totalAmount, 800);
     assert.equal(response.order.currency, currency);
+    const row = fixture.writes.find(({ table }) => table === 'orders').value;
+    assert.equal(row.shipping_address.country, 'CZ');
+    assert.equal(row.products[0].conversion, undefined);
     assert.equal(fixture.rateCalls, 0);
-    assert.equal(fixture.writes.find(({ table }) => table === 'orders').value.products[0].conversion, undefined);
   }
 });
 
 test('invalid checkout language, wrong expected currency, and unavailable stock cannot create an order', async () => {
-  for (const override of [{ locale: 'cz' }, { expectedCurrency: 'EUR' }, { expectedPrice: 1 }, { expectedPrice: '19360' }, { idempotencyKey: '' }]) {
+  for (const override of [{ locale: 'cz' }, { expectedCurrency: 'CZK' }, { expectedPrice: 1 }, { expectedPrice: '19360' }, { idempotencyKey: '' }]) {
     const fixture = checkout();
-    assert.equal((await fixture.createOrder({ ...request, ...override })).ok, false);
+    assert.equal((await fixture.createOrder({ ...request, locale: 'de', expectedPrice: 800, expectedCurrency: 'EUR', ...override })).ok, false);
     assert.equal(fixture.writes.length, 0);
   }
   for (const override of [{ status: 'draft' }, { stock_quantity: 0 }]) {
     const fixture = checkout({ watch: { ...product, ...override } });
-    assert.equal((await fixture.createOrder(request)).ok, false);
+    assert.equal((await fixture.createOrder({ ...request, locale: 'de', expectedPrice: 800, expectedCurrency: 'EUR' })).ok, false);
     assert.equal(fixture.rateCalls, 0);
     assert.equal(fixture.writes.length, 0);
   }
