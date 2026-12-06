@@ -45,7 +45,7 @@ test('proof review is bounded, auditable, and can release a fraudulent reservati
 
 test('revoked dealers cannot keep exposing copied direct-payment instructions', () => {
   assert.match(orderAction, /row\.purchase_route === PURCHASE_ROUTES\.DEALER_DIRECT/);
-  assert.match(orderAction, /rpc\('kariv_dealer_direct_eligible'/);
+  assert.match(orderAction, /rpc\('kariv_order_direct_payment_eligible'/);
   assert.match(orderAction, /if \(error \|\| eligible !== true\) paymentInstructions = ''/);
   assert.match(orderAction, /&& !row\.payment_reference/);
 });

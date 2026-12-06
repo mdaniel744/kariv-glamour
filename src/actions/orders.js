@@ -17,7 +17,8 @@ import { getProductPricing } from '@/lib/productMerchant';
 import { matchesCheckoutPrice } from '@/lib/currencyConversion';
 import { loadCatalogTranslations } from '@/lib/catalogTranslations';
 import { getProductPurchasePolicy } from '@/lib/purchasePolicyServer';
-import { PURCHASE_POLICY_VERSION, PURCHASE_ROUTES, purchasePolicySnapshot } from '@/lib/purchasePolicy';
+import { getShippingAddressError, getShippingEstimate } from '@/lib/shipping';
+import { PURCHASE_ROUTES, purchasePolicySnapshot } from '@/lib/purchasePolicy';
 
 const PAYMENT_PROOF_BUCKET = 'kariv-payment-proofs';
 const PAYMENT_PROOF_URL_TTL_SECONDS = 5 * 60;
@@ -129,11 +130,10 @@ async function attachPrivateOrderData(rows) {
         paymentInstructions = '';
       } else {
         try {
-          const { data: eligible, error } = await supabaseAdmin.rpc('kariv_dealer_direct_eligible', {
+          const { data: eligible, error } = await supabaseAdmin.rpc('kariv_order_direct_payment_eligible', {
             p_store_id: STORE_ID,
             p_dealer_user_id: row.dealer_user_id,
-            p_source_value_eur: audit.source_value_eur,
-            p_expected_policy_revision: audit.dealer_policy_revision,
+            p_order_id: row.id,
           });
           if (error || eligible !== true) paymentInstructions = '';
         } catch {
@@ -237,15 +237,25 @@ export async function createOrder({
   const user = await requireUser();
   if (typeof idempotencyKey !== 'string' || !idempotencyKey || idempotencyKey.length > 150) return { ok: false, error: 'Ungültige Bestellreferenz.' };
 
-  const { data: existing } = await supabaseAdmin
+  const readPriorOrder = () => supabaseAdmin
     .from('orders')
     .select('*')
     .eq('store_id', STORE_ID)
     .eq('idempotency_key', idempotencyKey)
     .eq('buyer_user_id', user.id)
     .maybeSingle();
+  const { data: existing } = await readPriorOrder();
   if (existing) return { ok: true, order: await shapeOrderDetail(existing) };
   if (locale !== 'de') return { ok: false, error: 'Bitte öffnen Sie die deutsche Kasse und prüfen Sie die Bestelldaten erneut.' };
+  const addressError = getShippingAddressError(shippingDetails);
+  if (addressError === 'unsupportedCountry') return { ok: false, code: 'UNSUPPORTED_SHIPPING_DESTINATION', error: 'Die Lieferung an dieses Ziel ist nicht verfügbar.' };
+  if (addressError) return { ok: false, code: 'INVALID_SHIPPING_ADDRESS', error: 'Bitte prüfen Sie die vollständige Lieferanschrift und Postleitzahl.' };
+  const deliveryEstimate = getShippingEstimate(shippingDetails.country, new Date());
+  const address = {
+    fullName: shippingDetails.fullName.trim(), street: shippingDetails.street.trim(), city: shippingDetails.city.trim(),
+    postalCode: shippingDetails.postalCode.trim(), country: deliveryEstimate.countryCode,
+    phone: typeof shippingDetails.phone === 'string' ? shippingDetails.phone.trim() : '',
+  };
   // These values only prove which terms the buyer reviewed. They never choose
   // the live route or seller: both are recalculated below from current,
   // tenant-scoped records. Check them after an idempotent replay so a retry of
@@ -265,7 +275,11 @@ export async function createOrder({
     .maybeSingle();
   if (productError || !product) return { ok: false, error: 'Diese Uhr ist nicht mehr verfügbar.' };
   if (product.status !== 'active') return { ok: false, error: 'Diese Uhr steht nicht mehr zum Verkauf.' };
-  if ((product.stock_quantity ?? 0) < 1) return { ok: false, error: 'Diese Uhr wurde bereits verkauft.' };
+  if ((product.stock_quantity ?? 0) < 1) {
+    // A concurrent retry may have reserved the last unit since the first read.
+    const { data: prior } = await readPriorOrder();
+    return prior ? { ok: true, order: await shapeOrderDetail(prior) } : { ok: false, error: 'Diese Uhr wurde bereits verkauft.' };
+  }
 
   const attrs = product.attributes || {};
   // Recompute from the fresh, tenant-scoped database row, never a client total.
@@ -327,105 +341,31 @@ export async function createOrder({
     ...(pricing.conversion ? { conversion: pricing.conversion } : {}),
   };
 
-  // Atomically claim one unit of stock before creating the order. The `eq`
-  // on the just-read quantity makes this a compare-and-swap: if a concurrent
-  // buyer already bought the last unit between our read above and this
-  // write, the WHERE clause no longer matches, zero rows update, and we
-  // report the watch as sold instead of allowing a second sale of the same
-  // one-off piece. The plain order insert below has no row lock of its own,
-  // so this claim has to happen first and separately.
-  let claim = supabaseAdmin
-    .from('products')
-    .update({ stock_quantity: product.stock_quantity - 1, updated_at: new Date().toISOString() })
-    .eq('id', product.id)
-    .eq('store_id', STORE_ID)
-    .eq('status', 'active')
-    .eq('stock_quantity', product.stock_quantity);
-  if (product.updated_at) claim = claim.eq('updated_at', product.updated_at);
-  // Some catalogues use dealer_user_id. Compare every assignment column
-  // present on this row so that a reassignment cannot reserve the wrong watch.
-  for (const column of ['dealer_id', 'dealer_user_id']) {
-    if (Object.hasOwn(product, column)) {
-      claim = product[column] == null ? claim.is(column, null) : claim.eq(column, product[column]);
-    }
-  }
-  const { data: claimed, error: stockClaimError } = await claim
-    .select('id')
-    .maybeSingle();
-  if (stockClaimError) return { ok: false, error: 'Die Uhr konnte nicht reserviert werden. Bitte versuchen Sie es erneut.' };
-  if (!claimed) {
-    return {
-      ok: false,
-      code: 'PURCHASE_ROUTE_CHANGED',
-      error: 'Das Angebot hat sich geändert. Bitte prüfen Sie die aktuellen Angaben.',
-    };
-  }
-
-  const row = {
-    store_id: STORE_ID,
-    buyer_user_id: user.id,
-    dealer_user_id: purchasePolicy.dealerId,
-    products: [lineItem],
-    total_amount: price,
-    currency: pricing.currency,
-    // orders.payment_method is NOT NULL on the live table. Originally this
-    // was meant to stay unset until the buyer picks a method once the
-    // dealer accepts — but with crypto deferred, bank_transfer is the only
-    // option anyway, so default to it here rather than blocking on a
-    // schema change. Revisit (make it nullable, or let this be a real
-    // choice again) if/when crypto payments come back.
-    payment_method: 'bank_transfer',
-    // Keep the proven pre-routing lifecycle: checkout creates an ordinary
-    // order for admin fulfilment. The compatibility fields remain populated
-    // because the shared database schema now validates them for this tenant.
-    escrow_status: 'pending_review',
-    purchase_route: purchasePolicy.purchaseRoute,
-    purchase_status: 'awaiting_seller_confirmation',
-    buyer_selected_protection: false,
-    purchase_policy_version: PURCHASE_POLICY_VERSION,
-    purchase_policy_snapshot: purchasePolicySnapshot(purchasePolicy),
-    // True because the stock claim above already reserved this unit.
-    // cancel_kariv_order_before_payment reads this flag to decide whether
-    // cancelling the order should give the unit back.
-    inventory_reserved: true,
-    reservation_expires_at: null,
-    shipping_status: 'not_shipped',
-    shipping_address: shippingDetails,
-    idempotency_key: idempotencyKey,
-  };
-
-  // Deliberately use the original direct order write. The recently introduced
-  // reservation RPC also required separate payment-destination and dealer-risk
-  // records; with none configured it blocked every Kariv and dealer checkout.
-  const { data: created, error } = await supabaseAdmin
-    .from('orders')
-    .insert(row)
-    .select()
-    .single();
-  if (error) {
-    if (error.code === '23505') {
-      const { data: raced } = await supabaseAdmin
-        .from('orders').select('*').eq('store_id', STORE_ID).eq('idempotency_key', idempotencyKey).eq('buyer_user_id', user.id).maybeSingle();
-      if (raced) return { ok: true, order: await shapeOrderDetail(raced) };
-    }
-    // The order was never created after the stock claim above succeeded —
-    // give the unit back instead of leaving it permanently unavailable.
-    try {
-      await supabaseAdmin
-        .from('products')
-        .update({ stock_quantity: product.stock_quantity, updated_at: new Date().toISOString() })
-        .eq('id', product.id)
-        .eq('store_id', STORE_ID)
-        .eq('stock_quantity', product.stock_quantity - 1);
-    } catch {
-      // Best effort: the stock claim still holds even if this restore fails.
-    }
-    return { ok: false, error: error.message };
-  }
+  // The database locks the listing and payout policy, then reserves the watch,
+  // records the order and writes its payment audit in a single transaction.
+  const { data: orderId, error } = await supabaseAdmin.rpc('reserve_kariv_dealer_order', {
+    p_store_id: STORE_ID,
+    p_product_id: product.id,
+    p_buyer_user_id: user.id,
+    p_dealer_user_id: purchasePolicy.dealerId,
+    p_idempotency_key: idempotencyKey,
+    p_line_item: lineItem,
+    p_policy: purchasePolicySnapshot(purchasePolicy),
+    p_policy_revision: purchasePolicy.policyRevision,
+    p_source_value_eur: purchasePolicy.sourceValueEur,
+    p_shipping_address: { ...address, deliveryEstimate },
+    p_product_updated_at: product.updated_at ?? null,
+  });
+  if (error?.code === 'K0001') return { ok: false, code: 'MANUAL_REVIEW_REQUIRED', error: 'Für diesen Händler ist derzeit keine verifizierte Zahlung möglich.' };
+  if (error?.code === 'K0002') return { ok: false, code: 'PURCHASE_ROUTE_CHANGED', error: 'Das Angebot hat sich geändert. Bitte prüfen Sie die aktuellen Angaben.' };
+  if (error || !orderId) return { ok: false, error: 'Die Bestellung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.' };
+  const { data: created, error: readError } = await supabaseAdmin.from('orders').select('*')
+    .eq('id', orderId).eq('store_id', STORE_ID).eq('buyer_user_id', user.id).single();
+  if (readError || !created) return { ok: false, error: 'Der Bestellstatus konnte nicht geladen werden. Bitte versuchen Sie es mit derselben Bestellung erneut.' };
 
   // Save this as the buyer's default shipping profile for next time.
   await supabaseAdmin.from('customers').upsert(
-    { store_id: STORE_ID, clerk_user_id: user.id, shipping_address: shippingDetails, updated_at: new Date().toISOString() },
+    { store_id: STORE_ID, clerk_user_id: user.id, shipping_address: address, updated_at: new Date().toISOString() },
     { onConflict: 'store_id,clerk_user_id' }
   );
 

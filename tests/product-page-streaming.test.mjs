@@ -13,6 +13,7 @@ import * as publicSeo from '../src/lib/seo.js';
 import * as sanitize from '../src/lib/sanitize.js';
 import * as slugs from '../src/lib/slug.js';
 import * as productMerchant from '../src/lib/productMerchant.js';
+import * as shipping from '../src/lib/shipping.js';
 import * as productIndexing from '../src/lib/productIndexing.js';
 import * as editorial from '../src/lib/listingEditorial.js';
 import { laterListingTranslations } from '../src/data/laterListingTranslations.js';
@@ -73,6 +74,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
       useStorefrontPricing: () => ({ locale, getPricing: (product) => productMerchant.getProductPricing(product, { locale, exchangeRates }), formatMoney: (price, currency = 'EUR') => `${currency} ${price}` }),
     },
     '@/lib/productMerchant': productMerchant,
+    '@/lib/shipping': shipping,
     '@/lib/productIndexing': productIndexing,
     '@/lib/listingEditorial': editorial,
     '@/lib/listingPhotoText': { projectListingPhotoFields },
@@ -168,6 +170,32 @@ test('product route sends only the requested photo language and keeps the source
   assert.equal(rendered[0].imageAlts.length, 1);
   assert.ok(!JSON.stringify(rendered[0]).includes(rendered[1].imageAlts[0]));
   assert.deepEqual(product.imageAlts, ['']);
+});
+
+test('the German route serializes genuine watch identifiers and the delivery service for an approved dealer', async () => {
+  const product = {
+    ...watch, productTitle_de: 'Rolex Daytona aus Stahl', currency: 'EUR', gtin: '4006381333931',
+    referenceNumber: '116500LN', mpn: 'MPN-BEEF',
+  };
+  for (const dealerId of [watch.dealerId, null]) {
+    const { route } = fixture({ selectedProduct: { ...product, dealerId } });
+    const tree = await route.default({ params: { slug: product.slug, locale: 'de' } });
+    const script = React.Children.toArray(tree.props.children).find(element => element.type === 'script');
+    const node = JSON.parse(script.props.dangerouslySetInnerHTML.__html).find(item => item['@type'] === 'Product');
+    assert.equal(node.gtin13, product.gtin);
+    assert.equal(node.mpn, product.referenceNumber);
+    if (!dealerId) {
+      assert.equal(node.offers, undefined);
+      continue;
+    }
+    assert.equal(node.offers.availability, 'https://schema.org/InStock');
+    const service = node.offers.shippingDetails;
+    assert.equal(service.shippingDestination.addressCountry, 'DE');
+    assert.equal(service.shippingRate.value, 0);
+    assert.equal(service.shippingRate.currency, 'EUR');
+    assert.equal(service.deliveryTime.transitTime.maxValue, 3);
+    assert.ok(service.deliveryTime.businessDays.dayOfWeek.includes('https://schema.org/Saturday'));
+  }
 });
 
 test('reviewed public routes render the localized heading, seller description, metadata and matching Product schema', {

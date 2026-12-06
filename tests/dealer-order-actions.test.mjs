@@ -1,3 +1,4 @@
+import * as shipping from '../src/lib/shipping.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -153,7 +154,7 @@ function createFixture({
     },
     async rpc(name, args) {
       rpcs.push({ name, args });
-      if (name === 'kariv_dealer_direct_eligible') {
+      if (name === 'kariv_order_direct_payment_eligible') {
         return { data: directEligibility, error: directEligibilityError };
       }
       if (name === 'submit_kariv_payment_proof') {
@@ -198,6 +199,7 @@ function createFixture({
     ['dealer-2', { fullName: 'Other Dealer', email: 'other@example.com' }],
   ]);
   const imports = {
+    '@/lib/shipping': shipping,
     './publicProducts.js': {},
     '@/lib/supabaseAdmin': { supabaseAdmin: database },
     '@/lib/serverAuth': {
@@ -298,14 +300,13 @@ test('seller payment instructions fail closed when the live policy gate or saved
   const [ineligibleSale] = await ineligibleFixture.actions.getMySales();
   assert.equal(ineligibleSale.sellerPaymentInstructions, '');
   assert.deepEqual(
-    ineligibleFixture.rpcs.find(({ name }) => name === 'kariv_dealer_direct_eligible'),
+    ineligibleFixture.rpcs.find(({ name }) => name === 'kariv_order_direct_payment_eligible'),
     {
-      name: 'kariv_dealer_direct_eligible',
+      name: 'kariv_order_direct_payment_eligible',
       args: {
         p_store_id: STORE_ID,
         p_dealer_user_id: 'dealer-1',
-        p_source_value_eur: 4_000,
-        p_expected_policy_revision: 1,
+        p_order_id: 'order-1',
       },
     },
   );
@@ -327,7 +328,7 @@ test('seller payment instructions fail closed when the live policy gate or saved
   const [missingAuditSale] = await missingAuditFixture.actions.getMySales();
   assert.equal(missingAuditSale.sellerPaymentInstructions, '');
   assert.equal(
-    missingAuditFixture.rpcs.some(({ name }) => name === 'kariv_dealer_direct_eligible'),
+    missingAuditFixture.rpcs.some(({ name }) => name === 'kariv_order_direct_payment_eligible'),
     false,
   );
 });

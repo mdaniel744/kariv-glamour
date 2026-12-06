@@ -15,6 +15,12 @@ import LocalizedLink from '@/components/LocalizedLink';
 import { getProductAvailability } from '@/lib/productMerchant';
 import { isProtectedPurchase, readPurchasePolicy } from '@/lib/purchasePolicyUi';
 import { trackCheckoutOrderCreated } from '@/lib/googleAdsTag';
+import { SHIPPING_COUNTRIES, SHIPPING_CUTOFF_HOUR, formatShippingEstimate, getShippingAddressError, getShippingEstimate } from '@/lib/shipping';
+
+const countryNames = new Intl.DisplayNames(['de'], { type: 'region' });
+const shippingCountryOptions = SHIPPING_COUNTRIES.map(code => (
+  <option key={code} value={code}>{countryNames.of(code)}</option>
+));
 
 export default function Checkout({ id: idProp, initialProduct = null, initialBuyerRequestsProtection = false }) {
   const router = useRouter();
@@ -44,6 +50,16 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
     fullName: '', street: '', city: '', postalCode: '', country: '', phone: ''
   });
   const [agreed, setAgreed] = useState(false);
+  const [quoteTime, setQuoteTime] = useState(() => Date.now());
+  useEffect(() => {
+    const update = () => setQuoteTime(Date.now());
+    const interval = window.setInterval(update, 60000);
+    window.addEventListener('focus', update);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
 
   useEffect(() => {
     if (!done || !order) return;
@@ -81,6 +97,8 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
   const [idempotencyKey] = useState(() => (typeof crypto !== 'undefined' ? crypto.randomUUID() : `checkout-${id}-${Date.now()}`));
 
   const effectiveShipping = useBillingAsShipping ? billing : shipping;
+  const shippingError = getShippingAddressError(effectiveShipping);
+  const estimate = getShippingEstimate(effectiveShipping.country, quoteTime);
   const pricing = revisedPricing?.locale === locale ? revisedPricing.value : getPricing(product || {});
   const purchasePolicy = readPurchasePolicy(product || {});
   const protectedPurchase = isProtectedPurchase(purchasePolicy, buyerRequestsProtection);
@@ -90,11 +108,8 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
   const canSubmit = () => {
     if (!availableToPurchase) return false;
     if (!agreed) return false;
-    if (!billing.fullName || !billing.street || !billing.city || !billing.postalCode) return false;
-    if (!useBillingAsShipping) {
-      if (!shipping.fullName || !shipping.street || !shipping.city || !shipping.postalCode) return false;
-    }
-    return true;
+    if (['fullName', 'street', 'city', 'postalCode', 'country'].some(key => !billing[key]?.trim())) return false;
+    return !shippingError;
   };
 
   const handleSubmit = async () => {
@@ -113,7 +128,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
 
       const res = await createOrder({
         productId: id,
-        shippingDetails: effectiveShipping,
+        shippingDetails: { ...effectiveShipping, country: estimate.countryCode },
         idempotencyKey,
         locale,
         expectedPrice: pricing.price,
@@ -160,6 +175,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
     const confirmedRoute = order.purchaseRoute || (protectedPurchase ? 'escrow' : purchasePolicy.purchaseRoute);
     const orderIsProtected = confirmedRoute === 'escrow';
     const orderIsDealerDirect = confirmedRoute === 'dealer_direct';
+    const confirmedDelivery = formatShippingEstimate(order.shippingDetails?.deliveryEstimate, locale);
     return (
       <div className="max-w-2xl mx-auto px-6 py-16">
         <div className="text-center py-6">
@@ -177,6 +193,12 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
         </div>
         <div className="border border-border p-5 space-y-2">
           <div className="flex justify-between text-sm"><span>{t('pages.checkout.total')}</span><strong>{formatPrice(order.totalAmount, order.currency)}</strong></div>
+          {confirmedDelivery && (
+            <>
+              <div className="flex justify-between text-xs"><span>{t('pages.checkout.shipping')}</span><span>{t('pages.checkout.free')}</span></div>
+              <div className="flex justify-between gap-3 text-xs"><span>{t('pages.checkout.estimatedDelivery')}</span><strong>{confirmedDelivery}</strong></div>
+            </>
+          )}
           <div className="flex justify-between text-xs"><span className="text-muted-foreground">{orderIsProtected ? t('pages.checkout.escrowRef') : t('pages.checkout.orderRef')}</span><span className="text-foreground font-mono font-bold">{order.orderReference || order.escrowReference}</span></div>
           <div className="flex justify-between text-xs"><span className="text-muted-foreground">{t('pages.checkout.status')}</span><span className="text-primary">{orderIsProtected ? t('pages.checkout.orderConfirmedProtectedStatus') : t('pages.checkout.orderConfirmedDirectStatus')}</span></div>
         </div>
@@ -228,7 +250,11 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
                   <input value={billing.postalCode} onChange={e => setBilling({ ...billing, postalCode: e.target.value })} placeholder={t('pages.checkout.postalCode')} className={inputClass} />
                   <input value={billing.city} onChange={e => setBilling({ ...billing, city: e.target.value })} placeholder={t('pages.checkout.city')} className={inputClass} />
                 </div>
-                <input value={billing.country} onChange={e => setBilling({ ...billing, country: e.target.value })} placeholder={t('pages.checkout.country')} className={inputClass} />
+                <label htmlFor="billing-country" className="block text-sm">{t('pages.checkout.billingCountry')}</label>
+                <input id="billing-country" autoComplete="billing country-name" list="billing-countries" value={billing.country} onChange={e => setBilling({ ...billing, country: e.target.value })} placeholder={t('pages.checkout.country')} className={inputClass} />
+                <datalist id="billing-countries">
+                  {SHIPPING_COUNTRIES.map(code => <option key={code} value={countryNames.of(code)} />)}
+                </datalist>
                 <input value={billing.phone} onChange={e => setBilling({ ...billing, phone: e.target.value })} placeholder={t('pages.checkout.phone')} className={inputClass} />
               </div>
             </section>
@@ -249,10 +275,32 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
                     <input value={shipping.postalCode} onChange={e => setShipping({ ...shipping, postalCode: e.target.value })} placeholder={t('pages.checkout.postalCode')} className={inputClass} />
                     <input value={shipping.city} onChange={e => setShipping({ ...shipping, city: e.target.value })} placeholder={t('pages.checkout.city')} className={inputClass} />
                   </div>
-                  <input value={shipping.country} onChange={e => setShipping({ ...shipping, country: e.target.value })} placeholder={t('pages.checkout.country')} className={inputClass} />
+                  <label htmlFor="shipping-country" className="block text-sm">{t('pages.checkout.deliveryCountry')}</label>
+                  <select id="shipping-country" autoComplete="shipping country" value={shipping.country} onChange={e => setShipping({ ...shipping, country: e.target.value })} required className={inputClass}>
+                    <option value="">{t('pages.checkout.chooseDeliveryCountry')}</option>
+                    {shippingCountryOptions}
+                  </select>
                   <input value={shipping.phone} onChange={e => setShipping({ ...shipping, phone: e.target.value })} placeholder={t('pages.checkout.phone')} className={inputClass} />
                 </div>
               )}
+              <div className="mt-5 space-y-2 text-sm" aria-live="polite">
+                {shippingError === 'unsupportedCountry' && effectiveShipping.country.trim() && (
+                  <p className="text-destructive">{t('pages.checkout.unsupportedDestination')}</p>
+                )}
+                {shippingError === 'invalidGermanPostalCode' && (
+                  <p className="text-destructive">{t('pages.checkout.germanPostalCodeHint')}</p>
+                )}
+                {estimate ? (
+                  <>
+                    <p>{t('pages.checkout.freeDeliveryEstimate', { range: formatShippingEstimate(estimate, locale) })}</p>
+                    {estimate.handlingDays && <p className="text-xs text-muted-foreground">{t('pages.checkout.deliveryCalculation', {
+                      handlingMin: estimate.handlingMinDays, handlingMax: estimate.handlingMaxDays,
+                      min: estimate.transitMinDays, max: estimate.transitMaxDays, cutoff: SHIPPING_CUTOFF_HOUR,
+                    })}</p>}
+                  </>
+                ) : <p className="text-muted-foreground">{t('pages.checkout.deliveryCountryHint')}</p>}
+                <LocalizedLink to="/legal/shipping-policy" className="text-primary underline">{t('pages.checkout.shippingPolicyLink')}</LocalizedLink>
+              </div>
             </section>
 
             {purchasePolicy.buyerMayChooseProtection && (
@@ -326,6 +374,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
 
             {/* Disclaimer */}
             <section>
+              <p className="mb-4 text-xs leading-relaxed text-muted-foreground">{estimate?.countryCode === 'DE' && t('pages.checkout.returnPostage')}{' '}<LocalizedLink to="/legal/returns-refund-policy" className="text-primary underline">{t('pages.checkout.returnsPolicyLink')}</LocalizedLink></p>
               <label className="flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} className="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
                 <span className="text-xs text-muted-foreground leading-relaxed">
@@ -379,7 +428,7 @@ export default function Checkout({ id: idProp, initialProduct = null, initialBuy
                 </div>
                 <div className="mt-4 pt-4 border-t border-border space-y-1.5">
                   <div className="flex justify-between text-xs"><span className="text-muted-foreground">{t('pages.checkout.subtotal')}</span><span className="text-foreground">{priceLabel}</span></div>
-                  <div className="flex justify-between text-xs"><span className="text-muted-foreground">{t('pages.checkout.shipping')}</span><span className="text-foreground">{t('pages.checkout.free')}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-muted-foreground">{t('pages.checkout.shipping')}</span><span className="text-foreground">{t(estimate ? 'pages.checkout.free' : 'pages.checkout.chooseDeliveryCountry')}</span></div>
                   <div className="flex justify-between text-sm font-medium pt-2 border-t border-border"><span className="text-foreground">{t('pages.checkout.total')}</span><span className="text-primary">{priceLabel}</span></div>
                   {locale === 'cs' && <p className="pt-3 text-xs leading-relaxed text-muted-foreground">{pricing.price != null ? 'Objednávku uhradíte v českých korunách (CZK). Potvrzená částka zůstává beze změny.' : 'Aktuální cenu v Kč se nepodařilo ověřit. Objednání je dočasně pozastaveno.'}</p>}
                 </div>

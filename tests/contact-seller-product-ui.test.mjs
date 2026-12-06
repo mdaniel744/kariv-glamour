@@ -7,6 +7,8 @@ import * as jsxRuntime from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
+import * as productMerchant from '../src/lib/productMerchant.js';
+import * as shipping from '../src/lib/shipping.js';
 
 const localeFiles = Object.fromEntries(
   ['en', 'de', 'cs'].map((locale) => [
@@ -42,14 +44,14 @@ function localizedText(locale, key, values = {}) {
   return value.replace(/{{\s*([^}\s]+)\s*}}/g, (_match, name) => String(values[name] ?? ''));
 }
 
-function renderProduct(product) {
+function renderProduct(product, locale = 'en') {
   const icon = () => null;
   const Wrapper = ({ children, ...props }) => React.createElement('div', props, children);
   const imports = {
     react: React,
     'react/jsx-runtime': jsxRuntime,
     'next/navigation': { useRouter: () => ({ push() {} }) },
-    'react-i18next': { useTranslation: () => ({ t: (key, values) => localizedText('en', key, values) }) },
+    'react-i18next': { useTranslation: () => ({ t: (key, values) => localizedText(locale, key, values) }) },
     'lucide-react': Object.fromEntries([
       'Award', 'CheckCircle2', 'ChevronRight', 'FileText', 'HandCoins', 'Heart', 'Lock',
       'MessageCircle', 'RotateCcw', 'Send', 'ShieldCheck', 'ShoppingBag', 'Store', 'Truck',
@@ -91,8 +93,8 @@ function renderProduct(product) {
     '@/lib/localize': { useLocalizedField: () => ({ localize: (item, field) => item?.[field] || '' }) },
     '@/lib/currencyContext': {
       useStorefrontPricing: () => ({
-        locale: 'en',
-        getPricing: (item) => ({ price: item.price, currency: item.currency || 'EUR' }),
+        locale,
+        getPricing: (item) => productMerchant.getProductPricing(item, { locale }),
         formatMoney: (amount, currency) => `${currency} ${amount}`,
       }),
     },
@@ -103,10 +105,8 @@ function renderProduct(product) {
     '@/components/product/ProductGallery': ({ title }) => React.createElement('div', null, title),
     '@/components/product/ProductDealerCard': () => null,
     '@/components/product/RelatedProducts': () => null,
-    '@/lib/productMerchant': {
-      getProductAvailability: () => ({ inStock: true }),
-      productLocalizedText: (item, field, locale) => item?.[`${field}_${locale}`] || (locale === 'en' ? item?.[field] : '') || '',
-    },
+    '@/lib/productMerchant': productMerchant,
+    '@/lib/shipping': shipping,
     '@/lib/purchasePolicyUi': purchasePolicyUi,
   });
 
@@ -125,6 +125,7 @@ const baseProduct = {
   brand: 'Rolex',
   price: 12000,
   currency: 'EUR',
+  isPublished: true,
   stockQuantity: 1,
   availability: 'In Stock',
   productImages: ['/watch.webp'],
@@ -157,6 +158,21 @@ test('an unassigned watch offers no purchase or contact action', () => {
   const html = renderProduct({ ...baseProduct, dealerId: null });
   assert.match(html, />Currently unavailable</);
   assert.doesNotMatch(html, />Counter Offer<|>Contact Seller<|>Make an offer<|>Buy Now<|>Add to Cart</);
+});
+
+test('a German buyer sees the shipping and return terms next to an orderable watch', () => {
+  const approved = {
+    ...baseProduct, dealerId: 'dealer-1',
+    purchasePolicy: { dealerId: 'dealer-1', sellerType: 'dealer', sellerName: 'Chronos', purchaseRoute: 'dealer_direct' },
+  };
+  const html = renderProduct(approved, 'de');
+  const terms = localizedText('de', 'pages.productDetail.germanDelivery', shipping.getShippingTerms('DE'));
+  assert.ok(html.includes(terms));
+  assert.match(html, /href="\/legal\/shipping-policy"/);
+  assert.match(html, /Rücksendekosten/);
+  assert.match(html, /href="\/legal\/returns-refund-policy"/);
+  const paused = renderProduct({ ...approved, stockQuantity: 0 }, 'de');
+  assert.ok(!paused.includes(terms));
 });
 
 test('all storefront languages define the seller contact action labels', () => {

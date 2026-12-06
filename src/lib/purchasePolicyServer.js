@@ -76,15 +76,29 @@ export async function getProductPurchasePolicy(productOrId, { buyerRequestsProte
     sourceCurrency === 'EUR' ? Promise.resolve(null) : getCzkExchangeRates(),
   ]);
   const sourceValueEur = convertSourceValueToEur(sourcePrice, sourceCurrency, exchangeRates);
+  // The RPC returns only a dealer identifier and an opaque payout revision.
+  // Missing payout details must not produce a purchasable Google landing page.
+  let payoutRevision = null;
+  if (assessment?.sellerApproved) {
+    try {
+      const { data, error } = await supabaseAdmin.rpc('kariv_checkout_ready_dealers', { p_store_id: STORE_ID })
+        .eq('dealer_user_id', dealerId).maybeSingle();
+      if (!error && data?.policy_revision > 0) payoutRevision = data.policy_revision;
+    } catch {
+      // The listing remains visible when payment readiness cannot be checked.
+    }
+  }
   const policy = evaluatePurchasePolicy({
     ...assessment,
     dealerId,
     sourceValueEur,
     buyerRequestsProtection: buyerRequestsProtection === true,
   });
-
+  if (assessment?.sellerApproved && payoutRevision == null) {
+    return { ...policy, purchaseRoute: 'manual_review', directEligible: false, reasonCodes: ['payout_unavailable'] };
+  }
   return {
     ...policy,
-    policyRevision: 0,
+    policyRevision: payoutRevision,
   };
 }

@@ -20,6 +20,7 @@ import ProductGallery from '@/components/product/ProductGallery';
 import ProductDealerCard from '@/components/product/ProductDealerCard';
 import RelatedProducts from '@/components/product/RelatedProducts';
 import { getProductAvailability, productLocalizedText } from '@/lib/productMerchant';
+import { getShippingTerms } from '@/lib/shipping';
 import { checkoutPath as buildCheckoutPath, isProtectedPurchase, readPurchasePolicy } from '@/lib/purchasePolicyUi';
 
 const EMPTY_RELATED = [];
@@ -118,6 +119,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const isManualReview = purchasePolicy.purchaseRoute === 'manual_review';
   const protectedPurchase = isProtectedPurchase(purchasePolicy);
   const canPurchase = !isManualReview && availability.inStock && pricing.price != null && pricing.currency != null;
+  const deliveryTerms = locale === 'de' && canPurchase ? getShippingTerms('DE') : null;
   const inCart = isInCart(product.id);
 
   const checkoutPath = buildCheckoutPath(product.id);
@@ -241,8 +243,8 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 }
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
-                <span className={`text-[10px] tracking-[0.1em] uppercase px-2 py-1 ${availability.inStock ? 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400' : 'bg-red-600/15 text-red-600 dark:text-red-400'}`}>
-                  {t(`common:${availability.labelKey}`)}
+                <span className={`text-[10px] tracking-[0.1em] uppercase px-2 py-1 ${canPurchase ? 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400' : 'bg-muted text-muted-foreground'}`}>
+                  {t(`common:${availability.inStock && !canPurchase ? 'currentlyUnavailable' : availability.labelKey}`)}
                 </span>
                 {product.condition &&
                 <span className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground">{product.condition}</span>
@@ -318,13 +320,19 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 : product.authenticationStatus === 'Verified'
                   ? t('pages.productDetail.guarantee1Reviewed')
                   : t('pages.productDetail.guarantee1Pending') },
-              { icon: Truck, text: t('pages.productDetail.guarantee2') },
-              { icon: RotateCcw, text: product.returnEligibility !== false ? t('pages.productDetail.guarantee3') : t('pages.productDetail.guarantee3Final') },
+              { icon: Truck, to: '/legal/shipping-policy', text: deliveryTerms
+                ? t('pages.productDetail.germanDelivery', deliveryTerms)
+                : t('pages.productDetail.guarantee2') },
+              { icon: RotateCcw, to: '/legal/returns-refund-policy', text: product.returnEligibility === false
+                ? t('pages.productDetail.guarantee3Final')
+                : t(locale === 'de' ? 'pages.productDetail.germanReturns' : 'pages.productDetail.guarantee3') },
               { icon: Award, text: t('pages.productDetail.guarantee4') }].
               map((item, i) =>
               <div key={i} className="flex items-center gap-3">
                   <item.icon size={14} className="text-primary flex-shrink-0" />
-                  <span className="text-xs leading-relaxed text-muted-foreground">{item.text}</span>
+                  {item.to
+                    ? <LocalizedLink to={item.to} className="text-xs leading-relaxed text-muted-foreground underline underline-offset-2 hover:text-foreground">{item.text}</LocalizedLink>
+                    : <span className="text-xs leading-relaxed text-muted-foreground">{item.text}</span>}
                 </div>
               )}
             </div>

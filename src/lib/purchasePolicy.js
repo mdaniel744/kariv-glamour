@@ -1,7 +1,7 @@
 // Pure purchase-routing policy. Keep this module dependency-free so the same
 // rules can be used by server actions, rendered product pages and tests.
 
-export const PURCHASE_POLICY_VERSION = 2;
+export const PURCHASE_POLICY_VERSION = 3;
 
 export const PURCHASE_ROUTES = Object.freeze({
   KARIV_DIRECT: 'kariv_direct',
@@ -106,10 +106,9 @@ export function evaluatePurchasePolicy({
 } = {}) {
   const euroValue = positiveNumber(sourceValueEur);
 
-  // Dealer approval is the sole account-level storefront gate. Pending,
-  // rejected, revoked, missing, or unreadable applications remain blocked;
-  // an approved application needs no additional tier, account-age, sales,
-  // dispute, per-dealer payment, or commerce-profile qualification.
+  // Establish the seller's marketplace route from the approved application.
+  // The server separately checks that the dealer can presently receive a
+  // verified bank transfer before advertising or reserving the watch.
   if (!dealerId || !sellerApproved) {
     return {
       policyVersion: PURCHASE_POLICY_VERSION,

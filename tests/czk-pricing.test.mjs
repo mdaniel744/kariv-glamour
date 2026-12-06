@@ -65,7 +65,7 @@ test('Czech search thresholds compare displayed CZK prices including discounted 
 test('Czech structured offers use the same CZK amount and disappear when FX is unavailable', () => {
   const exchangeRates = { ...rates, date: new Date().toISOString().slice(0, 10) };
   const product = { dealerId: 'dealer-cz', price: 1000, currency: 'EUR', isPublished: true, availability: 'In Stock', stockQuantity: 1, productTitle_cs: 'Hodinky', productDescription_cs: 'Popis hodinek.' };
-  const options = { locale: 'cs', url: 'https://24kariv.com/cs/product/test', purchasePolicy: { dealerId: product.dealerId, sellerApproved: true, sellerName: 'Hodinářství' } };
+  const options = { locale: 'cs', url: 'https://24kariv.com/cs/product/test', purchasePolicy: { dealerId: product.dealerId, sellerApproved: true, purchaseRoute: 'dealer_direct', sellerName: 'Hodinářství' } };
   const schema = buildProductMerchantSchema(product, { ...options, exchangeRates });
   assert.equal(schema.offers.priceCurrency, 'CZK');
   assert.equal(schema.offers.price, getProductPricing(product, { locale: 'cs', exchangeRates }).price);
