@@ -36,8 +36,13 @@ const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
 async function main() {
   const { data: expired, error: expiryError } = await supabase.rpc('expire_kariv_unaccepted_orders', { p_store_id: STORE_ID });
-  if (expiryError) throw new Error('Unable to release expired dealer reservations: ' + expiryError.message);
-  console.log(`[releaseEscrowFunds] expiredUnacceptedOrders=${expired}`);
+  if (expiryError?.code === 'PGRST202' && expiryError.message?.includes('expire_kariv_unaccepted_orders')) {
+    console.warn('[releaseEscrowFunds] Reservation expiry awaits the dealer checkout migration. Continuing escrow maintenance.');
+  } else if (expiryError) {
+    throw new Error('Unable to release expired dealer reservations: ' + expiryError.message);
+  } else {
+    console.log(`[releaseEscrowFunds] expiredUnacceptedOrders=${expired}`);
+  }
   const cutoff = new Date(Date.now() - FOURTEEN_DAYS_MS).toISOString();
 
   const { data: candidates, error: fetchError } = await supabase
@@ -75,7 +80,7 @@ async function main() {
   console.log(`[releaseEscrowFunds] protectedPayoutsDue=${payoutDue} overdueProofReviews=${overdueProofReviews ?? 'unavailable'}`);
 }
 
-main().then(() => process.exit(0)).catch(e => {
+main().catch(e => {
   console.error('[releaseEscrowFunds] Unexpected error:', e);
-  process.exit(1);
+  process.exitCode = 1;
 });
