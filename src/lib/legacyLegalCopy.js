@@ -1,12 +1,14 @@
 // Fingerprints (normalized length and FNV-1a) of the bundled policies and
-// descriptions from revisions 2787272, 999a0e7, c387eaf and face14e. Compare
+// descriptions from revisions 0c7d9d9, 2787272, 999a0e7, c387eaf and face14e. Compare
 // whole fields so an older custom CMS policy can still be authoritative.
 const LEGACY_FIELDS = {
   'shipping-policy': [
     '3202:ll4jl5', '3731:8uiigh', '2982:d5l761', '89:lbi03f', '97:1y2f5ks', '95:eso6og',
     '2864:kiz1zc', '3388:18k4u3t', '2667:1lg2zxi',
+    '3275:83xc12', '3820:1i3jo2e', '3062:tuzyzu',
   ],
   'returns-refund-policy': [
+    '5668:7xacne', '6655:1cilovc', '5393:1ph5dvn',
     '6121:1fusar3', '7085:1i4agvy', '5736:1t5tg2b', '82:79b4f', '83:sgr8h6', '76:4p2pif',
     '3489:1j4tarx', '4011:ufr55e', '3200:1y84y62', '3132:1xywqpf', '3667:ig0ukm', '2893:1kucutl',
   ],

@@ -598,6 +598,8 @@
       "guarantee1Reviewed": "Angebotsangaben geprüft; physische Echtheitsprüfung nicht dokumentiert",
       "guarantee1Pending": "Physische Echtheitsprüfung nicht dokumentiert; fragen Sie den Verkäufer",
       "guarantee2": "Lieferländer und Versandbedingungen beachten",
+      "germanDelivery": "Kostenloser Versand nach Deutschland. Bearbeitung: {{handlingMinDays}}–{{handlingMaxDays}} Arbeitstage. Lieferung nach Versand: {{transitMinDays}}–{{transitMaxDays}} Arbeitstage.",
+      "germanReturns": "Bei Lieferung nach Deutschland haben Verbraucher grundsätzlich 14 Tage ab Erhalt Zeit für den Widerruf. Bei Nichtgefallen tragen Sie die Rücksendekosten, bei einem berechtigten Mangel der Händler.",
       "guarantee3": "14 Tage Widerrufsrecht bei berechtigten Verbraucherkäufen",
       "guarantee3Final": "Rückgabebedingungen beachten — gesetzliche Rechte bleiben unberührt",
       "guarantee4": "Transparente Zustandsbewertung",
@@ -640,6 +642,18 @@
       "deliveryAddress": "Lieferadresse",
       "deliveryDesc": "Wohin sollen wir Ihre Uhr liefern?",
       "useBillingAsDelivery": "Rechnungsadresse als Lieferadresse verwenden",
+      "billingCountry": "Rechnungsland",
+      "deliveryCountry": "Lieferland",
+      "chooseDeliveryCountry": "Lieferland auswählen",
+      "unsupportedDestination": "An diese Adresse liefern wir nicht. Bitte geben Sie eine separate Lieferadresse in der EU an.",
+      "germanPostalCodeHint": "Bitte geben Sie eine gültige fünfstellige deutsche Postleitzahl ein.",
+      "deliveryCountryHint": "Geben Sie das Lieferland an, um den Lieferzeitraum zu sehen.",
+      "estimatedDelivery": "Voraussichtliche Lieferung",
+      "freeDeliveryEstimate": "Voraussichtliche Lieferung (versandkostenfrei) · {{range}}",
+      "deliveryCalculation": "Für Lieferungen innerhalb Deutschlands dauert die Bearbeitung {{handlingMin}}–{{handlingMax}} Werktage, der Transport nach Versand {{min}}–{{max}} Werktage. Es zählen Montag bis Samstag außer bundesweiten Feiertagen. Bei Bestellungen ab {{cutoff}} Uhr (Berliner Zeit) oder an einem arbeitsfreien Tag beginnt die Frist am nächsten Werktag.",
+      "shippingPolicyLink": "Versandinformationen",
+      "returnPostage": "Sie können den Kauf innerhalb von 14 Tagen nach Erhalt widerrufen. Bei einem Widerruf wegen Nichtgefallens tragen Sie die Rücksendekosten. Bei einem berechtigten Mangel übernimmt der Händler die Rücksendekosten.",
+      "returnsPolicyLink": "Rückgabe und Erstattung",
       "differentDelivery": "Abweichende Lieferadresse",
       "fullName": "Vollständiger Name",
       "street": "Straße und Hausnummer",
@@ -871,7 +885,7 @@
           }
         ],
         "noteLabel": "Hinweis",
-        "note": "Bei einem Widerruf wegen Meinungsänderung trägt der Käufer Rücksendekosten nur, soweit dies nach den geltenden Regeln und den vor dem Kauf erteilten Informationen vorgesehen ist. Der gewerbliche Verkäufer trägt die Kosten für die Rücksendung mangelhafter Ware."
+        "note": "Bei Lieferung nach Deutschland tragen Sie bei einem Widerruf wegen Nichtgefallens die Rücksendekosten. Bei einer berechtigten Reklamation wegen eines Mangels oder einer falschen Beschreibung trägt der Händler die angemessenen Rücksendekosten. Für andere Lieferziele gelten die Angaben in der Rückgaberichtlinie."
       },
       "dealers": {
         "title": "Verkäuferstandards und Kontofreigabe",
@@ -1002,7 +1016,7 @@
           },
           {
             "q": "Wer trägt die Rücksendekosten?",
-            "a": "Bei einem Widerruf wegen Meinungsänderung kann der Käufer die Rücksendekosten tragen, wenn er vor dem Kauf ordnungsgemäß informiert wurde. Bei mangelhafter Ware ist der gewerbliche Verkäufer für die Rücksendekosten verantwortlich. Siehe Rückgabe- und Erstattungsrichtlinie."
+            "a": "Wenn Sie eine nach Deutschland gelieferte Uhr wegen Nichtgefallens zurückgeben, zahlen Sie den Rückversand an den Händler. Bei einer berechtigten Reklamation wegen eines Mangels oder einer falschen Beschreibung übernimmt der Händler die angemessenen Rücksendekosten. Bitten Sie ihn vor dem Versand um die Rücksendeadresse und Hinweise zur Versicherung. Für andere Lieferziele lesen Sie die Rückgabe- und Erstattungsrichtlinie."
           },
           {
             "q": "Was sollte ich nach Erhalt der Uhr aufbewahren?",

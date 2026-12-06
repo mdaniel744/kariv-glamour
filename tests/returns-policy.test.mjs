@@ -37,6 +37,38 @@ test('older dashboard text cannot replace the current returns instructions', () 
   assert.equal(staleRemote.content, 'Dealer funds are released only when the buyer confirms authenticity.');
 });
 
+test('German deliveries disclose who pays postage for withdrawal and defects before a return', () => {
+  const policy = getLegalPageFallback('returns-refund-policy');
+  const germanDelivery = policy.content_de.split('**Lieferungen nach Deutschland.**')[1].split('**Andere Lieferziele.**')[0];
+  assert.match(germanDelivery, /14 Tagen ab Erhalt/);
+  assert.match(germanDelivery, /Sie tragen die unmittelbaren Kosten der Rücksendung an den verkaufenden Händler/);
+  assert.match(germanDelivery, /Händler prüft die Reklamation.*trägt bei einer berechtigten Reklamation die angemessenen Kosten/);
+  assert.match(germanDelivery, /Mängelrechte bestehen auch nach Ablauf der Widerrufsfrist/);
+  assert.match(policy.content_de, /früheren Kauf gelten .* damals vereinbarten Bedingungen/);
+
+  const { pages } = JSON.parse(readFileSync(new URL('../src/locales/de/common.json', import.meta.url), 'utf8'));
+  const buyerProtection = JSON.stringify(pages.buyerProtection);
+  assert.match(buyerProtection, /bei einem Widerruf wegen Nichtgefallens die Rücksendekosten/);
+  assert.match(buyerProtection, /trägt der Händler die angemessenen Rücksendekosten/);
+});
+
+test('the previously bundled returns terms are replaced even after a dashboard metadata edit', () => {
+  const policy = getLegalPageFallback('returns-refund-policy');
+  for (const [locale, date, start, end] of [
+    ['de', 'Dezember', 'Lieferungen nach Deutschland.', 'Andere Lieferziele.'],
+    ['en', 'December', 'Deliveries to Germany.', 'Other destinations.'],
+    ['cs', 'prosince', 'Doručení do Německa.', 'Ostatní místa doručení.'],
+  ]) {
+    const key = 'content_' + locale;
+    const before = policy[key].split('**' + start + '**')[0];
+    const after = policy[key].split('**' + end + '** ')[1];
+    assert.ok(after);
+    const archived = (before + after).replace('6. ' + date, '1. ' + date).replace('6 ' + date, '1 ' + date);
+    const result = resolveLegalPage({ slug: policy.slug, [key]: archived, updated_date: '2026-12-07' });
+    assert.equal(result[key], policy[key]);
+  }
+});
+
 test('terms, authenticity and brand policies identify independent dealers in every language', () => {
   for (const slug of ['terms-and-conditions', 'authenticity-disclaimer', 'brand-disclaimer']) {
     const policy = getLegalPageFallback(slug);
@@ -73,20 +105,28 @@ test('a base-language policy can be revised without a translation row', () => {
   assert.equal(legacy.content_de, 'Es gelten die Bedingungen Ihres Händlers.');
 });
 
-test('the exact previous shipping policy is retired independently of a metadata edit', () => {
+test('both past shipping policies are retired independently of a metadata edit', () => {
   const fallback = getLegalPageFallback('shipping-policy');
-  const oldShipping = fallback.content_en
+  const decemberPolicy = fallback.content_en
+    .replace('6 December 2026', '1 December 2026')
+    .replace(/^Allow \*\*1–3 working days for handling\*\*[^\n]+\n\n/m, '')
+    .replace('within Germany', 'within the Czech Republic')
+    .replace('Delivery usually takes **1–3 working days** after dispatch.', 'Once your order has been confirmed and its status has been marked **Shipped**, delivery normally takes **1–3 business days**.')
+    .replace('Delivery usually takes **2–7 working days** after dispatch.', 'Once your order has been confirmed and marked **Shipped**, delivery normally takes **3–7 business days**.');
+  const octoberPolicy = decemberPolicy
     .replace('1 December 2026', '2 October 2026')
     .replace('## 1. Delivery destinations', '## 1. Where we deliver')
     .replace('The dealer named in the listing prepares and dispatches the watch. ', '');
-  const current = resolveLegalPage({
-    slug: fallback.slug,
-    content_en: oldShipping,
-    seoTitle_en: 'Delivery from your watch dealer',
-    updated_date: '2026-12-05T00:00:00Z',
-  });
-  assert.equal(current.content_en, fallback.content_en);
-  assert.equal(current.seoTitle_en, 'Delivery from your watch dealer');
+  for (const content_en of [octoberPolicy, decemberPolicy]) {
+    const current = resolveLegalPage({
+      slug: fallback.slug,
+      content_en,
+      seoTitle_en: 'Delivery from your watch dealer',
+      updated_date: '2026-12-05T00:00:00Z',
+    });
+    assert.equal(current.content_en, fallback.content_en);
+    assert.equal(current.seoTitle_en, 'Delivery from your watch dealer');
+  }
 });
 
 test('old custom marketplace-compatible terms and historical order instructions survive', () => {

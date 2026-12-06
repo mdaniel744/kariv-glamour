@@ -35,7 +35,7 @@ const SHIPPING_POLICY = createLegalPage({
   titleDe: 'Versandinformationen',
   descriptionEn: 'How marketplace dealers ship watches, with delivery estimates, tracking, insurance and customs information.',
   descriptionDe: 'Wie Händler auf dem Marktplatz Uhren versenden, mit Lieferzeiten, Sendungsverfolgung, Versicherung und Zollhinweisen.',
-  contentEn: `_Last updated: 1 December 2026_
+  contentEn: `_Last updated: 6 December 2026_
 
 ## 1. Delivery destinations
 
@@ -43,8 +43,10 @@ The dealer named in the listing prepares and dispatches the watch. Available del
 
 ## 2. Shipping charges and delivery estimates
 
-- **Delivery within the Czech Republic:** Shipping is free on every order. Once your order has been confirmed and its status has been marked **Shipped**, delivery normally takes **1–3 business days**.
-- **Delivery to other EU countries:** Shipping is free on every order. Once your order has been confirmed and marked **Shipped**, delivery normally takes **3–7 business days**.
+- **Delivery within Germany:** Shipping is free on every order. Delivery usually takes **1–3 working days** after dispatch.
+- **Delivery to other EU countries:** Shipping is free on every order. Delivery usually takes **2–7 working days** after dispatch.
+
+Allow **1–3 working days for handling** before dispatch for delivery within Germany. German handling and transit days are Monday to Saturday, excluding nationwide public holidays. Orders placed from **14:00 Berlin time** or on a non-working day start the next working day.
 
 These timeframes are estimates rather than guaranteed delivery dates. Seller handling and any separately agreed inspection take place before dispatch; a physical authenticity check is not automatically included with every order. Carrier disruptions, public holidays or events outside reasonable control may delay delivery. No delivery charge is added for an available EU destination. Any applicable tax or other mandatory amount payable through Kariv Glamour is shown before the order is placed.
 
@@ -65,7 +67,7 @@ Goods dispatched and delivered within the EU customs territory do not attract cu
 ## 6. On delivery
 
 Inspect the outer package before accepting it. If it is visibly damaged, note the damage with the carrier where possible, photograph the package before opening it, keep all packaging and contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) promptly. For loss, theft, damage or a delivery discrepancy, include your order number, photographs and any carrier report. This reporting request does not limit mandatory consumer rights.`,
-  contentDe: `_Zuletzt aktualisiert: 1. Dezember 2026_
+  contentDe: `_Zuletzt aktualisiert: 6. Dezember 2026_
 
 ## 1. Liefergebiete
 
@@ -73,8 +75,10 @@ Der im Angebot genannte Händler bereitet die Uhr für den Versand vor und verse
 
 ## 2. Versandkosten und Lieferprognosen
 
-- **Lieferung innerhalb der Tschechischen Republik:** Der Versand ist bei jeder Bestellung kostenlos. Nachdem Ihre Bestellung bestätigt und mit dem Status **Versendet** gekennzeichnet wurde, beträgt die übliche Lieferzeit **1–3 Werktage**.
-- **Lieferung in andere EU-Länder:** Der Versand ist bei jeder Bestellung kostenlos. Nachdem Ihre Bestellung bestätigt und als **Versendet** gekennzeichnet wurde, beträgt die übliche Lieferzeit **3–7 Werktage**.
+- **Lieferung innerhalb Deutschlands:** Der Versand ist bei jeder Bestellung kostenlos. Nach dem Versand dauert die Lieferung in der Regel **1–3 Werktage**.
+- **Lieferung in andere EU-Länder:** Der Versand ist bei jeder Bestellung kostenlos. Nach dem Versand dauert die Lieferung in der Regel **2–7 Werktage**.
+
+Bei Lieferungen innerhalb Deutschlands benötigt der Händler vor dem Versand **1–3 Werktage für die Bearbeitung**. Für Bearbeitung und Transport zählen Montag bis Samstag. Bundesweite Feiertage sind ausgenommen. Bei Bestellungen ab **14 Uhr (Berliner Zeit)**, an einem Sonntag oder bundesweiten Feiertag beginnt die Frist am nächsten Werktag.
 
 Diese Zeiträume sind Schätzungen und keine garantierten Liefertermine. Bearbeitung durch den Verkäufer und gesondert vereinbarte Prüfungen erfolgen vor dem Versand; eine physische Echtheitsprüfung ist nicht automatisch bei jeder Bestellung enthalten. Störungen beim Versanddienstleister, Feiertage oder Ereignisse außerhalb des zumutbaren Einflussbereichs können die Lieferung verzögern. Für ein verfügbares Lieferziel in der EU fällt keine Versandgebühr an. Alle anfallenden Steuern oder sonstigen verpflichtenden Beträge, die über Kariv Glamour zu zahlen sind, werden vor Abgabe der Bestellung angezeigt.
 
@@ -103,7 +107,7 @@ const RETURNS_POLICY = createLegalPage({
   titleDe: 'Rückgabe & Rückerstattung',
   descriptionEn: 'How to withdraw from a marketplace purchase, return a watch to your dealer and request a refund.',
   descriptionDe: 'Wie Sie einen Marktplatzkauf widerrufen, die Uhr an Ihren Händler zurücksenden und eine Erstattung erhalten.',
-  contentEn: `_Last updated: 1 December 2026_
+  contentEn: `_Last updated: 6 December 2026_
 
 Watches listed on 24kariv.com are sold by the independent professional dealer named in the listing. That dealer handles returns and owes any refund due. Kariv provides order support and coordinates protected payments where applicable. For an earlier purchase, use the seller and terms on your order confirmation.
 
@@ -121,7 +125,9 @@ Use a trackable, appropriately insured service, package the watch securely and r
 
 You may inspect a watch as you would reasonably be permitted to do in a shop. You may be responsible for diminished value caused by handling beyond what is necessary to establish its nature, characteristics and functioning. This does not remove statutory rights relating to defects or a product that is not as described.
 
-For a change-of-mind withdrawal, the consumer may bear the direct return-shipping cost only if this was disclosed before purchase and the seller has not agreed to cover it. For an accepted defect, misdescription or seller error, the responsible professional seller bears reasonable return costs. Ask Kariv for the correct dealer address and suitable insurance instructions before sending a high-value watch across a border.
+**Deliveries to Germany.** If you change your mind, notify the dealer or Kariv of your withdrawal within 14 days of receipt. You pay the direct cost of sending the watch back to the dealer. If the watch is defective or differs from its description, contact the dealer or [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) with your order number before shipping it. The dealer will review the issue, provide return instructions and cover reasonable insured return postage for a justified claim. Your rights if the watch is defective continue beyond the withdrawal period.
+
+**Other destinations.** For a change-of-mind withdrawal, the consumer may bear the direct return-shipping cost only if this was disclosed before purchase and the seller has not agreed to cover it. For an accepted defect, misdescription or seller error, the responsible professional seller bears reasonable return costs. Ask Kariv for the correct dealer address and suitable insurance instructions before sending a high-value watch across a border.
 
 ### Escrow-protected orders
 
@@ -144,7 +150,7 @@ The right of withdrawal may be excluded only where the law permits—for example
 ## 6. Questions
 
 Contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) before returning any high-value item. Nothing in this policy limits rights that cannot lawfully be excluded.`,
-  contentDe: `_Zuletzt aktualisiert: 1. Dezember 2026_
+  contentDe: `_Zuletzt aktualisiert: 6. Dezember 2026_
 
 Uhren auf 24kariv.com werden vom unabhängigen gewerblichen Händler verkauft, der im Angebot genannt ist. Dieser Händler bearbeitet Rückgaben und schuldet fällige Erstattungen. Kariv unterstützt bei Bestellungen und koordiniert gegebenenfalls geschützte Zahlungen. Bei einem früheren Kauf gelten der in der Bestellbestätigung genannte Verkäufer und die damals vereinbarten Bedingungen.
 
@@ -162,7 +168,9 @@ Nutzen Sie einen nachverfolgbaren, angemessen versicherten Versand, verpacken Si
 
 Sie dürfen die Uhr so prüfen, wie dies vernünftigerweise auch in einem Geschäft möglich wäre. Für einen Wertverlust aufgrund eines Umgangs, der über die Prüfung von Art, Eigenschaften und Funktionsweise hinausgeht, können Sie verantwortlich sein. Gesetzliche Rechte bei Mängeln oder einer von der Beschreibung abweichenden Ware bleiben unberührt.
 
-Bei einem Widerruf wegen Meinungsänderung trägt der Verbraucher die unmittelbaren Rücksendekosten nur, wenn darüber vor dem Kauf informiert wurde und der Verkäufer die Kosten nicht übernimmt. Bei einem anerkannten Mangel, einer Falschbeschreibung oder einem Verkäuferfehler trägt der verantwortliche gewerbliche Verkäufer die angemessenen Rücksendekosten. Fragen Sie Kariv vor einer grenzüberschreitenden Rücksendung einer hochwertigen Uhr nach der richtigen Händleradresse und geeigneter Versicherung.
+**Lieferungen nach Deutschland.** Möchten Sie die Uhr nicht behalten, können Sie Ihren Widerruf innerhalb von 14 Tagen ab Erhalt beim Händler oder bei Kariv erklären. Sie tragen die unmittelbaren Kosten der Rücksendung an den verkaufenden Händler. Ist die Uhr mangelhaft oder weicht sie von der Beschreibung ab, wenden Sie sich vor der Rücksendung mit Ihrer Bestellnummer an den Händler oder an [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Der Händler prüft die Reklamation, teilt Ihnen den Rücksendeweg mit und trägt bei einer berechtigten Reklamation die angemessenen Kosten des versicherten Rückversands. Ihre gesetzlichen Mängelrechte bestehen auch nach Ablauf der Widerrufsfrist fort.
+
+**Andere Lieferziele.** Bei einem Widerruf wegen Meinungsänderung trägt der Verbraucher die unmittelbaren Rücksendekosten nur, wenn darüber vor dem Kauf informiert wurde und der Verkäufer die Kosten nicht übernimmt. Bei einem anerkannten Mangel, einer Falschbeschreibung oder einem Verkäuferfehler trägt der verantwortliche gewerbliche Verkäufer die angemessenen Rücksendekosten. Fragen Sie Kariv vor einer grenzüberschreitenden Rücksendung einer hochwertigen Uhr nach der richtigen Händleradresse und geeigneter Versicherung.
 
 ### Bestellungen mit Treuhandschutz
 

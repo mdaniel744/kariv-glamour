@@ -10,8 +10,10 @@ Hodinky k přepravě připravuje a odesílá prodejce uvedený v nabídce. Dostu
 
 ## 2. Cena dopravy a předpokládané doručení
 
-- **Doručení v České republice:** Doprava je u každé objednávky zdarma. Po potvrzení objednávky a označení jejího stavu jako **Odesláno** doručení obvykle trvá **1–3 pracovní dny**.
-- **Doručení do ostatních zemí EU:** Doprava je u každé objednávky zdarma. Po potvrzení objednávky a označení jako **Odesláno** doručení obvykle trvá **3–7 pracovních dnů**.
+- **Doručení v Německu:** Doprava je u každé objednávky zdarma. Po odeslání trvá doručení obvykle **1–3 pracovní dny**.
+- **Doručení do ostatních zemí EU:** Doprava je u každé objednávky zdarma. Po odeslání trvá doručení obvykle **2–7 pracovních dnů**.
+
+U zásilek v rámci Německa počítejte před odesláním s **1–3 pracovními dny na zpracování**. Do doby zpracování a přepravy se počítají dny od pondělí do soboty kromě celoněmeckých státních svátků. U objednávek přijatých od **14 hodin berlínského času**, v neděli nebo ve svátek začíná lhůta následující pracovní den.
 
 Jde o odhady, nikoli zaručené termíny. Příprava u prodejce a případná samostatně dohodnutá prohlídka probíhají před odesláním; fyzické ověření pravosti není automatickou součástí každé objednávky. Doručení mohou zpozdit výpadky dopravce, svátky nebo události mimo přiměřenou kontrolu. Za doručení do dostupné destinace v EU se neúčtuje dopravné. Příslušné daně a jiné povinné částky placené prostřednictvím Kariv Glamour jsou zobrazeny před objednáním.
 
@@ -31,7 +33,7 @@ Zboží odeslané a doručené uvnitř celního území EU nepodléhá clu jen p
 
 ## 6. Při převzetí
 
-Před převzetím zkontrolujte vnější obal. Viditelné poškození podle možností zaznamenejte s dopravcem, balík před otevřením vyfotografujte, uchovejte veškerý obal a bez odkladu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Při ztrátě, krádeži, poškození nebo nesrovnalosti přiložte číslo objednávky, fotografie a případný záznam dopravce. Tento požadavek na oznámení neomezuje zákonná práva spotřebitele.`, '1. prosince 2026'),
+Před převzetím zkontrolujte vnější obal. Viditelné poškození podle možností zaznamenejte s dopravcem, balík před otevřením vyfotografujte, uchovejte veškerý obal a bez odkladu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Při ztrátě, krádeži, poškození nebo nesrovnalosti přiložte číslo objednávky, fotografie a případný záznam dopravce. Tento požadavek na oznámení neomezuje zákonná práva spotřebitele.`, '6. prosince 2026'),
   'returns-refund-policy': page('Vrácení zboží a peněz', 'Jak odstoupit od nákupu na tržišti, vrátit hodinky prodejci a požádat o vrácení peněz.', `Hodinky na 24kariv.com prodává nezávislý podnikající prodejce uvedený v nabídce. Vyřizuje vrácení a odpovídá za vrácení peněz. Kariv poskytuje podporu k objednávkám a u příslušných transakcí koordinuje chráněné platby. U dřívějšího nákupu se řiďte prodejcem a podmínkami v potvrzení objednávky.
 
 ## 1. Zákonné právo odstoupit od smlouvy
@@ -48,7 +50,9 @@ Použijte sledovanou a přiměřeně pojištěnou přepravu, hodinky bezpečně 
 
 Hodinky můžete prohlédnout v rozsahu, který by byl přiměřeně umožněn v prodejně. Můžete odpovídat za snížení hodnoty způsobené nakládáním nad rámec nezbytný pro zjištění povahy, vlastností a funkčnosti. Tím nejsou odstraněna zákonná práva při vadě nebo nesouladu s popisem.
 
-Při odstoupení bez udání důvodu může spotřebitel nést přímé náklady vrácení pouze tehdy, pokud byl o této povinnosti informován před nákupem a prodejce se nezavázal je uhradit. Při uznané vadě, nesprávném popisu nebo chybě prodejce hradí přiměřené náklady vrácení odpovědný podnikající prodejce. Před přeshraničním odesláním hodnotných hodinek si u Kariv ověřte adresu dealera a vhodné pojištění.
+**Doručení do Německa.** Pokud si hodinky nechcete ponechat, můžete do 14 dnů od převzetí oznámit prodejci nebo společnosti Kariv, že od smlouvy odstupujete. Přímé náklady na zaslání hodinek zpět prodejci hradíte vy. Jsou-li hodinky vadné nebo neodpovídají popisu, obraťte se před odesláním na prodejce nebo na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) a uveďte číslo objednávky. Prodejce reklamaci posoudí, sdělí vám pokyny k vrácení a při oprávněné reklamaci uhradí přiměřené náklady na pojištěné zpětné odeslání. Vaše práva z vad trvají i po uplynutí lhůty pro odstoupení.
+
+**Ostatní místa doručení.** Při odstoupení bez udání důvodu může spotřebitel nést přímé náklady vrácení pouze tehdy, pokud byl o této povinnosti informován před nákupem a prodejce se nezavázal je uhradit. Při uznané vadě, nesprávném popisu nebo chybě prodejce hradí přiměřené náklady vrácení odpovědný podnikající prodejce. Před přeshraničním odesláním hodnotných hodinek si u Kariv ověřte adresu dealera a vhodné pojištění.
 
 ### Objednávky s ochranou platby
 
@@ -70,7 +74,7 @@ Právo na odstoupení lze vyloučit pouze tam, kde to zákon dovoluje, napříkl
 
 ## 6. Dotazy
 
-Před vrácením cenného předmětu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Nic v těchto podmínkách neomezuje práva, která nelze zákonně vyloučit.`, '1. prosince 2026'),
+Před vrácením cenného předmětu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Nic v těchto podmínkách neomezuje práva, která nelze zákonně vyloučit.`, '6. prosince 2026'),
   'warranty-policy': page('Odpovědnost za vady a záruky', 'Zákonná práva vůči prodejci hodinek, doplňkové záruky a postup při reklamaci.', `## 1. Vaše zákonná práva
 
 Spotřebitelé nakupující zboží od podnikatele v EU mají zákonnou ochranu, že zboží odpovídá smlouvě. Tato ochrana je samostatná vůči jakékoli záruce výrobce či obchodní záruce a nelze ji takovou zárukou omezit. Příslušné lhůty a nároky stanoví kogentní právo; podle pravidel EU mají spotřebitelé obecně nejméně dvouletou zákonnou ochranu od doručení. Pro použité zboží mohou platit zvláštní pravidla, pokud vnitrostátní právo dovoluje výslovně dohodnutou kratší dobu, nikdy však pod zákonné minimum.

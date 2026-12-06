@@ -868,7 +868,7 @@
           }
         ],
         "noteLabel": "Poznámka",
-        "note": "Při odstoupení z důvodu změny názoru nese kupující zpáteční poštovné jen tehdy, pokud to odpovídá příslušným pravidlům a informacím před nákupem. Náklady na vrácení vadného zboží nese podnikatel, který jej prodal."
+        "note": "Při doručení do Německa hradíte zpětné poštovné vy, pokud si nákup rozmyslíte. U oprávněné reklamace vady nebo rozporu s popisem hradí přiměřené náklady na vrácení prodejce. Pro ostatní místa doručení platí podmínky vrácení zboží."
       },
       "dealers": {
         "title": "Standardy prodejců a schválení účtu",
@@ -999,7 +999,7 @@
           },
           {
             "q": "Kdo hradí zpáteční dopravu?",
-            "a": "Při odstoupení kvůli změně názoru může kupující nést náklady na vrácení, pokud byl řádně informován před nákupem. Za náklady na vrácení vadného zboží odpovídá podnikatel, který je prodal. Viz podmínky vrácení zboží a peněz."
+            "a": "Pokud si nákup hodinek doručených do Německa rozmyslíte, zpětné poštovné prodejci hradíte vy. U oprávněné reklamace vady nebo rozporu s popisem hradí přiměřené zpětné poštovné prodejce. Před odesláním si od něj vyžádejte adresu a pokyny k pojištění. Pro ostatní místa doručení si přečtěte podmínky vrácení zboží a peněz."
           },
           {
             "q": "Co mám po převzetí hodinek uschovat?",
