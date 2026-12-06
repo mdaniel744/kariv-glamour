@@ -35,6 +35,9 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistS
 const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
 async function main() {
+  const { data: expired, error: expiryError } = await supabase.rpc('expire_kariv_unaccepted_orders', { p_store_id: STORE_ID });
+  if (expiryError) throw new Error('Unable to release expired dealer reservations: ' + expiryError.message);
+  console.log(`[releaseEscrowFunds] expiredUnacceptedOrders=${expired}`);
   const cutoff = new Date(Date.now() - FOURTEEN_DAYS_MS).toISOString();
 
   const { data: candidates, error: fetchError } = await supabase

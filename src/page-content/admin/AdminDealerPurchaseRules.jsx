@@ -1,51 +1,127 @@
 'use client';
 
-import React from 'react';
-import { CheckCircle2, ShieldCheck } from 'lucide-react';
-import LocalizedLink from '@/components/LocalizedLink';
+import React, { useEffect, useState } from 'react';
+import { getDealerPurchasePolicy, listDealerPurchasePolicies, updateDealerPurchasePolicy } from '@/actions/dealerPurchasePolicies';
+
+const inputClass = 'block w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground';
 
 export default function AdminDealerPurchaseRules() {
+  const [dealers, setDealers] = useState(null);
+  const [dealerId, setDealerId] = useState('');
+  const [draft, setDraft] = useState(null);
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    listDealerPurchasePolicies().then((rows) => {
+      if (!active) return;
+      setDealers(rows);
+      setDealerId((id) => rows.some((row) => row.dealerUserId === id) ? id : rows[0]?.dealerUserId || '');
+    }).catch(() => { if (active) setMessage('Die Händlerliste konnte nicht geladen werden.'); });
+    return () => { active = false; };
+  }, [refresh]);
+
+  useEffect(() => {
+    let active = true;
+    setDraft(null);
+    if (dealerId) {
+      getDealerPurchasePolicy(dealerId).then((policy) => {
+        if (active) setDraft(policy);
+      }).catch(() => { if (active) setMessage('Die Zahlungsdaten konnten nicht geladen werden.'); });
+    }
+    return () => { active = false; };
+  }, [dealerId, refresh]);
+
+  const dealer = dealers?.find((row) => row.dealerUserId === dealerId);
+  const edit = (fields) => {
+    setMessage('');
+    setDraft((previous) => ({ ...previous, ...fields }));
+  };
+  const save = async (event) => {
+    event.preventDefault();
+    if (!draft || draft.dealerUserId !== dealerId || saving) return;
+    setSaving(true);
+    setMessage('');
+    try {
+      const result = await updateDealerPurchasePolicy(draft);
+      if (result.ok) {
+        setDraft(result.policy);
+        setMessage('Zahlungseinstellungen gespeichert.');
+      } else {
+        setMessage(result.error);
+      }
+    } catch {
+      setMessage('Die Zahlungseinstellungen konnten nicht gespeichert werden.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  const ready = dealer?.hasApprovedApplication && draft?.sellerVerified && draft?.paymentDetailsVerified &&
+    draft.complianceStatus === 'clear' && draft.refundStatus === 'clear';
+
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="rounded-2xl border border-white/5 bg-[#111] p-6 md:p-8">
-        <div className="flex items-start gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
-            <CheckCircle2 size={22} />
-          </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#C5A367]">Approval-only dealer access</p>
-            <h1 className="mt-2 font-display text-2xl font-light text-[#E5E5E5]">Dealer purchase restrictions are paused</h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#9A9A9F]">
-              A dealer becomes active as soon as the latest application is approved by an administrator. Account age,
-              completed sales, dealer tiers, transaction limits and separate commerce-profile settings do not restrict
-              the dealer&apos;s approved listings.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-7 rounded-xl border border-white/5 bg-black/20 p-5">
-          <div className="flex items-start gap-3">
-            <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#C5A367]" />
-            <div>
-              <h2 className="text-sm font-medium text-[#E5E5E5]">Current storefront behavior</h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#8E8E93]">
-                Products belonging to an approved dealer use the normal cart and sign-in flow, with payment routed
-                through Kariv&apos;s protected marketplace checkout. Pending, rejected, revoked or unknown applications
-                remain inactive.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-7">
-          <LocalizedLink
-            to="/admin/dealer-applications"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#C5A367] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-black transition-opacity hover:opacity-90"
-          >
-            Manage dealer applications
-          </LocalizedLink>
-        </div>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <h1 className="font-display text-2xl text-foreground">Zahlungen an Händler</h1>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Prüfen Sie die Identität des Händlers und bestätigen Sie die Bankverbindung über einen bereits bekannten Kontakt, bevor Sie Direktzahlungen freigeben.
+        Bei einem offenen Streitfall bleibt die Zahlung bis zur Klärung gesperrt.
+      </p>
+      <label className="block space-y-2 text-sm">Händler
+        <select className={inputClass} value={dealerId} disabled={saving || !dealers?.length}
+          onChange={(event) => { setDraft(null); setMessage(''); setDealerId(event.target.value); }}>
+          {!dealers?.length && <option value="">{dealers ? 'Keine Händler verfügbar' : 'Wird geladen …'}</option>}
+          {dealers?.map((row) => <option key={row.dealerUserId} value={row.dealerUserId}>{row.companyName}</option>)}
+        </select>
+      </label>
+      {draft?.dealerUserId === dealerId && dealer && (
+        <form onSubmit={save} className="space-y-5 rounded-lg border border-border p-5">
+          <fieldset disabled={saving} className="space-y-4">
+            <legend className="mb-3 font-medium">Empfängerkonto</legend>
+            {[['paymentBeneficiaryName', 'Kontoinhaber'], ['paymentBankName', 'Bank'], ['paymentIban', 'IBAN'], ['paymentBic', 'BIC / SWIFT (optional)']].map(([key, label]) => (
+              <label key={key} className="block space-y-1 text-sm">{label}
+                <input className={inputClass} value={draft[key]} autoComplete="off"
+                  onChange={(event) => edit({ [key]: event.target.value, paymentDetailsVerified: false, directSalesEnabled: false })} />
+              </label>
+            ))}
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={draft.sellerVerified}
+                onChange={(event) => edit({ sellerVerified: event.target.checked, directSalesEnabled: false })} />
+              Identität des Händlers geprüft
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={draft.paymentDetailsVerified}
+                onChange={(event) => edit({ paymentDetailsVerified: event.target.checked, directSalesEnabled: false })} />
+              Kontoinhaber und Bankverbindung unabhängig bestätigt
+            </label>
+            <label className="block space-y-1 text-sm">Compliance-Prüfung
+              <select className={inputClass} value={draft.complianceStatus}
+                onChange={(event) => edit({ complianceStatus: event.target.value, directSalesEnabled: false })}>
+                <option value="clear">Freigegeben</option><option value="review">In Prüfung</option><option value="suspended">Gesperrt</option>
+              </select>
+            </label>
+            <label className="block space-y-1 text-sm">Rückerstattungen
+              <select className={inputClass} value={draft.refundStatus}
+                onChange={(event) => edit({ refundStatus: event.target.value, directSalesEnabled: false })}>
+                <option value="clear">Keine Sperre</option><option value="overdue">Überfällige Erstattung</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={draft.directSalesEnabled} disabled={!ready && !draft.directSalesEnabled}
+                onChange={(event) => edit({ directSalesEnabled: event.target.checked })} />
+              Direktzahlungen an diesen Händler freigeben
+            </label>
+            {!dealer.hasApprovedApplication && <p className="text-sm text-muted-foreground">Die Händlerzulassung ist derzeit nicht aktiv.</p>}
+            <button type="submit" disabled={saving} className="rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
+              {saving ? 'Wird gespeichert …' : 'Zahlungseinstellungen speichern'}
+            </button>
+          </fieldset>
+        </form>
+      )}
+      <p role="status" className="text-sm text-foreground">{message}</p>
+      <button type="button" disabled={saving} onClick={() => { setMessage(''); setDraft(null); setRefresh((n) => n + 1); }}
+        className="text-sm text-primary underline">Gespeicherte Daten neu laden</button>
     </div>
   );
 }

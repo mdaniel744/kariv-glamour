@@ -9,7 +9,7 @@ import {
 import { selectShopResults } from '../src/lib/shopSearch.js';
 
 const dealerId = 'dealer-alpha';
-const purchasePolicy = { dealerId, sellerApproved: true, sellerName: 'Atelier Alpha' };
+const purchasePolicy = { dealerId, sellerApproved: true, purchaseRoute: 'dealer_direct', sellerName: 'Atelier Alpha' };
 const options = { locale: 'en', url: 'https://24kariv.com/en/product/watch', purchasePolicy };
 const product = {
   id: 'watch', dealerId, isPublished: true, productTitle_en: 'Example watch', productTitle_de: 'Beispieluhr',
@@ -116,10 +116,12 @@ test('only explicit known condition evidence is included and unworn never implie
   for (const condition of ['Unworn', 'Vintage', '', 'Unknown']) assert.equal(getProductCondition({ condition }), undefined);
 });
 
-test('only saved MPN and valid GTIN data is supplied, never a made-up reference substitute', () => {
+test('structured identifiers use the same watch reference and GTIN rules as the German XML feed', () => {
   assert.equal(buildProductMerchantSchema({ ...product, model: 'Daytona' }, options).model, 'Daytona');
   assert.equal(buildProductMerchantSchema({ ...product, model: 'N/A' }, options).model, undefined);
-  assert.deepEqual(productIdentifiers({ referenceNumber: '116500LN', gtin: 'not-known', sku: 'N/A', mpn: '' }), {});
+  assert.deepEqual(productIdentifiers({ referenceNumber: '116500LN', gtin: 'not-known', sku: 'N/A', mpn: '' }), { mpn: '116500LN' });
+  assert.deepEqual(productIdentifiers({ referenceNumber: '91350-0005', mpn: 'TUD-1926-ABCD' }), { mpn: '91350-0005' });
+  assert.deepEqual(productIdentifiers({ mpn: 'TUD-1926-ABCD' }), {});
   assert.deepEqual(productIdentifiers({ sku: 'KG-1', mpn: '116500LN', gtin: '4006381333931' }), {
     sku: 'KG-1', mpn: '116500LN', gtin13: '4006381333931',
   });
@@ -174,11 +176,24 @@ test('structured offers identify the approved assigned dealer across languages',
     });
   }
   assert.equal(buildProductMerchantSchema({ ...product, dealerId: null }, options).offers, undefined);
-  for (const assessment of [null, { ...purchasePolicy, sellerApproved: false }, { ...purchasePolicy, dealerId: 'other' }]) {
+  for (const assessment of [null, { ...purchasePolicy, sellerApproved: false }, { ...purchasePolicy, dealerId: 'other' },
+    { ...purchasePolicy, purchaseRoute: 'manual_review' }, { ...purchasePolicy, purchaseRoute: undefined }]) {
     assert.equal(buildProductMerchantSchema(product, { ...options, purchasePolicy: assessment }).offers, undefined);
   }
   const unnamed = buildProductMerchantSchema(product, { ...options, purchasePolicy: { ...purchasePolicy, sellerName: 'Dealer' } });
   assert.equal(unnamed.offers.seller.name, undefined);
+});
+
+test('German EUR offers disclose free German delivery and separate handling and transit windows', () => {
+  const german = buildProductMerchantSchema(product, { ...options, locale: 'de' }).offers.shippingDetails;
+  assert.equal(german.shippingDestination.addressCountry, 'DE');
+  const days = german.deliveryTime.businessDays.dayOfWeek;
+  assert.ok(days.includes('https://schema.org/Saturday') && !days.includes('https://schema.org/Sunday'));
+  assert.deepEqual(german.shippingRate, { '@type': 'MonetaryAmount', value: 0, currency: 'EUR' });
+  for (const interval of [german.deliveryTime.handlingTime, german.deliveryTime.transitTime]) {
+    assert.deepEqual(interval, { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' });
+  }
+  assert.equal(buildProductMerchantSchema(product, options).offers.shippingDetails, undefined);
 });
 
 test('visible product and card prices use the same helpers as structured data and unavailable purchases are disabled', () => {

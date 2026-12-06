@@ -2,6 +2,8 @@ import { dealerProfileUrl, localizedField } from './seo.js';
 import { stripHtmlToText } from './sanitize.js';
 import { convertPricing } from './currencyConversion.js';
 import { getProductCondition } from './productCondition.js';
+import { getKarivMerchantIdentifiers } from './kariv-watch-identifiers.js';
+import { getShippingTerms } from './shipping.js';
 
 export { getProductCondition };
 
@@ -192,18 +194,29 @@ function knownIdentifier(value) {
 export function productIdentifiers(product = {}) {
   const result = {};
   const sku = knownIdentifier(product.sku);
-  const mpn = knownIdentifier(product.mpn);
+  const { mpn, gtin } = getKarivMerchantIdentifiers({
+    mpn: product.mpn, gtin: product.gtin, reference_number: product.referenceNumber,
+  });
   if (sku) result.sku = sku;
   if (mpn) result.mpn = mpn;
-  // Use only an explicitly saved GTIN with a valid length and check digit.
-  // A watch reference is not automatically a GTIN or a verified MPN.
-  const gtin = knownIdentifier(product.gtin);
-  if (gtin && /^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(gtin) && !/^0+$/.test(gtin)) {
-    const reversed = [...gtin].reverse().map(Number);
-    const sum = reversed.reduce((total, digit, index) => total + digit * (index % 2 ? 3 : 1), 0);
-    if (sum % 10 === 0) result[`gtin${gtin.length}`] = gtin;
-  }
+  if (gtin) result[`gtin${gtin.length}`] = gtin;
   return result;
+}
+
+function germanShippingDetails() {
+  const terms = getShippingTerms('DE');
+  const days = (minValue, maxValue) => ({ '@type': 'QuantitativeValue', minValue, maxValue, unitCode: 'DAY' });
+  return {
+    '@type': 'OfferShippingDetails',
+    shippingDestination: { '@type': 'DefinedRegion', addressCountry: terms.countryCode },
+    shippingRate: { '@type': 'MonetaryAmount', value: terms.shippingCost, currency: 'EUR' },
+    deliveryTime: {
+      '@type': 'ShippingDeliveryTime',
+      businessDays: { '@type': 'OpeningHoursSpecification', dayOfWeek: terms.handlingDays.map(day => SCHEMA + day) },
+      handlingTime: days(terms.handlingMinDays, terms.handlingMaxDays),
+      transitTime: days(terms.transitMinDays, terms.transitMaxDays),
+    },
+  };
 }
 
 export function buildProductMerchantSchema(product, { locale, url, exchangeRates, purchasePolicy }) {
@@ -223,6 +236,7 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
     : productLocalizedText(product, 'productDescription', locale) || summary || productListingFacts(product, locale);
   const dealerId = product.dealerId;
   const approvedSeller = dealerId && purchasePolicy?.dealerId === dealerId && purchasePolicy.sellerApproved === true;
+  const canTakeOrders = approvedSeller && ['dealer_direct', 'escrow'].includes(purchasePolicy.purchaseRoute);
   const sellerName = approvedSeller ? knownIdentifier(purchasePolicy.sellerName) : undefined;
   return {
     '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`, url,
@@ -233,10 +247,11 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     model: knownIdentifier(product.model),
     category: locale === 'de' ? 'Luxusuhren' : 'Luxury Watches',
-    ...(approvedSeller && product.isPublished === true && pricing.price != null && pricing.currency && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
+    ...(canTakeOrders && product.isPublished === true && pricing.price != null && pricing.currency && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
       offers: {
         '@type': 'Offer', url, price: pricing.price, priceCurrency: pricing.currency,
         availability: availability.schema, itemCondition: getProductCondition(product),
+        ...(locale === 'de' && pricing.currency === 'EUR' ? { shippingDetails: germanShippingDetails() } : {}),
         seller: {
           '@type': 'Organization',
           '@id': `${dealerProfileUrl(dealerId)}#dealer`,

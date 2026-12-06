@@ -26,6 +26,15 @@ function fixture({
 } = {}) {
   const reads = [];
   const database = {
+    rpc(name, params) {
+      assert.equal(name, 'kariv_checkout_ready_dealers');
+      assert.equal(params.p_store_id, 'kariv');
+      return { eq(field, id) {
+        assert.equal(field, 'dealer_user_id');
+        assert.equal(id, 'dealer-new');
+        return { maybeSingle: async () => ({ data: profile?.payment_details_verified_at ? { policy_revision: 3 } : null, error: profileError }) };
+      } };
+    },
     from(table) {
       const filters = [];
       const result = table === 'store_payment_destinations'
@@ -99,9 +108,9 @@ test('unassigned inventory cannot be purchased even with platform payment detail
   assert.deepEqual(f.reads, []);
 });
 
-test('an approved dealer immediately uses ordinary marketplace checkout', async () => {
+test('an approved dealer with a verified payout immediately uses ordinary marketplace checkout', async () => {
   const f = fixture({
-    profile: null,
+    profile: { payment_details_verified_at: '2026-01-01' },
     destinations: [{
       purchase_route: 'escrow',
       beneficiary_name: 'Kariv Glamour s.r.o.',
@@ -128,54 +137,16 @@ test('an approved dealer immediately uses ordinary marketplace checkout', async 
   assert.deepEqual(f.reads.map(({ table }) => table).sort(), ['dealer_applications', 'stores']);
 });
 
-test('a missing routing migration does not block an approved dealer checkout', async () => {
-  const f = fixture({
-    profileError: {
-      code: 'PGRST205',
-      message: "Could not find the table 'public.dealer_commerce_profiles' in the schema cache",
-    },
-    destinationError: {
-      code: 'PGRST205',
-      message: "Could not find the table 'public.store_payment_destinations' in the schema cache",
-    },
-    application: {
-      company_name: 'New Dealer Ltd',
-      status: 'approved',
-      reviewed_at: new Date().toISOString(),
-      created_at: new Date().toISOString(),
-    },
-  });
-
-  const policy = await f.getProductPurchasePolicy(dealerProduct);
-
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.DEALER_DIRECT);
-  assert.equal(policy.escrowRequired, false);
-});
-
-test('dealer commerce-profile failures no longer restrict an approved account', async () => {
-  const f = fixture({
-    profileError: { code: 'PGRST000', message: 'Database connection failed' },
-    destinations: [{
-      purchase_route: 'escrow',
-      beneficiary_name: 'Kariv Glamour s.r.o.',
-      iban: 'CZ6508000000001234567899',
-      bank_name: 'Czech Bank',
-      verified_at: '2026-09-21T00:00:00Z',
-    }],
-    application: {
-      company_name: 'Approved Dealer Ltd',
-      status: 'approved',
-      reviewed_at: '2026-09-21T00:00:00Z',
-      created_at: '2026-09-21T00:00:00Z',
-    },
-  });
-
-  const policy = await f.getProductPurchasePolicy(dealerProduct);
-
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.DEALER_DIRECT);
-  assert.equal(policy.escrowRequired, false);
-  assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
-  assert.equal(f.reads.some(({ table }) => table === 'dealer_commerce_profiles'), false);
+test('missing or unreadable payout setup keeps the product visible but unavailable for checkout', async () => {
+  for (const profileError of [null, { code: 'PGRST205' }, { code: 'PGRST000' }]) {
+    const f = fixture({ profileError, application: {
+      company_name: 'New Dealer Ltd', status: 'approved', created_at: '2026-01-01',
+    } });
+    const policy = await f.getProductPurchasePolicy(dealerProduct);
+    assert.equal(policy.sellerApproved, true);
+    assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.MANUAL_REVIEW);
+    assert.deepEqual(policy.reasonCodes, ['payout_unavailable']);
+  }
 });
 
 test('the latest dealer application must be approved before checkout is enabled', async () => {

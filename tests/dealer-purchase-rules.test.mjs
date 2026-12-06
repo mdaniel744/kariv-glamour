@@ -1,21 +1,24 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { evaluatePurchasePolicy } from '../src/lib/purchasePolicy.js';
 
-const policy = await readFile(new URL('../src/lib/purchasePolicy.js', import.meta.url), 'utf8');
 const serverPolicy = await readFile(new URL('../src/lib/purchasePolicyServer.js', import.meta.url), 'utf8');
 const adminLayout = await readFile(new URL('../src/page-content/admin/AdminLayout.jsx', import.meta.url), 'utf8');
 const legacyRoute = await readFile(new URL('../src/page-content/admin/AdminDealerPurchaseRules.jsx', import.meta.url), 'utf8');
 
-test('approved dealer checkout has no tier, age, sales, dispute or per-dealer payment gate', () => {
-  const dealerBranch = policy.slice(policy.indexOf('// Dealer approval is the sole'), policy.indexOf('export function purchasePolicySnapshot'));
-  assert.match(dealerBranch, /if \(!dealerId \|\| !sellerApproved\)/);
-  assert.match(dealerBranch, /purchaseRoute: PURCHASE_ROUTES\.DEALER_DIRECT/);
-  assert.match(dealerBranch, /reasonCodes: \['dealer_approved'\]/);
-  assert.doesNotMatch(dealerBranch, /completedSales|activeDays|unresolvedDisputes|configuredTier|directLimitEur,/);
+test('the base seller routing decision is independent of volume and tier', () => {
+  const dealer = { dealerId: 'verified-dealer', sellerApproved: true };
+  for (const tier of ['probationary', 'enterprise']) {
+    const policy = evaluatePurchasePolicy({ ...dealer, configuredTier: tier, completedSales: 0, sourceValueEur: 30_000 });
+    assert.equal(policy.purchaseRoute, 'dealer_direct');
+    assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
+  }
+  assert.equal(evaluatePurchasePolicy({ ...dealer, sellerApproved: false }).purchaseRoute, 'manual_review');
+  assert.equal(evaluatePurchasePolicy({ sellerApproved: true }).purchaseRoute, 'manual_review');
 });
 
-test('storefront policy reads only the latest application instead of a commerce profile', () => {
+test('the seller assessment uses the verified marketplace application', () => {
   const assessment = serverPolicy.slice(
     serverPolicy.indexOf('export async function loadDealerCommerceAssessment'),
     serverPolicy.indexOf('// Accepts a product id'),
@@ -24,10 +27,10 @@ test('storefront policy reads only the latest application instead of a commerce 
   assert.doesNotMatch(assessment, /dealer_commerce_profiles|from\('orders'\)|from\('disputes'\)/);
 });
 
-test('the legacy dealer purchase-rules screen is no longer advertised in admin navigation', () => {
-  assert.doesNotMatch(adminLayout, /to: '\/admin\/dealer-purchase-rules'/);
+test('administrators can verify bank details and explicitly enable direct payment', () => {
+  assert.match(adminLayout, /to: '\/admin\/dealer-purchase-rules'/);
   assert.match(adminLayout, /to: '\/admin\/dealer-applications'/);
-  assert.match(legacyRoute, /Dealer purchase restrictions are paused/);
-  assert.match(legacyRoute, /latest application is approved/);
-  assert.doesNotMatch(legacyRoute, /90\+ days|10\+ completed sales|Direct-payment limit|Save rules/);
+  assert.match(legacyRoute, /updateDealerPurchasePolicy\(draft\)/);
+  assert.match(legacyRoute, /paymentDetailsVerified: false, directSalesEnabled: false/);
+  assert.match(legacyRoute, /Direktzahlungen an diesen Händler freigeben/);
 });

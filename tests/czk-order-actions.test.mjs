@@ -1,3 +1,4 @@
+import * as shipping from '../src/lib/shipping.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,23 +24,23 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
   let rateCalls = 0;
   const client = {
     async rpc(name, args) {
-      assert.equal(name, 'create_kariv_order_with_reservation');
+      assert.equal(name, 'reserve_kariv_dealer_order');
       createdOrder = {
         id: '12345678-order',
         store_id: args.p_store_id,
         buyer_user_id: args.p_buyer_user_id,
         dealer_user_id: args.p_dealer_user_id,
-        products: args.p_products,
-        total_amount: args.p_total_amount,
-        currency: args.p_currency,
-        payment_method: args.p_payment_method,
-        escrow_status: args.p_escrow_status,
-        purchase_route: args.p_purchase_route,
-        purchase_status: args.p_purchase_status,
-        buyer_selected_protection: args.p_buyer_selected_protection,
-        purchase_policy_version: args.p_purchase_policy_version,
-        purchase_policy_snapshot: args.p_purchase_policy_snapshot,
-        shipping_status: args.p_shipping_status,
+        products: [args.p_line_item],
+        total_amount: args.p_line_item.price,
+        currency: args.p_line_item.currency,
+        payment_method: 'bank_transfer',
+        escrow_status: 'pending_review',
+        purchase_route: 'dealer_direct',
+        purchase_status: 'awaiting_seller_confirmation',
+        buyer_selected_protection: false,
+        purchase_policy_version: 3,
+        purchase_policy_snapshot: args.p_policy,
+        shipping_status: 'not_shipped',
         shipping_address: args.p_shipping_address,
         idempotency_key: args.p_idempotency_key,
         inventory_reserved: true,
@@ -71,9 +72,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
           throw new Error('Unexpected read ' + table);
         },
         async single() {
-          assert.equal(table, 'orders'); assert.equal(this.operation, 'insert');
-          writes.push({ table, value: this.value });
-          return { data: { id: '12345678-order', ...this.value }, error: null };
+          return query.maybeSingle();
         },
         then(resolve) {
           if (table === 'products' && this.operation === 'update') {
@@ -89,6 +88,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
     },
   };
   const imports = {
+    '@/lib/shipping': shipping,
     './publicProducts.js': { readPublicProducts: async () => [{ productTitle_de: 'Uhr', dealerId: watch.dealer_id }] },
     '@/lib/supabaseAdmin': { supabaseAdmin: client },
     '@/lib/serverAuth': { requireUser: async () => ({ id: 'buyer', emailVerified: true }), requireDealer() {}, requireAdmin() {} },
