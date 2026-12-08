@@ -6,7 +6,7 @@ import { formatShippingEstimate } from '@/lib/shipping';
 
 const copy = {
   de: {
-    title: 'Kaufpreis und Käuferschutz', price: 'Warenwert', shipping: 'Versicherter Versand',
+    title: 'Kaufpreis und Käuferschutz', price: 'Warenwert', shipping: 'Versicherter Versand', freeShipping: 'Kostenlos',
     protection: 'Kariv Käuferschutz', tax: 'MwSt.', net: 'Warenwert netto', total: 'Gesamtpreis',
     method: 'Zahlungsart', euroBank: 'Banküberweisung in Euro', delivery: 'Lieferung',
     dealerPrice: 'Für den Kauf über Kariv muss der Händler einen Preis in Euro im Angebot hinterlegen. Kontaktieren Sie dazu den im Angebot genannten Händler.',
@@ -17,7 +17,7 @@ const copy = {
     more: 'So funktioniert der Käuferschutz', policy: 'Käuferschutzbedingungen lesen',
   },
   en: {
-    title: 'Price and buyer protection', price: 'Item subtotal', shipping: 'Insured shipping',
+    title: 'Price and buyer protection', price: 'Item subtotal', shipping: 'Insured shipping', freeShipping: 'Free',
     protection: 'Kariv Buyer Protection', tax: 'VAT', net: 'Item price before VAT', total: 'Total',
     method: 'Payment method', euroBank: 'Bank transfer in euros', delivery: 'Delivery',
     dealerPrice: 'Ask the dealer named in the listing to publish a price in euros before ordering this watch through Kariv.',
@@ -28,7 +28,7 @@ const copy = {
     more: 'How Buyer Protection works', policy: 'Read the Buyer Protection policy',
   },
   cs: {
-    title: 'Cena a ochrana kupujícího', price: 'Cena zboží', shipping: 'Pojištěná doprava',
+    title: 'Cena a ochrana kupujícího', price: 'Cena zboží', shipping: 'Pojištěná doprava', freeShipping: 'Zdarma',
     protection: 'Ochrana kupujícího Kariv', tax: 'DPH', net: 'Cena bez DPH', total: 'Celková cena',
     method: 'Způsob platby', euroBank: 'Bankovní převod v eurech', delivery: 'Doručení',
     dealerPrice: 'Pro objednání přes Kariv musí prodejce v nabídce uvést cenu v eurech. Obraťte se na prodejce uvedeného u těchto hodinek.',
@@ -84,10 +84,11 @@ export default function PurchaseDisclosures({ amount, currency, country, ordered
       </section>
     );
   }
+  const shippingPrice = shipping && (quote.shippingCost === 0 ? t.freeShipping : euros(quote.shippingCost));
   const rows = [
     [t.net, quote.netAmount == null ? t.unknownPrice : euros(quote.netAmount)],
     [t.tax + ' (' + GERMAN_VAT_RATE + ' %)', quote.vatAmount == null ? t.unknownPrice : euros(quote.vatAmount)],
-    [t.shipping, shipping ? euros(quote.shippingCost) : t.pending],
+    [t.shipping, shippingPrice ?? t.pending],
     [t.protection, euros(quote.protectionFee)],
     [t.total, quote.total != null ? euros(quote.total) : shipping ? t.unknownPrice : t.pending],
   ];

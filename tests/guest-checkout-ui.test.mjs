@@ -58,6 +58,7 @@ test('signed-out checkout renders the watch, address fields, country, and escrow
   assert.match(html, /als Gast bestellen/);
   assert.match(html, /name="email"/);
   assert.match(html, /name="shipping-postalCode"/);
+  assert.match(html, /<dt>Versicherter Versand<\/dt><dd[^>]*>Kostenlos<\/dd>/);
   assert.match(html, /Rechnungsadresse/);
   assert.match(html, /value="DE" selected/);
   assert.doesNotMatch(html, /value="AT"|Zusätzliche MwSt/);
