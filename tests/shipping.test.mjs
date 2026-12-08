@@ -7,18 +7,17 @@ import {
 
 const address = { fullName: 'Lena Müller', street: 'Königstraße 12', city: 'Dresden', postalCode: '01067', country: 'Deutschland' };
 
-test('delivery uses EU destinations and also understands saved country names', () => {
-  assert.equal(new Set(SHIPPING_COUNTRIES).size, 27);
+test('only Germany is served, including localised names from saved addresses', () => {
+  assert.deepEqual(SHIPPING_COUNTRIES, ['DE']);
   for (const country of [' Deutschland ', 'germany', 'Německo', 'de']) assert.equal(getShippingCountryCode(country), 'DE');
-  assert.equal(getShippingCountryCode('Czech Republic'), 'CZ');
-  assert.equal(getShippingCountryCode('Österreich'), 'AT');
-  for (const country of ['CH', 'United Kingdom', 'US', '', null]) {
+  for (const country of ['AT', 'Österreich', 'FR', 'Czech Republic', 'NL', 'CH', 'United Kingdom', 'US', '', null]) {
+    assert.equal(getShippingCountryCode(country), null);
     assert.equal(getShippingAddressError({ ...address, country }), 'unsupportedCountry');
     assert.equal(getShippingEstimate(country), null);
   }
 });
 
-test('German addresses preserve leading zeroes and other destinations keep their postal format', () => {
+test('German addresses preserve leading zeroes and require a complete shipping address', () => {
   assert.equal(getShippingAddressError(address), null);
   for (const postalCode of ['1234', '00000', '1234A']) {
     assert.equal(getShippingAddressError({ ...address, postalCode }), 'invalidGermanPostalCode');
@@ -26,10 +25,9 @@ test('German addresses preserve leading zeroes and other destinations keep their
   for (const field of ['fullName', 'street', 'city', 'postalCode']) {
     assert.equal(getShippingAddressError({ ...address, [field]: '  ' }), 'incomplete');
   }
-  assert.equal(getShippingAddressError({ ...address, country: 'NL', postalCode: '1012 AB' }), null);
 });
 
-test('Germany uses its confirmed calendar and other EU destinations show their post-dispatch estimate', () => {
+test('German delivery is free and historical EU estimates still display on existing orders', () => {
   const monday = new Date('2026-12-07T12:59:59Z');
   const serviceDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   assert.deepEqual(getShippingEstimate('DE', monday), {
@@ -37,12 +35,9 @@ test('Germany uses its confirmed calendar and other EU destinations show their p
     transitMinDays: 1, transitMaxDays: 3, handlingDays: serviceDays, transitDays: serviceDays,
     earliestDeliveryDate: '2026-12-09', latestDeliveryDate: '2026-12-14',
   });
-  const austria = getShippingEstimate('AT', monday);
-  assert.deepEqual(austria, {
-    countryCode: 'AT', shippingCost: 0, transitMinDays: 2, transitMaxDays: 7,
-  });
-  assert.deepEqual(austria, getShippingTerms('AT'));
-  assert.equal(formatShippingEstimate(austria, 'de'), '2–7 Werktage nach Versand');
+  assert.equal(getShippingTerms('AT'), null);
+  const historic = { countryCode: 'AT', shippingCost: 0, transitMinDays: 2, transitMaxDays: 7 };
+  assert.equal(formatShippingEstimate(historic, 'de'), '2–7 Werktage nach Versand');
 });
 
 test('14:00 Berlin advances the calculation in winter and summer; both services run on Saturday and skip Sunday', () => {

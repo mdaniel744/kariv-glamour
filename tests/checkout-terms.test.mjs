@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { getCheckoutQuote } from '../src/lib/checkoutTerms.js';
 import { getEscrowCopy } from '../src/lib/escrowCopy.js';
 
-test('a gross watch price is the protected checkout total for every supported destination', () => {
-  for (const [country, days] of [['DE', [1, 3]], ['FR', [2, 7]]]) {
-    const quote = getCheckoutQuote({ amount: 1950.50, currency: 'EUR', country });
-    assert.equal(quote.subtotal, 1950.50);
+test('net, included German VAT and free shipping reconcile to the advertised cent', () => {
+  for (const [gross, net, vat] of [[3750, 3151.26, 598.74], [1950.50, 1639.08, 311.42], [0.03, 0.03, 0], [0.04, 0.03, 0.01]]) {
+    const quote = getCheckoutQuote({ amount: gross, currency: 'EUR', country: 'DE' });
+    assert.equal(quote.netAmount, net);
+    assert.equal(quote.vatAmount, vat);
     assert.equal(quote.shippingCost, 0);
     assert.equal(quote.protectionFee, 0);
-    assert.equal(quote.additionalTax, 0);
-    assert.equal(quote.total, 1950.50);
-    assert.deepEqual([quote.shipping.transitMinDays, quote.shipping.transitMaxDays], days);
+    assert.equal(quote.total, gross);
+    assert.equal(Math.round(net * 100) + Math.round(vat * 100), Math.round(gross * 100));
   }
 });
 
@@ -19,7 +19,7 @@ test('a missing price or unserved destination never produces a checkout total', 
   assert.equal(getCheckoutQuote({ amount: null, currency: 'EUR', country: 'DE' }).total, null);
   assert.equal(getCheckoutQuote({ amount: Infinity, currency: 'EUR', country: 'DE' }).total, null);
   assert.equal(getCheckoutQuote({ amount: 102, country: 'DE' }).total, null);
-  for (const country of ['', 'not-a-country', 'CH']) {
+  for (const country of ['', 'not-a-country', 'CH', 'AT', 'FR']) {
     const quote = getCheckoutQuote({ amount: 102, currency: 'EUR', country });
     assert.equal(quote.shippingCost, null);
     assert.equal(quote.total, null);

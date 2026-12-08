@@ -383,7 +383,7 @@
       "checkout": "Zur Kasse",
       "checkoutFirstItemNote": "Uhren werden einzeln bestellt. Sie beginnen mit der ersten Uhr in Ihrem Warenkorb.",
       "trustSecure": "Sicherer verschlüsselter Checkout",
-      "trustShipping": "Der anbietende Händler organisiert den versicherten Versand an verfügbare EU-Ziele.",
+      "trustShipping": "Der anbietende Händler organisiert den versicherten Versand nach Deutschland.",
       "trustAuth": "Echtheitsangaben zur einzelnen Uhr prüfen"
     },
     "about": {
@@ -669,7 +669,7 @@
       "billingCountry": "Rechnungsland",
       "deliveryCountry": "Lieferland",
       "chooseDeliveryCountry": "Lieferland auswählen",
-      "unsupportedDestination": "An diese Adresse liefern wir nicht. Bitte geben Sie eine separate Lieferadresse in der EU an.",
+      "unsupportedDestination": "An diese Adresse liefern wir nicht. Bitte geben Sie eine Lieferadresse in Deutschland an.",
       "germanPostalCodeHint": "Bitte geben Sie eine gültige fünfstellige deutsche Postleitzahl ein.",
       "deliveryCountryHint": "Geben Sie das Lieferland an, um den Lieferzeitraum zu sehen.",
       "estimatedDelivery": "Voraussichtliche Lieferung",
@@ -688,7 +688,7 @@
       "orderSummary": "Bestellübersicht",
       "subtotal": "Zwischensumme",
       "shipping": "Versand",
-      "free": "Kostenlos für verfügbare EU-Ziele",
+      "free": "Kostenlos innerhalb Deutschlands",
       "total": "Gesamt",
       "placeOrder": "Weiter — Bestellung aufgeben",
       "processing": "Wird verarbeitet...",
@@ -719,7 +719,7 @@
       "bpEscrow": "Prüfen Sie beim Checkout den für diese Bestellung angebotenen Zahlungsweg",
       "bpAuth": "Prüfen Sie den angegebenen Authentifizierungsstatus und fordern Sie Nachweise an",
       "bpReturns": "14-tägiges gesetzliches Widerrufsrecht",
-      "bpShipping": "Der anbietende Händler organisiert den versicherten Versand an verfügbare EU-Ziele.",
+      "bpShipping": "Der anbietende Händler organisiert den versicherten Versand nach Deutschland.",
       "paymentRouteTitle": "Zahlungsschutz wählen",
       "paymentRouteDesc": "Für diesen Händlerkauf stehen Direktzahlung oder optionaler Kariv-Schutz zur Verfügung.",
       "payDealerDirectly": "Direkt an den Händler zahlen",
@@ -742,7 +742,7 @@
       "orderPlacedTitle": "Bestellung bestätigt — Kariv Glamour",
       "orderTitle": "Ihre Bestellung — Kariv Glamour",
       "trustSecure": "Sicherer verschlüsselter Checkout",
-      "trustShipping": "Der anbietende Händler organisiert den versicherten Versand an verfügbare EU-Ziele.",
+      "trustShipping": "Der anbietende Händler organisiert den versicherten Versand nach Deutschland.",
       "trustAuth": "Echtheitsangaben zur einzelnen Uhr prüfen"
     },
     "wishlist": {
@@ -939,7 +939,7 @@
           "Sendungsnummer erforderlich",
           "Sichere Verpackung",
           "Unterschrift bei Zustellung, sofern verfügbar",
-          "Lieferung in die im Checkout angebotenen EU-Länder",
+          "Kostenloser versicherter Versand innerhalb Deutschlands",
           "Käufersupport bei Versandproblemen",
           "Zustellbestätigung erforderlich"
         ],

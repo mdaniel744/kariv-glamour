@@ -2,20 +2,19 @@
 // commercial commitments or replace the company's legal review.
 import { COMPANY_DETAILS } from './companyDetails.js';
 
-const page = (title, description, content, updated = '1. prosince 2026') => ({ title, description, content: `_Poslední aktualizace: ${updated}_\n\n${content}` });
+const page = (title, description, content) => ({ title, description, content });
 export const CZECH_LEGAL_PAGES = {
   'shipping-policy': page('Informace o dopravě', 'Jak prodejci na tržišti zajišťují dopravu hodinek, lhůty doručení, sledování zásilek, pojištění a clo.', `## 1. Kam lze hodinky doručit
 
-Hodinky k přepravě připravuje a odesílá prodejce uvedený v nabídce. Dostupné země doručení jsou uvedeny u produktu nebo potvrzeny při objednávání. Pro některé hodinky, prodejce nebo pojištěné dopravce mohou platit územní omezení. Pokud nelze objednávku doručit na zadanou adresu, před odesláním vás kontaktujeme a dohodneme vhodné řešení nebo vrácení peněz.
+Hodinky k přepravě připravuje a odesílá prodejce uvedený v nabídce. V současnosti doručujeme pouze na adresy v Německu. Pojištěná doprava je zdarma. Pokud nelze objednávku doručit na zadanou adresu, před odesláním vás kontaktujeme a dohodneme vhodné řešení nebo vrácení peněz.
 
 ## 2. Cena dopravy a předpokládané doručení
 
 - **Doručení v Německu:** Doprava je u každé objednávky zdarma. Po odeslání trvá doručení obvykle **1–3 pracovní dny**.
-- **Doručení do ostatních zemí EU:** Doprava je u každé objednávky zdarma. Po odeslání trvá doručení obvykle **2–7 pracovních dnů**.
 
 U zásilek v rámci Německa počítejte před odesláním s **1–3 pracovními dny na zpracování**. Do doby zpracování a přepravy se počítají dny od pondělí do soboty kromě celoněmeckých státních svátků. U objednávek přijatých od **14 hodin berlínského času**, v neděli nebo ve svátek začíná lhůta následující pracovní den.
 
-Jde o odhady, nikoli zaručené termíny. Příprava u prodejce a případná samostatně dohodnutá prohlídka probíhají před odesláním; fyzické ověření pravosti není automatickou součástí každé objednávky. Doručení mohou zpozdit výpadky dopravce, svátky nebo události mimo přiměřenou kontrolu. Za doručení do dostupné destinace v EU se neúčtuje dopravné. Příslušné daně a jiné povinné částky placené prostřednictvím Kariv Glamour jsou zobrazeny před objednáním.
+Jde o odhady, nikoli zaručené termíny. Příprava u prodejce a případná samostatně dohodnutá prohlídka probíhají před odesláním; fyzické ověření pravosti není automatickou součástí každé objednávky. Doručení mohou zpozdit výpadky dopravce, svátky nebo události mimo přiměřenou kontrolu. Příslušné daně a jiné povinné částky placené prostřednictvím Kariv Glamour jsou zobrazeny před objednáním.
 
 ## 3. Pojištění a sledování zásilky
 
@@ -29,11 +28,11 @@ Před objednáním adresu pečlivě zkontrolujte. Po odeslání ji z bezpečnost
 
 ## 5. Clo a dovozní poplatky
 
-Zboží odeslané a doručené uvnitř celního území EU nepodléhá clu jen proto, že překročí hranici mezi zeměmi EU. Pokud hodinky přicházejí z místa mimo toto území, mohou se uplatnit dovozní postupy, daně nebo poplatky za odbavení. Prodejce musí před nákupem jasně uvést místo odeslání a odpovědnost za případné náklady. Doprava po EU zdarma se týká ceny přepravy a sama neznamená osvobození dovezených hodinek od daní či cla. Není-li místo odeslání nebo celková cena jasná, kontaktujte Kariv před objednáním.
+Zboží odeslané a doručené uvnitř celního území EU nepodléhá clu jen proto, že překročí hranici mezi zeměmi EU. Pokud hodinky přicházejí z místa mimo toto území, mohou se uplatnit dovozní postupy, daně nebo poplatky za odbavení. Prodejce musí před nákupem jasně uvést místo odeslání a odpovědnost za případné náklady. Doprava do Německa zdarma se týká ceny přepravy a sama neznamená osvobození dovezených hodinek od daní či cla. Není-li místo odeslání nebo celková cena jasná, kontaktujte Kariv před objednáním.
 
 ## 6. Při převzetí
 
-Před převzetím zkontrolujte vnější obal. Viditelné poškození podle možností zaznamenejte s dopravcem, balík před otevřením vyfotografujte, uchovejte veškerý obal a bez odkladu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Při ztrátě, krádeži, poškození nebo nesrovnalosti přiložte číslo objednávky, fotografie a případný záznam dopravce. Tento požadavek na oznámení neomezuje zákonná práva spotřebitele.`, '6. prosince 2026'),
+Před převzetím zkontrolujte vnější obal. Viditelné poškození podle možností zaznamenejte s dopravcem, balík před otevřením vyfotografujte, uchovejte veškerý obal a bez odkladu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Při ztrátě, krádeži, poškození nebo nesrovnalosti přiložte číslo objednávky, fotografie a případný záznam dopravce. Tento požadavek na oznámení neomezuje zákonná práva spotřebitele.`),
   'returns-refund-policy': page('Vrácení zboží a peněz', 'Jak odstoupit od nákupu na tržišti, vrátit hodinky prodejci a požádat o vrácení peněz.', `Hodinky na 24kariv.com prodává nezávislý podnikající prodejce uvedený v nabídce. Vyřizuje vrácení a odpovídá za vrácení peněz. Kariv poskytuje podporu k objednávkám a u příslušných transakcí koordinuje chráněné platby. U dřívějšího nákupu se řiďte prodejcem a podmínkami v potvrzení objednávky.
 
 ## 1. Zákonné právo odstoupit od smlouvy
@@ -74,7 +73,7 @@ Právo na odstoupení lze vyloučit pouze tam, kde to zákon dovoluje, napříkl
 
 ## 6. Dotazy
 
-Před vrácením cenného předmětu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Nic v těchto podmínkách neomezuje práva, která nelze zákonně vyloučit.`, '8. prosince 2026'),
+Před vrácením cenného předmětu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Nic v těchto podmínkách neomezuje práva, která nelze zákonně vyloučit.`),
   'warranty-policy': page('Odpovědnost za vady a záruky', 'Zákonná práva vůči prodejci hodinek, doplňkové záruky a postup při reklamaci.', `## 1. Vaše zákonná práva
 
 Spotřebitelé nakupující zboží od podnikatele v EU mají zákonnou ochranu, že zboží odpovídá smlouvě. Tato ochrana je samostatná vůči jakékoli záruce výrobce či obchodní záruce a nelze ji takovou zárukou omezit. Příslušné lhůty a nároky stanoví kogentní právo; podle pravidel EU mají spotřebitelé obecně nejméně dvouletou zákonnou ochranu od doručení. Pro použité zboží mohou platit zvláštní pravidla, pokud vnitrostátní právo dovoluje výslovně dohodnutou kratší dobu, nikdy však pod zákonné minimum.
@@ -97,7 +96,7 @@ Použité a historické hodinky se prodávají se stavem, stářím, servisní h
 
 Kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) a uveďte číslo objednávky, popis problému, fotografie či video a příslušnou servisní zprávu. Nezadávejte opravu třetí osobě, dokud prodejce nedostane přiměřenou možnost reklamaci posoudit, ledaže je nutný okamžitý zásah k zabránění další škodě. Další postup zkoordinujeme s odpovědným prodejcem.
 
-Tato pravidla neomezují nevylučitelná práva spotřebitelů.`, '1. prosince 2026'),
+Tato pravidla neomezují nevylučitelná práva spotřebitelů.`),
   'terms-and-conditions': page('Obchodní podmínky', 'Kdo hodinky prodává, jaké služby poskytuje Kariv jako provozovatel tržiště a jaké podmínky platí pro nákup.', `## 1. Rozsah a provozovatel
 
 Tyto podmínky upravují používání webu Kariv Glamour, zákaznických účtů a transakcí dokončených prostřednictvím platformy. Provozovatelem je společnost uvedená výše. Podmínky konkrétního produktu v nabídce či potvrzení objednávky jsou součástí transakce. Při rozporu má přednost povinné pravidlo spotřebitelského práva.
@@ -120,7 +119,7 @@ Dokončením nákupu se hodinky rezervují pro vaši objednávku u uvedeného pr
 
 ## 5. Ceny, daně a platby
 
-Před objednáním uvidíte konečnou cenu včetně případné DPH, pojištěné dopravy do zvolené dostupné země EU a ochrany kupujícího Kariv. Doprava i ochrana kupujícího stojí 0 €. Případné clo a dovozní poplatky vysvětlují Informace o dopravě. Ihned po dokončení objednávky najdete jako host i jako registrovaný zákazník bankovní údaje v zabezpečeném přístupu k objednávce. Příjemcem je Kariv Glamour s.r.o. Uveďte platební referenci z objednávky.
+Před objednáním uvidíte konečnou cenu včetně 19 % DPH, pojištěné dopravy do Německa a ochrany kupujícího Kariv. Doprava i ochrana kupujícího stojí 0 €. Případné clo a dovozní poplatky vysvětlují Informace o dopravě. Ihned po dokončení objednávky najdete jako host i jako registrovaný zákazník bankovní údaje v zabezpečeném přístupu k objednávce. Příjemcem je Kariv Glamour s.r.o. Uveďte platební referenci z objednávky.
 
 Každý nový nákup přes pokladnu Kariv automaticky zahrnuje 14denní úschovu. Kariv Glamour s.r.o. drží kupní cenu do uvolnění platby prodejci. Od potvrzeného doručení máte až 14 dnů na kontrolu hodinek, jejich pravosti a shody s popisem. Výslovné potvrzení vám umožní povolit dřívější výplatu. Jinak může Kariv prostředky uvolnit po uplynutí lhůty a provedení kontrol. Případ včas otevřený v objednávce pozastaví výplatu do vyřešení. Přímé platby dohodnuté mimo platformu nespadají pod ochranu Kariv.
 
@@ -152,7 +151,7 @@ Nejprve kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}),
 
 ## 12. Změny a kontakt
 
-Podmínky můžeme do budoucna aktualizovat kvůli změnám práva, bezpečnosti či služby. Objednávku nadále řídí verze přijatá při jejím uzavření, nestanoví-li zákon jinak. Dotazy zasílejte na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).`, '8. prosince 2026'),
+Podmínky můžeme do budoucna aktualizovat kvůli změnám práva, bezpečnosti či služby. Objednávku nadále řídí verze přijatá při jejím uzavření, nestanoví-li zákon jinak. Dotazy zasílejte na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).`),
   'privacy-policy': page('Ochrana osobních údajů', 'Jak Kariv zpracovává údaje na tržišti, co se předává prodejci k vyřízení objednávky a jak uplatnit svá práva.', `## 1. Správce a kontakt
 
 Kariv Glamour s.r.o. je správcem osobních údajů zpracovávaných pro provoz webu a tržiště, s výjimkou případů, kdy jasně označený prodejce nebo poskytovatel působí jako samostatný správce. Dotazy a žádosti zasílejte na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).
@@ -211,7 +210,7 @@ Používáme přiměřená technická a organizační opatření, ale internetov
 
 ## 10. Změny
 
-Oznámení můžeme aktualizovat při změně služeb, poskytovatelů či práva. Podstatné změny vhodně oznámíme; aktuální datum je uvedeno výše.`),
+Oznámení můžeme aktualizovat při změně služeb, poskytovatelů či práva. Podstatné změny vhodně oznámíme.`),
   'cookie-policy': page('Zásady používání cookies', 'Jak používáme cookies, k čemu slouží a jak můžete změnit svou volbu.', `## Co jsou cookies
 
 Cookies a podobné technologie pomáhají webu zapamatovat si informace ve vašem zařízení. Některé se používají jen během návštěvy, jiné zůstávají do vypršení platnosti nebo smazání.
@@ -232,7 +231,7 @@ Cookies můžete také spravovat nebo smazat v prohlížeči. Blokování nezbyt
 
 ## Další informace
 
-Informace o osobních údajích najdete v našich [Zásadách ochrany osobních údajů](/legal/privacy-policy). Dotazy zasílejte na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).`, '1. října 2026'),
+Informace o osobních údajích najdete v našich [Zásadách ochrany osobních údajů](/legal/privacy-policy). Dotazy zasílejte na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).`),
   'authenticity-disclaimer': page('Prohlášení o pravosti', 'Co znamená kontrola nabídky, jak ověřit dokumentaci hodinek a jak oznámit pochybnost o pravosti.', `## 1. Pravé hodinky a přesné nabídky
 
 Web 24kariv.com provozuje Kariv Glamour s.r.o. jako nezávislé tržiště hodinek. Každé hodinky nabízí a prodává nezávislý podnikající prodejce, kterého Kariv schválil pro prodej na tržišti. Každý prodejce musí nabízet pravé hodinky, přesně je popsat a být schopen své údaje doložit. Padělané hodinky a součásti s padělanými ochrannými známkami nejsou povoleny. Kariv Glamour není propojeno s výrobci hodinek na tomto webu, není jimi schváleno, podporováno ani sponzorováno a není jejich autorizovaným prodejcem.
@@ -259,7 +258,7 @@ Posuzujte společně popis, fotografie, stav, referenci, rozměry, servisní his
 
 Pokud se důvodně domníváte, že dodané hodinky nejsou pravé nebo se podstatně liší od nabídky, nenoste je, neotevírejte, neupravujte velikost ani neopravujte. Uchovejte obal a bez odkladu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) s číslem objednávky, fotografiemi a důvody. Můžeme požadovat nezávislou kontrolu; použijí se příslušná práva ochrany kupujícího, vrácení a odpovědnosti za vady.
 
-Uchovejte doklady a komunikaci. Postup při problému vysvětlují [Podmínky vrácení](/legal/returns-refund-policy). Období ochrany kupujícího nezkracuje povinná práva vůči prodejci. Toto prohlášení nevylučuje odpovědnost za podvod či nepravdivé informace a neomezuje povinná práva spotřebitelů.`, '1. prosince 2026'),
+Uchovejte doklady a komunikaci. Postup při problému vysvětlují [Podmínky vrácení](/legal/returns-refund-policy). Období ochrany kupujícího nezkracuje povinná práva vůči prodejci. Toto prohlášení nevylučuje odpovědnost za podvod či nepravdivé informace a neomezuje povinná práva spotřebitelů.`),
   'brand-disclaimer': page('Prohlášení o značkách', 'Nezávislé postavení Kariv Glamour a používání ochranných známek.', `## Nezávislé tržiště
 
 Kariv Glamour s.r.o. provozuje nezávislé tržiště hodinek. Každé hodinky nabízí a prodává nezávislý podnikající prodejce, kterého Kariv schválil pro prodej na tržišti. Kariv Glamour není propojeno s žádným výrobcem hodinek zobrazeným na webu, není jimi schváleno, podporováno ani sponzorováno a není jejich autorizovaným prodejcem nebo oficiálním servisním střediskem.
@@ -276,7 +275,7 @@ Za fotografie a údaje o hodinkách uvedené v nabídce odpovídá její prodejc
 
 ## Záruky a servis
 
-Případná zbývající záruka výrobce nebo nárok na jeho servis podléhá podmínkám výrobce a dokumentaci konkrétních hodinek. Další prodej přes Kariv nezakládá, neprodlužuje ani nezaručuje záruku výrobce. Samostatné obchodní záruky musí při výslovném nabídnutí uvádět poskytovatele a podmínky. Povinná práva vůči smluvnímu prodejci zůstávají nedotčena. Viz [Pravidla záruk](/legal/warranty-policy) a [Prohlášení o pravosti](/legal/authenticity-disclaimer).`, '1. prosince 2026'),
+Případná zbývající záruka výrobce nebo nárok na jeho servis podléhá podmínkám výrobce a dokumentaci konkrétních hodinek. Další prodej přes Kariv nezakládá, neprodlužuje ani nezaručuje záruku výrobce. Samostatné obchodní záruky musí při výslovném nabídnutí uvádět poskytovatele a podmínky. Povinná práva vůči smluvnímu prodejci zůstávají nedotčena. Viz [Pravidla záruk](/legal/warranty-policy) a [Prohlášení o pravosti](/legal/authenticity-disclaimer).`),
   impressum: page('Identifikační údaje', 'Oficiální firemní a kontaktní údaje společnosti Kariv Glamour s.r.o.', `## Odpovědnost za web
 
 Kariv Glamour s.r.o. provozuje toto tržiště. Prodávajícím hodinek je nezávislý prodejce uvedený v příslušné nabídce. Provozovatele zastupuje jednatel Peter Vasko. Právní oznámení lze zasílat do sídla společnosti nebo na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).

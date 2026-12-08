@@ -3,8 +3,6 @@ import { supersededLegalField } from './legacyLegalCopy.js';
 import { normalizeLocale, SUPPORTED_LOCALES } from './locales.js';
 import { COMPANY_DETAILS } from './companyDetails.js';
 
-const LAST_UPDATED_EN = 'Last updated: 1 December 2026';
-const LAST_UPDATED_DE = 'Zuletzt aktualisiert: 1. Dezember 2026';
 
 function createLegalPage({ slug, titleEn, titleDe, descriptionEn, descriptionDe, contentEn, contentDe }) {
   const cs = CZECH_LEGAL_PAGES[slug];
@@ -35,20 +33,17 @@ const SHIPPING_POLICY = createLegalPage({
   titleDe: 'Versandinformationen',
   descriptionEn: 'How marketplace dealers ship watches, with delivery estimates, tracking, insurance and customs information.',
   descriptionDe: 'Wie Händler auf dem Marktplatz Uhren versenden, mit Lieferzeiten, Sendungsverfolgung, Versicherung und Zollhinweisen.',
-  contentEn: `_Last updated: 6 December 2026_
+  contentEn: `## 1. Delivery destinations
 
-## 1. Delivery destinations
-
-The dealer named in the listing prepares and dispatches the watch. Available delivery destinations are shown on the product listing or confirmed during checkout. Some watches, sellers or insured carriers may be subject to destination restrictions. If an order cannot be delivered to the address supplied, we will contact you before shipment and arrange an appropriate solution or refund.
+The dealer named in the listing prepares and dispatches the watch. We currently deliver only to addresses in Germany. Insured shipping is free. If an order cannot be delivered to the address supplied, we will contact you before shipment and arrange an appropriate solution or refund.
 
 ## 2. Shipping charges and delivery estimates
 
 - **Delivery within Germany:** Shipping is free on every order. Delivery usually takes **1–3 working days** after dispatch.
-- **Delivery to other EU countries:** Shipping is free on every order. Delivery usually takes **2–7 working days** after dispatch.
 
 Allow **1–3 working days for handling** before dispatch for delivery within Germany. German handling and transit days are Monday to Saturday, excluding nationwide public holidays. Orders placed from **14:00 Berlin time** or on a non-working day start the next working day.
 
-These timeframes are estimates rather than guaranteed delivery dates. Seller handling and any separately agreed inspection take place before dispatch; a physical authenticity check is not automatically included with every order. Carrier disruptions, public holidays or events outside reasonable control may delay delivery. No delivery charge is added for an available EU destination. Any applicable tax or other mandatory amount payable through Kariv Glamour is shown before the order is placed.
+These timeframes are estimates rather than guaranteed delivery dates. Seller handling and any separately agreed inspection take place before dispatch; a physical authenticity check is not automatically included with every order. Carrier disruptions, public holidays or events outside reasonable control may delay delivery. Any applicable tax or other mandatory amount payable through Kariv Glamour is shown before the order is placed.
 
 ## 3. Insured and tracked delivery
 
@@ -62,25 +57,22 @@ Check the delivery address carefully before placing an order. For security reaso
 
 ## 5. Customs and import charges
 
-Goods dispatched and delivered within the EU customs territory do not attract customs duty simply because they cross a border between EU countries. If a watch is dispatched from outside that territory, import procedures, taxes or clearance charges may apply. The seller must make the dispatch location and responsibility for any such charges clear before purchase. Free EU delivery refers to the shipping charge and does not, by itself, mean that an imported watch is free of tax or duty. Contact Kariv before ordering if the dispatch location or total cost is unclear.
+Goods dispatched and delivered within the EU customs territory do not attract customs duty simply because they cross a border between EU countries. If a watch is dispatched from outside that territory, import procedures, taxes or clearance charges may apply. The seller must make the dispatch location and responsibility for any such charges clear before purchase. Free delivery within Germany refers to the shipping charge and does not, by itself, mean that an imported watch is free of tax or duty. Contact Kariv before ordering if the dispatch location or total cost is unclear.
 
 ## 6. On delivery
 
 Inspect the outer package before accepting it. If it is visibly damaged, note the damage with the carrier where possible, photograph the package before opening it, keep all packaging and contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) promptly. For loss, theft, damage or a delivery discrepancy, include your order number, photographs and any carrier report. This reporting request does not limit mandatory consumer rights.`,
-  contentDe: `_Zuletzt aktualisiert: 6. Dezember 2026_
+  contentDe: `## 1. Liefergebiete
 
-## 1. Liefergebiete
-
-Der im Angebot genannte Händler bereitet die Uhr für den Versand vor und versendet sie. Die verfügbaren Lieferziele werden im Produktangebot angezeigt oder während des Bestellvorgangs bestätigt. Für bestimmte Uhren, Händler oder versicherte Versanddienstleister können Lieferbeschränkungen gelten. Kann eine Bestellung nicht an die angegebene Adresse geliefert werden, kontaktieren wir Sie vor dem Versand und vereinbaren eine geeignete Lösung oder Erstattung.
+Der im Angebot genannte Händler bereitet die Uhr für den Versand vor und versendet sie. Wir liefern derzeit ausschließlich an Adressen in Deutschland. Der versicherte Versand ist kostenlos. Kann eine Bestellung nicht an die angegebene Adresse geliefert werden, kontaktieren wir Sie vor dem Versand und vereinbaren eine geeignete Lösung oder Erstattung.
 
 ## 2. Versandkosten und Lieferprognosen
 
 - **Lieferung innerhalb Deutschlands:** Der Versand ist bei jeder Bestellung kostenlos. Nach dem Versand dauert die Lieferung in der Regel **1–3 Werktage**.
-- **Lieferung in andere EU-Länder:** Der Versand ist bei jeder Bestellung kostenlos. Nach dem Versand dauert die Lieferung in der Regel **2–7 Werktage**.
 
 Bei Lieferungen innerhalb Deutschlands benötigt der Händler vor dem Versand **1–3 Werktage für die Bearbeitung**. Für Bearbeitung und Transport zählen Montag bis Samstag. Bundesweite Feiertage sind ausgenommen. Bei Bestellungen ab **14 Uhr (Berliner Zeit)**, an einem Sonntag oder bundesweiten Feiertag beginnt die Frist am nächsten Werktag.
 
-Diese Zeiträume sind Schätzungen und keine garantierten Liefertermine. Bearbeitung durch den Verkäufer und gesondert vereinbarte Prüfungen erfolgen vor dem Versand; eine physische Echtheitsprüfung ist nicht automatisch bei jeder Bestellung enthalten. Störungen beim Versanddienstleister, Feiertage oder Ereignisse außerhalb des zumutbaren Einflussbereichs können die Lieferung verzögern. Für ein verfügbares Lieferziel in der EU fällt keine Versandgebühr an. Alle anfallenden Steuern oder sonstigen verpflichtenden Beträge, die über Kariv Glamour zu zahlen sind, werden vor Abgabe der Bestellung angezeigt.
+Diese Zeiträume sind Schätzungen und keine garantierten Liefertermine. Bearbeitung durch den Verkäufer und gesondert vereinbarte Prüfungen erfolgen vor dem Versand; eine physische Echtheitsprüfung ist nicht automatisch bei jeder Bestellung enthalten. Störungen beim Versanddienstleister, Feiertage oder Ereignisse außerhalb des zumutbaren Einflussbereichs können die Lieferung verzögern. Alle anfallenden Steuern oder sonstigen verpflichtenden Beträge, die über Kariv Glamour zu zahlen sind, werden vor Abgabe der Bestellung angezeigt.
 
 ## 3. Versicherter Versand mit Sendungsverfolgung
 
@@ -94,7 +86,7 @@ Prüfen Sie die Lieferadresse vor der Bestellung sorgfältig. Aus Sicherheitsgr�
 
 ## 5. Zoll und Einfuhrabgaben
 
-Waren, die innerhalb des EU-Zollgebiets versendet und zugestellt werden, unterliegen nicht allein wegen einer Grenze zwischen EU-Ländern einem Zoll. Wird eine Uhr von außerhalb dieses Gebiets versendet, können Einfuhrverfahren, Steuern oder Abfertigungsgebühren anfallen. Verkäufer müssen Versandort und Verantwortlichkeit für solche Kosten vor dem Kauf klar angeben. Kostenloser EU-Versand bezieht sich auf die Transportkosten und bedeutet für sich genommen keine Steuer- oder Zollfreiheit einer eingeführten Uhr. Kontaktieren Sie Kariv vor der Bestellung, wenn Versandort oder Gesamtkosten unklar sind.
+Waren, die innerhalb des EU-Zollgebiets versendet und zugestellt werden, unterliegen nicht allein wegen einer Grenze zwischen EU-Ländern einem Zoll. Wird eine Uhr von außerhalb dieses Gebiets versendet, können Einfuhrverfahren, Steuern oder Abfertigungsgebühren anfallen. Verkäufer müssen Versandort und Verantwortlichkeit für solche Kosten vor dem Kauf klar angeben. Kostenloser Versand nach Deutschland bezieht sich auf die Transportkosten und bedeutet für sich genommen keine Steuer- oder Zollfreiheit einer eingeführten Uhr. Kontaktieren Sie Kariv vor der Bestellung, wenn Versandort oder Gesamtkosten unklar sind.
 
 ## 6. Bei der Zustellung
 
@@ -107,9 +99,7 @@ const RETURNS_POLICY = createLegalPage({
   titleDe: 'Rückgabe & Rückerstattung',
   descriptionEn: 'How to withdraw from a marketplace purchase, return a watch to your dealer and request a refund.',
   descriptionDe: 'Wie Sie einen Marktplatzkauf widerrufen, die Uhr an Ihren Händler zurücksenden und eine Erstattung erhalten.',
-  contentEn: `_Last updated: 8 December 2026_
-
-Watches listed on 24kariv.com are sold by the independent professional dealer named in the listing. That dealer handles returns and owes any refund due. Kariv provides order support and holds checkout payments in escrow. For an earlier purchase, use the seller and terms on your order confirmation.
+  contentEn: `Watches listed on 24kariv.com are sold by the independent professional dealer named in the listing. That dealer handles returns and owes any refund due. Kariv provides order support and holds checkout payments in escrow. For an earlier purchase, use the seller and terms on your order confirmation.
 
 ## 1. Statutory right of withdrawal
 
@@ -150,9 +140,7 @@ The right of withdrawal may be excluded only where the law permits—for example
 ## 6. Questions
 
 Contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) before returning any high-value item. Nothing in this policy limits rights that cannot lawfully be excluded.`,
-  contentDe: `_Zuletzt aktualisiert: 8. Dezember 2026_
-
-Uhren auf 24kariv.com werden vom unabhängigen gewerblichen Händler verkauft, der im Angebot genannt ist. Dieser Händler bearbeitet Rückgaben und schuldet fällige Erstattungen. Kariv unterstützt bei Bestellungen und verwahrt über den Checkout gezahlte Beträge treuhänderisch. Bei einem früheren Kauf gelten der in der Bestellbestätigung genannte Verkäufer und die damals vereinbarten Bedingungen.
+  contentDe: `Uhren auf 24kariv.com werden vom unabhängigen gewerblichen Händler verkauft, der im Angebot genannt ist. Dieser Händler bearbeitet Rückgaben und schuldet fällige Erstattungen. Kariv unterstützt bei Bestellungen und verwahrt über den Checkout gezahlte Beträge treuhänderisch. Bei einem früheren Kauf gelten der in der Bestellbestätigung genannte Verkäufer und die damals vereinbarten Bedingungen.
 
 ## 1. Gesetzliches Widerrufsrecht
 
@@ -201,9 +189,7 @@ const WARRANTY_POLICY = createLegalPage({
   titleDe: 'Garantie',
   descriptionEn: 'Your statutory rights against the dealer selling your watch, additional warranties and how to make a claim.',
   descriptionDe: 'Ihre gesetzlichen Rechte gegenüber dem Händler, der die Uhr verkauft, zusätzliche Garantien und der Ablauf einer Reklamation.',
-  contentEn: `_Last updated: 1 December 2026_
-
-## 1. Your legal guarantee
+  contentEn: `## 1. Your legal guarantee
 
 Consumers who buy goods from a professional seller in the EU have a legal guarantee that the goods conform to the contract. This protection is separate from any manufacturer or commercial warranty and cannot be reduced by it. The applicable period and remedies are determined by mandatory law; under EU rules, consumers generally receive a minimum two-year legal guarantee from delivery. Special rules may apply to second-hand goods where national law permits a shorter period expressly agreed at purchase, but never less than the mandatory minimum.
 
@@ -226,9 +212,7 @@ Pre-owned and vintage watches are sold with the condition, age, service history 
 Contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) with the order number, a description of the issue, photographs or video and any relevant service report. Do not arrange third-party repairs before the seller has had a reasonable opportunity to assess the claim, except where urgent action is necessary to prevent further damage. We will coordinate the next steps with the responsible seller.
 
 Nothing in this policy limits non-excludable consumer rights.`,
-  contentDe: `_Zuletzt aktualisiert: 1. Dezember 2026_
-
-## 1. Ihre gesetzliche Gewährleistung
+  contentDe: `## 1. Ihre gesetzliche Gewährleistung
 
 Verbraucher, die in der EU Waren von einem gewerblichen Verkäufer kaufen, haben einen gesetzlichen Anspruch darauf, dass die Ware dem Vertrag entspricht. Dieser Schutz besteht unabhängig von einer Hersteller- oder gewerblichen Garantie und kann durch diese nicht eingeschränkt werden. Frist und Rechtsbehelfe richten sich nach dem zwingenden Recht; nach EU-Recht besteht grundsätzlich eine gesetzliche Gewährleistung von mindestens zwei Jahren ab Lieferung. Für gebrauchte Waren können besondere Regeln gelten, wenn nationales Recht eine beim Kauf ausdrücklich vereinbarte kürzere Frist zulässt, jedoch niemals unterhalb des zwingenden Mindestschutzes.
 
@@ -259,9 +243,7 @@ const TERMS_POLICY = createLegalPage({
   titleDe: 'Allgemeine Geschäftsbedingungen',
   descriptionEn: 'Who sells the watch, what Kariv provides as marketplace operator and which terms apply to dealer purchases.',
   descriptionDe: 'Wer die Uhr verkauft, welche Leistungen Kariv als Marktplatzbetreiber erbringt und was beim Kauf vom Händler gilt.',
-  contentEn: `_Last updated: 8 December 2026_
-
-## 1. Scope and operator
+  contentEn: `## 1. Scope and operator
 
 These terms govern use of the Kariv Glamour website, customer accounts and transactions completed through the platform. The platform is operated by the company identified above. Product-specific terms shown in a listing or order confirmation form part of the transaction. If a mandatory consumer rule conflicts with these terms, the mandatory rule prevails.
 
@@ -283,7 +265,7 @@ When checkout is completed, the watch is reserved for your order with the named 
 
 ## 5. Prices, taxes and payment
 
-The total shown before you order includes applicable VAT, insured shipping to the selected available EU destination and Kariv Buyer Protection. Shipping and Buyer Protection each cost €0. See the Shipping Information page for cross-border customs and import charges. Immediately after checkout, follow the bank transfer instructions in your secure order, available to guests and account holders. The recipient is Kariv Glamour s.r.o. Use the reference shown for your order.
+The total shown before you order includes 19% VAT, insured shipping to Germany and Kariv Buyer Protection. Shipping and Buyer Protection each cost €0. See the Shipping Information page for cross-border customs and import charges. Immediately after checkout, follow the bank transfer instructions in your secure order, available to guests and account holders. The recipient is Kariv Glamour s.r.o. Use the reference shown for your order.
 
 Every new purchase through Kariv checkout includes 14-day escrow automatically. Kariv Glamour s.r.o. holds the purchase price until the conditions for paying the selling dealer are met. From confirmed delivery, you have up to 14 days to check the watch, its authenticity and its conformity with the listing. You can expressly confirm acceptance to permit earlier release. Otherwise, payout may proceed after the period ends and the required checks are complete. A timely dispute holds the funds until resolution. Payments arranged privately with a seller are outside Kariv Buyer Protection.
 
@@ -316,9 +298,7 @@ Please contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) first
 ## 12. Changes and contact
 
 We may update these terms prospectively for legal, security or service changes. The version accepted for an order continues to govern that order unless the law requires otherwise. Questions can be sent to [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).`,
-  contentDe: `_Zuletzt aktualisiert: 8. Dezember 2026_
-
-## 1. Geltungsbereich und Betreiber
+  contentDe: `## 1. Geltungsbereich und Betreiber
 
 Diese Bedingungen regeln die Nutzung der Kariv-Glamour-Website, der Kundenkonten und der über die Plattform abgeschlossenen Transaktionen. Betreiber ist das oben genannte Unternehmen. Produktspezifische Bedingungen im Angebot oder in der Bestellbestätigung werden Bestandteil der Transaktion. Widerspricht eine zwingende Verbraucherschutzvorschrift diesen Bedingungen, geht die zwingende Vorschrift vor.
 
@@ -340,7 +320,7 @@ Mit dem Abschluss des Kaufs wird die Uhr für Ihre Bestellung beim genannten Hä
 
 ## 5. Preise, Steuern und Zahlung
 
-Vor der Bestellung sehen Sie den Gesamtpreis einschließlich anfallender MwSt., versichertem Versand in das gewählte verfügbare EU-Lieferland und Kariv Käuferschutz. Versand und Käuferschutz kosten jeweils 0 €. Informationen zu grenzüberschreitenden Zöllen und Einfuhrabgaben finden Sie unter Versandinformationen. Die Bankverbindung steht Gästen und Kontoinhabern unmittelbar nach der Bestellung im geschützten Bestellzugang zur Verfügung. Zahlungsempfänger ist Kariv Glamour s.r.o. Geben Sie den Verwendungszweck Ihrer Bestellung an.
+Vor der Bestellung sehen Sie den Gesamtpreis einschließlich 19 % MwSt., versichertem Versand nach Deutschland und Kariv Käuferschutz. Versand und Käuferschutz kosten jeweils 0 €. Informationen zu grenzüberschreitenden Zöllen und Einfuhrabgaben finden Sie unter Versandinformationen. Die Bankverbindung steht Gästen und Kontoinhabern unmittelbar nach der Bestellung im geschützten Bestellzugang zur Verfügung. Zahlungsempfänger ist Kariv Glamour s.r.o. Geben Sie den Verwendungszweck Ihrer Bestellung an.
 
 Jeder neue Kauf über den Kariv-Checkout umfasst automatisch den 14-tägigen Treuhandschutz. Kariv Glamour s.r.o. verwahrt den Kaufpreis bis zur Freigabe an den verkaufenden Händler. Ab bestätigter Zustellung haben Sie bis zu 14 Tage Zeit, die Uhr, ihre Echtheit und die Übereinstimmung mit der Beschreibung zu prüfen. Ihre ausdrückliche Bestätigung ermöglicht eine frühere Auszahlung. Andernfalls kann Kariv nach Fristende und den erforderlichen Kontrollen auszahlen. Ein innerhalb der Frist eröffneter Fall hält die Gelder bis zur Klärung zurück. Privat mit einem Verkäufer vereinbarte Zahlungen fallen außerhalb des Kariv Käuferschutzes.
 
@@ -381,9 +361,7 @@ const PRIVACY_POLICY = createLegalPage({
   titleDe: 'Datenschutzerklärung',
   descriptionEn: 'How Kariv handles marketplace data, what your dealer receives to fulfil a sale and how to exercise your privacy rights.',
   descriptionDe: 'Wie Kariv Marktplatzdaten verarbeitet, welche Daten Ihr Händler für den Kauf erhält und welche Datenschutzrechte Ihnen zustehen.',
-  contentEn: `_${LAST_UPDATED_EN}_
-
-## 1. Controller and contact
+  contentEn: `## 1. Controller and contact
 
 Kariv Glamour s.r.o. is the controller for personal data processed to operate this website and its marketplace services, except where a clearly identified seller or service provider acts as a separate controller. Questions and data-protection requests may be sent to [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).
 
@@ -441,10 +419,8 @@ We use proportionate technical and organisational safeguards, but no internet se
 
 ## 10. Changes
 
-We may update this notice when services, providers or legal requirements change. Material changes will be communicated appropriately, and the current date appears above.`,
-  contentDe: `_${LAST_UPDATED_DE}_
-
-## 1. Verantwortlicher und Kontakt
+We may update this notice when services, providers or legal requirements change. Material changes will be communicated appropriately.`,
+  contentDe: `## 1. Verantwortlicher und Kontakt
 
 Kariv Glamour s.r.o. ist Verantwortlicher für personenbezogene Daten, die zum Betrieb dieser Website und ihrer Marktplatzdienste verarbeitet werden, soweit nicht ein klar ausgewiesener Verkäufer oder Dienstleister als eigener Verantwortlicher handelt. Datenschutzfragen und Betroffenenanfragen richten Sie an [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).
 
@@ -502,7 +478,7 @@ Wir setzen angemessene technische und organisatorische Schutzmaßnahmen ein; kei
 
 ## 10. Änderungen
 
-Wir können diesen Hinweis anpassen, wenn sich Dienste, Anbieter oder rechtliche Anforderungen ändern. Wesentliche Änderungen werden angemessen mitgeteilt; das aktuelle Datum steht oben.`,
+Wir können diesen Hinweis anpassen, wenn sich Dienste, Anbieter oder rechtliche Anforderungen ändern. Wesentliche Änderungen werden angemessen mitgeteilt.`,
 });
 
 const COOKIE_POLICY = createLegalPage({
@@ -511,9 +487,7 @@ const COOKIE_POLICY = createLegalPage({
   titleDe: 'Cookie-Richtlinie',
   descriptionEn: 'Information about cookies, local storage and consent choices on Kariv Glamour.',
   descriptionDe: 'Informationen zu Cookies, lokaler Speicherung und Einwilligungsoptionen bei Kariv Glamour.',
-  contentEn: `_Last updated: 1 October 2026_
-
-## What cookies are
+  contentEn: `## What cookies are
 
 Cookies and similar technologies help a website remember information on your device. Some are used only during a visit; others remain until they expire or you delete them.
 
@@ -534,9 +508,7 @@ You can also manage or delete cookies in your browser. Blocking essential cookie
 ## More information
 
 For information about personal data, see our [Privacy Policy](/legal/privacy-policy). Questions can be sent to [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).`,
-  contentDe: `_Zuletzt aktualisiert: 1. Oktober 2026_
-
-## Was Cookies sind
+  contentDe: `## Was Cookies sind
 
 Cookies und ähnliche Technologien helfen einer Website, Informationen auf Ihrem Gerät zu speichern. Manche werden nur während eines Besuchs verwendet; andere bleiben bestehen, bis sie ablaufen oder gelöscht werden.
 
@@ -565,9 +537,7 @@ const AUTHENTICITY_POLICY = createLegalPage({
   titleDe: 'Echtheitserklärung',
   descriptionEn: 'What listing review means, how to check watch documentation, and how to report an authenticity concern.',
   descriptionDe: 'Was eine Angebotsprüfung bedeutet, wie Sie Uhrendokumente prüfen und Echtheitsbedenken melden können.',
-  contentEn: `_Last updated: 1 December 2026_
-
-## 1. Authentic watches and accurate listings
+  contentEn: `## 1. Authentic watches and accurate listings
 
 24kariv.com is operated by Kariv Glamour s.r.o., an independent watch marketplace. Each watch is listed and sold by an independent professional dealer approved to use the marketplace. Every seller must offer authentic watches, describe them accurately and be able to support their claims. Counterfeit watches and components bearing counterfeit trademarks are not permitted. Kariv Glamour has no affiliation, endorsement, sponsorship or authorised-dealer relationship with the watch manufacturers shown on this website.
 
@@ -594,9 +564,7 @@ Read the description, photographs, condition, reference, dimensions, service his
 If you reasonably believe a delivered watch is inauthentic or materially different from the listing, do not wear, open, resize, repair or alter it. Keep all packaging and contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) promptly with the order number, photographs and the basis for your concern. We may request independent inspection and will apply the relevant buyer-protection, return and legal-conformity rights.
 
 Keep supporting documents and communications. The [Returns & Refunds Policy](/legal/returns-refund-policy) explains how to raise an issue. An order's buyer-protection period does not shorten mandatory rights against the seller. This disclaimer does not exclude liability for fraud or misrepresentation and does not limit mandatory consumer rights.`,
-  contentDe: `_Zuletzt aktualisiert: 1. Dezember 2026_
-
-## 1. Echte Uhren und zutreffende Angebote
+  contentDe: `## 1. Echte Uhren und zutreffende Angebote
 
 24kariv.com wird von Kariv Glamour s.r.o. als unabhängigem Uhrenmarktplatz betrieben. Jede Uhr wird von einem unabhängigen gewerblichen Händler angeboten und verkauft, den Kariv für den Marktplatz zugelassen hat. Alle Verkäufer müssen echte Uhren anbieten, diese zutreffend beschreiben und ihre Angaben belegen können. Gefälschte Uhren und Komponenten mit gefälschten Markenkennzeichen sind nicht zugelassen. Kariv Glamour ist mit den gezeigten Uhrenherstellern weder verbunden noch von ihnen unterstützt oder gesponsert und ist kein autorisierter Händler dieser Hersteller.
 
@@ -631,9 +599,7 @@ const BRAND_POLICY = createLegalPage({
   titleDe: 'Marken-Haftungsausschluss',
   descriptionEn: 'Trademark, brand affiliation and product-identification information for Kariv Glamour.',
   descriptionDe: 'Informationen zu Marken, Herstellerbeziehungen und Produktkennzeichnung bei Kariv Glamour.',
-  contentEn: `_Last updated: 1 December 2026_
-
-## Independent marketplace
+  contentEn: `## Independent marketplace
 
 Kariv Glamour s.r.o. operates an independent watch marketplace. Each watch is listed and sold by an independent professional dealer approved to use the marketplace. Kariv Glamour is not affiliated with, endorsed by, sponsored by, or an authorised dealer or official service centre of any watch manufacturer displayed on this website.
 
@@ -650,9 +616,7 @@ The dealer is responsible for the photographs and product information submitted 
 ## Warranties and service
 
 Any remaining manufacturer warranty or eligibility for manufacturer service is subject to that manufacturer's terms and the documentation for the specific watch. Resale through Kariv does not start, extend or guarantee a manufacturer warranty. Commercial warranties, where explicitly offered, are separate and must identify their provider and terms. Mandatory rights against the contractual seller remain unaffected. See the [Warranty Policy](/legal/warranty-policy) and [Authenticity Disclaimer](/legal/authenticity-disclaimer).`,
-  contentDe: `_Zuletzt aktualisiert: 1. Dezember 2026_
-
-## Unabhängiger Marktplatz
+  contentDe: `## Unabhängiger Marktplatz
 
 Kariv Glamour s.r.o. betreibt einen unabhängigen Uhrenmarktplatz. Jede Uhr wird von einem unabhängigen gewerblichen Händler angeboten und verkauft, den Kariv für den Marktplatz zugelassen hat. Kariv Glamour ist mit keinem der gezeigten Uhrenhersteller verbunden, wird von keinem dieser Hersteller unterstützt oder gesponsert und ist weder deren autorisierter Händler noch offizielles Servicezentrum.
 
@@ -677,9 +641,7 @@ const IMPRESSUM = createLegalPage({
   titleDe: 'Impressum',
   descriptionEn: 'Company and contact details for Kariv Glamour s.r.o., the operator of the 24kariv.com watch marketplace.',
   descriptionDe: 'Unternehmens- und Kontaktdaten der Kariv Glamour s.r.o., Betreiberin des Uhrenmarktplatzes 24kariv.com.',
-  contentEn: `_${LAST_UPDATED_EN}_
-
-## Responsible for this website
+  contentEn: `## Responsible for this website
 
 Kariv Glamour s.r.o. operates this marketplace. The independent dealer identified in each listing is the seller of the watch. The marketplace operator is represented by its Managing Director, Peter Vasko. Legal notices may be sent to the registered office or to [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).
 
@@ -688,9 +650,7 @@ Kariv Glamour s.r.o. operates this marketplace. The independent dealer identifie
 Please contact us first so we can try to resolve a complaint directly. Consumers may apply to the Czech Trade Inspection Authority (Česká obchodní inspekce), the competent Czech body for alternative dispute resolution: [coi.gov.cz](https://coi.gov.cz/en/alternative-dispute-resolution/).
 
 We are not obliged or committed to participate before another consumer arbitration body unless mandatory law requires it.`,
-  contentDe: `_${LAST_UPDATED_DE}_
-
-## Verantwortlich für diese Website
+  contentDe: `## Verantwortlich für diese Website
 
 Kariv Glamour s.r.o. betreibt diesen Marktplatz. Verkäufer der Uhr ist der unabhängige Händler, der im jeweiligen Angebot genannt ist. Die Betreiberin wird durch den Geschäftsführer Peter Vasko vertreten. Rechtliche Mitteilungen können an den eingetragenen Firmensitz oder an [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) gesendet werden.
 
@@ -700,6 +660,15 @@ Bitte kontaktieren Sie uns zunächst, damit wir eine Beschwerde unmittelbar zu l
 
 Zur Teilnahme an einem Verfahren vor einer anderen Verbraucherschlichtungsstelle sind wir weder verpflichtet noch bereit, sofern zwingendes Recht nichts anderes verlangt.`,
 });
+
+// CMS policies can include their revision date as Markdown or as a short HTML paragraph.
+export function withoutPolicyUpdateDates(markdown = '') {
+  const isDateLine = line => /^(?:last updated(?: on)?|zuletzt aktualisiert(?: am)?|letzte aktualisierung|stand|poslední aktualizace)\s*:\s*(?=[^\n]*\d{4})[\d\p{L}., /–-]{4,40}$/iu
+    .test(line.replace(/<[^>]*>|[*_#]/g, '').replace(/&nbsp;/gi, ' ').trim());
+  return markdown
+    .replace(/<(p|div)\b[^>]*>(?:(?!<(?:p|div)\b)[\s\S])*?<\/\1>/gi, block => isDateLine(block) ? '' : block)
+    .split(/\r?\n/).filter(line => !isDateLine(line)).join('\n').trim();
+}
 
 const LEGAL_PAGE_FALLBACKS = Object.freeze({
   [SHIPPING_POLICY.slug]: SHIPPING_POLICY,

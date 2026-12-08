@@ -97,7 +97,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
       }),
     },
     '@/components/shared/TrustBar': () => null,
-    '@/components/checkout/PurchaseDisclosures': () => null,
+    '@/components/checkout/PurchaseDisclosures': { ProductBuyerProtection: () => null },
     '@/lib/productCondition': productCondition,
     '@/lib/companyDetails': { COMPANY_DETAILS },
     '@/hooks/useCheckoutQuoteTime': { useCheckoutQuoteTime: () => null },

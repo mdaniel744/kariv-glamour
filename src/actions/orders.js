@@ -20,6 +20,7 @@ import { matchesCheckoutPrice } from '@/lib/currencyConversion';
 import { loadCatalogTranslations } from '@/lib/catalogTranslations';
 import { getProductPurchasePolicy } from '@/lib/purchasePolicyServer';
 import { getShippingAddressError, getShippingEstimate } from '@/lib/shipping';
+import { GERMAN_VAT_RATE, getCheckoutQuote } from '@/lib/checkoutTerms';
 import { PURCHASE_ROUTES, purchasePolicySnapshot } from '@/lib/purchasePolicy';
 
 const PAYMENT_PROOF_BUCKET = 'kariv-payment-proofs';
@@ -395,6 +396,7 @@ export async function createOrder({
   }
   const translations = await loadCatalogTranslations(supabaseAdmin, STORE_ID, 'product', [product.id]).catch(() => ({}));
   const translatedProduct = translations[product.id] || {};
+  const quote = getCheckoutQuote({ amount: pricing.price, currency: pricing.currency, country: address.country });
   const lineItem = {
     product_id: product.id,
     title: listing.productTitle_de,
@@ -403,6 +405,9 @@ export async function createOrder({
     brand: product.brands?.name || '',
     condition: attrs['Condition'] || '',
     price: pricing.price,
+    net_amount: quote.netAmount,
+    vat_amount: quote.vatAmount,
+    vat_rate: GERMAN_VAT_RATE,
     currency: pricing.currency,
     image: Array.isArray(product.images) ? product.images[0] : null,
     quantity: 1,

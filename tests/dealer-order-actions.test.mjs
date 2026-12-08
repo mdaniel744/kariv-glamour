@@ -1,3 +1,4 @@
+import * as checkoutTerms from '../src/lib/checkoutTerms.js';
 import * as shipping from '../src/lib/shipping.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -200,6 +201,7 @@ function createFixture({
     ['dealer-2', { fullName: 'Other Dealer', email: 'other@example.com' }],
   ]);
   const imports = {
+    '@/lib/checkoutTerms': checkoutTerms,
     '@/lib/shipping': shipping,
     '@/lib/orderBuyer': { getOrderBuyer: async () => ({ id: 'buyer-1' }) },
     '@/lib/guestOrderEmail': {},

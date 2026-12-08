@@ -1,3 +1,4 @@
+import * as checkoutTerms from '../src/lib/checkoutTerms.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -134,6 +135,7 @@ test('anonymous checkout returns immediate transfer details, one confirmation em
     '@/lib/purchasePolicy':policy,'@/lib/catalogTranslations':{loadCatalogTranslations:async()=>({})},
     '@/lib/productMerchant':{getProductPricing:()=>({price:1000,currency:'EUR'})},
     '@/lib/currencyConversion':{matchesCheckoutPrice:(p,a,c)=>p.price===a && p.currency===c},
+    '@/lib/checkoutTerms': checkoutTerms,
     '@/lib/shipping':{getShippingAddressError:()=>null,getShippingEstimate:()=>({countryCode:'DE'})},
     '@/lib/purchasePolicyServer':{getProductPurchasePolicy:async()=>({purchaseRoute:'escrow',dealerId:'dealer',sellerName:'Uhrenhaus',policyVersion:4,reasonCodes:[]})},
   });

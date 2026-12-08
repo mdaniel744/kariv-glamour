@@ -9,11 +9,10 @@ import { useLanguage } from '@/lib/languageContext';
 import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
 import { useAttributeLabel } from '@/hooks/useAttributeLabel';
-import { useCheckoutQuoteTime } from '@/hooks/useCheckoutQuoteTime';
 import { ShieldCheck, Truck, RotateCcw, Award, ChevronRight, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import TrustBar from '@/components/shared/TrustBar';
-import PurchaseDisclosures from '@/components/checkout/PurchaseDisclosures';
+import { ProductBuyerProtection } from '@/components/checkout/PurchaseDisclosures';
 import ContactSellerDialog from '@/components/product/ContactSellerDialog';
 import SafeHtml from '@/components/shared/SafeHtml';
 import ProductGallery from '@/components/product/ProductGallery';
@@ -37,7 +36,6 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const { t } = useTranslation();
   const { locale, getPricing, formatMoney: formatPrice } = useStorefrontPricing();
   const attributeLabel = useAttributeLabel();
-  const orderedAt = useCheckoutQuoteTime();
   const id = idProp || productIdFromPath();
   const router = useRouter();
   const { addToCart, toggleWishlist, isInCart, isInWishlist } = useCart();
@@ -285,8 +283,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                   </LocalizedLink>
                 </p>
               )}
-              <PurchaseDisclosures amount={sourcePricing.price} currency={sourcePricing.currency}
-                country="DE" orderedAt={orderedAt} locale={locale} paymentAvailable={canPurchase} compact />
+              <ProductBuyerProtection locale={locale} paymentAvailable={canPurchase} />
               {purchasePolicy.sellerApproved && (
                 <div id="dealer-contact" className="scroll-mt-32 space-y-3">
                   <ContactSellerDialog product={product} sellerName={purchasePolicy.sellerName} />

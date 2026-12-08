@@ -176,7 +176,11 @@ test('a vetted dealer watch with paused payments keeps its guest cart, checkout 
   assert.match(html, /href="\/checkout\/watch-1"[^>]*>View checkout</);
   assert.match(html, />Add to Cart</);
   assert.match(html, /Sold by Chronos Prague/i);
-  assert.match(html, /Online payment is currently unavailable/);
+  assert.doesNotMatch(html, /Online payment is currently unavailable|Price and buyer protection|Item price before VAT/);
+  assert.match(html, /href="\/buyer-protection"/);
+  assert.match(html, /<details[^>]*><summary[^>]*>How Buyer Protection works<\/summary>/);
+  assert.doesNotMatch(html, /<details[^>]*\bopen\b/);
+  assert.match(html, /<details[^>]*>[\s\S]*?Buyer Protection is automatically included[\s\S]*?href="\/buyer-protection"[\s\S]*?<\/details>/);
   assert.doesNotMatch(html, />Buy Now<|href="\/(?:login|register)/);
 });
 

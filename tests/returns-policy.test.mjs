@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getEscrowCopy } from '../src/lib/escrowCopy.js';
 import { mergeCatalogTranslations } from '../src/lib/catalogTranslations.js';
-import { getLegalPageFallback, resolveLegalPage } from '../src/lib/legalPageFallbacks.js';
+import { getAllLegalPageFallbacks, getLegalPageFallback, resolveLegalPage, withoutPolicyUpdateDates } from '../src/lib/legalPageFallbacks.js';
 
 test('returns policy explains dealer returns, protected payout and legal rights in every language', () => {
   const policy = getLegalPageFallback('returns-refund-policy');
@@ -157,4 +157,16 @@ test('buyer order form offers a return or refund case reason', () => {
   assert.match(source, /return_request: 'Request a return or refund'/);
   assert.match(source, /return_request: 'Rückgabe oder Erstattung beantragen'/);
   assert.match(source, /return_request: 'Žádost o vrácení nebo refundaci'/);
+});
+
+test('published policies omit revision datelines and keep dates in substantive terms', () => {
+  for (const policy of getAllLegalPageFallbacks()) {
+    for (const lang of ['de', 'en', 'cs']) {
+      assert.doesNotMatch(policy['content_' + lang], /zuletzt aktualisiert:|last updated:|poslední aktualizace:/i);
+    }
+  }
+  const terms = 'Der Widerruf ist bis 12. Januar 2027 möglich.';
+  assert.equal(withoutPolicyUpdateDates('**Zuletzt aktualisiert:** 8. Dezember 2026\n\n' + terms), terms);
+  assert.equal(withoutPolicyUpdateDates('<p><em>Last updated: December 8, 2026</em></p><p>' + terms + '</p>'), '<p>' + terms + '</p>');
+  assert.equal(withoutPolicyUpdateDates('_Poslední aktualizace: 8. prosince 2026_\n\n' + terms), terms);
 });
