@@ -9,7 +9,7 @@ import {
 import { selectShopResults } from '../src/lib/shopSearch.js';
 
 const dealerId = 'dealer-alpha';
-const purchasePolicy = { dealerId, sellerApproved: true, purchaseRoute: 'dealer_direct', sellerName: 'Atelier Alpha' };
+const purchasePolicy = { dealerId, sellerApproved: true, purchaseRoute: 'escrow', sellerName: 'Atelier Alpha' };
 const options = { locale: 'en', url: 'https://24kariv.com/en/product/watch', purchasePolicy };
 const product = {
   id: 'watch', dealerId, isPublished: true, productTitle_en: 'Example watch', productTitle_de: 'Beispieluhr',
@@ -89,10 +89,10 @@ test('the product schema and shop sort use the same active amount', () => {
   assert.equal(selectShopResults([a], { maxPrice: 3500 }).totalCount, 1);
 });
 
-test('schema and display retain the stored currency rather than treating every amount as EUR', () => {
+test('a foreign-currency watch retains its listing price without advertising a payable offer', () => {
   assert.equal(getProductPricing({ ...product, currency: ' usd ' }).currency, 'USD');
-  assert.equal(buildProductMerchantSchema({ ...product, currency: 'USD' }, options).offers.priceCurrency, 'USD');
-  assert.equal(getProductPricing({ ...product, currency: '' }).currency, 'EUR');
+  assert.equal(buildProductMerchantSchema({ ...product, currency: 'USD' }, options).offers, undefined);
+  assert.equal(getProductPricing({ ...product, currency: '' }).currency, null);
   assert.equal(getProductPricing({ ...product, currency: 'not-currency' }).currency, null);
 });
 
@@ -205,8 +205,8 @@ test('visible product and card prices use the same helpers as structured data an
     assert.match(source, /formatPrice\(pricing\.price, pricing\.currency\)/);
     assert.doesNotMatch(source, /formatPrice\(product\.(salePrice|price)\)/);
   }
-  assert.match(detail, /disabled=\{!canPurchase\}/);
-  assert.match(detail, /if \(!canPurchase\) return/);
+  assert.match(detail, /disabled=\{!canViewCheckout\}/);
+  assert.match(detail, /if \(!canViewCheckout\) return/);
   const route = readFileSync(new URL('../app/[locale]/product/[slug]/page.jsx', import.meta.url), 'utf8');
   assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy \}\)/);
   assert.doesNotMatch(route, /PreOrder|referenceNumber \|\| undefined|salePrice \|\| product\.price/);

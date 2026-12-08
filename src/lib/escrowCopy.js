@@ -69,6 +69,41 @@ const COPY = {
   },
 };
 
-export function getEscrowCopy(locale = 'en') {
-  return COPY[locale] || COPY.en;
+const inspection = {
+  de: {
+    awaitingLabel: 'Reserviert – Zahlung an Kariv ausstehend',
+    awaiting: 'Ihre Uhr ist reserviert. Zahlen Sie per Überweisung an Kariv Glamour s.r.o. Die Bankverbindung und der Verwendungszweck stehen in Ihrer Bestellbestätigung.',
+    reserved: 'Reserviert',
+    protectionDescription: 'Kariv Glamour s.r.o. verwahrt Ihren Kaufpreis. Ab bestätigter Zustellung können Sie die Uhr bis zu 14 Tage prüfen. Ihre ausdrückliche Bestätigung von Empfang, Übereinstimmung und Echtheit erlaubt die frühere Auszahlung. Ein offener Fall hält die Auszahlung bis zur Klärung an.',
+    verified: 'Die Zustellung ist bestätigt. Prüfen Sie die Uhr und melden Sie Probleme innerhalb von 14 Tagen über Ihre Bestellung. Sie können die frühere Auszahlung ausdrücklich freigeben. Ohne offenen Fall ist die Auszahlung nach Fristablauf und den erforderlichen Kontrollen möglich.',
+    funds_released: 'Kariv hat den Kaufpreis für diese Bestellung an den Händler freigegeben.',
+  },
+  en: {
+    awaitingLabel: 'Reserved – awaiting payment to Kariv',
+    awaiting: 'Your watch is reserved. Transfer payment to Kariv Glamour s.r.o. using the bank details and payment reference on your order confirmation.',
+    reserved: 'Reserved',
+    protectionDescription: 'Kariv Glamour s.r.o. holds your payment. You have up to 14 days after confirmed delivery to inspect the watch. You can authorise earlier payout after checking receipt, conformity and authenticity. An open case holds payment until resolved.',
+    verified: 'Delivery is confirmed. Inspect the watch and report any problem within 14 days through your order. You can expressly permit earlier payout. Otherwise, payout may proceed after the period and required checks if no case is open.',
+    funds_released: 'Kariv has released the purchase price to the dealer for this order.',
+  },
+  cs: {
+    awaitingLabel: 'Rezervováno – čeká na platbu společnosti Kariv',
+    awaiting: 'Vaše hodinky jsou rezervované. Zaplaťte bankovním převodem společnosti Kariv Glamour s.r.o. podle bankovních údajů a platební reference v potvrzení objednávky.',
+    reserved: 'Rezervováno',
+    protectionDescription: 'Kariv Glamour s.r.o. drží vaši platbu v úschově. Od potvrzeného doručení máte až 14 dnů na kontrolu hodinek. Výslovným potvrzením převzetí, shody a pravosti umožníte dřívější výplatu. Otevřený případ ji pozastaví do vyřešení.',
+    verified: 'Doručení je potvrzeno. Prohlédněte hodinky a případné problémy nahlaste přes objednávku do 14 dnů. Můžete výslovně povolit dřívější výplatu. Jinak lze prostředky uvolnit po uplynutí lhůty a provedení kontrol, pokud není otevřen případ.',
+    funds_released: 'Kariv uvolnil kupní cenu této objednávky prodejci.',
+  },
+};
+
+export function getEscrowCopy(locale = 'en', hasBuyerInspection = false) {
+  const copy = COPY[locale] || COPY.en;
+  if (!hasBuyerInspection) return copy;
+  const { awaitingLabel, awaiting, reserved, protectionDescription, ...statuses } = inspection[locale] || inspection.en;
+  return {
+    ...copy, protectionDescription,
+    labels: { ...copy.labels, dealer_accepted: awaitingLabel },
+    steps: { ...copy.steps, dealer_accepted: reserved },
+    descriptions: { ...copy.descriptions, dealer_accepted: awaiting, ...statuses },
+  };
 }

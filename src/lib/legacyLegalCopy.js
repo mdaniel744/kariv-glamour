@@ -8,6 +8,7 @@ const LEGACY_FIELDS = {
     '3275:83xc12', '3820:1i3jo2e', '3062:tuzyzu',
   ],
   'returns-refund-policy': [
+    '6221:1tcslrs', '7334:1d53qi7', '5964:zsobvn',
     '5668:7xacne', '6655:1cilovc', '5393:1ph5dvn',
     '6121:1fusar3', '7085:1i4agvy', '5736:1t5tg2b', '82:79b4f', '83:sgr8h6', '76:4p2pif',
     '3489:1j4tarx', '4011:ufr55e', '3200:1y84y62', '3132:1xywqpf', '3667:ig0ukm', '2893:1kucutl',
@@ -17,6 +18,7 @@ const LEGACY_FIELDS = {
     '2342:1rf7qu3', '2710:18j4yr1', '2108:17mc56z',
   ],
   'terms-and-conditions': [
+    '6649:1rsc2s4', '7461:1ldaje0', '5804:lqfnmb',
     '6671:1ha1822', '7485:1slxc0x', '5891:nq80q3', '83:1ikrfn', '87:1fke4jf', '58:16tlq71',
     '5989:ymxxa2', '6760:jutdfi', '5228:wtnx7t',
   ],
@@ -75,6 +77,19 @@ const RETIRED_PAYOUT_CLAIMS = [
   /(?:výplata|uvolnění (?:platby|prostředků)) (?:proběhne |nastane )?(?:pouze|až) po potvrzení/,
 ];
 
+const RETIRED_CHECKOUT_COPY = {
+  'returns-refund-policy': [
+    /open an order case from your account and select the return\/refund reason/,
+    /auf der bestellseite ihres kontos einen fall und wählen sie/,
+    /na stránce objednávky ve svém účtu a zvolte důvod/,
+  ],
+  'terms-and-conditions': [
+    /eligible transactions may use a protected payment or escrow-style process/,
+    /für berechtigte transaktionen kann ein geschützter zahlungs- oder treuhandprozess angeboten werden/,
+    /způsobilé transakce mohou využívat chráněnou platbu nebo postup obdobný úschově/,
+  ],
+};
+
 const HISTORICAL = /(?:previous(?:ly)?|historical|earlier (?:order|purchase)|former(?:ly)?|used to|prior to|no longer|früher|damals|ehemalig|nicht mehr|zuvor|dříve|dřívější|původní|v minulosti|již ne)/;
 
 export function supersededLegalField(slug, value) {
@@ -84,6 +99,7 @@ export function supersededLegalField(slug, value) {
   return text.split(/[.!?]\s+/u).some((sentence) => {
     if (HISTORICAL.test(sentence)) return false;
     return RETAIL_CLAIMS.some((claim) => claim.test(sentence))
+      || RETIRED_CHECKOUT_COPY[slug]?.some((claim) => claim.test(sentence))
       || (slug === 'returns-refund-policy' && RETIRED_PAYOUT_CLAIMS.some((claim) => claim.test(sentence)));
   });
 }

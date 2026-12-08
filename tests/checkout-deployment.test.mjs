@@ -16,6 +16,7 @@ test('Hostinger preflight and maintenance use the production migration safely du
   const directory = await mkdtemp(join(tmpdir(), 'kariv-deploy-test-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   let status = 200;
+  let evidenceStatus = 200;
   let reply = [];
   const requests = [];
   const server = createServer(async (req, res) => {
@@ -24,7 +25,7 @@ test('Hostinger preflight and maintenance use the production migration safely du
     const path = new URL(req.url, 'http://localhost').pathname;
     requests.push({ path, body: Buffer.concat(body).toString(), key: req.headers.apikey });
     const isRpc = path.includes('/rpc/');
-    res.writeHead(isRpc ? status : 200, { 'Content-Type': 'application/json' });
+    res.writeHead(isRpc ? status : path.endsWith('/kariv_escrow_evidence') ? evidenceStatus : 200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(isRpc ? reply : []));
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -45,13 +46,16 @@ test('Hostinger preflight and maintenance use the production migration safely du
   // Ordinary local builds skip the check, even if an inaccessible database is configured.
   await preflight([]);
   assert.equal(requests.length, 0);
-  assert.match((await preflight()).stdout, /No dealers can receive payments/);
-  assert.deepEqual(requests[0], { path: '/rest/v1/rpc/kariv_checkout_ready_dealers', body: JSON.stringify({ p_store_id: store }), key: config.SUPABASE_SERVICE_ROLE_KEY });
+  assert.match((await preflight()).stdout, /No dealers are ready for Kariv escrow checkout/);
+  assert.deepEqual(requests[0], { path: '/rest/v1/rpc/kariv_escrow_checkout_ready_dealers', body: JSON.stringify({ p_store_id: store }), key: config.SUPABASE_SERVICE_ROLE_KEY });
   reply = [{ dealer_user_id: 'dealer-1' }];
   assert.match((await preflight()).stdout, /At least one dealer is ready/);
+  evidenceStatus = 404;
+  await assert.rejects(preflight(), { stderr: /20261208110000_kariv_protected_review.sql/ });
+  evidenceStatus = 200;
   await assert.rejects(preflight(['--check'], { NEXT_PUBLIC_STORE_ID: 'wrong-tenant' }), { stderr: /Kariv store ID/ });
-  status = 404; reply = { code: 'PGRST202', message: 'Could not find the function public.kariv_checkout_ready_dealers' };
-  await assert.rejects(preflight(), { stderr: /Apply 20261206090000_kariv_dealer_checkout.sql/ });
+  status = 404; reply = { code: 'PGRST202', message: 'Could not find the function public.kariv_escrow_checkout_ready_dealers' };
+  await assert.rejects(preflight(), { stderr: /Apply 20261208090000_kariv_guest_escrow_checkout.sql/ });
   status = 401; reply = { code: '42501', message: 'permission denied' };
   await assert.rejects(preflight(), { stderr: /HTTP 401/ });
 

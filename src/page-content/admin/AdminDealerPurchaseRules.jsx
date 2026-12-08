@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { getDealerPurchasePolicy, listDealerPurchasePolicies, updateDealerPurchasePolicy } from '@/actions/dealerPurchasePolicies';
+import EscrowBankAccount from './EscrowBankAccount';
 
 const inputClass = 'block w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground';
 
@@ -63,7 +64,9 @@ export default function AdminDealerPurchaseRules() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="font-display text-2xl text-foreground">Zahlungen an Händler</h1>
+      <h1 className="font-display text-2xl text-foreground">Zahlungseinstellungen</h1>
+      <EscrowBankAccount />
+      <h2 className="text-lg font-medium">Direktzahlungen für frühere Bestellungen</h2>
       <p className="text-sm leading-relaxed text-muted-foreground">
         Prüfen Sie die Identität des Händlers und bestätigen Sie die Bankverbindung über einen bereits bekannten Kontakt, bevor Sie Direktzahlungen freigeben.
         Bei einem offenen Streitfall bleibt die Zahlung bis zur Klärung gesperrt.

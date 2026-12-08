@@ -175,6 +175,7 @@ function createFixture({
       );
       if (!order) return { data: false, error: null };
       if (name === 'accept_kariv_direct_order') {
+        if (!directEligibility) return { data: false, error: { message: 'The verified historical payout changed.' } };
         order.escrow_status = 'dealer_accepted';
         order.purchase_status = 'awaiting_payment';
         tables.order_payment_instructions.push({
@@ -200,6 +201,8 @@ function createFixture({
   ]);
   const imports = {
     '@/lib/shipping': shipping,
+    '@/lib/orderBuyer': { getOrderBuyer: async () => ({ id: 'buyer-1' }) },
+    '@/lib/guestOrderEmail': {},
     './publicProducts.js': {},
     '@/lib/supabaseAdmin': { supabaseAdmin: database },
     '@/lib/serverAuth': {
@@ -352,10 +355,10 @@ test('dealer-direct lifecycle rejects the wrong route, status, or a downgraded l
   assert.match((await staleAcceptFixture.actions.acceptDirectDealerOrder('order-1')).error, /no longer awaiting/);
 
   const downgradedFixture = createFixture({
-    policy: { purchaseRoute: purchasePolicy.PURCHASE_ROUTES.ESCROW },
+    directEligibility: false,
   });
-  assert.match((await downgradedFixture.actions.acceptDirectDealerOrder('order-1')).error, /no longer permits direct payment/);
-  assert.equal(downgradedFixture.rpcs.length, 0);
+  assert.match((await downgradedFixture.actions.acceptDirectDealerOrder('order-1')).error, /historical payout changed/);
+  assert.equal(downgradedFixture.rpcs[0].name, 'accept_kariv_direct_order');
 
   const unpaidFixture = createFixture();
   assert.match((await unpaidFixture.actions.confirmDirectDealerPaymentReceived('order-1')).error, /not awaiting direct payment/);
@@ -393,8 +396,7 @@ test('an eligible dealer can accept, confirm direct payment, and ship without le
     name: 'accept_kariv_direct_order',
     args: { p_store_id: STORE_ID, p_order_id: 'order-1', p_dealer_user_id: 'dealer-1' },
   });
-  assert.equal(fixture.policyCalls[0].product.price, 4_000);
-  assert.equal(fixture.policyCalls[0].product.currency, 'EUR');
+  assert.equal(fixture.policyCalls.length, 0); // Historical terms are checked against the order audit in SQL.
 
   fixture.tables.orders[0].payment_reference = proofKey('order-1');
   const paid = await fixture.actions.confirmDirectDealerPaymentReceived('order-1');

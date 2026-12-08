@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COMPANY_DETAILS, getCompanyDetailsCopy } from '../src/lib/companyDetails.js';
+import { COMPANY_DETAILS, getCompanyDetailsCopy, getSupportPhone } from '../src/lib/companyDetails.js';
 import {
   getAllLegalPageFallbacks,
   getLegalPageFallback,
@@ -10,13 +10,20 @@ import {
 test('official company details remain complete and consistent', () => {
   assert.deepEqual(COMPANY_DETAILS, {
     legalName: 'Kariv Glamour s.r.o.',
-    registeredAddress: 'Sokolovská 428/130, Karlín, CZ-18600 Praha',
+    registeredAddress: 'Sokolovská 428/130, Karlín, CZ-18600 Praha, Czech Republic',
     companyId: '03964761',
     euid: 'CZVROR.03964761',
     vatId: 'CZ03964761',
     email: 'info@24kariv.com',
     manager: 'Peter Vasko',
   });
+});
+
+test('the configured support number renders a dialable international number or is omitted', () => {
+  assert.deepEqual(getSupportPhone('+420 123 456 789'), { label: '+420 123 456 789', href: 'tel:+420123456789' });
+  for (const value of ['', null, 'N/A', 'call us', '555', '+420123?x=1', '+0000000000']) {
+    assert.equal(getSupportPhone(value), null);
+  }
 });
 
 test('company-detail labels are localized for English and German legal pages', () => {

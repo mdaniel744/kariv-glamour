@@ -8,10 +8,10 @@ const adminLayout = await readFile(new URL('../src/page-content/admin/AdminLayou
 const legacyRoute = await readFile(new URL('../src/page-content/admin/AdminDealerPurchaseRules.jsx', import.meta.url), 'utf8');
 
 test('the base seller routing decision is independent of volume and tier', () => {
-  const dealer = { dealerId: 'verified-dealer', sellerApproved: true };
+  const dealer = { dealerId: 'verified-dealer', sellerApproved: true, platformEscrowPaymentReady: true };
   for (const tier of ['probationary', 'enterprise']) {
     const policy = evaluatePurchasePolicy({ ...dealer, configuredTier: tier, completedSales: 0, sourceValueEur: 30_000 });
-    assert.equal(policy.purchaseRoute, 'dealer_direct');
+    assert.equal(policy.purchaseRoute, 'escrow');
     assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
   }
   assert.equal(evaluatePurchasePolicy({ ...dealer, sellerApproved: false }).purchaseRoute, 'manual_review');

@@ -18,7 +18,7 @@ export default function OrderStatusBadge({ order, status = null, size = 'sm', lo
   const effectiveLocale = localeOverride || locale;
   const effectiveStatus = status || order?.escrowStatus;
   const labels = isProtectedOrder(order)
-    ? getEscrowCopy(effectiveLocale).labels
+    ? getEscrowCopy(effectiveLocale, order?.hasBuyerInspection).labels
     : getDirectOrderCopy(effectiveLocale).labels;
   const label = labels[effectiveStatus] || effectiveStatus;
   const style = STATUS_STYLES[effectiveStatus] || 'bg-muted text-muted-foreground';

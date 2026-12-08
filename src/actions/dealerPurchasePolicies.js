@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireAdmin } from '@/lib/serverAuth';
 import { STORE_ID } from '@/lib/supabaseData';
 import { loadVerifiedMarketplaceDealers, verifiedApplications } from '@/lib/marketplaceDealers';
+import { COMPANY_DETAILS } from '@/lib/companyDetails';
 
 const COMPLIANCE_STATUSES = new Set(['clear', 'review', 'suspended']);
 const REFUND_STATUSES = new Set(['clear', 'overdue']);
@@ -85,6 +86,12 @@ export async function listPlatformPaymentDestinations() {
   return [...PLATFORM_PAYMENT_ROUTES].map((route) => shapePaymentDestination(byRoute.get(route), route));
 }
 
+function validEscrowIban(iban) {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
+  const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, ch => String(ch.charCodeAt(0) - 55));
+  return BigInt(digits) % 97n === 1n;
+}
+
 export async function updatePlatformPaymentDestination(input) {
   const admin = await requireAdmin();
   const purchaseRoute = input?.purchaseRoute;
@@ -95,6 +102,10 @@ export async function updatePlatformPaymentDestination(input) {
   const bic = typeof input?.bic === 'string' ? input.bic.replace(/\s+/g, '').toUpperCase() : '';
   const bankName = typeof input?.bankName === 'string' ? input.bankName.trim() : '';
   const verified = input?.verified === true;
+  if (purchaseRoute === 'escrow' && verified && (
+    beneficiaryName.toLowerCase().replace(/[\s.]/g, '') !== COMPANY_DETAILS.legalName.toLowerCase().replace(/[\s.]/g, '') ||
+    !validEscrowIban(iban)
+  )) return { ok: false, error: 'Bitte das Konto von Kariv Glamour s.r.o. und die IBAN prüfen.' };
   if (verified && (
     !beneficiaryName ||
     !/^[A-Z]{2}[A-Z0-9]{13,32}$/.test(iban) ||
@@ -116,12 +127,21 @@ export async function updatePlatformPaymentDestination(input) {
     updated_at: new Date().toISOString(),
     updated_by: admin.id,
   };
-  const { data, error } = await supabaseAdmin
-    .from('store_payment_destinations')
-    .upsert(row, { onConflict: 'store_id,purchase_route' })
-    .select()
-    .single();
-  if (error) return { ok: false, error: error.message };
+  const destinations = supabaseAdmin.from('store_payment_destinations');
+  let write;
+  if (purchaseRoute !== 'escrow') {
+    write = destinations.upsert(row, { onConflict: 'store_id,purchase_route' });
+  } else if (input.updatedAt) {
+    write = destinations.update(row).eq('store_id', STORE_ID).eq('purchase_route', purchaseRoute)
+      .eq('updated_at', input.updatedAt);
+  } else {
+    write = destinations.insert(row);
+  }
+  const { data, error } = await write.select().maybeSingle();
+  if (error?.code === '23505' || (!error && !data)) {
+    return { ok: false, error: 'Die Kontodaten wurden inzwischen geändert. Bitte neu laden.' };
+  }
+  if (error) return { ok: false, error: 'Die Kontodaten konnten nicht gespeichert werden.' };
 
   for (const prefix of ['', '/de']) {
     revalidatePath(`${prefix}/admin/dealer-purchase-rules`);

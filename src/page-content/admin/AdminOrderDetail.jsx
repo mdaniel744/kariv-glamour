@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   getAdminOrder, getAdminOrderMessages, getAdminOrderDispute,
-  updateEscrowStatus, updateTrackingNumber, adminReplyToOrder,
+  updateEscrowStatus, updateTrackingNumber, adminReplyToOrder, recordProtectedDeposit, releaseReconciledUnpaidReservation,
   markAdminOrderThreadRead, confirmCourierDelivery as confirmCourierDeliveryAction,
   resolveDispute as resolveDisputeAction, completeProtectedPayout as completeProtectedPayoutAction,
   refundOrderBeforeDelivery as refundOrderBeforeDeliveryAction,
@@ -34,6 +34,10 @@ export default function AdminOrderDetail({ id: providedId }) {
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [financialReference, setFinancialReference] = useState('');
   const [payoutReference, setPayoutReference] = useState('');
+  const [depositReference, setDepositReference] = useState('');
+  const [unpaidCheckReference, setUnpaidCheckReference] = useState('');
+  const [deliveryReference, setDeliveryReference] = useState('');
+  const [carrierDeliveredAt, setCarrierDeliveredAt] = useState('');
   const [preDeliveryRefundReference, setPreDeliveryRefundReference] = useState('');
   const [paymentProofDecisionReason, setPaymentProofDecisionReason] = useState('');
   const [reviewingProof, setReviewingProof] = useState(false);
@@ -55,10 +59,12 @@ export default function AdminOrderDetail({ id: providedId }) {
   const updateEscrow = async (newEscrowStatus) => {
     setUpdatingStatus(true);
     try {
-      const res = await updateEscrowStatus(id, newEscrowStatus);
+      const res = newEscrowStatus === 'funds_secured' && order.hasBuyerInspection
+        ? await recordProtectedDeposit(id, depositReference)
+        : await updateEscrowStatus(id, newEscrowStatus);
       if (res.ok) {
         setOrder(res.order);
-        const copy = isProtectedOrder(res.order) ? getEscrowCopy(locale) : getDirectOrderCopy(locale);
+        const copy = isProtectedOrder(res.order) ? getEscrowCopy(locale, res.order.hasBuyerInspection) : getDirectOrderCopy(locale);
         toast({ title: `${isProtectedOrder(res.order) ? 'Protected payment' : 'Order'} status updated to ${copy.labels[newEscrowStatus]}` });
       } else {
         toast({ title: 'Error', description: res.error, variant: 'destructive' });
@@ -87,6 +93,19 @@ export default function AdminOrderDetail({ id: providedId }) {
       } else {
         toast({ title: 'Error', description: res.error, variant: 'destructive' });
       }
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const releaseUnpaid = async () => {
+    setUpdatingStatus(true);
+    try {
+      const res = await releaseReconciledUnpaidReservation(id, unpaidCheckReference);
+      if (res.ok) {
+        setOrder(res.order);
+        toast({ title: 'Unpaid reservation released and stock restored' });
+      } else toast({ title: 'Cannot release reservation', description: res.error, variant: 'destructive' });
     } finally {
       setUpdatingStatus(false);
     }
@@ -182,7 +201,8 @@ export default function AdminOrderDetail({ id: providedId }) {
   const confirmCourierDelivery = async () => {
     setUpdatingStatus(true);
     try {
-      const res = await confirmCourierDeliveryAction(id);
+      const actualDate = carrierDeliveredAt ? new Date(carrierDeliveredAt).toISOString() : null;
+      const res = await confirmCourierDeliveryAction(id, deliveryReference, actualDate);
       if (res.ok) {
         setOrder(res.order);
         toast({ title: isProtectedOrder(res.order) ? 'Courier delivery confirmed — 14-day inspection period started' : 'Courier delivery confirmed' });
@@ -210,7 +230,7 @@ export default function AdminOrderDetail({ id: providedId }) {
     try {
       const res = await resolveDisputeAction({
         disputeId: dispute.id,
-        outcome,
+        outcome: outcome === 'refund' && order.hasBuyerInspection ? 'protected_refund' : outcome,
         mediatorNotes: resolutionNotes.trim(),
         financialReference: financialReference.trim(),
       });
@@ -225,6 +245,7 @@ export default function AdminOrderDetail({ id: providedId }) {
             ? 'Completed refund recorded and dispute resolved'
             : outcome === 'release_funds'
               ? 'Completed payout recorded and dispute resolved'
+              : outcome === 'resume_inspection' ? 'Case resolved. The normal inspection and payout rules apply.'
               : dealerDirectOrder ? 'Dispute closed for seller' : 'Dispute closed for Kariv',
         });
       } else {
@@ -240,10 +261,11 @@ export default function AdminOrderDetail({ id: providedId }) {
 
   const protectedOrder = isProtectedOrder(order);
   const dealerDirectOrder = order.purchaseRoute === 'dealer_direct';
-  const orderCopy = protectedOrder ? getEscrowCopy(locale) : getDirectOrderCopy(locale);
+  const orderCopy = protectedOrder ? getEscrowCopy(locale, order.hasBuyerInspection) : getDirectOrderCopy(locale);
   const deliveredAt = Date.parse(order.deliveryConfirmedAt || '');
   const reviewEndsAt = Number.isFinite(deliveredAt) ? new Date(deliveredAt + 14 * 24 * 60 * 60 * 1000) : null;
   const reviewPeriodEnded = reviewEndsAt ? Date.now() >= reviewEndsAt.getTime() : false;
+  const payoutEligible = reviewPeriodEnded || (order.hasBuyerInspection && Boolean(order.buyerInspectionAcceptedAt));
   const StatusIcon = protectedOrder ? ShieldCheck : Package;
   const canRecordPreDeliveryRefund = ['funds_secured', 'shipped'].includes(order.escrowStatus)
     || (order.escrowStatus === 'dealer_accepted' && Boolean(order.paymentProofUrl));
@@ -353,14 +375,14 @@ export default function AdminOrderDetail({ id: providedId }) {
                         >
                           Reject & Request Correction
                         </button>
-                        <button
+                        {!order.hasBuyerInspection && <button
                           type="button"
                           onClick={() => rejectPaymentProof(true)}
                           disabled={reviewingProof || paymentProofDecisionReason.trim().length < 5}
                           className="border border-red-600/40 bg-red-600/10 px-3 py-2 text-[10px] uppercase tracking-[0.08em] text-red-400 hover:bg-red-600/20 disabled:opacity-50"
                         >
                           Reject & Cancel Reservation
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   )}
@@ -398,15 +420,34 @@ export default function AdminOrderDetail({ id: providedId }) {
                   Waiting for the dealer to confirm receipt of the buyer's direct payment.
                 </p>
               )}
-              {order.escrowStatus === 'dealer_accepted' && !dealerDirectOrder && order.paymentStatus !== 'Awaiting Confirmation' && (
+              {order.escrowStatus === 'dealer_accepted' && !dealerDirectOrder && !order.hasBuyerInspection && order.paymentStatus !== 'Awaiting Confirmation' && (
                 <p className="rounded-lg border border-amber-600/25 bg-amber-600/10 p-3 text-center text-[10px] text-amber-300">
                   Waiting for the buyer to submit payment proof.
                 </p>
               )}
-              {order.escrowStatus === 'dealer_accepted' && !dealerDirectOrder && order.paymentStatus === 'Awaiting Confirmation' && (
-                <button onClick={() => updateEscrow('funds_secured')} disabled={updatingStatus} className="w-full bg-emerald-600/20 border border-emerald-600/40 text-emerald-400 text-[10px] tracking-[0.1em] uppercase py-2 hover:bg-emerald-600/30 disabled:opacity-50">
+              {order.escrowStatus === 'dealer_accepted' && !dealerDirectOrder && (order.hasBuyerInspection || order.paymentStatus === 'Awaiting Confirmation') && (
+                <div className="space-y-2">
+                {order.hasBuyerInspection && (
+                  <label className="block text-xs text-muted-foreground">Match the full order amount on Kariv’s receiving account and enter the incoming transaction reference.
+                    <input value={depositReference} onChange={e => setDepositReference(e.target.value)} maxLength={250}
+                      className="mt-2 w-full border border-white/15 bg-black/30 p-2" />
+                  </label>
+                )}
+                <button onClick={() => updateEscrow('funds_secured')} disabled={updatingStatus || (order.hasBuyerInspection && depositReference.trim().length < 3)} className="w-full bg-emerald-600/20 border border-emerald-600/40 text-emerald-400 text-[10px] tracking-[0.1em] uppercase py-2 hover:bg-emerald-600/30 disabled:opacity-50">
                   {updatingStatus ? 'Updating...' : 'Confirm Payment Received'}
                 </button>
+                </div>
+              )}
+              {order.hasBuyerInspection && order.escrowStatus === 'dealer_accepted' && order.inventoryReserved &&
+                !order.paymentProofUrl && order.reservationExpiresAt && Date.parse(order.reservationExpiresAt) <= Date.now() && (
+                <div className="space-y-2 border-t border-white/10 pt-3 text-xs">
+                  <label className="block">Expired reservation. Check settled and pending transfers for the order reference, allowing for bank processing. If no funds arrived, enter your reconciliation record.
+                    <input value={unpaidCheckReference} onChange={e => setUnpaidCheckReference(e.target.value)} maxLength={250}
+                      className="mt-1 w-full border border-white/15 bg-black/30 p-2" />
+                  </label>
+                  <button type="button" onClick={releaseUnpaid} disabled={updatingStatus || unpaidCheckReference.trim().length < 3}
+                    className="w-full border border-amber-500/40 p-2 disabled:opacity-50">Confirm no transfer and release watch</button>
+                </div>
               )}
               {order.escrowStatus === 'funds_secured' && dealerDirectOrder && (
                 <p className="rounded-lg border border-purple-600/25 bg-purple-600/10 p-3 text-center text-[10px] text-purple-300">
@@ -428,7 +469,19 @@ export default function AdminOrderDetail({ id: providedId }) {
               {order.escrowStatus === 'shipped' && (
                 <div>
                   <p className="text-[10px] text-[#8E8E93] mb-2 text-center">Courier confirmation pending.</p>
-                  <button onClick={confirmCourierDelivery} disabled={updatingStatus} className="w-full bg-emerald-600/20 border border-emerald-600/40 text-emerald-400 text-[10px] tracking-[0.1em] uppercase py-2 hover:bg-emerald-600/30 disabled:opacity-50">
+                  {order.hasBuyerInspection && (
+                    <div className="space-y-2 pb-2 text-xs">
+                      <label className="block">Carrier proof of delivery to the buyer or designated recipient
+                        <input value={deliveryReference} onChange={e => setDeliveryReference(e.target.value)} maxLength={250}
+                          className="mt-1 w-full border border-white/15 bg-black/30 p-2" />
+                      </label>
+                      <label className="block">Actual delivery date and time (your local time)
+                        <input type="datetime-local" value={carrierDeliveredAt} onChange={e => setCarrierDeliveredAt(e.target.value)}
+                          className="mt-1 w-full border border-white/15 bg-black/30 p-2" />
+                      </label>
+                    </div>
+                  )}
+                  <button onClick={confirmCourierDelivery} disabled={updatingStatus || (order.hasBuyerInspection && (!carrierDeliveredAt || deliveryReference.trim().length < 3))} className="w-full bg-emerald-600/20 border border-emerald-600/40 text-emerald-400 text-[10px] tracking-[0.1em] uppercase py-2 hover:bg-emerald-600/30 disabled:opacity-50">
                     {updatingStatus ? 'Updating...' : 'Mark as Delivered (Courier Confirmed)'}
                   </button>
                 </div>
@@ -454,11 +507,13 @@ export default function AdminOrderDetail({ id: providedId }) {
               )}
               {order.escrowStatus === 'verified' && (
                 <div className="text-[10px] text-[#8E8E93] py-2 text-center">
-                  <p>Courier confirmed delivery.</p>
+                  <p>Delivery confirmed.</p>
                   {protectedOrder ? (
                     <>
-                      <p className="mt-1 text-[#C5A367]">Protected funds remain held through the 14-day inspection period.</p>
-                      {reviewPeriodEnded && (!dispute || !['open', 'under_review'].includes(dispute.status)) ? (
+                      <p className="mt-1 text-[#C5A367]">{order.buyerInspectionAcceptedAt
+                        ? 'The buyer explicitly confirmed receipt and accepted the watch.'
+                        : 'Protected funds are held during the inspection period.'}</p>
+                      {payoutEligible && (!dispute || !['open', 'under_review'].includes(dispute.status)) ? (
                         <div className="mt-3 space-y-2 text-left">
                           <p>Complete the dealer payout outside this screen, then record its transaction reference to close the order.</p>
                           <input
@@ -588,7 +643,7 @@ export default function AdminOrderDetail({ id: providedId }) {
           <div className="mb-3">
             <label htmlFor="financial-reference" className="mb-1 block text-[10px] tracking-[0.1em] uppercase text-[#8E8E93]">
               {protectedOrder
-                ? 'Completed refund or protected payout reference'
+                ? order.hasBuyerInspection ? 'Completed refund reference (for refunds)' : 'Completed refund or protected payout reference'
                 : dealerDirectOrder
                   ? 'Completed dealer refund reference'
                   : 'Completed refund reference'}
@@ -602,7 +657,9 @@ export default function AdminOrderDetail({ id: providedId }) {
               className="w-full bg-[#0A0A0B] border border-white/10 text-[10px] text-[#E5E5E5] px-2 py-2 outline-none focus:border-amber-600"
             />
             <p className="mt-1.5 text-[10px] leading-relaxed text-[#8E8E93]">
-              {protectedOrder
+              {order.hasBuyerInspection
+                ? 'Record a completed refund, or document the decision to close the case and resume the order. Payout remains subject to delivery and inspection.'
+                : protectedOrder
                 ? 'Kariv does not initiate money movement from this button. Complete the refund or dealer payout first; this form records its reference and closes the dispute.'
                 : dealerDirectOrder
                   ? 'The buyer paid the dealer directly. Confirm the dealer or payment provider completed any buyer refund before recording its reference here. Closing for the seller records no Kariv payout.'
@@ -612,7 +669,7 @@ export default function AdminOrderDetail({ id: providedId }) {
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => resolveDispute('refund')}
-              disabled={resolving || financialReference.trim().length < 3}
+              disabled={resolving || financialReference.trim().length < 3 || (order.hasBuyerInspection && resolutionNotes.trim().length < 5)}
               className="bg-red-600/20 border border-red-600/40 text-red-400 text-[10px] tracking-[0.1em] uppercase py-2 hover:bg-red-600/30 disabled:opacity-50"
             >
               {resolving
@@ -622,13 +679,13 @@ export default function AdminOrderDetail({ id: providedId }) {
                   : 'Record Completed Refund'}
             </button>
             <button
-              onClick={() => resolveDispute(protectedOrder ? 'release_funds' : 'close_order')}
-              disabled={resolving || (protectedOrder && financialReference.trim().length < 3)}
+              onClick={() => resolveDispute(order.hasBuyerInspection ? 'resume_inspection' : protectedOrder ? 'release_funds' : 'close_order')}
+              disabled={resolving || (order.hasBuyerInspection ? resolutionNotes.trim().length < 5 : protectedOrder && financialReference.trim().length < 3)}
               className="bg-emerald-600/20 border border-emerald-600/40 text-emerald-400 text-[10px] tracking-[0.1em] uppercase py-2 hover:bg-emerald-600/30 disabled:opacity-50"
             >
               {resolving
                 ? 'Resolving...'
-                : protectedOrder
+                : order.hasBuyerInspection ? 'Close Case & Resume Order' : protectedOrder
                   ? 'Record Completed Payout'
                   : dealerDirectOrder ? 'Close Case for Seller' : 'Close Case for Kariv'}
             </button>

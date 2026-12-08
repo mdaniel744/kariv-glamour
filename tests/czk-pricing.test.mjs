@@ -43,7 +43,7 @@ test('only Czech converts originals and genuine sale prices; no mutation or zero
 });
 
 test('CZK checkout confirmation cannot be replaced by EUR, strings or manipulated totals', () => {
-  const pricing = getProductPricing({ price: 1000 }, options);
+  const pricing = getProductPricing({ price: 1000, currency: 'EUR' }, options);
   assert.equal(matchesCheckoutPrice(pricing, 24260, 'CZK'), true);
   for (const [amount, currency] of [[1000, 'EUR'], [24260, 'EUR'], ['24260', 'CZK'], [0, 'CZK'], [24259.99, 'CZK'], [Infinity, 'CZK']]) assert.equal(matchesCheckoutPrice(pricing, amount, currency), false);
   assert.equal(matchesCheckoutPrice({ price: null, currency: 'CZK' }, null, 'CZK'), false);
@@ -53,8 +53,8 @@ test('CZK checkout confirmation cannot be replaced by EUR, strings or manipulate
 test('Czech search thresholds compare displayed CZK prices including discounted watches', () => {
   const exchangeRates = { ...rates, date: new Date().toISOString().slice(0, 10) };
   const products = [
-    { id: 'a', price: 1000, isPublished: true },
-    { id: 'b', price: 1500, salePrice: 500, isPublished: true },
+    { id: 'a', price: 1000, currency: 'EUR', isPublished: true },
+    { id: 'b', price: 1500, salePrice: 500, currency: 'EUR', isPublished: true },
   ];
   const result = selectShopResults(products, { locale: 'cs', exchangeRates, minPrice: 10000, maxPrice: 15000 });
   assert.deepEqual(result.items.map(p => p.id), ['b']);
@@ -62,14 +62,13 @@ test('Czech search thresholds compare displayed CZK prices including discounted 
   assert.deepEqual(selectShopResults(products, { locale: 'en', maxPrice: 700 }).items.map(p => p.id), ['b']);
 });
 
-test('Czech structured offers use the same CZK amount and disappear when FX is unavailable', () => {
-  const exchangeRates = { ...rates, date: new Date().toISOString().slice(0, 10) };
+test('a localized page identifies the same original EUR escrow charge', () => {
   const product = { dealerId: 'dealer-cz', price: 1000, currency: 'EUR', isPublished: true, availability: 'In Stock', stockQuantity: 1, productTitle_cs: 'Hodinky', productDescription_cs: 'Popis hodinek.' };
-  const options = { locale: 'cs', url: 'https://24kariv.com/cs/product/test', purchasePolicy: { dealerId: product.dealerId, sellerApproved: true, purchaseRoute: 'dealer_direct', sellerName: 'Hodinářství' } };
-  const schema = buildProductMerchantSchema(product, { ...options, exchangeRates });
-  assert.equal(schema.offers.priceCurrency, 'CZK');
-  assert.equal(schema.offers.price, getProductPricing(product, { locale: 'cs', exchangeRates }).price);
+  const policy = { dealerId: product.dealerId, sellerApproved: true, purchaseRoute: 'escrow', sellerName: 'Dealer CZ' };
+  const options = { locale: 'cs', url: 'https://24kariv.com/cs/product/test', purchasePolicy: policy };
+  const schema = buildProductMerchantSchema(product, options);
+  assert.equal(schema.offers.priceCurrency, 'EUR');
+  assert.equal(schema.offers.price, 1000);
   assert.equal(schema.offers.seller.url, 'https://24kariv.com/dealer-profile/dealer-cz');
-  assert.equal(buildProductMerchantSchema(product, options).offers, undefined);
-  assert.equal(buildProductMerchantSchema({ ...product, productDescription_cs: '' }, { ...options, exchangeRates }).offers, undefined);
+  assert.equal(buildProductMerchantSchema({ ...product, productDescription_cs: '' }, options).offers, undefined);
 });

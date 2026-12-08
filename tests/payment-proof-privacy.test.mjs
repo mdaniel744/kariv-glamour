@@ -73,7 +73,8 @@ test('the storefront persists opaque keys and only exposes short-lived signed pr
   assert.match(orderAction, /const immutableKey = `\$\{prefix\}\$\{crypto\.randomUUID\(\)\}/);
   assert.match(orderAction, /upsert: false/);
   assert.match(orderAction, /\^https\?:\\\/\\\//i);
-  assert.match(orderAction, /rpc\('submit_kariv_payment_proof'/);
+  assert.match(orderAction, /currentOrder\.purchase_policy_version === 4 \? 'submit_kariv_escrow_proof' : 'submit_kariv_payment_proof'/);
+  assert.match(orderAction, /rpc\(proofRpc, \{[\s\S]*?p_buyer_user_id: user\.id,[\s\S]*?p_proof_key: immutableProofKey/);
   assert.match(migration, /v_file_name !~ '\^\[0-9a-fA-F-\]\{36\}\\\.\(pdf\|webp\)\$'/);
   assert.doesNotMatch(orderAction, /update\(\{ payment_reference: paymentProof/);
 });

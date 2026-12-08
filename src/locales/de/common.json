@@ -291,10 +291,9 @@
     },
     "productCard": {
       "noImage": "Kein Bild",
-      "new": "Neu",
+      "new": "Neu eingetroffen",
       "verified": "Verifiziert",
       "viewDetails": "Details ansehen",
-      "notAvailable": "N/A",
       "soldBy": "Verkauft von {{seller}}",
       "verifiedDealer": "Händler",
       "viewDealer": "Händlerprofil von {{seller}} ansehen",
@@ -364,6 +363,10 @@
   },
   "pages": {
     "cart": {
+      "refreshError": "Der Warenkorb konnte nicht aktualisiert werden. Laden Sie die Angebote erneut.",
+      "removeWatch": "Uhr aus dem Warenkorb entfernen",
+      "selectWatch": "Die Uhren werden einzeln beim jeweiligen Händler bestellt. Wählen Sie die Uhr für diese Bestellung.",
+      "allAvailable": "Warenwert aller verfügbaren Uhren",
       "emptyTitle": "Ihr Warenkorb ist leer",
       "emptyDesc": "Entdecken Sie unsere Auswahl an Luxusuhren-Angeboten.",
       "continueShopping": "Weiter einkaufen",
@@ -540,6 +543,9 @@
       "notIncluded": "Nicht inklusive",
       "buyNow": "Jetzt kaufen",
       "buyNowDirect": "Jetzt kaufen",
+      "viewCheckout": "Zur Kasse",
+      "askForEuroPrice": "EUR-Preis über den Kariv-Kundenservice anfragen",
+      "euroPriceRequest": "EUR-Preisanfrage für Angebot {{watch}}",
       "addToCart": "In den Warenkorb",
       "viewCart": "Warenkorb ansehen",
       "buyFromDealer": "Bei {{seller}} kaufen",
@@ -635,6 +641,24 @@
       }
     },
     "checkout": {
+      "optionalPhone": "Telefonnummer (optional)",
+      "orderFailed": "Die Bestellung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.",
+      "orderReceived": "Ihre Bestellung ist eingegangen. Verwenden Sie die Zahlungsdaten und den Verwendungszweck dieser Bestellung für Ihre Überweisung.",
+      "transferDetails": "Überweisung an Kariv Glamour s.r.o.",
+      "transferReference": "Verwendungszweck",
+      "askEuroPrice": "Beim Händler einen Angebotspreis in Euro anfragen",
+      "openOrderDetails": "Bestelldetails und Zahlungsdaten öffnen",
+      "emailSent": "Ihre Bestellbestätigung wurde an {{email}} versendet.",
+      "privateReceiptHint": "Speichern Sie Ihren privaten Bestelllink. Damit können Sie ohne Konto die Zahlung einsehen, die Lieferung bestätigen oder ein Problem melden. Halten Sie den Link geheim.",
+      "openReceipt": "Private Bestelldetails öffnen",
+      "copyReceipt": "Bestelllink kopieren",
+      "copied": "Link kopiert",
+      "saved": "Ihr Bestelllink wird als Textdatei heruntergeladen.",
+      "optionalRegister": "Optional ein Konto erstellen",
+      "guestWelcome": "Sie können als Gast bestellen. Ein Kundenkonto ist freiwillig.",
+      "contactEmail": "E-Mail-Adresse für diese Bestellung",
+      "billingSameAsShipping": "Rechnungsadresse entspricht der Lieferadresse",
+      "submitPaidOrder": "Zahlungspflichtig bestellen",
       "title": "Sicherer Checkout",
       "escrowProtected": "Escrow-geschützt",
       "billingAddress": "Rechnungsadresse",
@@ -734,7 +758,7 @@
       "hero": {
         "eyebrow": "Käuferschutz",
         "title": "Kariv Käuferschutz",
-        "description": "Auf 24kariv.com kaufen Sie Ihre Uhr bei dem unabhängigen Händler, der im Angebot genannt ist. Kariv betreibt den Marktplatz und unterstützt Sie bei Ihrer Bestellung. Prüfen Sie vor dem Kauf Händlerangaben, Zahlungsanweisungen und Rückgabebedingungen.",
+        "description": "Kaufen Sie beim unabhängigen Händler, der im Angebot genannt ist. Wenn Sie über Kariv bestellen, zahlen Sie an Kariv Glamour s.r.o. Der 14-tägige Käuferschutz ist automatisch und ohne Aufpreis enthalten.",
         "primaryCta": "Uhren kaufen",
         "secondaryCta": "So funktioniert der Käuferschutz",
         "imageAlt": "Unterstützung beim Uhrenkauf",
@@ -753,7 +777,7 @@
         "items": [
           {
             "title": "Zahlungsbedingungen Ihrer Bestellung",
-            "text": "Der übliche Kauf erfolgt über den Standard-Checkout. Treuhand gilt nur, wenn sie ausdrücklich angeboten und für Ihre Bestellung bestätigt wird."
+            "text": "Kariv Glamour s.r.o. nimmt Ihre Zahlung entgegen und hält den Kaufpreis bis zur Freigabe an den Händler treuhänderisch. Die Gebühr für Käufer beträgt 0 €. Ein Kundenkonto ist freiwillig."
           },
           {
             "title": "Verpflichtung zur Authentizität",
@@ -786,7 +810,7 @@
           },
           {
             "title": "Zahlungsanweisungen prüfen",
-            "text": "Nutzen Sie die im Checkout angezeigte Zahlungsart. Eine Standardbestellung beinhaltet nicht automatisch Treuhand oder eine spätere Auszahlung an den Verkäufer."
+            "text": "Direkt nach dem Kauf finden Sie im geschützten Bestellzugang die Bankverbindung von Kariv Glamour s.r.o. und Ihren Verwendungszweck. Verwenden Sie beides für Ihre Überweisung."
           },
           {
             "title": "Der Händler versendet die Uhr",
@@ -797,8 +821,8 @@
             "text": "Nach der Lieferung haben Sie Zeit, die Uhr zu prüfen, sie mit dem Produktangebot zu vergleichen und sicherzustellen, dass Zustand, Dokumente und Zubehör der Beschreibung entsprechen."
           },
           {
-            "title": "Bestellbedingungen beachten",
-            "text": "Die Zahlung erfolgt gemäß den für Ihre Bestellung bestätigten Bedingungen. Ist Treuhand ausdrücklich enthalten, gelten die dort genannten Prüf- und Freigabebedingungen."
+            "title": "Freigabe oder Problem melden",
+            "text": "Bestätigen Sie nach der Lieferung, dass die Uhr der Beschreibung entspricht und Sie mit ihrer Echtheit zufrieden sind, kann Kariv den Kaufpreis früher freigeben. Bei Bedenken eröffnen Sie innerhalb von 14 Tagen einen Fall."
           },
           {
             "title": "Support steht zur Verfügung",
@@ -807,18 +831,18 @@
         ]
       },
       "escrow": {
-        "title": "Reguläre und geschützte Bestellungen",
-        "intro": "Für reguläre Händlerbestellungen gelten die Zahlungsbedingungen im Checkout. Ist Ihre Bestellung ausdrücklich als geschützt ausgewiesen, beginnt die 14-tägige Prüffrist mit der vom Versanddienst bestätigten Zustellung. Auf der Bestellseite in Ihrem Konto können Sie einen Fall eröffnen.",
-        "highlight": "Ein offener Fall hält die geschützte Händlerauszahlung während der Prüfung an. Ohne offenen Fall kann die Auszahlung nach Ablauf der Prüffrist und den erforderlichen Kontrollen erfolgen.",
+        "title": "Die 14-tägige Treuhandzahlung",
+        "intro": "Kariv Glamour s.r.o. verwahrt den Kaufpreis. Die Prüffrist von 14 Tagen beginnt mit der bestätigten Zustellung. Vergleichen Sie in Ruhe Uhr, Zubehör und Papiere mit dem Angebot und prüfen Sie die Echtheit.",
+        "highlight": "Ihre ausdrückliche Bestätigung ermöglicht eine frühere Auszahlung an den Händler. Andernfalls kann Kariv nach Ablauf der Frist auszahlen. Ein offener Fall hält die Händlerauszahlung bis zur Klärung an.",
         "points": [
-          "Prüfen Sie Verkäufer und Zahlungsempfänger vor der Überweisung.",
-          "Lesen Sie eine etwaige bestellspezifische Prüffrist vor der Zahlung.",
-          "Bei vereinbarter Treuhand gelten deren Freigabe- und Streitfallbedingungen.",
-          "Die Kennzeichnung eines geprüften Angebots bestätigt keine Treuhandberechtigung.",
+          "Vertragspartner für den Uhrenkauf ist der im Angebot genannte Händler.",
+          "Zahlungsempfänger für den Kauf über Kariv ist Kariv Glamour s.r.o.",
+          "Die Prüffrist beginnt mit der Zustellung, nicht mit der Zahlung oder dem Versand.",
+          "Auch als Gast können Sie über Ihren geschützten Bestellzugang einen Fall eröffnen.",
           "Außerhalb der Plattform vereinbarte Zahlungen werden nicht über Kariv Treuhand abgewickelt."
         ],
         "importantLabel": "Wichtig",
-        "importantText": "Diese Seite verspricht weder Treuhand für jede Bestellung noch eine allgemeine Geld-zurück-Garantie. Ihre anwendbaren gesetzlichen Rechte bleiben von der Zahlungsart unberührt."
+        "importantText": "Gesetzliche Rechte gegenüber dem verkaufenden Händler bestehen unabhängig von der Prüffrist. Bei älteren Bestellungen gelten die bei Kauf bestätigten Zahlungsbedingungen."
       },
       "authenticity": {
         "title": "Verpflichtung zur Authentizität",
@@ -940,7 +964,7 @@
         "applies": [
           "Prüfen Sie, wer die Uhr verkauft und wie Sie den Händler erreichen.",
           "Verwenden Sie die von Kariv für Ihre Bestellung bestätigten Zahlungsanweisungen.",
-          "Prüfen Sie, ob Treuhand ausdrücklich angeboten wird; Standard-Checkout ist keine Treuhand.",
+          "Bewahren Sie den geschützten Link oder Zugang zu Ihrer Bestellung auf, auch beim Gastkauf.",
           "Lesen Sie die geltenden Informationen zu Widerruf, Rückgabe und Beschwerden.",
           "Prüfen Sie die Uhr mit angemessener Sorgfalt und bewahren Sie enthaltenes Zubehör auf.",
           "Bewahren Sie Bestellbestätigung, Korrespondenz und Zahlungsbeleg auf.",
@@ -949,7 +973,7 @@
         "notApplyTitle": "Umfang und Grenzen",
         "reviewLabel": "Bestellspezifische Informationen",
         "notApply": [
-          "Kariv Treuhand gilt nur, wenn sie ausdrücklich angeboten und vereinbart wurde.",
+          "Der Käuferschutz erfasst den über die Bestellseite an Kariv Glamour s.r.o. gezahlten Kaufpreis.",
           "Vereinbarungen außerhalb der Plattform liegen außerhalb der Zahlungsabwicklung von Kariv.",
           "Verwenden Sie für die Rücksendung die vom Händler bestätigten Anweisungen und die Rücksendeadresse.",
           "Der Ablauf einer Prüffrist hebt anwendbare Mängelrechte nicht auf.",
@@ -992,15 +1016,15 @@
         "items": [
           {
             "q": "Was ist der Kariv Käuferschutz?",
-            "a": "Diese Seite erläutert die Verkäufer- und Angebotsstandards von Kariv, den Kundenservice sowie die vor dem Kauf zu prüfenden Zahlungs- und Rückgabebedingungen. Der Schutz hängt vom Verkäufer, den Bestellbedingungen und dem geltenden Recht ab; es besteht keine allgemeine Treuhand- oder Erstattungszusage."
+            "a": "Der Kariv Käuferschutz sichert den Kaufpreis für Käufe über unseren Checkout. Kariv verwahrt das Geld während der Prüfung nach Zustellung und hält die Händlerauszahlung bei einem offenen Fall an. Die Teilnahme kostet Käufer nichts."
           },
           {
             "q": "Wie funktioniert der Kariv Treuhandservice?",
-            "a": "Für reguläre Händlerbestellungen gelten die Bedingungen der Bestellung. Bei ausdrücklich geschützten Bestellungen wird die Zahlung nach der vom Versanddienst bestätigten Zustellung 14 Tage zurückgehalten. Melden Sie ein Problem über die Bestellung in Ihrem Konto, um die Händlerauszahlung während der Prüfung anzuhalten."
+            "a": "Sie überweisen an Kariv Glamour s.r.o. Mit bestätigter Zustellung beginnt die 14-tägige Prüffrist. Ihre Bestätigung der ordnungsgemäßen Lieferung und Echtheit erlaubt die frühere Freigabe, ein offener Fall hält die Auszahlung an."
           },
           {
             "q": "Wie lange kann ich meine Uhr prüfen?",
-            "a": "Prüfen Sie die Uhr zeitnah. Bei berechtigten Verbraucherkäufen von gewerblichen Verkäufern gilt normalerweise eine Widerrufsfrist von 14 Tagen ab Lieferung. Eine Treuhand-Prüffrist wird gesondert angegeben und verkürzt keine anwendbaren Mängel- oder Echtheitsrechte."
+            "a": "Für den Käuferschutz haben Sie ab bestätigter Zustellung bis zu 14 Tage Zeit. Ein gesetzliches Widerrufsrecht und Rechte bei Mängeln oder Falschbeschreibung bestehen unabhängig davon."
           },
           {
             "q": "Sind alle Uhren auf Kariv Glamour authentisch?",
@@ -1024,7 +1048,7 @@
           },
           {
             "q": "Beinhaltet der Standard-Checkout Treuhand?",
-            "a": "Nein. Maßgeblich sind die für die Bestellung bestätigten Zahlungsbedingungen; Treuhand muss ausdrücklich enthalten sein. Zahlungen außerhalb der Plattform liegen außerhalb der Kariv-Zahlungsabwicklung, doch die Zahlungsart beseitigt keine anwendbaren gesetzlichen Rechte."
+            "a": "Ja. Bei jeder neuen Bestellung über den Kariv-Checkout ist der 14-tägige Treuhandschutz ohne Zusatzgebühr enthalten. Das gilt auch für eine Gastbestellung."
           },
           {
             "q": "Kann ich eine Uhr zurückgeben, weil ich meine Meinung geändert habe?",

@@ -185,7 +185,33 @@ function preserveDealerAuthentication(row, status) {
   row.attributes.Authentication = status || 'Pending';
 }
 
+function listingPricing(payload, existingRow) {
+  const previousCurrency = existingRow?.currency?.trim().toUpperCase() || null;
+  const currency = payload.currency === undefined
+    ? (existingRow ? previousCurrency : 'EUR')
+    : String(payload.currency ?? '').trim().toUpperCase() || null;
+  const price = payload.price == null ? existingRow?.price : Number(payload.price);
+  const salePrice = payload.salePrice === undefined ? existingRow?.sale_price ?? null
+    : payload.salePrice === '' || payload.salePrice === null ? null : Number(payload.salePrice);
+  const currentSale = existingRow?.sale_price == null ? null : Number(existingRow.sale_price);
+  if (currency !== 'EUR') {
+    if (!existingRow || currency !== previousCurrency ||
+        (payload.price != null && Number(price) !== Number(existingRow.price)) ||
+        (payload.salePrice !== undefined && salePrice !== currentSale)) {
+      throw new Error('Enter the listing price in EUR. Existing foreign prices can be kept on unrelated edits.');
+    }
+  } else if (existingRow && previousCurrency !== 'EUR') {
+    if (payload.price == null || !Number.isFinite(price) || price <= 0 ||
+        (currentSale !== null && payload.salePrice === undefined) ||
+        (salePrice !== null && (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice >= price))) {
+      throw new Error('Enter a replacement regular price in EUR and clear or re-enter the sale price.');
+    }
+  }
+  return { price, sale_price: salePrice, currency };
+}
+
 async function buildProductRow(payload, existingRow = null) {
+  const pricing = listingPricing(payload, existingRow);
   await assertStoreCategory(payload.categoryId);
   const name = payload.productTitle_en || payload.productTitle || payload.productTitle_de || existingRow?.name;
   const brandId = payload.brand ? await resolveBrandId(payload.brand) : existingRow?.brand_id ?? null;
@@ -212,11 +238,7 @@ async function buildProductRow(payload, existingRow = null) {
     brand_id: brandId,
     collection_id: collectionId,
     reference_number: payload.referenceNumber ?? existingRow?.reference_number,
-    price: payload.price != null ? Number(payload.price) : existingRow?.price,
-    sale_price: payload.salePrice !== undefined
-      ? (payload.salePrice === '' || payload.salePrice === null ? null : Number(payload.salePrice))
-      : existingRow?.sale_price ?? null,
-    currency: payload.currency || existingRow?.currency || 'EUR',
+    ...pricing,
     sku: payload.sku !== undefined ? payload.sku || null : existingRow?.sku ?? null,
     mpn: payload.mpn !== undefined ? payload.mpn || null : existingRow?.mpn ?? null,
     condition: payload.merchantCondition || existingRow?.condition || 'used',

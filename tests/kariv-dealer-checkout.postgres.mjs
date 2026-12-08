@@ -9,11 +9,11 @@ const migration = name => readFile(new URL('../supabase/migrations/' + name, imp
 const store = '7efd71bc-0287-4f40-8a2f-1de330c49522';
 const watch = '11111111-1111-4111-8111-111111111111';
 
-test('reserve, accept, reveal bank instructions, submit proof and confirm a dealer purchase', async t => {
+async function existingDatabase(t) {
   const db = await PGlite.create();
   t.after(() => db.close());
   await db.exec(`
-    create role anon; create role authenticated; create role service_role;
+    create role anon; create role authenticated; create role service_role bypassrls;
     create schema storage; create schema kariv_publication_private;
     create table public.stores(id uuid primary key, owner_user_id text);
     create table public.dealer_applications(store_id uuid, dealer_user_id text, status text, company_name text, created_at timestamptz, reviewed_at timestamptz);
@@ -52,6 +52,11 @@ test('reserve, accept, reveal bank instructions, submit proof and confirm a deal
   await db.exec('create trigger products_kariv_reservation_guard before update or delete on public.products for each row execute function public.guard_kariv_reserved_product_mutation();');
   await db.exec(await migration('20260922130000_approved_dealer_checkout.sql'));
   await db.exec(await migration('20261206090000_kariv_dealer_checkout.sql'));
+  return db;
+}
+
+test('reserve, accept, reveal bank instructions, submit proof and confirm a dealer purchase', async t => {
+  const db = await existingDatabase(t);
   const first = async (sql, params = []) => (await db.query(sql, params)).rows[0];
   const reserve = async (key, buyer = 'buyer', productId = watch) => (await first(
     'select public.reserve_kariv_dealer_order($1,$2,$3,$4,$5,$6,$7,3,2200,$8,$9) as id', [
@@ -142,4 +147,90 @@ test('reserve, accept, reveal bank instructions, submit proof and confirm a deal
   assert.equal((await first('select purchase_status from public.orders where id=$1',[unpaid])).purchase_status, 'cancelled');
   assert.equal((await first('select public.expire_kariv_unaccepted_orders($1) as n', [store])).n, 0);
   assert.equal((await first('select purchase_status from public.orders where id=$1',[legacy.id])).purchase_status, 'awaiting_payment');
+});
+
+test('a guest purchase atomically issues verified Kariv transfer details and protects its stock and contact data', async t => {
+  const db = await existingDatabase(t);
+  await db.exec(`
+    alter table public.dealer_commerce_profiles add column escrow_enabled boolean default true;
+    create table public.store_payment_destinations (store_id uuid,purchase_route text,iban text,beneficiary_name text,
+      bank_name text,bic text,verified_at timestamptz, primary key(store_id,purchase_route));
+    grant select, insert, update on public.store_payment_destinations to service_role;
+    insert into public.store_payment_destinations values
+      ('${store}','escrow','DE89370400440532013000','Kariv Glamour s.r.o.','Verified Bank',null,now());
+  `);
+  const sql = await migration('20261208090000_kariv_guest_escrow_checkout.sql');
+  await db.exec(sql); await db.exec(sql);
+  const one = async (s, a=[]) => (await db.query(s,a)).rows[0];
+  assert.equal((await one("select has_table_privilege('anon','public.kariv_checkout_contacts','select') as ok")).ok,false);
+  assert.equal((await one("select has_function_privilege('authenticated','public.kariv_escrow_bank_instructions(uuid)','execute') as ok")).ok,false);
+  const buyer = 'guest_'+'a'.repeat(64);
+  const address = { country:'DE', fullName:'Test Buyer',city:'Dresden',street:'Teststr. 1',postalCode:'01067' };
+  const reserve = (productId, key, user = buyer, timestamp='2026-01-01', email='test@example.test') => one(
+    'select public.reserve_kariv_escrow_order($1,$2,$3,$4,$5,$6,$7,2200,$8,$9,$10,$11,$12) as id',
+    [store,productId,user,'dealer',key,{product_id:productId,price:2200,currency:'EUR',quantity:1},
+      {version:4,purchase_route:'escrow',dealer_id:'dealer'},address,timestamp,address,email,'c'.repeat(64)]);
+  const ready = async () => (await one('select count(*)::int as n from public.kariv_escrow_checkout_ready_dealers($1)',[store])).n;
+  await db.exec('set role service_role');
+  assert.equal(await ready(),1);
+  assert.equal((await one('select count(*)::int as n from public.kariv_escrow_checkout_ready_dealers($1)',[watch])).n,0);
+  for (const [invalid, reset] of [
+    ["beneficiary_name='Private Dealer'","beneficiary_name='Kariv Glamour s.r.o.'"],
+    ["iban='DE89370400440532013001'","iban='DE89370400440532013000'"],
+    ["verified_at=null","verified_at=now()"],
+  ]) {
+    await db.exec('update public.store_payment_destinations set '+invalid);
+    assert.equal(await ready(),0);
+    await assert.rejects(reserve(watch,'attempt'),/Protected checkout is unavailable/);
+    await db.exec('update public.store_payment_destinations set '+reset);
+  }
+  await db.exec("update public.dealer_commerce_profiles set escrow_enabled=false");
+  assert.equal(await ready(),0);
+  await db.exec("update public.dealer_commerce_profiles set escrow_enabled=true, compliance_status='review'");
+  assert.equal(await ready(),0);
+  await db.exec("update public.dealer_commerce_profiles set compliance_status='clear', refund_status='overdue'");
+  assert.equal(await ready(),0);
+  await db.exec("update public.dealer_commerce_profiles set refund_status='clear', direct_sales_enabled=false, payment_details_verified_at=null");
+  assert.equal(await ready(),1);
+  await db.exec("reset role; alter table public.kariv_checkout_contacts add constraint simulated_failure check(false); set role service_role");
+  await assert.rejects(reserve(watch,'attempt'),/simulated_failure/);
+  assert.equal((await one('select stock_quantity from public.products')).stock_quantity,1);
+  await db.exec("reset role; alter table public.kariv_checkout_contacts drop constraint simulated_failure; set role service_role");
+  const {id} = await reserve(watch,'attempt');
+  assert.equal((await reserve(watch,'attempt')).id,id);
+  await assert.rejects(reserve(watch,'other','other-buyer'),/listing has changed/i);
+  const sale = await one("select * from public.orders where id=$1",[id]);
+  assert.equal(sale.purchase_status,'awaiting_payment'); assert.equal(sale.purchase_route,'escrow'); assert.equal(sale.escrow_status,'dealer_accepted');
+  assert.equal(sale.buyer_user_id,buyer); assert.equal(sale.currency,'EUR'); assert.equal(Number(sale.total_amount),2200);
+  const details = await one("select instructions from public.order_payment_instructions where order_id=$1",[id]);
+  assert.match(details.instructions,/Kariv Glamour s.r.o./); assert.match(details.instructions,/Verified Bank/);
+  const contact = await one('select * from public.kariv_checkout_contacts where order_id=$1',[id]);
+  assert.equal(contact.is_guest,true); assert.deepEqual(contact.billing_address,address); assert.equal(contact.email,'test@example.test');
+  const payable = async () => (await one('select public.kariv_escrow_order_payable($1,$2) as ok',[store,id])).ok;
+  assert.equal(await payable(),true);
+  await db.exec("update public.store_payment_destinations set iban='CZ6508000000192000145399'");
+  assert.equal(await payable(),false);
+  await db.exec("update public.store_payment_destinations set iban='DE89370400440532013000'");
+  await db.query("update public.orders set reservation_expires_at=now()-interval '1 minute' where id=$1",[id]);
+  assert.equal(await payable(), false);
+  assert.equal((await one('select public.expire_kariv_unaccepted_orders($1) as n',[store])).n,0);
+  assert.equal((await one('select stock_quantity from public.products')).stock_quantity,0);
+  const proof = store+'/'+id+'/'+buyer+'/11111111-1111-4111-8111-111111111111.pdf';
+  await db.exec('reset role');
+  await db.query("insert into storage.objects values ('kariv-payment-proofs',$1)",[proof]);
+  await db.exec('set role service_role');
+  await assert.rejects(one('select public.submit_kariv_escrow_proof($1,$2,$3,$4)',[store,id,'other-buyer',proof]),/Order not found/);
+  assert.equal((await one('select public.submit_kariv_escrow_proof($1,$2,$3,$4) as ok',[store,id,buyer,proof])).ok,true);
+  for (const n of [2,3,4]) {
+    const extra = '11111111-1111-4111-8111-11111111111'+n;
+    await db.query("insert into public.products select $1,store_id,dealer_id,dealer_user_id,1,status,price,sale_price,currency,'2026-01-01' from public.products where id=$2",[extra,watch]);
+    const attempt = reserve(extra,'extra'+n,'guest_'+String(n).repeat(64));
+    if(n===4) await assert.rejects(attempt,/reservation limit/i); else await attempt;
+  }
+  const foreign = '11111111-1111-4111-8111-999999999999';
+  await db.query("insert into public.products select $1,store_id,dealer_id,dealer_user_id,1,status,price,sale_price,'CHF','2026-01-01' from public.products where id=$2",[foreign,watch]);
+  await assert.rejects(reserve(foreign,'foreign-currency','registered-buyer'), /listing has changed/i);
+  const untouched = await one('select stock_quantity,status,currency from public.products where id=$1',[foreign]);
+  assert.deepEqual(untouched,{stock_quantity:1,status:'active',currency:'CHF'});
+
 });

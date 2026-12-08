@@ -37,7 +37,7 @@ export default function AdminLayout({ children }) {
     { to: '/admin/collections', icon: Layers, label: t('collections') },
     { to: '/admin/orders', icon: ShoppingCart, label: t('orders') },
     { to: '/admin/dealer-applications', icon: Store, label: copy.applications },
-    { to: '/admin/dealer-purchase-rules', icon: HandCoins, label: 'Händlerzahlungen' },
+    { to: '/admin/dealer-purchase-rules', icon: HandCoins, label: 'Zahlungseinstellungen' },
     { to: '/admin/offers', icon: HandCoins, label: copy.offers },
     { to: '/admin/dealer-reviews', icon: Star, label: t('dealerReviews') },
     { to: '/admin/customers', icon: Users, label: t('customers') },

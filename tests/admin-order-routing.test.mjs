@@ -14,7 +14,7 @@ test('admin order pages use route-aware status components and copy', () => {
 
   assert.match(detailPage, /OrderStatusBadge/);
   assert.match(detailPage, /OrderTimeline/);
-  assert.match(detailPage, /protectedOrder \? getEscrowCopy\(locale\) : getDirectOrderCopy\(locale\)/);
+  assert.match(detailPage, /protectedOrder \? getEscrowCopy\(locale, order\.hasBuyerInspection\) : getDirectOrderCopy\(locale\)/);
   assert.match(detailPage, /protectedOrder \? 'Protected Payment Management' : 'Order Management'/);
 });
 

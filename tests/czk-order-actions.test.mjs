@@ -24,7 +24,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
   let rateCalls = 0;
   const client = {
     async rpc(name, args) {
-      assert.equal(name, 'reserve_kariv_dealer_order');
+      assert.equal(name, 'reserve_kariv_escrow_order');
       createdOrder = {
         id: '12345678-order',
         store_id: args.p_store_id,
@@ -34,11 +34,11 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
         total_amount: args.p_line_item.price,
         currency: args.p_line_item.currency,
         payment_method: 'bank_transfer',
-        escrow_status: 'pending_review',
-        purchase_route: 'dealer_direct',
-        purchase_status: 'awaiting_seller_confirmation',
+        escrow_status: 'dealer_accepted',
+        purchase_route: 'escrow',
+        purchase_status: 'awaiting_payment',
         buyer_selected_protection: false,
-        purchase_policy_version: 3,
+        purchase_policy_version: 4,
         purchase_policy_snapshot: args.p_policy,
         shipping_status: 'not_shipped',
         shipping_address: args.p_shipping_address,
@@ -51,7 +51,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
     from(table) {
       const query = {
         filters: [], value: null, operation: 'read',
-        select() { return this; }, eq(field, value) { this.filters.push([field, value]); return this; },
+        select() { return this; }, in() { return this; }, eq(field, value) { this.filters.push([field, value]); return this; },
         order() { return this; }, limit() { return this; },
         insert(value) { this.operation = 'insert'; this.value = value; return this; },
         upsert(value) { this.operation = 'upsert'; this.value = value; return this; },
@@ -89,9 +89,11 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
   };
   const imports = {
     '@/lib/shipping': shipping,
+    '@/lib/orderBuyer': { guestBuyerId: () => null },
+    '@/lib/guestOrderEmail': {},
     './publicProducts.js': { readPublicProducts: async () => [{ productTitle_de: 'Uhr', dealerId: watch.dealer_id }] },
     '@/lib/supabaseAdmin': { supabaseAdmin: client },
-    '@/lib/serverAuth': { requireUser: async () => ({ id: 'buyer', emailVerified: true }), requireDealer() {}, requireAdmin() {} },
+    '@/lib/serverAuth': { getCurrentUser: async () => ({ id: 'buyer', emailVerified: true }), requireDealer() {}, requireAdmin() {} },
     '@/lib/supabaseData': { STORE_ID: 'kariv' },
     '@/lib/catalogTranslations': { loadCatalogTranslations: async () => ({ watch: { productTitle_cs: 'České hodinky', productTitle_en: 'English watch' } }) },
     '@/lib/orderIdentities': { loadIdentities: async () => new Map() },
@@ -104,7 +106,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
     '@/lib/purchasePolicyServer': {
       getProductPurchasePolicy: async (item, { buyerRequestsProtection = false } = {}) => purchasePolicy.evaluatePurchasePolicy({
         dealerId: item.dealer_id || null,
-        sellerApproved: Boolean(item.dealer_id),
+        platformEscrowPaymentReady: true, sellerApproved: Boolean(item.dealer_id),
         sourceValueEur: item.sale_price || item.price,
         buyerRequestsProtection,
       }),
@@ -119,7 +121,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
   return { createOrder: module.exports.createOrder, reads, writes, get rateCalls() { return rateCalls; } };
 }
 
-const request = { productId: 'watch', shippingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Praha', country: 'CZ', postalCode: '18600' }, idempotencyKey: 'checkout-reference', locale: 'cs', expectedPrice: 19360, expectedCurrency: 'CZK', expectedPurchaseRoute: 'dealer_direct', expectedSellerKey: 'dealer:dealer' };
+const request = { productId: 'watch', shippingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Praha', country: 'CZ', postalCode: '18600' }, email: 'buyer@example.test', billingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Praha', postalCode: '18600', country: 'CZ' }, idempotencyKey: 'checkout-reference', locale: 'cs', expectedPrice: 19360, expectedCurrency: 'CZK', expectedPurchaseRoute: 'escrow', expectedSellerKey: 'dealer:dealer' };
 
 test('retired storefront locales cannot start another order or reserve inventory', async () => {
   for (const locale of ['cs', 'en']) {
@@ -131,16 +133,24 @@ test('retired storefront locales cannot start another order or reserve inventory
   }
 });
 
-test('German checkout preserves the reviewed currency and actual shipping country', async () => {
-  for (const currency of ['EUR', 'USD']) {
-    const fixture = checkout({ watch: { ...product, currency }, rates: null });
-    const response = await fixture.createOrder({ ...request, locale: 'de', expectedPrice: 800, expectedCurrency: currency });
-    assert.equal(response.ok, true);
-    assert.equal(response.order.totalAmount, 800);
-    assert.equal(response.order.currency, currency);
-    const row = fixture.writes.find(({ table }) => table === 'orders').value;
-    assert.equal(row.shipping_address.country, 'CZ');
-    assert.equal(row.products[0].conversion, undefined);
+test('checkout charges the exact reviewed EUR price and keeps the destination country', async () => {
+  const fixture = checkout();
+  const response = await fixture.createOrder({ ...request, locale: 'de', expectedPrice: 800, expectedCurrency: 'EUR' });
+  assert.equal(response.ok, true);
+  assert.equal(response.order.totalAmount, 800);
+  assert.equal(response.order.currency, 'EUR');
+  const row = fixture.writes.find(({ table }) => table === 'orders').value;
+  assert.equal(row.shipping_address.country, 'CZ');
+  assert.equal(row.products[0].conversion, undefined);
+  assert.equal(fixture.rateCalls, 0);
+});
+
+test('legacy foreign-currency watches cannot be charged in euros or reserve stock', async () => {
+  for (const currency of ['USD', 'CZK', 'CHF']) {
+    const fixture = checkout({ watch: { ...product, currency } });
+    const response = await fixture.createOrder({ ...request, locale: 'de', expectedPrice: 800, expectedCurrency: 'EUR' });
+    assert.equal(response.code, 'UNSUPPORTED_CURRENCY');
+    assert.equal(fixture.writes.length, 0);
     assert.equal(fixture.rateCalls, 0);
   }
 });

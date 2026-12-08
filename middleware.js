@@ -31,26 +31,24 @@ const storefront = clerkMiddleware(async (auth, request) => {
 
 export default async function middleware(request, event) {
   const { pathname } = request.nextUrl;
+  const preferred = preferredHostUrl(request.url, request.headers.get('host'), request.headers.get('x-forwarded-proto'));
+  if (preferred) return NextResponse.redirect(preferred, 301);
   if (pathname === '/migration-redirect' || pathname.startsWith('/migration-redirect/')) {
     return new NextResponse(null, { status: 404 });
   }
-  const preferred = preferredHostUrl(request.url, request.headers.get('host'), request.headers.get('x-forwarded-proto'));
   const service = isServicePath(pathname);
-  if (service) {
-    if (preferred) return NextResponse.redirect(preferred, 308);
-    if (!/^\/api(?:\/|$)/.test(pathname)) {
-      const headers = new Headers(request.headers);
-      headers.set('x-kariv-route', 'service');
-      return NextResponse.next({ request: { headers } });
-    }
+  if (service && !/^\/api(?:\/|$)/.test(pathname)) {
+    const headers = new Headers(request.headers);
+    headers.set('x-kariv-route', 'service');
+    return NextResponse.next({ request: { headers } });
   }
   const { path, legacy } = splitStorefrontPath(pathname);
-  if (!service && (legacy || preferred || path !== pathname)) {
+  if (!service && (legacy || path !== pathname)) {
     // The Node handler resolves the original slug against eligible records.
     // A header provided by the caller can never supply the path or origin.
     const headers = new Headers(request.headers);
     headers.set('x-kariv-legacy-path', path);
-    headers.set('x-kariv-legacy-origin', preferred ? 'https://24kariv.com' : '');
+    headers.delete('x-kariv-legacy-origin');
     headers.set('x-kariv-route', 'legacy');
     return NextResponse.next({ request: { headers } });
   }
@@ -67,5 +65,5 @@ export default async function middleware(request, event) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/|__clerk/).*)'],
+  matcher: ['/:path*'],
 };

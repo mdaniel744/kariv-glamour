@@ -289,10 +289,9 @@
     },
     "productCard": {
       "noImage": "No Image",
-      "new": "New",
+      "new": "New arrival",
       "verified": "Verified",
       "viewDetails": "View Details",
-      "notAvailable": "N/A",
       "soldBy": "Sold by {{seller}}",
       "verifiedDealer": "Dealer",
       "viewDealer": "View {{seller}} dealer profile",
@@ -362,6 +361,10 @@
   },
   "pages": {
     "cart": {
+      "refreshError": "Your cart could not be updated. Please reload the listings.",
+      "removeWatch": "Remove watch from cart",
+      "selectWatch": "Each watch is ordered separately from its dealer. Select the watch for this order.",
+      "allAvailable": "Value of all available watches",
       "emptyTitle": "Your cart is empty",
       "emptyDesc": "Discover our selection of luxury watch listings.",
       "continueShopping": "Continue Shopping",
@@ -537,6 +540,9 @@
       "notIncluded": "Not included",
       "buyNow": "Buy Now",
       "buyNowDirect": "Buy Now",
+      "viewCheckout": "View checkout",
+      "askForEuroPrice": "Ask Kariv customer service for the dealer’s EUR price",
+      "euroPriceRequest": "EUR price request for listing {{watch}}",
       "addToCart": "Add to Cart",
       "viewCart": "View Cart",
       "buyFromDealer": "Buy from {{seller}}",
@@ -630,6 +636,24 @@
       }
     },
     "checkout": {
+      "optionalPhone": "Phone number (optional)",
+      "orderFailed": "Your order could not be confirmed. Please try again.",
+      "orderReceived": "Your order has been received. Use the payment details and transfer reference for this order when making your bank transfer.",
+      "transferDetails": "Bank transfer to Kariv Glamour s.r.o.",
+      "transferReference": "Transfer reference",
+      "askEuroPrice": "Ask the dealer for a listing price in euros",
+      "openOrderDetails": "Open order and payment details",
+      "emailSent": "Your order confirmation was sent to {{email}}.",
+      "privateReceiptHint": "Save your private order link to view payment details, confirm delivery or report a problem without an account. Keep the link private.",
+      "openReceipt": "Open private order details",
+      "copyReceipt": "Copy order link",
+      "copied": "Link copied",
+      "saved": "Your order link is downloading as a text file.",
+      "optionalRegister": "Create an optional account",
+      "guestWelcome": "You can order as a guest. Creating an account is optional.",
+      "contactEmail": "Email address for this order",
+      "billingSameAsShipping": "Billing address is the same as the delivery address",
+      "submitPaidOrder": "Place order with obligation to pay",
       "title": "Secure Checkout",
       "escrowProtected": "Escrow Protected",
       "billingAddress": "Billing Address",
@@ -717,7 +741,7 @@
       "hero": {
         "eyebrow": "Buyer Protection",
         "title": "Kariv Buyer Protection",
-        "description": "On 24kariv.com, you buy the watch from the independent dealer named in the listing. Kariv operates the marketplace and provides order support. Check the dealer’s details, payment instructions and return terms before buying.",
+        "description": "You buy from the independent dealer named in the listing. When you order through Kariv, you pay Kariv Glamour s.r.o. The 14-day Buyer Protection is included automatically at no extra charge.",
         "primaryCta": "Shop Watches",
         "secondaryCta": "How Buyer Protection Works",
         "imageAlt": "Support with a watch purchase",
@@ -736,7 +760,7 @@
         "items": [
           {
             "title": "Payment Terms for Your Order",
-            "text": "Standard checkout is the usual payment route. Escrow applies only when it is expressly offered and confirmed for your order."
+            "text": "Kariv Glamour s.r.o. receives your payment and holds the purchase price in escrow until release to the dealer. The buyer fee is €0. You can order as a guest."
           },
           {
             "title": "Commitment to Authenticity",
@@ -769,7 +793,7 @@
           },
           {
             "title": "Review the Payment Instructions",
-            "text": "Use the payment method shown at checkout. A standard order does not automatically include escrow or delayed payment to the seller."
+            "text": "Immediately after checkout, open your secure order page for the bank details of Kariv Glamour s.r.o. and the reference to use for your transfer."
           },
           {
             "title": "The Dealer Dispatches the Watch",
@@ -780,8 +804,8 @@
             "text": "After delivery, you have time to inspect the watch, compare it with the product listing, and confirm that the condition, documents, and accessories match the description."
           },
           {
-            "title": "Follow Your Order Terms",
-            "text": "Payment follows the terms confirmed for your order. If escrow is expressly included, its inspection and release conditions apply."
+            "title": "Confirm acceptance or report a problem",
+            "text": "After delivery, confirm that the watch matches its description and that you are satisfied with its authenticity to authorise earlier release. If you have concerns, open a case within 14 days."
           },
           {
             "title": "Support Is Available",
@@ -790,18 +814,18 @@
         ]
       },
       "escrow": {
-        "title": "Standard and Protected Orders",
-        "intro": "Standard dealer orders follow the payment terms shown at checkout. If your order expressly includes payment protection, the 14-day inspection period starts when the carrier confirms delivery. You can open a case from the order in your account.",
-        "highlight": "An open case holds the protected dealer payout during review. If no case is open, payout may proceed after the inspection period and required checks.",
+        "title": "How the 14-day escrow works",
+        "intro": "Kariv Glamour s.r.o. holds the purchase price in escrow. You have 14 days from confirmed delivery to compare the watch, accessories and papers with the listing and check authenticity.",
+        "highlight": "Your express confirmation permits an earlier payout to the dealer. Otherwise, Kariv may release the funds after the inspection period. An open case holds the dealer payout until it is resolved.",
         "points": [
-          "Check the seller and payment recipient before transferring funds.",
-          "Read any order-specific inspection period before payment.",
-          "Where escrow is included, follow its stated release and dispute conditions.",
-          "A listing-review badge does not establish escrow eligibility.",
+          "The dealer on the listing is the seller of the watch.",
+          "Kariv Glamour s.r.o. is the payment recipient for purchases through Kariv.",
+          "The inspection period begins at delivery, after payment and dispatch.",
+          "Guests can also open a case from their secure order page.",
           "Payments arranged outside the platform do not receive Kariv escrow handling."
         ],
         "importantLabel": "Important",
-        "importantText": "This page does not promise escrow for every order or a universal money-back guarantee. Your applicable statutory rights remain unaffected by the payment method."
+        "importantText": "Your statutory rights against the selling dealer continue independently of the inspection period. Earlier orders retain the payment terms confirmed at purchase."
       },
       "authenticity": {
         "title": "Commitment to Authenticity",
@@ -923,7 +947,7 @@
         "applies": [
           "Identify the dealer and check how to contact the business.",
           "Use the payment instructions confirmed by Kariv for your order.",
-          "Check whether escrow is expressly offered; standard checkout is not escrow.",
+          "Keep access to your secure order page, including when you purchase as a guest.",
           "Read the applicable withdrawal, return and complaint information.",
           "Inspect the watch with reasonable care and keep the included accessories.",
           "Keep your order confirmation, correspondence and proof of payment.",
@@ -932,7 +956,7 @@
         "notApplyTitle": "Scope and Limitations",
         "reviewLabel": "Order-specific information",
         "notApply": [
-          "Kariv escrow applies only where expressly offered and agreed.",
+          "Buyer Protection covers the purchase price paid to Kariv Glamour s.r.o. through the order process.",
           "Off-platform arrangements are outside Kariv’s payment handling.",
           "Return the watch using the dealer’s confirmed instructions and address.",
           "Expiry of an inspection period does not cancel applicable defect rights.",
@@ -975,15 +999,15 @@
         "items": [
           {
             "q": "What is Kariv Buyer Protection?",
-            "a": "This page explains Kariv’s seller and listing standards, customer support and the payment and return terms to check before buying. Protection depends on the seller, the order terms and applicable law; it is not a universal escrow or refund promise."
+            "a": "Buyer Protection covers payments made through our checkout. Kariv holds the purchase price while you inspect the delivered watch and pauses dealer payout if you open a case. There is no buyer fee."
           },
           {
             "q": "How does the Kariv Escrow Service work?",
-            "a": "Standard dealer checkout follows the terms on the order. If an order expressly includes protection, payment is held during the 14-day period after carrier-confirmed delivery. Open a case from your account to report a problem and hold the dealer payout during review."
+            "a": "You transfer the purchase price to Kariv Glamour s.r.o. Confirmed delivery starts the 14-day inspection period. Confirming receipt, conformity and authenticity permits earlier release. An open case pauses payout."
           },
           {
             "q": "How long do I have to inspect my watch?",
-            "a": "Inspect the watch promptly. Eligible consumer purchases from professional sellers normally have a 14-day withdrawal period from delivery. Any escrow inspection period is stated separately and does not shorten applicable defect or authenticity rights."
+            "a": "Buyer Protection gives you up to 14 days from confirmed delivery to inspect the watch. Statutory withdrawal rights and remedies for defects or misdescription apply independently."
           },
           {
             "q": "Are all watches on Kariv Glamour authentic?",
@@ -1007,7 +1031,7 @@
           },
           {
             "q": "Does standard checkout include escrow?",
-            "a": "No. Follow the payment terms confirmed for the order; escrow must be expressly included. An off-platform payment is outside Kariv’s payment handling, but the payment method does not remove applicable statutory rights."
+            "a": "Yes. Every new purchase through Kariv checkout includes 14-day escrow protection at no extra charge, including guest purchases."
           },
           {
             "q": "Can I return a watch because I changed my mind?",

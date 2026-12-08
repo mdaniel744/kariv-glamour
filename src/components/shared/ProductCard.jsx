@@ -6,6 +6,7 @@ import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
 import { useTranslation } from 'react-i18next';
 import { productSlug } from '@/lib/slug';
+import { listingAttribute, listingConditionLabel } from '@/lib/productCondition';
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
 
@@ -22,7 +23,8 @@ export default function ProductCard({ product, enableGallery = true }) {
   const [galleryActivated, setGalleryActivated] = useState(false);
   const title = product.reviewedCardTitle?.[locale] || localize(product, 'productTitle');
   const pricing = getPricing(product);
-  const productPath = `/product/${productSlug(product)}`;
+  const productPath = `/product/${encodeURIComponent(productSlug(product))}`;
+  const facts = [listingConditionLabel(product, locale), listingAttribute(product.yearOfProduction)].filter(Boolean);
   const sourceImages = enableGallery
     ? [
         ...(Array.isArray(product.productImages) ? product.productImages : []),
@@ -221,8 +223,8 @@ export default function ProductCard({ product, enableGallery = true }) {
             <span className="text-sm font-medium text-foreground">{pricing.price != null && pricing.currency ? formatPrice(pricing.price, pricing.currency) : t('common:priceUnavailable')}</span>
           )}
         </div>
-        {product.condition && (
-          <p className="text-[10px] tracking-wide text-muted-foreground">{product.condition} · {product.yearOfProduction || t('components.productCard.notAvailable')}</p>
+        {facts.length > 0 && (
+          <p className="text-[10px] tracking-wide text-muted-foreground">{facts.join(' · ')}</p>
         )}
       </div>
     </article>

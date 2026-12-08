@@ -6,6 +6,10 @@ import React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import * as productCondition from '../src/lib/productCondition.js';
+import { COMPANY_DETAILS } from '../src/lib/companyDetails.js';
+import * as checkoutTerms from '../src/lib/checkoutTerms.js';
+import { formatPrice } from '../src/lib/constants.js';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
 import * as productMerchant from '../src/lib/productMerchant.js';
 import * as shipping from '../src/lib/shipping.js';
@@ -99,8 +103,12 @@ function renderProduct(product, locale = 'en') {
       }),
     },
     '@/hooks/useAttributeLabel': { useAttributeLabel: () => (value) => value },
+    '@/hooks/useCheckoutQuoteTime': { useCheckoutQuoteTime: () => null },
     '@/components/shared/TrustBar': () => null,
-    '@/components/checkout/BuyNowAuthModal': () => null,
+    '@/lib/checkoutTerms': checkoutTerms,
+    '@/lib/constants': { formatPrice },
+    '@/lib/productCondition': productCondition,
+    '@/lib/companyDetails': { COMPANY_DETAILS },
     '@/components/shared/SafeHtml': ({ html }) => React.createElement('div', null, html),
     '@/components/product/ProductGallery': ({ title }) => React.createElement('div', null, title),
     '@/components/product/ProductDealerCard': () => null,
@@ -110,6 +118,7 @@ function renderProduct(product, locale = 'en') {
     '@/lib/purchasePolicyUi': purchasePolicyUi,
   });
 
+  imports['@/components/checkout/PurchaseDisclosures'] = loadSource('src/components/checkout/PurchaseDisclosures.jsx', imports);
   const ProductDetail = loadSource('src/page-content/ProductDetail.jsx', imports).default;
   return renderToStaticMarkup(React.createElement(ProductDetail, {
     id: product.id,
@@ -137,21 +146,51 @@ test('dealer-owned product renders standard cart actions plus Contact Seller cho
     dealerId: 'dealer-1',
     dealerName: 'Chronos Prague',
     purchasePolicy: {
-      sellerType: 'dealer',
+      sellerType: 'dealer', sellerApproved: true,
       dealerId: 'dealer-1',
       sellerName: 'Chronos Prague',
-      purchaseRoute: 'dealer_direct',
+      purchaseRoute: 'escrow',
       buyerMayChooseProtection: false,
     },
   });
 
   assert.match(html, />Contact Seller</);
   assert.match(html, />Add to Cart</);
-  assert.match(html, />Buy Now</);
+  assert.match(html, /href="\/checkout\/watch-1"[^>]*>Buy Now</);
+  assert.match(html, /Bank transfer in euros/);
+  assert.match(html, /payment to Kariv Glamour s\.r\.o\./);
+  assert.match(html, /14 days after/);
+  assert.match(html, /included at no extra charge/);
+  assert.match(html, /Sold by Chronos Prague/i);
   assert.doesNotMatch(html, />Currently unavailable</);
   assert.match(html, />Request a quote</);
   assert.match(html, />Make an offer</);
   assert.doesNotMatch(html, />Ask an Expert</);
+});
+
+test('a vetted dealer watch with paused payments keeps its guest cart, checkout summary and attribution', () => {
+  const html = renderProduct({
+    ...baseProduct, dealerId: 'dealer-1',
+    purchasePolicy: { dealerId: 'dealer-1', sellerName: 'Chronos Prague', sellerApproved: true, purchaseRoute: 'manual_review' },
+  });
+  assert.match(html, /href="\/checkout\/watch-1"[^>]*>View checkout</);
+  assert.match(html, />Add to Cart</);
+  assert.match(html, /Sold by Chronos Prague/i);
+  assert.match(html, /Online payment is currently unavailable/);
+  assert.doesNotMatch(html, />Buy Now<|href="\/(?:login|register)/);
+});
+
+test('the foreign price and dealer stay visible with a guest request for an EUR price', () => {
+  const html = renderProduct({
+    ...baseProduct, currency: 'CHF', dealerId: 'dealer-1',
+    purchasePolicy: { dealerId: 'dealer-1', sellerName: 'Chronos Prague', sellerApproved: true, purchaseRoute: 'manual_review' },
+  });
+  assert.match(html, /CHF 12000/);
+  assert.match(html, /Sold by Chronos Prague/i);
+  assert.match(html, /href="\/checkout\/watch-1"[^>]*>View checkout</);
+  assert.match(html, /id="dealer-contact"/);
+  assert.match(html, /mailto:info@24kariv\.com\?subject=[^"]*watch-1/);
+  assert.doesNotMatch(html, />Buy Now<|Bank transfer in euros/);
 });
 
 test('an unassigned watch offers no purchase or contact action', () => {
@@ -163,7 +202,7 @@ test('an unassigned watch offers no purchase or contact action', () => {
 test('a German buyer sees the shipping and return terms next to an orderable watch', () => {
   const approved = {
     ...baseProduct, dealerId: 'dealer-1',
-    purchasePolicy: { dealerId: 'dealer-1', sellerType: 'dealer', sellerName: 'Chronos', purchaseRoute: 'dealer_direct' },
+    purchasePolicy: { dealerId: 'dealer-1', sellerType: 'dealer', sellerApproved: true, sellerName: 'Chronos', purchaseRoute: 'escrow' },
   };
   const html = renderProduct(approved, 'de');
   const terms = localizedText('de', 'pages.productDetail.germanDelivery', shipping.getShippingTerms('DE'));

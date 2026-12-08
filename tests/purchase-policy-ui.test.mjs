@@ -24,49 +24,18 @@ test('unassigned and reassigned watches cannot use obsolete purchase terms', () 
   }
 });
 
-test('eligible direct dealer purchase can opt into protection', () => {
-  const policy = readPurchasePolicy({
-    id: 'dealer-watch',
-    purchasePolicy: {
-      sellerType: 'dealer',
-      dealerId: 'dealer-1',
-      sellerName: 'Prague Watch House',
-      purchaseRoute: 'dealer_direct',
-      directEligible: true,
-      buyerMayChooseProtection: true,
-    },
+test('new checkout always includes protection and drops cached direct-payment routes', () => {
+  const previous = readPurchasePolicy({
+    dealerId: 'seller', purchasePolicy: { dealerId: 'seller', sellerApproved: true, purchaseRoute: 'dealer_direct', buyerMayChooseProtection: true },
   });
-
-  assert.equal(isProtectedPurchase(policy, false), false);
-  assert.equal(isProtectedPurchase(policy, true), true);
-  assert.equal(checkoutPath('dealer-watch', true), '/checkout/dealer-watch?protection=kariv');
-});
-
-test('direct dealers use the traditional cart only while optional protection is off', () => {
-  const direct = readPurchasePolicy({
-    id: 'dealer-watch',
-    dealerId: 'dealer-1',
-    purchasePolicy: {
-      sellerType: 'dealer',
-      dealerId: 'dealer-1',
-      purchaseRoute: 'dealer_direct',
-      buyerMayChooseProtection: true,
-    },
+  const current = readPurchasePolicy({
+    dealerId: 'seller', purchasePolicy: { dealerId: 'seller', sellerApproved: true, purchaseRoute: 'escrow' },
   });
-  const escrow = readPurchasePolicy({
-    id: 'probationary-watch',
-    dealerId: 'dealer-new',
-    purchasePolicy: {
-      sellerType: 'dealer',
-      dealerId: 'dealer-new',
-      purchaseRoute: 'escrow',
-    },
-  });
-
-  assert.equal(direct.purchaseRoute === 'dealer_direct' && !isProtectedPurchase(direct, false), true);
-  assert.equal(direct.purchaseRoute === 'dealer_direct' && !isProtectedPurchase(direct, true), false);
-  assert.equal(escrow.purchaseRoute === 'dealer_direct' && !isProtectedPurchase(escrow, false), false);
-  assert.equal(isProtectedPurchase(escrow, false), true);
+  assert.equal(previous.purchaseRoute, 'manual_review');
+  assert.equal(previous.buyerMayChooseProtection, false);
+  assert.equal(isProtectedPurchase(current), true);
+  assert.equal(current.sellerApproved, true);
+  assert.equal(checkoutPath('watch'), '/checkout/watch');
 });
 
 test('public policy projection excludes internal assessment metrics', () => {
@@ -98,24 +67,11 @@ test('authentication redirect preserves an optional protection route', () => {
   assert.ok(middleware.includes("login.searchParams.set('returnTo', pathname + search)"));
 });
 
-test('only a verified purchase route enables product purchase and seller contact', () => {
+test('published dealer watches have guest access to the cart and checkout summary', () => {
   const detail = readFileSync(new URL('../src/page-content/ProductDetail.jsx', import.meta.url), 'utf8');
-  assert.match(detail, /const canPurchase = !isManualReview && availability\.inStock/);
-  assert.match(detail, /disabled=\{!canPurchase\}/);
-  assert.match(detail, /!isManualReview && \(\s*<ContactSellerDialog/);
-  assert.match(detail, /directDealerDisclosure/);
-});
-
-test('all product pages use the standard cart and buy-now entry while preserving sign-in gates', () => {
-  const detail = readFileSync(new URL('../src/page-content/ProductDetail.jsx', import.meta.url), 'utf8');
-  const cart = readFileSync(new URL('../src/page-content/Cart.jsx', import.meta.url), 'utf8');
-
-  assert.doesNotMatch(detail, /usesTraditionalCart/);
-  assert.match(detail, /if \(!canPurchase\) return/);
-  assert.doesNotMatch(detail, /checked=\{buyerRequestsProtection\}/);
-  assert.match(detail, /<ShoppingBag size=\{16\} \/>[\s\S]*pages\.productDetail\.addToCart/);
-  assert.match(detail, /if \(!isAuthenticated\) \{ setShowAuthModal\(true\); return; \}/);
-  assert.match(detail, /<BuyNowAuthModal[\s\S]*open=\{showAuthModal && canPurchase\}/);
-  assert.match(cart, /if \(!isAuthenticated\) \{ setShowAuthModal\(true\); return; \}/);
-  assert.match(cart, /<BuyNowAuthModal[\s\S]*continueTo=\{checkoutPath\}/);
+  assert.match(detail, /if \(!inCart\) addToCart\(product\)/);
+  assert.match(detail, /router\.push\(localePath\('\/cart'\)\)/);
+  assert.match(detail, /canViewCheckout && <LocalizedLink\s+to=\{checkoutPath\}/);
+  assert.match(detail, /paymentAvailable=\{canPurchase\}/);
+  assert.doesNotMatch(detail, /BuyNowAuthModal|setShowAuthModal|!isAuthenticated/);
 });

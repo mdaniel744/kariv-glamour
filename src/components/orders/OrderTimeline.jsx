@@ -8,7 +8,7 @@ export default function OrderTimeline({ order, locale: localeOverride = null }) 
   const { locale } = useLanguage();
   const effectiveLocale = localeOverride || locale;
   const status = order?.escrowStatus;
-  const copy = isProtectedOrder(order) ? getEscrowCopy(effectiveLocale) : getDirectOrderCopy(effectiveLocale);
+  const copy = isProtectedOrder(order) ? getEscrowCopy(effectiveLocale, order.hasBuyerInspection) : getDirectOrderCopy(effectiveLocale);
 
   if (status === 'cancelled') {
     return (

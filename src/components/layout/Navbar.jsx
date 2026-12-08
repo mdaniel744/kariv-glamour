@@ -47,7 +47,7 @@ export default function Navbar() {
 
   const SECURITY_LINKS = [
     { label: t('security.buyerProtection'), to: '/buyer-protection' },
-    { label: t('security.faqs'), to: '/customer-service' },
+    { label: t('security.faqs'), to: '/customer-service#faq' },
     { label: t('security.returnsRefunds'), to: '/legal/returns-refund-policy' },
     { label: t('security.shippingDelivery'), to: '/legal/shipping-policy' }
   ];

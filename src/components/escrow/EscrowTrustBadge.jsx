@@ -3,9 +3,9 @@ import { ShieldCheck } from 'lucide-react';
 import { getEscrowCopy } from '@/lib/escrowCopy';
 import { useLanguage } from '@/lib/languageContext';
 
-export default function EscrowTrustBadge({ variant = 'full' }) {
+export default function EscrowTrustBadge({ variant = 'full', hasBuyerInspection = false }) {
   const { locale } = useLanguage();
-  const copy = getEscrowCopy(locale);
+  const copy = getEscrowCopy(locale, hasBuyerInspection);
   if (variant === 'compact') {
     return (
       <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-3 py-2">

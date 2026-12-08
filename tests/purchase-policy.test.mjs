@@ -15,19 +15,20 @@ test('unassigned inventory is never eligible for a new sale', () => {
   assert.equal(policy.escrowRequired, false);
 });
 
-test('an approved dealer is immediately eligible for ordinary marketplace checkout', () => {
+test('an approved dealer sells with the verified platform escrow account', () => {
   const policy = evaluatePurchasePolicy({
     dealerId: 'dealer-1',
     sellerName: 'Prague Timepieces s.r.o.',
     sellerApproved: true,
+    platformEscrowPaymentReady: true,
     sourceValueEur: 8_000,
   });
 
   assert.equal(policy.sellerApproved, true);
   assert.equal(policy.dealerTier, null);
-  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.DEALER_DIRECT);
-  assert.equal(policy.escrowRequired, false);
-  assert.equal(policy.directEligible, true);
+  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.ESCROW);
+  assert.equal(policy.escrowRequired, true);
+  assert.equal(policy.directEligible, false);
   assert.equal(policy.buyerMayChooseProtection, false);
   assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
 });
@@ -36,6 +37,7 @@ test('tier, history, disputes, profile toggles and price caps do not restrict an
   const policy = evaluatePurchasePolicy({
     dealerId: 'dealer-1',
     sellerApproved: true,
+    platformEscrowPaymentReady: true,
     configuredTier: 'probationary',
     activeDays: 0,
     completedSales: 0,
@@ -50,7 +52,7 @@ test('tier, history, disputes, profile toggles and price caps do not restrict an
     sourceValueEur: 1_000_000,
   });
 
-  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.DEALER_DIRECT);
+  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.ESCROW);
   assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
 });
 
@@ -67,23 +69,24 @@ test('pending, rejected, missing and revoked dealer approval remain blocked', ()
   }
 });
 
-test('store-level payment destination readiness cannot pause an approved dealer checkout', () => {
+test('missing platform payment readiness pauses checkout on a published dealer watch', () => {
   const policy = evaluatePurchasePolicy({
     dealerId: 'dealer-1',
     sellerApproved: true,
     platformEscrowPaymentReady: false,
   });
-  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.DEALER_DIRECT);
-  assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
+  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.MANUAL_REVIEW);
+  assert.deepEqual(policy.reasonCodes, ['escrow_payment_unavailable']);
 });
 
 test('buyer flags cannot change the fixed approved-dealer marketplace route', () => {
   const policy = evaluatePurchasePolicy({
     dealerId: 'dealer-1',
     sellerApproved: true,
+    platformEscrowPaymentReady: true,
     buyerRequestsProtection: true,
   });
-  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.DEALER_DIRECT);
+  assert.equal(policy.purchaseRoute, PURCHASE_ROUTES.ESCROW);
   assert.equal(policy.buyerMayChooseProtection, false);
   assert.equal(purchasePolicySnapshot(policy).buyer_selected_protection, false);
 });
@@ -100,10 +103,11 @@ test('policy snapshots preserve the approved dealer and ordinary route without l
     dealerId: 'dealer-1',
     sellerName: 'Prague Timepieces s.r.o.',
     sellerApproved: true,
+    platformEscrowPaymentReady: true,
     sourceValueEur: 8_000,
   });
   const snapshot = purchasePolicySnapshot(policy);
-  assert.equal(snapshot.purchase_route, 'dealer_direct');
+  assert.equal(snapshot.purchase_route, 'escrow');
   assert.equal(snapshot.seller_type, 'dealer');
   assert.equal(snapshot.dealer_id, 'dealer-1');
   assert.equal(snapshot.seller_name, 'Prague Timepieces s.r.o.');

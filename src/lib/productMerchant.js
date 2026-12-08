@@ -166,7 +166,7 @@ export function getProductPricing(product = {}, options = {}) {
   const regularPrice = positiveAmount(product.price);
   const proposedSale = positiveAmount(product.salePrice);
   const salePrice = regularPrice != null && proposedSale != null && proposedSale < regularPrice ? proposedSale : null;
-  const recordedCurrency = String(product.currency || 'EUR').trim().toUpperCase();
+  const recordedCurrency = String(product.currency || '').trim().toUpperCase();
   const currency = /^[A-Z]{3}$/.test(recordedCurrency) && (!CURRENCIES || CURRENCIES.has(recordedCurrency))
     ? recordedCurrency : null;
   return convertPricing({ price: salePrice ?? regularPrice, regularPrice, salePrice, currency }, options);
@@ -219,8 +219,8 @@ function germanShippingDetails() {
   };
 }
 
-export function buildProductMerchantSchema(product, { locale, url, exchangeRates, purchasePolicy }) {
-  const pricing = getProductPricing(product, { locale, exchangeRates });
+export function buildProductMerchantSchema(product, { locale, url, purchasePolicy }) {
+  const source = getProductPricing(product);
   const availability = getProductAvailability(product);
   const images = [...new Set([
     ...(Array.isArray(product.productImages) ? product.productImages : []), product.featuredImage,
@@ -236,7 +236,8 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
     : productLocalizedText(product, 'productDescription', locale) || summary || productListingFacts(product, locale);
   const dealerId = product.dealerId;
   const approvedSeller = dealerId && purchasePolicy?.dealerId === dealerId && purchasePolicy.sellerApproved === true;
-  const canTakeOrders = approvedSeller && ['dealer_direct', 'escrow'].includes(purchasePolicy.purchaseRoute);
+  const canTakeOrders = approvedSeller && purchasePolicy.purchaseRoute === 'escrow'
+    && source.currency === 'EUR' && source.price != null;
   const sellerName = approvedSeller ? knownIdentifier(purchasePolicy.sellerName) : undefined;
   return {
     '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`, url,
@@ -247,11 +248,11 @@ export function buildProductMerchantSchema(product, { locale, url, exchangeRates
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     model: knownIdentifier(product.model),
     category: locale === 'de' ? 'Luxusuhren' : 'Luxury Watches',
-    ...(canTakeOrders && product.isPublished === true && pricing.price != null && pricing.currency && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
+    ...(canTakeOrders && product.isPublished === true && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
       offers: {
-        '@type': 'Offer', url, price: pricing.price, priceCurrency: pricing.currency,
+        '@type': 'Offer', url, price: source.price, priceCurrency: source.currency,
         availability: availability.schema, itemCondition: getProductCondition(product),
-        ...(locale === 'de' && pricing.currency === 'EUR' ? { shippingDetails: germanShippingDetails() } : {}),
+        ...(locale === 'de' ? { shippingDetails: germanShippingDetails() } : {}),
         seller: {
           '@type': 'Organization',
           '@id': `${dealerProfileUrl(dealerId)}#dealer`,

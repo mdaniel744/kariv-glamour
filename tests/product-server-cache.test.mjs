@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compileFunction } from 'node:vm';
 import ts from 'typescript';
+import { selectHomeCards } from '../src/lib/shopCardProduct.js';
 import * as slugHelpers from '../src/lib/slug.js';
 import * as relatedProducts from '../src/lib/relatedProducts.js';
 import { resolveProductLocale } from '../src/lib/supabaseData.js';
@@ -64,6 +65,7 @@ function createFixture(initialProducts = [], {
       return products.find(p => p.isPublished && [p.slug, p.slug_de, p.slug_cs, p.id].includes(slug)) || null;
     } },
     '@/lib/slug': slugHelpers,
+    '@/lib/shopCardProduct': { selectHomeCards },
     '@/lib/relatedProducts': relatedProducts,
     '@/lib/listingEditorial': { withReviewedCardTitle: projectCard },
     '@/lib/supabaseData': {
@@ -116,7 +118,9 @@ test('every public homepage section excludes draft listings even when they carry
   const flags = { isFeatured: true, isNewArrival: true, isCertifiedPreOwned: true };
   const catalog = createFixture([
     { id: 'draft', isPublished: false, ...flags },
-    { id: 'published', isPublished: true, ...flags },
+    { id: 'broken-currency', isPublished: true, price: 1000, currency: 'invalid', ...flags },
+    { id: 'unpriced', isPublished: true, price: null, currency: 'EUR', ...flags },
+    { id: 'published', isPublished: true, price: 1000, currency: 'EUR', ...flags },
   ]);
   const sections = await catalog.getHomeFeaturedSections('en');
   for (const products of Object.values(sections)) {
