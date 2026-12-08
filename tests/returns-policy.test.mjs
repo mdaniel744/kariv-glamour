@@ -9,14 +9,16 @@ test('returns policy explains dealer returns, protected payout and legal rights 
   const policy = getLegalPageFallback('returns-refund-policy');
   assert.match(policy.content_en, /returned directly to the dealer/);
   assert.match(policy.content_en, /open an order case/);
-  assert.match(policy.content_en, /No affirmative buyer confirmation is required/);
+  assert.match(policy.content_en, /secure guest order page or account/);
+  assert.match(policy.content_en, /permit an earlier dealer payout/);
   assert.match(policy.content_en, /statutory withdrawal/);
   assert.match(policy.content_de, /direkt an diesen Händler/);
-  assert.match(policy.content_de, /Bestellseite Ihres Kontos einen Fall/);
-  assert.match(policy.content_de, /Eine ausdrückliche Bestätigung des Käufers ist dafür nicht erforderlich/);
+  assert.match(policy.content_de, /Bestellseite für Gäste oder im Kundenkonto/);
+  assert.match(policy.content_de, /frühere Händlerauszahlung ermöglichen/);
   assert.match(policy.content_cs, /vracejí přímo tomuto dealerovi/);
   assert.match(policy.content_cs, /otevřete případ na stránce objednávky/);
-  assert.match(policy.content_cs, /Výslovné potvrzení kupujícího se nevyžaduje/);
+  assert.match(policy.content_cs, /stránce objednávky pro hosty/);
+  assert.match(policy.content_cs, /může Kariv prodejce vyplatit dříve/);
 });
 
 test('older dashboard text cannot replace the current returns instructions', () => {
@@ -54,16 +56,16 @@ test('German deliveries disclose who pays postage for withdrawal and defects bef
 
 test('the previously bundled returns terms are replaced even after a dashboard metadata edit', () => {
   const policy = getLegalPageFallback('returns-refund-policy');
-  for (const [locale, date, start, end] of [
-    ['de', 'Dezember', 'Lieferungen nach Deutschland.', 'Andere Lieferziele.'],
-    ['en', 'December', 'Deliveries to Germany.', 'Other destinations.'],
-    ['cs', 'prosince', 'Doručení do Německa.', 'Ostatní místa doručení.'],
+  for (const [locale, start, end, accountOnly] of [
+    ['de', 'Lieferungen nach Deutschland.', 'Andere Lieferziele.', 'Eröffnen Sie auf der Bestellseite Ihres Kontos einen Fall und wählen Sie den Grund.'],
+    ['en', 'Deliveries to Germany.', 'Other destinations.', 'Open an order case from your account and select the return/refund reason.'],
+    ['cs', 'Doručení do Německa.', 'Ostatní místa doručení.', 'Otevřete případ na stránce objednávky ve svém účtu a zvolte důvod.'],
   ]) {
     const key = 'content_' + locale;
     const before = policy[key].split('**' + start + '**')[0];
     const after = policy[key].split('**' + end + '** ')[1];
     assert.ok(after);
-    const archived = (before + after).replace('6. ' + date, '1. ' + date).replace('6 ' + date, '1 ' + date);
+    const archived = before + after + '\n\n' + accountOnly;
     const result = resolveLegalPage({ slug: policy.slug, [key]: archived, updated_date: '2026-12-07' });
     assert.equal(result[key], policy[key]);
   }

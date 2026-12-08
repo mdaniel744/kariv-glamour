@@ -1,5 +1,21 @@
 # Deployment & Configuration Notes
 
+Set `NEXT_PUBLIC_SUPPORT_PHONE` to the verified Merchant Center customer support number in international format (leading `+` and country code) in the storefront's build environment. Rebuild after changing it. The footer, customer service page and Impressum use this same number. An empty setting leaves email and the contact form available.
+
+On the Hostinger reverse proxy, preserve the public host and overwrite the forwarded scheme using `proxy_set_header Host $host;` and `proxy_set_header X-Forwarded-Proto $scheme;` where TLS is terminated. Use `proxy_set_header X-Real-IP $remote_addr;` at the trusted proxy so guest reservation limits use the actual visitor address. If a CDN sits in front, configure the trusted CDN address ranges first. Any separate port-80 redirect at that edge should return `301 https://24kariv.com$request_uri`.
+
+### Guest checkout and buyer protection
+
+Apply these migrations to the same Kariv Supabase project after the existing checkout migrations.
+
+1. Storefront repository — `supabase/migrations/20261208090000_kariv_guest_escrow_checkout.sql`
+2. Storefront repository — `supabase/migrations/20261208110000_kariv_protected_review.sql`
+3. ECOM dashboard repository — `scripts/20261208120000_kariv_listing_currency.sql`
+
+Run `node scripts/check-checkout-migration.mjs --check` from the configured storefront. Under **Admin → Zahlungseinstellungen**, verify the company's actual escrow account for incoming EUR bank transfers before opening checkout. The release requires an approved selling dealer and a verified account to issue transfer instructions.
+
+Configure the existing SMTP transport for guest confirmation emails. A guest can also save the private receipt link at checkout. Deploy the storefront before the matching ECOM German feed. Before requesting a Merchant Center review, check a signed-out watch purchase path, the displayed shipping total, the published support number and the HTTP redirect status at the production edge.
+
 ## Pre-Deployment Checklist
 
 ### 1. Code Review

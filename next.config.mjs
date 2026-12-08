@@ -17,11 +17,20 @@ const nextConfig = {
     };
   },
   async redirects() {
-    return Array.from(staticStorefrontAliases()).flatMap(([slug, destination]) => [
-      { source: '/' + slug, has: [{ type: 'host', value: '(?:www[.])?24kariv[.]com' }],
-        destination: 'https://24kariv.com' + destination, permanent: true },
+    const publicHost = { type: 'host', value: '(?:www[.])?24kariv[.]com' };
+    // Config redirects run before middleware. Upgrade even marketing aliases and
+    // static assets on the first response from the Hostinger reverse proxy.
+    const upgrade = {
+      source: '/:path*', destination: 'https://24kariv.com/:path*', statusCode: 301,
+      has: [publicHost, { type: 'header', key: 'x-forwarded-proto', value: 'http' }],
+    };
+    return [upgrade, {
+      source: '/:locale(de|en|cs|cz)/guest-order/:path*', destination: '/guest-order/:path*', permanent: true,
+    }, ...Array.from(staticStorefrontAliases()).flatMap(([slug, destination]) => [
+      { source: '/' + slug, has: [publicHost],
+        destination: 'https://24kariv.com' + destination, statusCode: 301 },
       { source: '/' + slug, destination, permanent: true },
-    ]);
+    ])];
   },
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -40,6 +49,15 @@ const nextConfig = {
     const noindex = ['1', 'true'].includes(process.env.KARIV_NOINDEX?.toLowerCase()) || process.env.NODE_ENV === 'development' || ['preview', 'development'].includes(process.env.VERCEL_ENV);
     const noindexHeaders = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
     return [
+      { source: '/guest-order/:path*', headers: [
+        ...noindexHeaders,
+        { key: 'Cache-Control', value: 'private, no-store' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+        ...(process.env.NODE_ENV === 'development' ? [] : [{
+          key: 'Content-Security-Policy',
+          value: "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        }]),
+      ] },
       { source: '/:path*', headers: noindexHeaders, ...(noindex ? {} : {
         has: [{ type: 'host', value: '(?:localhost|127[.]0[.]0[.]1|\[::1\])' }],
       }) },

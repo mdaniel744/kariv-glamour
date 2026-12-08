@@ -1,6 +1,6 @@
 const LEGACY_LOCALE = /^\/(?:de|en|cs|cz)(?=\/|$)/i;
-const PRIVATE_SECTION = /^\/(?:portal|admin|cart|wishlist|checkout)(?:\/|$)/;
-const SERVICE = /^\/(?:api|\.well-known|brand-assets|editorial|fonts|logos|media)(?:\/|$)|^\/(?:sw\.js|favicon\.ico|robots\.txt|sitemap(?:-pages|-products|-content)?\.xml)$/;
+const PRIVATE_SECTION = /^\/(?:portal|admin|wishlist)(?:\/|$)/;
+const SERVICE = /^\/(?:_next|__clerk|api|guest-order|\.well-known|brand-assets|editorial|fonts|logos|media)(?:\/|$)|^\/(?:sw\.js|favicon\.ico|robots\.txt|sitemap(?:-pages|-products|-content)?\.xml)$/;
 
 export function splitStorefrontPath(pathname) {
   const legacy = LEGACY_LOCALE.test(pathname);
@@ -37,9 +37,11 @@ export function isServicePath(pathname) {
 
 export function preferredHostUrl(requestUrl, hostHeader, forwardedProto) {
   const url = new URL(requestUrl);
-  const host = (hostHeader || url.host).toLowerCase().split(':')[0];
-  const protocol = forwardedProto?.split(',')[0].trim().toLowerCase() || url.protocol.slice(0, -1);
-  if (host !== 'www.24kariv.com' && !(host === '24kariv.com' && protocol === 'http')) return null;
+  const host = (hostHeader || url.host).toLowerCase();
+  if (!/^(?:www\.)?24kariv\.com(?::\d+)?$/.test(host)) return null;
+  // nginx supplies the external scheme. Ignore lists and unrecognized values.
+  const protocol = /^(?:http|https)$/.test(forwardedProto) ? forwardedProto : url.protocol.slice(0, -1);
+  if (!host.startsWith('www.') && protocol !== 'http') return null;
   url.protocol = 'https:';
   url.host = '24kariv.com';
   url.port = '';

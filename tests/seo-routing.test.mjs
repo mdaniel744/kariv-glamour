@@ -10,9 +10,13 @@ import nextConfig from '../next.config.mjs';
 
 test('only whole private route segments require sign-in', () => {
   for (const locale of ['en', 'de', 'cs']) {
-    for (const section of ['portal', 'cart', 'wishlist', 'checkout']) {
+    for (const section of ['portal', 'admin', 'wishlist']) {
       assert.equal(isSignedInPath(`/${locale}/${section}`), true);
       assert.equal(isSignedInPath(`/${locale}/${section}/example`), true);
+    }
+    for (const section of ['cart', 'checkout', 'guest-order']) {
+      assert.equal(isSignedInPath(`/${locale}/${section}`), false);
+      assert.equal(isSignedInPath(`/${locale}/${section}/example`), false);
     }
     assert.equal(isSignedInPath(`/${locale}/cartier-panthere-kaufen`), false);
     assert.equal(isSignedInPath(`/${locale}/cartier/tank-francaise`), false);
@@ -22,7 +26,9 @@ test('only whole private route segments require sign-in', () => {
   assert.ok(storefrontAccess('/%61dmin/products').admin);
   assert.ok(storefrontAccess('/portal/%73ales').dealer);
   assert.ok(storefrontAccess('/portal%2Flistings').invalid);
-  assert.equal(isSignedInPath('/cart'), true);
+  assert.equal(isSignedInPath('/cart'), false);
+  assert.equal(isServicePath('/guest-order/test-order'), true);
+  assert.equal(isServicePath('/guest-orders-about'), false);
   assert.equal(isSignedInPath('/admin/products'), true);
   assert.equal(isSignedInPath('/cartier/tank'), false);
 });
@@ -38,12 +44,21 @@ test('www host redirects to the preferred HTTPS host without losing path or quer
   );
   assert.equal(preferredHostUrl('https://24kariv.com/en/shop'), null);
   assert.equal(preferredHostUrl('http://localhost:5511/en/shop', 'localhost:5511'), null);
+  for (const path of ['/checkout?country=DE', '/legal/impressum', '/_next/static/test.js', '/api/contact', '/__clerk/example', '/robots.txt']) {
+    assert.equal(preferredHostUrl('http://localhost:3002' + path, '24kariv.com', 'http').href, 'https://24kariv.com' + path);
+    assert.equal(preferredHostUrl('http://localhost:3002' + path, '24kariv.com', 'https'), null);
+  }
+  assert.equal(preferredHostUrl('http://localhost:5511/shop', 'staging.example', 'http'), null);
   assert.equal(
     preferredHostUrl('http://localhost:5511/sitemap.xml', 'www.24kariv.com').href,
     'https://24kariv.com/sitemap.xml',
   );
   const rules = await nextConfig.redirects();
-  assert.ok(rules.every(rule => rule.permanent === true));
+  assert.ok(rules.every(rule => rule.permanent === true || rule.statusCode === 301));
+  assert.equal(rules[0].source, '/:path*');
+  assert.equal(rules[0].statusCode, 301);
+  assert.ok(rules.some(rule => rule.destination === '/guest-order/:path*' && rule.permanent));
+  assert.deepEqual(rules[0].has[1], { type: 'header', key: 'x-forwarded-proto', value: 'http' });
   const alias = rules.find(rule => rule.source === '/gebrauchte-rolex-uhren' && rule.has);
   assert.ok(new RegExp('^' + alias.has[0].value + '$').test('www.24kariv.com'));
   assert.equal(alias.destination, 'https://24kariv.com/rolex-gebraucht-kaufen');

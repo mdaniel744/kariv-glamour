@@ -6,31 +6,35 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState(() => {
+  const [cartItems, setCartItems] = useState([]);
+  const [wishlistItems, setWishlistItems] = useState([]);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem('kariv_cart');
-      const parsed = saved ? JSON.parse(saved) : [];
-      // Sanitize: only keep productId and quantity
-      return parsed
-        .filter(item => item && item.productId)
-        .map(item => ({ productId: item.productId, quantity: Math.max(1, item.quantity || 1) }));
-    } catch { return []; }
-  });
-
-  const [wishlistItems, setWishlistItems] = useState(() => {
+      const saved = JSON.parse(localStorage.getItem('kariv_cart') || '[]');
+      if (Array.isArray(saved)) {
+        const ids = new Set(saved.map(item => item?.productId).filter(id => typeof id === 'string' && id));
+        setCartItems(Array.from(ids, productId => ({ productId, quantity: 1 })));
+      }
+    } catch { /* A guest can still use an in-memory basket. */ }
     try {
-      const saved = localStorage.getItem('kariv_wishlist');
-      return saved ? JSON.parse(saved) : [];
-    } catch { return []; }
-  });
+      const saved = JSON.parse(localStorage.getItem('kariv_wishlist') || '[]');
+      if (Array.isArray(saved)) setWishlistItems(saved.filter(item => item?.id));
+    } catch { /* Storage is optional. */ }
+    setRestored(true);
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem('kariv_cart', JSON.stringify(cartItems));
-  }, [cartItems]);
+    if (restored) {
+      try { localStorage.setItem('kariv_cart', JSON.stringify(cartItems)); } catch { /* Storage is optional. */ }
+    }
+  }, [cartItems, restored]);
 
   useEffect(() => {
-    localStorage.setItem('kariv_wishlist', JSON.stringify(wishlistItems));
-  }, [wishlistItems]);
+    if (restored) {
+      try { localStorage.setItem('kariv_wishlist', JSON.stringify(wishlistItems)); } catch { /* Storage is optional. */ }
+    }
+  }, [wishlistItems, restored]);
 
   // Store only productId in cart — no price, no dealer info
   const addToCart = (product) => {
@@ -71,7 +75,7 @@ export function CartProvider({ children }) {
 
   return (
     <CartContext.Provider value={{
-      cartItems, wishlistItems, addToCart, removeFromCart, clearCart,
+      cartItems, wishlistItems, cartRestored: restored, addToCart, removeFromCart, clearCart,
       toggleWishlist, isInWishlist, isInCart, cartCount, wishlistCount
     }}>
       {children}

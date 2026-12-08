@@ -3,7 +3,7 @@ import LocalizedLink from '@/components/LocalizedLink';
 import KarivLogo from '@/components/shared/KarivLogo';
 import { useTranslation } from 'react-i18next';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
-import { COMPANY_DETAILS } from '@/lib/companyDetails';
+import { COMPANY_DETAILS, getCompanyDetailsCopy, getSupportPhone } from '@/lib/companyDetails';
 import { useLanguage } from '@/lib/languageContext';
 import { Facebook, Instagram } from 'lucide-react';
 
@@ -15,6 +15,7 @@ const socialLinks = [
 export default function Footer() {
   const { t } = useTranslation('navigation');
   const { locale } = useLanguage();
+  const phone = getSupportPhone();
   const cookieSettingsLabel = locale === 'cs' ? 'Nastavení cookies' : locale === 'de' ? 'Cookie-Einstellungen' : 'Cookie settings';
 
   const footerLinks = {
@@ -26,6 +27,7 @@ export default function Footer() {
     ],
     service: [
       { label: t('footer.contact'), to: '/customer-service' },
+      { label: t('karivSecurity'), to: '/buyer-protection' },
       { label: t('footer.faq'), to: '/customer-service#faq' },
       { label: t('footer.shippingInfo'), to: '/legal/shipping-policy' },
       { label: t('footer.returnsRefund'), to: '/legal/returns-refund-policy' },
@@ -53,9 +55,18 @@ export default function Footer() {
             <address className="space-y-1 text-sm not-italic leading-relaxed text-[#213d34] dark:text-white/80">
               <p className="font-semibold">{COMPANY_DETAILS.legalName}</p>
               <p>{COMPANY_DETAILS.registeredAddress}</p>
+              <p>IČO {COMPANY_DETAILS.companyId}</p>
               <a href={`mailto:${COMPANY_DETAILS.email}`} className="inline-block break-all text-primary underline underline-offset-4 dark:text-[#C5A367]">
                 {COMPANY_DETAILS.email}
               </a>
+              {phone && (
+                <p>
+                  {getCompanyDetailsCopy(locale).supportPhone}{' '}
+                  <a href={phone.href} className="text-primary underline underline-offset-4 dark:text-[#C5A367]">
+                    {phone.label}
+                  </a>
+                </p>
+              )}
             </address>
             <div className="mt-8">
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary dark:text-white">

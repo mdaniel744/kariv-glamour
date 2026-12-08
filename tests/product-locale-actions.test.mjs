@@ -107,7 +107,7 @@ test('zero-stock reasons survive unrelated edits and clear on restock', async ()
     [{ price: 100 }, 'Reserved'], [{ availability: 'Sold' }, 'Sold'],
     [{ availability: 'Out of Stock' }, undefined], [{ stockQuantity: 1 }, undefined],
   ]) {
-    const fixture = loadActions({ existingRow: { id: 'w', name: 'Watch', slug: 'watch', stock_quantity: 0, attributes: { Availability: 'Reserved' } } });
+    const fixture = loadActions({ existingRow: { id: 'w', name: 'Watch', slug: 'watch', currency: 'EUR', stock_quantity: 0, attributes: { Availability: 'Reserved' } } });
     await fixture.actions.updateProduct('w', fields);
     assert.equal(fixture.writes.find(({ table }) => table === 'products').value.attributes.Availability, expected);
   }
@@ -148,7 +148,7 @@ test('a non-content edit does not rewrite any saved source or target rows', asyn
     ['en', 'de', 'cs'].map((locale) => [`${field}_${locale}`, `${field} saved ${locale}`])));
   for (const action of ['updateProduct', 'updateDealerListing']) {
     const fixture = loadActions({
-      existingRow: { id: 'watch', name: translations.productTitle_en, slug: 'stable-slug' },
+      existingRow: { id: 'watch', name: translations.productTitle_en, slug: 'stable-slug', currency: 'EUR' },
       translations,
     });
     await fixture.actions[action]('watch', { price: 1200 });
@@ -193,6 +193,27 @@ test('new admin and dealer listings still save English originals and generated t
     assert.equal(rows.length, 3, action);
     assert.ok(rows.every((row) => row.store_id === 'kariv-store' && row.entity_id === 'new-watch'));
     assert.deepEqual(Object.fromEntries(rows.map((row) => [row.locale, row.translator])), { de: 'openai', en: 'human', cs: 'openai' });
+  }
+});
+
+test('new listings require EUR and historical prices survive unrelated edits', async () => {
+  for (const [create, update] of [['createProduct', 'updateProduct'], ['createDealerListing', 'updateDealerListing']]) {
+    const fields = { productTitle_en: 'Watch', brand: 'Rolex', collection: 'Datejust', price: 9000 };
+    const fresh = loadActions();
+    await assert.rejects(fresh.actions[create]({ ...fields, currency: 'CHF' }), /EUR/);
+    assert.equal(fresh.writes.filter(w => w.table === 'products').length, 0);
+    const old = { id: 'w', name: 'Watch', slug: 'watch', currency: 'CHF', price: 9000, sale_price: 8400 };
+    const fixture = loadActions({ existingRow: old });
+    await fixture.actions[update]('w', { sku: 'Watch-1' });
+    const row = fixture.writes.find(w => w.table === 'products').value;
+    assert.deepEqual([row.currency, row.price, row.sale_price], ['CHF', 9000, 8400]);
+    for (const invalid of [{ price: 4000 }, { currency: 'EUR' }, { currency: 'EUR', price: 8100 }]) {
+      await assert.rejects(fixture.actions[update]('w', invalid), /EUR/);
+    }
+    const corrected = loadActions({ existingRow: old });
+    await corrected.actions[update]('w', { currency: 'EUR', price: 8100, salePrice: null });
+    const replacement = corrected.writes.find(w => w.table === 'products').value;
+    assert.deepEqual([replacement.currency, replacement.price, replacement.sale_price], ['EUR', 8100, null]);
   }
 });
 

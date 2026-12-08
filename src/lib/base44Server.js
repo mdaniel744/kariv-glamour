@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { productSlug } from '@/lib/slug';
+import { selectHomeCards } from '@/lib/shopCardProduct';
 import { findPublicProductBySlug } from '@/actions/publicProducts';
 import { selectRelatedProducts } from '@/lib/relatedProducts';
 import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseConfigured, resolveProductLocale } from '@/lib/supabaseData';
@@ -136,15 +137,15 @@ export const getBrandPageData = cache(async (slug, brandName, locale) => {
 // as everything else.
 export async function getHomeFeaturedSections(locale) {
   const sections = await Promise.allSettled([
-    Products.filter({ isPublished: true, isFeatured: true }, '-created_date', 4),
-    Products.filter({ isPublished: true, isNewArrival: true }, '-created_date', 4),
-    Products.filter({ isPublished: true, isCertifiedPreOwned: true }, '-created_date', 4),
+    Products.filter({ isPublished: true, isFeatured: true }, '-created_date'),
+    Products.filter({ isPublished: true, isNewArrival: true }, '-created_date'),
+    Products.filter({ isPublished: true, isCertifiedPreOwned: true }, '-created_date'),
   ]);
   const [featured, newArrivals, certifiedPreOwned] = sections.map((result) => {
     if (result.status === 'rejected') {
       console.error('Unable to load home page section from Supabase:', result.reason?.message || result.reason);
     }
-    return result.status === 'fulfilled' ? localizeProductCards(result.value, locale) : [];
+    return result.status === 'fulfilled' ? localizeProductCards(selectHomeCards(result.value), locale) : [];
   });
   return { featured, newArrivals, certifiedPreOwned };
 }

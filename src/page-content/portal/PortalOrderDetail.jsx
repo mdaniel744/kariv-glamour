@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocalizedField } from '@/lib/localize';
-import { cancelMyUnpaidOrder, getMyOrder, getMyOrderDispute, selectPaymentMethod, flagOrder, confirmPaymentSent } from '@/actions/orders';
+import { cancelMyUnpaidOrder, getMyOrder, getMyOrderDispute, selectPaymentMethod, flagOrder, confirmPaymentSent, confirmBuyerInspection } from '@/actions/orders';
 import { useTranslation } from 'react-i18next';
 import LocalizedLink from '@/components/LocalizedLink';
 import { formatPrice } from '@/lib/constants';
@@ -17,18 +17,24 @@ import { getDirectOrderCopy, getPurchaseRouteLabel, isProtectedOrder } from '@/l
 
 const ORDER_COPY = {
   cs: {
+    accept: 'Potvrdit převzetí a schválit výplatu', acceptDetails: 'Hodinky jsem převzal(a), odpovídají popisu a nemám pochybnosti o jejich pravosti. Souhlasím s výplatou prodejci.', accepted: 'Převzetí a kontrolu jste potvrdil(a).',
+    protection: 'Kariv drží platbu až 14 dní od potvrzeného doručení. Výplatu můžete schválit dříve. Otevřený spor výplatu pozastaví.',
     reason: 'Důvod', selectReason: 'Vyberte důvod…', describe: 'Popište problém', detailHint: 'Uveďte prosím podrobnosti problému…', submitDispute: 'Odeslat žádost o řešení sporu',
     reasons: { return_request: 'Žádost o vrácení nebo refundaci', authenticity_issue: 'Pochybnosti o pravosti', condition_mismatch: 'Stav neodpovídá nabídce', item_not_received: 'Zboží nebylo doručeno', damaged_in_transit: 'Poškození při přepravě', not_as_described: 'Neodpovídá popisu', other: 'Jiný důvod' },
     statuses: { open: 'Otevřený', under_review: 'Posuzuje se', resolved_buyer: 'Vyřešeno ve prospěch kupujícího', resolved_seller: 'Vyřešeno ve prospěch prodejce', closed: 'Uzavřený' },
     rate: 'Ohodnoťte prodejce', review: 'Napsat recenzi', reviewHint: 'Jak jste byli s nákupem spokojeni? Vaše zkušenost pomůže ostatním kupujícím při rozhodování.',
   },
   de: {
+    accept: 'Erhalt bestätigen und Auszahlung freigeben', acceptDetails: 'Ich habe die Uhr erhalten und geprüft. Sie entspricht der Beschreibung und ich habe keine Zweifel an ihrer Echtheit. Ich gebe die Auszahlung an den Händler frei.', accepted: 'Sie haben Erhalt und Prüfung bestätigt.',
+    protection: 'Kariv hält die Zahlung bis zu 14 Tage ab bestätigter Zustellung. Sie können die Auszahlung früher freigeben. Bei einem offenen Fall bleibt die Auszahlung gesperrt.',
     reason: 'Grund', selectReason: 'Grund auswählen…', describe: 'Problem beschreiben', detailHint: 'Bitte beschreiben Sie das Problem genauer…', submitDispute: 'Streitfall einreichen',
     reasons: { return_request: 'Rückgabe oder Erstattung beantragen', authenticity_issue: 'Echtheitsbedenken', condition_mismatch: 'Abweichender Zustand', item_not_received: 'Artikel nicht erhalten', damaged_in_transit: 'Transportschaden', not_as_described: 'Nicht wie beschrieben', other: 'Sonstiges' },
     statuses: { open: 'Offen', under_review: 'Wird geprüft', resolved_buyer: 'Zugunsten des Käufers geklärt', resolved_seller: 'Zugunsten des Verkäufers geklärt', closed: 'Geschlossen' },
     rate: 'Händler bewerten', review: 'Bewertung schreiben', reviewHint: 'Wie war Ihre Einkaufserfahrung? Ihre Rückmeldung hilft anderen Käufern bei der Entscheidung.',
   },
   en: {
+    accept: 'Confirm receipt and approve payout', acceptDetails: 'I received and inspected the watch. It matches the description and I have no concerns about its authenticity. I approve payment to the dealer.', accepted: 'You confirmed receipt and accepted the watch.',
+    protection: 'Kariv holds payment for up to 14 days from confirmed delivery. You can approve payout earlier. An open case pauses payout.',
     reason: 'Reason', selectReason: 'Select a reason...', describe: 'Describe the Issue', detailHint: 'Please provide details about the issue...', submitDispute: 'Submit Dispute Case',
     reasons: { return_request: 'Request a return or refund', authenticity_issue: 'Authenticity Issue', condition_mismatch: 'Condition Mismatch', item_not_received: 'Item Not Received', damaged_in_transit: 'Damaged in Transit', not_as_described: 'Not As Described', other: 'Other' },
     statuses: { open: 'Open', under_review: 'Under review', resolved_buyer: 'Resolved for buyer', resolved_seller: 'Resolved for seller', closed: 'Closed' },
@@ -40,10 +46,10 @@ export default function PortalOrderDetail({ id: providedId }) {
   const { localize } = useLocalizedField();
   const { t } = useTranslation();
   const { locale } = useLanguage();
-  const escrowCopy = getEscrowCopy(locale);
   const copy = ORDER_COPY[locale] || ORDER_COPY.en;
   const id = providedId || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).at(-1) : null);
   const [order, setOrder] = useState(null);
+  const escrowCopy = getEscrowCopy(locale, order?.hasBuyerInspection);
   const [loading, setLoading] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState(null);
   const [savingPayment, setSavingPayment] = useState(false);
@@ -55,6 +61,7 @@ export default function PortalOrderDetail({ id: providedId }) {
   const [flagDescription, setFlagDescription] = useState('');
   const [flagging, setFlagging] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [accepting, setAccepting] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -114,6 +121,18 @@ export default function PortalOrderDetail({ id: providedId }) {
     }
   };
 
+  const handleAcceptWatch = async () => {
+    if (!window.confirm(copy.acceptDetails)) return;
+    setAccepting(true);
+    try {
+      const res = await confirmBuyerInspection(id);
+      if (res.ok) setOrder(res.order);
+      else alert(res.error);
+    } finally {
+      setAccepting(false);
+    }
+  };
+
   const handleCancelOrder = async () => {
     if (!window.confirm(t('pages.portal.cancelUnpaidConfirm'))) return;
     setCancelling(true);
@@ -133,7 +152,12 @@ export default function PortalOrderDetail({ id: providedId }) {
   const orderCopy = protectedOrder ? escrowCopy : getDirectOrderCopy(locale);
   const orderReference = order.orderReference || order.escrowReference;
   const showPaymentSelector = order.escrowStatus === 'dealer_accepted' && !order.paymentMethod;
-  const canCancelUnpaid = ['pending_review', 'dealer_accepted'].includes(order.escrowStatus) && !order.paymentProofUrl;
+  const canCancelUnpaid = !order.hasBuyerInspection && ['pending_review', 'dealer_accepted'].includes(order.escrowStatus) && !order.paymentProofUrl;
+  const beforeInspection = order.hasBuyerInspection && ['funds_secured', 'shipped'].includes(order.escrowStatus);
+  const delivered = order.escrowStatus === 'verified' && Boolean(order.deliveryConfirmedAt);
+  const openCase = ['open', 'under_review'].includes(dispute?.status);
+  const inspectionOpen = delivered && Date.now() < Date.parse(order.deliveryConfirmedAt) + 14 * 24 * 60 * 60 * 1000;
+  const mayReport = !openCase && !order.buyerInspectionAcceptedAt && (beforeInspection || inspectionOpen);
 
   return (
     <div>
@@ -341,8 +365,9 @@ export default function PortalOrderDetail({ id: providedId }) {
             </div>
           )}
 
-          {order.escrowStatus === 'verified' && order.deliveryConfirmedAt && (
+          {(delivered || beforeInspection) && (
             <div className="space-y-4">
+              {delivered && (
               <div className="border border-primary/30 bg-primary/5 p-5">
                 <div className="flex items-start gap-3">
                   <ShieldCheck size={18} className="text-primary flex-shrink-0 mt-0.5" />
@@ -354,13 +379,21 @@ export default function PortalOrderDetail({ id: providedId }) {
                     </p>
                     <p className="text-[11px] text-muted-foreground">
                       {t('pages.portal.inspectionPeriodDesc', { defaultValue: 'Delivery confirmed on' })} {new Date(order.deliveryConfirmedAt).toLocaleDateString(locale)}.{' '}
-                      {protectedOrder
+                      {order.hasBuyerInspection ? copy.protection : protectedOrder
                         ? t('pages.portal.inspectionPeriodDesc2', { defaultValue: 'Your protected payment remains held for 14 days after confirmed delivery. An open return/refund or dispute case pauses dealer payout.' })
                         : t('pages.portal.directDeliveryWindowDesc')}
                     </p>
                   </div>
                 </div>
               </div>
+              )}
+              {order.hasBuyerInspection && ['shipped','verified'].includes(order.escrowStatus) && !openCase && (
+                order.buyerInspectionAcceptedAt ? <p className="text-sm">{copy.accepted}</p> : (
+                  <button type="button" onClick={handleAcceptWatch} disabled={accepting} className="border border-primary/40 px-4 py-3 text-sm text-primary">
+                    {copy.accept}
+                  </button>
+                )
+              )}
 
               {/* Open dispute */}
               {dispute && ['open', 'under_review'].includes(dispute.status) && (
@@ -384,7 +417,7 @@ export default function PortalOrderDetail({ id: providedId }) {
               )}
 
               {/* Flag order button — only if no open dispute */}
-              {!dispute && !showFlagForm && (
+              {mayReport && !showFlagForm && (
                 <div className="border border-destructive/30 bg-destructive/5 p-5">
                   <div className="flex items-start gap-3 mb-3">
                     <Flag size={18} className="text-destructive flex-shrink-0 mt-0.5" />
@@ -407,7 +440,7 @@ export default function PortalOrderDetail({ id: providedId }) {
               )}
 
               {/* Flag form */}
-              {showFlagForm && !dispute && (
+              {showFlagForm && mayReport && (
                 <div className="border border-destructive/30 bg-destructive/5 p-5">
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-xs font-medium text-destructive flex items-center gap-2">
@@ -493,7 +526,7 @@ export default function PortalOrderDetail({ id: providedId }) {
       )}
 
       <div className="mt-6">
-        {protectedOrder && <EscrowTrustBadge />}
+        {protectedOrder && <EscrowTrustBadge hasBuyerInspection={order.hasBuyerInspection} />}
       </div>
     </div>
   );

@@ -153,7 +153,7 @@ export function mapProduct(row, brandsById, collectionsById, translationsById) {
     papersIncluded: accessoryIncluded(attrs['Papers Included']),
     price: row.price != null ? Number(row.price) : null,
     salePrice: row.sale_price != null ? Number(row.sale_price) : null,
-    currency: row.currency || 'EUR',
+    currency: row.currency || null,
     sku: row.sku || '',
     stockQuantity: row.stock_quantity ?? 0,
     availability: row.stock_quantity > 0 ? 'In Stock' : unavailableState,
@@ -401,7 +401,7 @@ function makeEntity(loadAll, scoped = false) {
 }
 
 export async function listProductEditorSummaries(client) {
-  const columns = 'id,slug,name,brand_id,collection_id,reference_number,price,stock_quantity,images,created_at,model:attributes->>Model,condition:attributes->>Condition,availability:attributes->>Availability,collection_name:attributes->>Collection';
+  const columns = 'id,slug,name,brand_id,collection_id,reference_number,price,currency,stock_quantity,images,created_at,model:attributes->>Model,condition:attributes->>Condition,availability:attributes->>Availability,collection_name:attributes->>Collection';
   const [rows, brandsById, collectionsById] = await Promise.all([
     loadFilteredCatalogRows(client, STORE_ID, 'products', {}, {}, columns),
     loadBrandsById(),
@@ -417,6 +417,7 @@ export async function listProductEditorSummaries(client) {
     collection: collectionsById[row.collection_id]?.name || row.collection_name || '',
     referenceNumber: row.reference_number || '',
     price: row.price,
+    currency: row.currency || null,
     model: row.model,
     condition: row.condition,
     availability: row.stock_quantity > 0 ? 'In Stock' : UNAVAILABLE_REASONS.includes(row.availability) ? row.availability : 'Out of Stock',

@@ -1,4 +1,15 @@
 import { productSlug } from './slug.js';
+import { getProductPricing } from './productMerchant.js';
+
+export function selectHomeCards(products, limit = 4) {
+  // The public catalog has already resolved dealer approval and slug collisions.
+  // Apply price and route checks before taking the first featured watches.
+  return products.filter(product => {
+    if (!product.isPublished || !productSlug(product) || !product.currency) return false;
+    const pricing = getProductPricing(product);
+    return pricing.price != null && pricing.currency != null;
+  }).slice(0, limit);
+}
 
 // The initial shop cards are server-rendered for crawlers. Send only fields
 // those cards (including the image gallery and wishlist action) need; full
@@ -21,6 +32,7 @@ export function shopCardProduct(product) {
     currency: product.currency,
     isNewArrival: product.isNewArrival,
     condition: product.condition,
+    merchantCondition: product.merchantCondition,
     yearOfProduction: product.yearOfProduction,
     authenticationStatus: product.authenticationStatus,
   };

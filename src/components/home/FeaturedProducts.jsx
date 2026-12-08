@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ProductCard from '@/components/shared/ProductCard';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useLanguage } from '@/lib/languageContext';
+import { selectHomeCards } from '@/lib/shopCardProduct';
 
 export default function FeaturedProducts({ title = "Featured Timepieces", subtitle, filter = {}, initialProducts = null, linkTo = "/shop", index, limit = 4 }) {
   const { locale } = useLanguage();
@@ -24,8 +25,8 @@ export default function FeaturedProducts({ title = "Featured Timepieces", subtit
           import('@/lib/dataClient'),
           import('@/lib/base44Data'),
         ]);
-        const data = asArray(await dataClient.entities.Products.filter({ ...filter, isPublished: true }, '-created_date', limit, 0, locale));
-        if (active) setProducts(data);
+        const data = asArray(await dataClient.entities.Products.filter({ ...filter, isPublished: true }, '-created_date', undefined, 0, locale));
+        if (active) setProducts(selectHomeCards(data, limit));
       } catch (e) {
         console.error(e);
       } finally {

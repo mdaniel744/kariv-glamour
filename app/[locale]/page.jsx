@@ -6,6 +6,7 @@ import deCommon from '@/locales/de/common.json';
 import csCommon from '@/locales/cs/common.json';
 import { getSiteUrl, safeJsonLd, localizedMetadata, SUPPORTED_LOCALES } from '@/lib/seo';
 import { LOCALE_TAGS } from '@/lib/locales';
+import { COMPANY_DETAILS, getSupportPhone } from '@/lib/companyDetails';
 
 const DICTIONARIES = {
   de: deCommon,
@@ -41,6 +42,11 @@ export default async function LocaleHomePage({ params }) {
       '@type': 'Organization',
       '@id': `${siteUrl}/#organization`,
       name: 'Kariv Glamour',
+      legalName: COMPANY_DETAILS.legalName,
+      address: COMPANY_DETAILS.registeredAddress,
+      email: COMPANY_DETAILS.email,
+      identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: COMPANY_DETAILS.companyId },
+      telephone: getSupportPhone()?.label,
       url: siteUrl,
       description: DICTIONARIES[locale]?.seo?.home?.description,
     },

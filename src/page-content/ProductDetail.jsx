@@ -5,23 +5,25 @@ import { dataClient } from '@/lib/dataClient';
 import { readPublicBrandCards } from '@/actions/publicBrandCards';
 import { asArray } from '@/lib/base44Data';
 import { useCart } from '@/lib/cartContext';
-import { useAuth } from '@/lib/AuthContext';
 import { useLanguage } from '@/lib/languageContext';
 import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
 import { useAttributeLabel } from '@/hooks/useAttributeLabel';
-import { ShieldCheck, Truck, RotateCcw, Award, ChevronRight, Lock, ShoppingBag, Store } from 'lucide-react';
+import { useCheckoutQuoteTime } from '@/hooks/useCheckoutQuoteTime';
+import { ShieldCheck, Truck, RotateCcw, Award, ChevronRight, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import TrustBar from '@/components/shared/TrustBar';
-import BuyNowAuthModal from '@/components/checkout/BuyNowAuthModal';
+import PurchaseDisclosures from '@/components/checkout/PurchaseDisclosures';
 import ContactSellerDialog from '@/components/product/ContactSellerDialog';
 import SafeHtml from '@/components/shared/SafeHtml';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductDealerCard from '@/components/product/ProductDealerCard';
 import RelatedProducts from '@/components/product/RelatedProducts';
-import { getProductAvailability, productLocalizedText } from '@/lib/productMerchant';
+import { getProductAvailability, getProductPricing, productLocalizedText } from '@/lib/productMerchant';
 import { getShippingTerms } from '@/lib/shipping';
-import { checkoutPath as buildCheckoutPath, isProtectedPurchase, readPurchasePolicy } from '@/lib/purchasePolicyUi';
+import { checkoutPath as buildCheckoutPath, readPurchasePolicy } from '@/lib/purchasePolicyUi';
+import { listingAttribute, listingConditionLabel } from '@/lib/productCondition';
+import { COMPANY_DETAILS } from '@/lib/companyDetails';
 
 const EMPTY_RELATED = [];
 
@@ -35,16 +37,15 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const { t } = useTranslation();
   const { locale, getPricing, formatMoney: formatPrice } = useStorefrontPricing();
   const attributeLabel = useAttributeLabel();
+  const orderedAt = useCheckoutQuoteTime();
   const id = idProp || productIdFromPath();
   const router = useRouter();
   const { addToCart, toggleWishlist, isInCart, isInWishlist } = useCart();
-  const { isAuthenticated } = useAuth();
   const { localePath } = useLanguage();
   const { localize } = useLocalizedField();
   const [product, setProduct] = useState(initialProduct);
   const [loading, setLoading] = useState(!initialProduct);
   const [related, setRelated] = useState(initialRelated);
-  const [showAuthModal, setShowAuthModal] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -114,27 +115,20 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const sellerDescription = product.reviewedSellerDescription?.[locale] ?? localize(product, 'productDescription');
   const wishlisted = isInWishlist(product.id);
   const pricing = getPricing(product);
+  const sourcePricing = getProductPricing(product);
   const availability = getProductAvailability(product);
   const purchasePolicy = readPurchasePolicy(product);
-  const isManualReview = purchasePolicy.purchaseRoute === 'manual_review';
-  const protectedPurchase = isProtectedPurchase(purchasePolicy);
-  const canPurchase = !isManualReview && availability.inStock && pricing.price != null && pricing.currency != null;
-  const deliveryTerms = locale === 'de' && canPurchase ? getShippingTerms('DE') : null;
+  const canViewCheckout = purchasePolicy.sellerApproved && availability.inStock && pricing.price != null && pricing.currency != null;
+  const canPurchase = canViewCheckout && purchasePolicy.purchaseRoute === 'escrow' && sourcePricing.currency === 'EUR';
+  const deliveryTerms = locale === 'de' && canViewCheckout ? getShippingTerms('DE') : null;
+  const conditionLabel = listingConditionLabel(product, locale);
   const inCart = isInCart(product.id);
 
   const checkoutPath = buildCheckoutPath(product.id);
-  const handleBuyNow = () => {
-    if (!canPurchase) return;
-    if (!isAuthenticated) { setShowAuthModal(true); return; }
-    router.push(localePath(checkoutPath));
-  };
   const handleCartAction = () => {
-    if (!canPurchase) return;
-    if (inCart) {
-      router.push(localePath('/cart'));
-      return;
-    }
-    addToCart(product);
+    if (!canViewCheckout) return;
+    if (!inCart) addToCart(product);
+    router.push(localePath('/cart'));
   };
   const brandPath = product.brand && product.brandSlug ? `/brands/${encodeURIComponent(product.brandSlug)}` : null;
 
@@ -144,7 +138,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   { label: t('pages.productDetail.specs.model'), value: product.model },
   { label: t('pages.productDetail.specs.reference'), value: product.referenceNumber },
   { label: t('pages.productDetail.specs.year'), value: product.yearOfProduction },
-  { label: t('pages.productDetail.specs.condition'), value: attributeLabel(product.condition) },
+  { label: t('pages.productDetail.specs.condition'), value: conditionLabel },
   { label: t('pages.productDetail.specs.caseDiameter'), value: product.caseDiameter },
   { label: t('pages.productDetail.specs.caseMaterial'), value: attributeLabel(product.caseMaterial) },
   { label: t('pages.productDetail.specs.dialColor'), value: attributeLabel(product.dialColor) },
@@ -159,7 +153,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   ...['serviceHistory', 'polishedStatus', 'originalPartsStatus', 'scopeOfDelivery', 'warrantyType', 'warrantyDuration'].map((field) => ({
     label: t(`products:${field}`), value: product[field],
   }))].
-  filter((s) => s.value);
+  filter((s) => listingAttribute(s.value));
 
   return (
     <div>
@@ -221,7 +215,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               <h1 className="text-2xl md:text-3xl mt-2 leading-tight [font-family:'Cormorant_Garamond',_serif] font-semibold text-[hsl(var(--primary))]">
                 {localize(product, 'productTitle')}
               </h1>
-              {product.referenceNumber &&
+              {listingAttribute(product.referenceNumber) &&
               <p className="text-xs text-muted-foreground mt-1">{t('pages.productDetail.ref')} {product.referenceNumber}</p>
               }
               {productLocalizedText(product, 'shortDescription', locale) && (
@@ -243,11 +237,11 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 }
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
-                <span className={`text-[10px] tracking-[0.1em] uppercase px-2 py-1 ${canPurchase ? 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400' : 'bg-muted text-muted-foreground'}`}>
-                  {t(`common:${availability.inStock && !canPurchase ? 'currentlyUnavailable' : availability.labelKey}`)}
+                <span className={`text-[10px] tracking-[0.1em] uppercase px-2 py-1 ${availability.inStock ? 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400' : 'bg-muted text-muted-foreground'}`}>
+                  {t(`common:${availability.labelKey}`)}
                 </span>
-                {product.condition &&
-                <span className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground">{product.condition}</span>
+                {conditionLabel &&
+                <span className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground">{conditionLabel}</span>
                 }
               </div>
             </div>
@@ -258,7 +252,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               { label: t('pages.productDetail.box'), value: product.boxIncluded != null && t(product.boxIncluded ? 'pages.productDetail.included' : 'pages.productDetail.notIncluded') },
               { label: t('pages.productDetail.papers'), value: product.papersIncluded != null && t(product.papersIncluded ? 'pages.productDetail.included' : 'pages.productDetail.notIncluded') },
               { label: t('pages.productDetail.year'), value: product.yearOfProduction },
-              { label: t('pages.productDetail.size'), value: product.caseDiameter }].filter((item) => item.value).
+              { label: t('pages.productDetail.size'), value: product.caseDiameter }].filter((item) => listingAttribute(item.value)).
               map((item) =>
               <div key={item.label} className="min-w-0 bg-card border border-border p-3">
                   <p className="text-[9px] tracking-[0.15em] uppercase leading-snug text-muted-foreground">{item.label}</p>
@@ -272,41 +266,36 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               <div className="grid gap-3 sm:grid-cols-2">
                 <button
                   onClick={handleCartAction}
-                  disabled={!canPurchase}
+                  disabled={!canViewCheckout}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">
                   <ShoppingBag size={16} />
-                  {!canPurchase ? t('common:currentlyUnavailable') : inCart ? t('pages.productDetail.viewCart') : t('pages.productDetail.addToCart')}
+                  {!canViewCheckout ? t('common:currentlyUnavailable') : inCart ? t('pages.productDetail.viewCart') : t('pages.productDetail.addToCart')}
                 </button>
-                <button
-                  onClick={handleBuyNow}
-                  disabled={!canPurchase}
-                  className="flex min-h-14 items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50">
+                {canViewCheckout && <LocalizedLink
+                  to={checkoutPath}
+                  className="flex min-h-14 items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary transition-colors hover:bg-primary/5">
                   <Lock size={16} />
-                  {canPurchase ? t('pages.productDetail.buyNowDirect') : t('common:currentlyUnavailable')}
-                </button>
+                  {canPurchase ? t('pages.productDetail.buyNowDirect') : t('pages.productDetail.viewCheckout')}
+                </LocalizedLink>}
               </div>
-              <BuyNowAuthModal
-                open={showAuthModal && canPurchase}
-                onClose={() => setShowAuthModal(false)}
-                continueTo={checkoutPath}
-                protectedPurchase={protectedPurchase}
-              />
-              {!isManualReview && (
-                <ContactSellerDialog product={product} sellerName={purchasePolicy.sellerName} />
+              {purchasePolicy.dealerId && purchasePolicy.sellerName && (
+                <p className="text-sm text-muted-foreground">
+                  <LocalizedLink to={`/dealer-profile/${encodeURIComponent(purchasePolicy.dealerId)}`} className="text-foreground underline underline-offset-2">
+                    {t('components.productCard.soldBy', { seller: purchasePolicy.sellerName })}
+                  </LocalizedLink>
+                </p>
               )}
-
-              {!isManualReview && (
-                <div className="rounded-xl border border-border bg-card/60 p-4">
-                  <div className="flex items-start gap-3">
-                    {protectedPurchase ? <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" /> : <Store size={16} className="mt-0.5 shrink-0 text-primary" />}
-                    <div>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        {protectedPurchase
-                          ? t('pages.productDetail.protectedDisclosure')
-                          : t('pages.productDetail.directDealerDisclosure', { seller: purchasePolicy.sellerName || t('pages.productDetail.verifiedDealer') })}
-                      </p>
-                    </div>
-                  </div>
+              <PurchaseDisclosures amount={sourcePricing.price} currency={sourcePricing.currency}
+                country="DE" orderedAt={orderedAt} locale={locale} paymentAvailable={canPurchase} compact />
+              {purchasePolicy.sellerApproved && (
+                <div id="dealer-contact" className="scroll-mt-32 space-y-3">
+                  <ContactSellerDialog product={product} sellerName={purchasePolicy.sellerName} />
+                  {sourcePricing.currency && sourcePricing.currency !== 'EUR' && (
+                    <a className="block text-sm underline underline-offset-2"
+                      href={`mailto:${COMPANY_DETAILS.email}?subject=${encodeURIComponent(t('pages.productDetail.euroPriceRequest', { watch: product.id }))}`}>
+                      {t('pages.productDetail.askForEuroPrice')}
+                    </a>
+                  )}
                 </div>
               )}
             </div>

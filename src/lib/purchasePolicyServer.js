@@ -2,9 +2,7 @@ import 'server-only';
 import { isSupabaseAdminConfigured, supabaseAdmin } from './supabaseAdmin.js';
 import { STORE_ID } from './supabaseData.js';
 import { loadVerifiedMarketplaceDealers, resolveListingDealerId } from './marketplaceDealers.js';
-import { loadIdentities } from './orderIdentities.js';
-import { getCzkExchangeRates } from './exchangeRatesServer.js';
-import { convertSourceValueToEur, evaluatePurchasePolicy } from './purchasePolicy.js';
+import { evaluatePurchasePolicy } from './purchasePolicy.js';
 
 function currentSourcePrice(product = {}) {
   const regular = Number(product.price);
@@ -16,16 +14,12 @@ function currentSourcePrice(product = {}) {
 export async function loadDealerCommerceAssessment(dealerId) {
   if (!dealerId || !isSupabaseAdminConfigured || !supabaseAdmin) return null;
 
-  const [dealers, identities] = await Promise.all([
-    loadVerifiedMarketplaceDealers(supabaseAdmin, STORE_ID, [dealerId]).catch(() => new Map()),
-    loadIdentities([dealerId]).catch(() => new Map()),
-  ]);
+  const dealers = await loadVerifiedMarketplaceDealers(supabaseAdmin, STORE_ID, [dealerId]).catch(() => new Map());
   const application = dealers.get(dealerId);
-  const identity = identities.get(dealerId);
 
   return {
     dealerId,
-    sellerName: application?.company_name || identity?.fullName || 'Dealer',
+    sellerName: application?.company_name?.trim() || '',
     approvedApplication: Boolean(application),
     sellerApproved: Boolean(application),
     policyRevision: 0,
@@ -33,10 +27,9 @@ export async function loadDealerCommerceAssessment(dealerId) {
   };
 }
 
-// Accepts a product id or an already-loaded product row/shaped product. The
-// buyer may request protection, but cannot select a route: the server always
-// recomputes that route from current catalogue and dealer data.
-export async function getProductPurchasePolicy(productOrId, { buyerRequestsProtection = false } = {}) {
+// Accepts a product id or an already-loaded product. Current catalog, dealer
+// approval and platform payment readiness determine the route for every buyer.
+export async function getProductPurchasePolicy(productOrId) {
   let product = productOrId;
   if (typeof productOrId === 'string') {
     if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
@@ -53,10 +46,11 @@ export async function getProductPurchasePolicy(productOrId, { buyerRequestsProte
 
   const dealerId = resolveListingDealerId(product);
   const sourcePrice = currentSourcePrice(product);
-  const sourceCurrency = String(product.currency || 'EUR').trim().toUpperCase();
+  const sourceCurrency = String(product.currency || '').trim().toUpperCase();
+  const sourceValueEur = sourceCurrency === 'EUR' ? sourcePrice : null;
   if (!dealerId) {
     return evaluatePurchasePolicy({
-      sourceValueEur: sourceCurrency === 'EUR' ? sourcePrice : null,
+      sourceValueEur,
     });
   }
   if (!isSupabaseAdminConfigured || !supabaseAdmin) {
@@ -67,21 +61,16 @@ export async function getProductPurchasePolicy(productOrId, { buyerRequestsProte
       dealerId,
       sellerName: product.dealer_name || product.dealerName || 'Dealer',
       sellerApproved: false,
-      sourceValueEur: sourceCurrency === 'EUR' ? sourcePrice : null,
+      sourceValueEur,
     });
   }
 
-  const [assessment, exchangeRates] = await Promise.all([
-    loadDealerCommerceAssessment(dealerId),
-    sourceCurrency === 'EUR' ? Promise.resolve(null) : getCzkExchangeRates(),
-  ]);
-  const sourceValueEur = convertSourceValueToEur(sourcePrice, sourceCurrency, exchangeRates);
-  // The RPC returns only a dealer identifier and an opaque payout revision.
-  // Missing payout details must not produce a purchasable Google landing page.
+  const assessment = await loadDealerCommerceAssessment(dealerId);
+  // The RPC checks the platform's verified escrow destination without returning bank details.
   let payoutRevision = null;
-  if (assessment?.sellerApproved) {
+  if (assessment?.sellerApproved && sourceValueEur != null) {
     try {
-      const { data, error } = await supabaseAdmin.rpc('kariv_checkout_ready_dealers', { p_store_id: STORE_ID })
+      const { data, error } = await supabaseAdmin.rpc('kariv_escrow_checkout_ready_dealers', { p_store_id: STORE_ID })
         .eq('dealer_user_id', dealerId).maybeSingle();
       if (!error && data?.policy_revision > 0) payoutRevision = data.policy_revision;
     } catch {
@@ -92,13 +81,11 @@ export async function getProductPurchasePolicy(productOrId, { buyerRequestsProte
     ...assessment,
     dealerId,
     sourceValueEur,
-    buyerRequestsProtection: buyerRequestsProtection === true,
+    platformEscrowPaymentReady: payoutRevision != null,
   });
-  if (assessment?.sellerApproved && payoutRevision == null) {
-    return { ...policy, purchaseRoute: 'manual_review', directEligible: false, reasonCodes: ['payout_unavailable'] };
-  }
   return {
     ...policy,
+    reasonCodes: assessment?.sellerApproved && sourceValueEur == null ? ['eur_price_required'] : policy.reasonCodes,
     policyRevision: payoutRevision,
   };
 }

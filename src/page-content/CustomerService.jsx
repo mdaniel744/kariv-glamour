@@ -5,8 +5,8 @@ import { asArray } from '@/lib/base44Data';
 import { useLocalizedField } from '@/lib/localize';
 import { customerServiceFaqs } from '@/lib/customerServiceFaqs';
 import { useLanguage } from '@/lib/languageContext';
-import { COMPANY_DETAILS, getCompanyDetailsCopy } from '@/lib/companyDetails';
-import { Mail, MapPin, ChevronDown, ChevronRight } from 'lucide-react';
+import { COMPANY_DETAILS, getCompanyDetailsCopy, getSupportPhone } from '@/lib/companyDetails';
+import { Mail, MapPin, Phone, ChevronDown, ChevronRight } from 'lucide-react';
 import LocalizedLink from '@/components/LocalizedLink';
 import SEO from '@/components/SEO';
 import { motion } from 'framer-motion';
@@ -17,6 +17,7 @@ export default function CustomerService() {
   const { localize } = useLocalizedField();
   const { locale } = useLanguage();
   const companyCopy = getCompanyDetailsCopy(locale);
+  const phone = getSupportPhone();
   const contactCopy = locale === 'cs' ? {
     emailHint: 'Dotazy k produktům a zákaznická podpora',
     officeHint: 'Sídlo společnosti není adresou pro vrácení zboží. Pokyny pro vaši objednávku najdete v zásadách vrácení.',
@@ -81,6 +82,7 @@ export default function CustomerService() {
 
   const contactMethods = [
     { icon: Mail, title: t('pages.customerService.emailTitle'), detail: COMPANY_DETAILS.email, href: `mailto:${COMPANY_DETAILS.email}`, sub: contactCopy.emailHint },
+    ...(phone ? [{ icon: Phone, title: companyCopy.supportPhone, detail: phone.label, href: phone.href }] : []),
     { icon: MapPin, title: companyCopy.registeredAddress, detail: COMPANY_DETAILS.registeredAddress, sub: contactCopy.officeHint }
   ];
 
@@ -105,7 +107,7 @@ export default function CustomerService() {
 
       {/* Contact methods */}
       <section className="border-t border-border py-16">
-        <div className="max-w-4xl mx-auto px-6 grid md:grid-cols-2 gap-8">
+        <div className={`max-w-5xl mx-auto px-6 grid gap-8 ${phone ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           {contactMethods.map((item, i) => (
             <div key={i} className="border border-border p-6 text-center">
               <item.icon size={24} className="text-primary mx-auto mb-4" strokeWidth={1.5} />
@@ -116,7 +118,7 @@ export default function CustomerService() {
               ) : (
                 <p className="text-base text-foreground">{item.detail}</p>
               )}
-              <p className="text-xs text-muted-foreground mt-1">{item.sub}</p>
+              {item.sub && <p className="text-xs text-muted-foreground mt-1">{item.sub}</p>}
               {!item.href && (
                 <LocalizedLink to="/legal/returns-refund-policy" className="mt-3 inline-block text-sm text-primary underline underline-offset-4">
                   {contactCopy.returnsPolicy}

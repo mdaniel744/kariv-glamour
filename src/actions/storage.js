@@ -2,6 +2,7 @@
 
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireUser } from '@/lib/serverAuth';
+import { getOrderBuyer } from '@/lib/orderBuyer';
 import { STORE_ID } from '@/lib/supabaseData';
 import sharp from 'sharp';
 import {
@@ -110,7 +111,8 @@ async function uploadPrivatePaymentProof(path, buffer, contentType) {
 // order and authenticated buyer. The short-lived URL is preview-only; callers
 // must persist the opaque key, never the URL.
 export async function uploadPaymentProof(orderId, formData) {
-  const user = await requireUser();
+  const user = await getOrderBuyer(orderId);
+  if (!user) return { ok: false, error: 'Order not found.' };
   if (!supabaseAdmin) return { ok: false, error: 'Payment proof uploads are not configured.' };
   if (!UUID_PATTERN.test(orderId || '') || !SAFE_BUYER_ID_PATTERN.test(user.id || '')) {
     return { ok: false, error: 'Invalid order reference.' };

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Building2, Mail, MapPin } from 'lucide-react';
-import { COMPANY_DETAILS, getCompanyDetailsCopy } from '@/lib/companyDetails';
+import { COMPANY_DETAILS, getCompanyDetailsCopy, getSupportPhone } from '@/lib/companyDetails';
 
 function Detail({ label, children }) {
   return (
@@ -17,6 +17,7 @@ function Detail({ label, children }) {
 
 export default function CompanyDetails({ locale = 'en', compact = false }) {
   const copy = getCompanyDetailsCopy(locale);
+  const phone = getSupportPhone();
 
   if (compact) {
     return (
@@ -69,6 +70,13 @@ export default function CompanyDetails({ locale = 'en', compact = false }) {
             {COMPANY_DETAILS.email}
           </a>
         </Detail>
+        {phone && (
+          <Detail label={copy.supportPhone}>
+            <a href={phone.href} className="text-primary underline underline-offset-4 dark:text-[#C5A367]">
+              {phone.label}
+            </a>
+          </Detail>
+        )}
         <Detail label={copy.companyId}>{COMPANY_DETAILS.companyId}</Detail>
         <Detail label={copy.euid}>{COMPANY_DETAILS.euid}</Detail>
         <Detail label={copy.vatId}>{COMPANY_DETAILS.vatId}</Detail>

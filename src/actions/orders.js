@@ -1,7 +1,9 @@
 'use server';
 
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { requireUser, requireDealer, requireAdmin } from '@/lib/serverAuth';
+import { getCurrentUser, requireUser, requireDealer, requireAdmin } from '@/lib/serverAuth';
+import { getGuestOrderBuyer, getOrderBuyer, guestBuyerId, guestNetworkKey, isOrderId, setGuestAccess } from '@/lib/orderBuyer';
+import { sendGuestOrderEmail } from '@/lib/guestOrderEmail';
 import { STORE_ID } from '@/lib/supabaseData';
 import { loadIdentities } from '@/lib/orderIdentities';
 import {
@@ -58,6 +60,7 @@ function projectOrderForAudience(order, audience) {
     ...order,
     buyerId: undefined,
     customerEmail: '',
+    billingDetails: null,
     customerName: fulfillmentReady ? order.customerName : 'Buyer',
     shippingDetails: fulfillmentReady ? order.shippingDetails : null,
     paymentProofUrl: order.purchaseRoute === PURCHASE_ROUTES.DEALER_DIRECT ? order.paymentProofUrl : null,
@@ -83,6 +86,13 @@ async function attachPrivateOrderData(rows) {
   if (!orderIds.length) return rows;
   let instructionsByOrder = new Map();
   let auditsByOrder = new Map();
+  const contactIds = rows.filter(row => row.purchase_policy_version === 4).map(row => row.id);
+  const contacts = new Map();
+  if (contactIds.length) {
+    const result = await supabaseAdmin.from('kariv_checkout_contacts').select('order_id,email,billing_address')
+      .eq('store_id', STORE_ID).in('order_id', contactIds);
+    for (const c of result.data || []) contacts.set(c.order_id, c);
+  }
   try {
     const directOrderIds = rows
       .filter((row) => row.purchase_route === PURCHASE_ROUTES.DEALER_DIRECT)
@@ -142,6 +152,10 @@ async function attachPrivateOrderData(rows) {
       }
     }
 
+    if (paymentInstructions && row.purchase_policy_version === 4 && row.purchase_route === PURCHASE_ROUTES.ESCROW) {
+      const { data, error } = await supabaseAdmin.rpc('kariv_escrow_order_payable', { p_store_id: STORE_ID, p_order_id: row.id });
+      if (error || data !== true) paymentInstructions = '';
+    }
     let signedUrl = null;
     if (isOwnedPrivateProofKey(row, row.payment_reference) && supabaseAdmin?.storage) {
       try {
@@ -155,6 +169,7 @@ async function attachPrivateOrderData(rows) {
     }
     return {
       ...row,
+      checkout_contact: contacts.get(row.id),
       seller_payment_instructions: paymentInstructions,
       payment_proof_signed_url: signedUrl,
     };
@@ -185,7 +200,7 @@ async function shapeOrderDetail(row, { includePolicyAudit = false, audience = 'b
   const [hydratedRow] = await attachPrivateOrderData([row]);
   const [justificationMessage, identities] = await Promise.all([
     loadJustificationMessage(hydratedRow.id),
-    loadIdentities([hydratedRow.buyer_user_id, hydratedRow.dealer_user_id]),
+    loadIdentities([hydratedRow.buyer_user_id, hydratedRow.dealer_user_id]).catch(() => new Map()),
   ]);
   const shaped = mapOrderRow(hydratedRow, { justificationMessage, identities, includePolicyAudit });
   shaped.paymentProofUrl = hydratedRow.payment_proof_signed_url || null;
@@ -210,7 +225,8 @@ export async function getMyOrders({ limit = 50 } = {}) {
 }
 
 export async function getMyOrder(orderId) {
-  const user = await requireUser();
+  const user = await getOrderBuyer(orderId);
+  if (!user) return null;
   const { data, error } = await supabaseAdmin
     .from('orders')
     .select('*')
@@ -223,9 +239,56 @@ export async function getMyOrder(orderId) {
   return shapeOrderDetail(data);
 }
 
+export async function restoreGuestOrderAccess(orderId, accessKey) {
+  const buyer = guestBuyerId(accessKey);
+  if (!isOrderId(orderId) || !buyer) return false;
+  const { data, error } = await supabaseAdmin.from('orders').select('id').eq('id', orderId)
+    .eq('store_id', STORE_ID).eq('buyer_user_id', buyer).eq('purchase_policy_version', 4).maybeSingle();
+  if (error || !data) return false;
+  await setGuestAccess(orderId, accessKey);
+  return true;
+}
+
+export async function getGuestReceipt(orderId) {
+  if (!(await getGuestOrderBuyer(orderId))) return null;
+  const order = await getMyOrder(orderId);
+  if (!order || order.purchaseRoute !== PURCHASE_ROUTES.ESCROW) return null;
+  return { order, dispute: await getMyOrderDispute(orderId) };
+}
+
+function cleanBillingAddress(value) {
+  if (!value || ['fullName', 'street', 'city', 'postalCode', 'country'].some(k =>
+    typeof value[k] !== 'string' || !value[k].trim() || value[k].length > 240)) return null;
+  return Object.fromEntries(['fullName', 'street', 'city', 'postalCode', 'country', 'phone'].map(k =>
+    [k, typeof value[k] === 'string' ? value[k].trim().slice(0, 240) : '']));
+}
+
+async function checkoutResult(row, accessKey) {
+  const order = await shapeOrderDetail(row);
+  if (!accessKey) return { ok: true, order };
+  await setGuestAccess(row.id, accessKey);
+  const guestOrderPath = '/guest-order/' + row.id + '#' + accessKey;
+  // A compare-and-set claim prevents duplicate emails on concurrent submissions.
+  const { data: contact } = await supabaseAdmin.from('kariv_checkout_contacts')
+    .update({ confirmation_claimed_at: new Date().toISOString() }).eq('store_id', STORE_ID).eq('order_id', row.id)
+    .is('confirmation_claimed_at', null).select('email').maybeSingle();
+  if (contact) {
+    const sent = await sendGuestOrderEmail(contact.email, guestOrderPath, order.orderReference).catch(() => false);
+    if (!sent) {
+      await supabaseAdmin.from('kariv_checkout_contacts').update({ confirmation_claimed_at: null })
+        .eq('store_id', STORE_ID).eq('order_id', row.id);
+    }
+    return { ok: true, order, guestOrderPath, confirmationEmailSent: sent };
+  }
+  return { ok: true, order, guestOrderPath };
+}
+
 export async function createOrder({
   productId,
   shippingDetails,
+  billingDetails,
+  email,
+  guestAccessKey,
   idempotencyKey,
   locale = 'de',
   expectedPrice,
@@ -234,7 +297,10 @@ export async function createOrder({
   expectedSellerKey,
   buyerRequestsProtection = false,
 }) {
-  const user = await requireUser();
+  const account = await getCurrentUser();
+  const guestId = account ? null : guestBuyerId(guestAccessKey);
+  const user = account || (guestId ? { id: guestId } : null);
+  if (!user) return { ok: false, error: 'Bitte öffnen Sie die Gastkasse erneut.' };
   if (typeof idempotencyKey !== 'string' || !idempotencyKey || idempotencyKey.length > 150) return { ok: false, error: 'Ungültige Bestellreferenz.' };
 
   const readPriorOrder = () => supabaseAdmin
@@ -245,11 +311,17 @@ export async function createOrder({
     .eq('buyer_user_id', user.id)
     .maybeSingle();
   const { data: existing } = await readPriorOrder();
-  if (existing) return { ok: true, order: await shapeOrderDetail(existing) };
+  if (existing) return checkoutResult(existing, guestId ? guestAccessKey : null);
   if (locale !== 'de') return { ok: false, error: 'Bitte öffnen Sie die deutsche Kasse und prüfen Sie die Bestelldaten erneut.' };
   const addressError = getShippingAddressError(shippingDetails);
   if (addressError === 'unsupportedCountry') return { ok: false, code: 'UNSUPPORTED_SHIPPING_DESTINATION', error: 'Die Lieferung an dieses Ziel ist nicht verfügbar.' };
   if (addressError) return { ok: false, code: 'INVALID_SHIPPING_ADDRESS', error: 'Bitte prüfen Sie die vollständige Lieferanschrift und Postleitzahl.' };
+  const billing = cleanBillingAddress(billingDetails);
+  const contactEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (!billing || !cleanBillingAddress(shippingDetails) || contactEmail.length > 254 ||
+    !/^[^\s@,;<>()[\]"\\]+@[^\s@,;<>()[\]"\\]+\.[^\s@,;<>()[\]"\\]+$/.test(contactEmail)) {
+    return { ok: false, error: 'Bitte prüfen Sie die E-Mail-Adresse und die vollständige Rechnungsanschrift.' };
+  }
   const deliveryEstimate = getShippingEstimate(shippingDetails.country, new Date());
   const address = {
     fullName: shippingDetails.fullName.trim(), street: shippingDetails.street.trim(), city: shippingDetails.city.trim(),
@@ -261,7 +333,7 @@ export async function createOrder({
   // tenant-scoped records. Check them after an idempotent replay so a retry of
   // an already-created order remains safe across client upgrades.
   if (
-    ![PURCHASE_ROUTES.DEALER_DIRECT, PURCHASE_ROUTES.ESCROW].includes(expectedPurchaseRoute) ||
+    expectedPurchaseRoute !== PURCHASE_ROUTES.ESCROW ||
     !/^dealer:[^:\s]{1,200}$/.test(expectedSellerKey || '')
   ) {
     return { ok: false, error: 'Bitte laden Sie die Kasse erneut, damit die Kaufbedingungen geprüft werden können.' };
@@ -278,23 +350,19 @@ export async function createOrder({
   if ((product.stock_quantity ?? 0) < 1) {
     // A concurrent retry may have reserved the last unit since the first read.
     const { data: prior } = await readPriorOrder();
-    return prior ? { ok: true, order: await shapeOrderDetail(prior) } : { ok: false, error: 'Diese Uhr wurde bereits verkauft.' };
+    return prior ? checkoutResult(prior, guestId ? guestAccessKey : null) : { ok: false, error: 'Diese Uhr wurde bereits verkauft.' };
   }
 
   const attrs = product.attributes || {};
   // Recompute from the fresh, tenant-scoped database row, never a client total.
   const pricing = getProductPricing({ price: product.price, salePrice: product.sale_price, currency: product.currency });
   if (pricing.price == null || !pricing.currency) return { ok: false, error: 'Für diese Uhr liegt derzeit kein gültiger Kaufpreis vor. Bitte kontaktieren Sie uns.' };
-  // Client amounts are only a confirmation check, never an input to pricing.
-  // A changed listing/rate requires the buyer to see and accept the new total.
+  if (pricing.currency !== 'EUR') return { ok: false, code: 'UNSUPPORTED_CURRENCY',
+    error: 'Die geschützte Kasse ist nur für Angebote mit einem in EUR ausgewiesenen Kaufpreis verfügbar.' };
   if (!matchesCheckoutPrice(pricing, expectedPrice, expectedCurrency)) return {
     ok: false, code: 'PRICE_CHANGED', pricing,
     error: 'Der Preis wurde aktualisiert. Bitte prüfen und bestätigen Sie den neuen Gesamtbetrag.',
   };
-  const price = pricing.price;
-  // The client may ask for additional protection, but never chooses or sends
-  // a route. Recompute from the fresh product, dealer record and current
-  // source-currency value immediately before inserting the order.
   const purchasePolicy = await getProductPurchasePolicy(product, {
     buyerRequestsProtection: buyerRequestsProtection === true,
   });
@@ -334,16 +402,15 @@ export async function createOrder({
     title_de: listing.productTitle_de,
     brand: product.brands?.name || '',
     condition: attrs['Condition'] || '',
-    price,
+    price: pricing.price,
     currency: pricing.currency,
     image: Array.isArray(product.images) ? product.images[0] : null,
     quantity: 1,
-    ...(pricing.conversion ? { conversion: pricing.conversion } : {}),
   };
 
   // The database locks the listing and payout policy, then reserves the watch,
   // records the order and writes its payment audit in a single transaction.
-  const { data: orderId, error } = await supabaseAdmin.rpc('reserve_kariv_dealer_order', {
+  const { data: orderId, error } = await supabaseAdmin.rpc('reserve_kariv_escrow_order', {
     p_store_id: STORE_ID,
     p_product_id: product.id,
     p_buyer_user_id: user.id,
@@ -351,11 +418,14 @@ export async function createOrder({
     p_idempotency_key: idempotencyKey,
     p_line_item: lineItem,
     p_policy: purchasePolicySnapshot(purchasePolicy),
-    p_policy_revision: purchasePolicy.policyRevision,
-    p_source_value_eur: purchasePolicy.sourceValueEur,
+    p_source_value_eur: pricing.price,
     p_shipping_address: { ...address, deliveryEstimate },
+    p_billing_address: billing,
+    p_email: contactEmail,
+    p_guest_network: guestId ? await guestNetworkKey() : null,
     p_product_updated_at: product.updated_at ?? null,
   });
+  if (error?.code === 'K0003') return { ok: false, error: 'Mehrere Reservierungen wurden bereits erfasst. Bitte verwalten Sie Ihre bestehenden Bestellungen oder kontaktieren Sie uns.' };
   if (error?.code === 'K0001') return { ok: false, code: 'MANUAL_REVIEW_REQUIRED', error: 'Für diesen Händler ist derzeit keine verifizierte Zahlung möglich.' };
   if (error?.code === 'K0002') return { ok: false, code: 'PURCHASE_ROUTE_CHANGED', error: 'Das Angebot hat sich geändert. Bitte prüfen Sie die aktuellen Angaben.' };
   if (error || !orderId) return { ok: false, error: 'Die Bestellung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.' };
@@ -364,16 +434,17 @@ export async function createOrder({
   if (readError || !created) return { ok: false, error: 'Der Bestellstatus konnte nicht geladen werden. Bitte versuchen Sie es mit derselben Bestellung erneut.' };
 
   // Save this as the buyer's default shipping profile for next time.
-  await supabaseAdmin.from('customers').upsert(
+  if (account) await supabaseAdmin.from('customers').upsert(
     { store_id: STORE_ID, clerk_user_id: user.id, shipping_address: address, updated_at: new Date().toISOString() },
     { onConflict: 'store_id,clerk_user_id' }
   );
 
-  return { ok: true, order: await shapeOrderDetail(created) };
+  return checkoutResult(created, guestId ? guestAccessKey : null);
 }
 
 export async function selectPaymentMethod(orderId, paymentMethod) {
-  const user = await requireUser();
+  const user = await getOrderBuyer(orderId);
+  if (!user) return { ok: false, error: 'Order not found.' };
   // Crypto checkout is intentionally deferred. Enforce the same restriction
   // on the server so the unfinished provider flow cannot be reached by
   // calling this action directly.
@@ -403,7 +474,8 @@ export async function selectPaymentMethod(orderId, paymentMethod) {
 }
 
 export async function confirmPaymentSent(orderId, paymentProofKey) {
-  const user = await requireUser();
+  const user = await getOrderBuyer(orderId);
+  if (!user) return { ok: false, error: 'Order not found.' };
   const expectedPrefix = `${STORE_ID}/${orderId}/${user.id}/`;
   const fileName = typeof paymentProofKey === 'string' && paymentProofKey.startsWith(expectedPrefix)
     ? paymentProofKey.slice(expectedPrefix.length)
@@ -439,7 +511,8 @@ export async function confirmPaymentSent(orderId, paymentProofKey) {
     return { ok: false, error: finalizeError.message || 'The private payment proof could not be finalized.' };
   }
 
-  const { data: submitted, error } = await supabaseAdmin.rpc('submit_kariv_payment_proof', {
+  const proofRpc = currentOrder.purchase_policy_version === 4 ? 'submit_kariv_escrow_proof' : 'submit_kariv_payment_proof';
+  const { data: submitted, error } = await supabaseAdmin.rpc(proofRpc, {
     p_store_id: STORE_ID,
     p_order_id: orderId,
     p_buyer_user_id: user.id,
@@ -487,21 +560,24 @@ export async function confirmPaymentSent(orderId, paymentProofKey) {
 }
 
 export async function cancelMyUnpaidOrder(orderId) {
-  const user = await requireUser();
+  const user = await getOrderBuyer(orderId);
+  if (!user) return { ok: false, error: 'Order not found.' };
   const { data: orderRow, error } = await supabaseAdmin
     .from('orders')
-    .select('id, payment_reference')
+    .select('id, payment_reference, purchase_policy_version')
     .eq('id', orderId)
     .eq('store_id', STORE_ID)
     .eq('buyer_user_id', user.id)
     .maybeSingle();
   if (error || !orderRow) return { ok: false, error: 'Order not found.' };
   if (orderRow.payment_reference) return { ok: false, error: 'Contact Kariv support to cancel after submitting payment proof.' };
+  if (orderRow.purchase_policy_version === 4) return { ok: false, error: 'Bitte wenden Sie sich zur Stornierung an Kariv. Zuerst prüfen wir, ob Ihre Überweisung bereits unterwegs ist.' };
   return cancelReservedOrder(orderId, { audience: 'buyer' });
 }
 
 export async function flagOrder(orderId, reason, description) {
-  const user = await requireUser();
+  const user = await getOrderBuyer(orderId);
+  if (!user) return { ok: false, error: 'Order not found.' };
   const normalizedReason = typeof reason === 'string' ? reason.trim() : '';
   const normalizedDescription = typeof description === 'string' ? description.trim() : '';
   if (!normalizedReason || normalizedReason.length > 100 || normalizedDescription.length < 10 || normalizedDescription.length > 4000) {
@@ -524,7 +600,8 @@ export async function flagOrder(orderId, reason, description) {
 }
 
 export async function getMyOrderDispute(orderId) {
-  const user = await requireUser();
+  const user = await getOrderBuyer(orderId);
+  if (!user) return null;
   const { data: orderRow } = await supabaseAdmin
     .from('orders').select('id').eq('id', orderId).eq('store_id', STORE_ID).eq('buyer_user_id', user.id).maybeSingle();
   if (!orderRow) return null;
@@ -640,18 +717,6 @@ export async function acceptProtectedDealerOrder(orderId) {
   if (orderRow.escrow_status !== 'pending_review' || orderRow.purchase_status !== 'awaiting_seller_confirmation') {
     return { ok: false, error: 'This order is no longer awaiting your confirmation.' };
   }
-  const lineItem = Array.isArray(orderRow.products) ? orderRow.products[0] : null;
-  const sourcePrice = lineItem?.conversion?.source_price ?? lineItem?.price;
-  const sourceCurrency = lineItem?.conversion?.source_currency ?? lineItem?.currency ?? orderRow.currency;
-  const currentPolicy = await getProductPurchasePolicy({
-    dealer_id: user.id,
-    price: sourcePrice,
-    sale_price: null,
-    currency: sourceCurrency,
-  }, { buyerRequestsProtection: true });
-  if (!currentPolicy || currentPolicy.purchaseRoute !== PURCHASE_ROUTES.ESCROW) {
-    return { ok: false, error: 'This protected order requires a Kariv policy review before it can be accepted.' };
-  }
   const { data: accepted, error: acceptanceError } = await supabaseAdmin.rpc('accept_kariv_protected_order', {
     p_store_id: STORE_ID,
     p_order_id: orderId,
@@ -682,19 +747,6 @@ export async function acceptDirectDealerOrder(orderId) {
   if (orderRow.escrow_status !== 'pending_review' || orderRow.purchase_status !== 'awaiting_seller_confirmation') {
     return { ok: false, error: 'This order is no longer awaiting your confirmation.' };
   }
-  const lineItem = Array.isArray(orderRow.products) ? orderRow.products[0] : null;
-  const sourcePrice = lineItem?.conversion?.source_price ?? lineItem?.price;
-  const sourceCurrency = lineItem?.conversion?.source_currency ?? lineItem?.currency ?? orderRow.currency;
-  const currentPolicy = await getProductPurchasePolicy({
-    dealer_id: user.id,
-    price: sourcePrice,
-    sale_price: null,
-    currency: sourceCurrency,
-  });
-  if (!currentPolicy || currentPolicy.purchaseRoute !== PURCHASE_ROUTES.DEALER_DIRECT) {
-    return { ok: false, error: 'Your current dealer status no longer permits direct payment. Contact Kariv support to review this order.' };
-  }
-
   const { data: accepted, error: acceptanceError } = await supabaseAdmin.rpc('accept_kariv_direct_order', {
     p_store_id: STORE_ID,
     p_order_id: orderId,
@@ -908,6 +960,12 @@ export async function getAdminDashboardStats() {
 // ---- Escrow transitions — single enforcement choke point ----
 
 async function transitionEscrow(orderRow, nextStatus, extraFields = {}) {
+  if (orderRow.purchase_route === PURCHASE_ROUTES.ESCROW && nextStatus === 'funds_released') {
+    return { ok: false, error: 'Use the completed protected payout action with its bank reference.' };
+  }
+  if (orderRow.purchase_route === PURCHASE_ROUTES.ESCROW && orderRow.purchase_policy_version === 4 && nextStatus !== 'shipped') {
+    return { ok: false, error: 'Use the dedicated protected order action for this step.' };
+  }
   if (!isValidEscrowTransition(orderRow.escrow_status, nextStatus)) {
     return { ok: false, error: `Cannot move an order from "${orderRow.escrow_status}" to "${nextStatus}".` };
   }
@@ -961,6 +1019,7 @@ async function transitionEscrow(orderRow, nextStatus, extraFields = {}) {
     .from('orders')
     .update(transitionFields)
     .eq('id', orderRow.id)
+    .eq('store_id', STORE_ID)
     .eq('escrow_status', orderRow.escrow_status) // optimistic-concurrency guard
     .select()
     .maybeSingle();
@@ -977,6 +1036,36 @@ export async function updateEscrowStatus(orderId, nextStatus) {
   const result = await transitionEscrow(orderRow, nextStatus);
   if (!result.ok) return result;
   return { ok: true, order: await shapeOrderDetail(result.order) };
+}
+
+export async function recordProtectedDeposit(orderId, reference) {
+  const admin = await requireAdmin();
+  const { data, error } = await supabaseAdmin.rpc('record_kariv_escrow_deposit', {
+    p_store_id: STORE_ID, p_order_id: orderId, p_reference: String(reference || '').trim(), p_recorded_by: admin.id,
+  });
+  if (error || !data) return { ok: false, error: 'Check the incoming bank reference and order payment status.' };
+  return { ok: true, order: await getAdminOrder(orderId) };
+}
+
+export async function releaseReconciledUnpaidReservation(orderId, reference) {
+  const admin = await requireAdmin();
+  const { data, error } = await supabaseAdmin.rpc('release_kariv_unpaid_escrow_reservation', {
+    p_store_id: STORE_ID, p_order_id: orderId, p_recorded_by: admin.id, p_reference: String(reference || '').trim(),
+  });
+  if (error || !data) return { ok: false, error: 'Verify the balance, unreviewed transfers and reservation expiry before releasing this watch.' };
+  return { ok: true, order: await getAdminOrder(orderId) };
+}
+
+export async function confirmBuyerInspection(orderId) {
+  const buyer = await getOrderBuyer(orderId);
+  if (!buyer) return { ok: false, error: 'Bestellung nicht gefunden.' };
+  const { data, error } = await supabaseAdmin.rpc('confirm_kariv_buyer_inspection', {
+    p_store_id: STORE_ID, p_order_id: orderId, p_buyer_user_id: buyer.id,
+  });
+  if (error || !data) return { ok: false, error: 'Die Bestellung kann derzeit nicht bestätigt werden. Bitte prüfen Sie den Liefer- und Fallstatus.' };
+  const { data: sale, error: readError } = await supabaseAdmin.from('orders').select('*')
+    .eq('id', orderId).eq('store_id', STORE_ID).eq('buyer_user_id', buyer.id).maybeSingle();
+  return sale && !readError ? { ok: true, order: await shapeOrderDetail(sale) } : { ok: false, error: 'Bitte laden Sie die Bestellung erneut.' };
 }
 
 export async function completeProtectedPayout(orderId, financialReference) {
@@ -1073,10 +1162,20 @@ export async function updateTrackingNumber(orderId, trackingNumber) {
   return { ok: true, order: await shapeOrderDetail(data) };
 }
 
-export async function confirmCourierDelivery(orderId) {
-  await requireAdmin();
+export async function confirmCourierDelivery(orderId, reference, deliveredAt) {
+  const admin = await requireAdmin();
   const { data: orderRow, error } = await supabaseAdmin.from('orders').select('*').eq('id', orderId).eq('store_id', STORE_ID).maybeSingle();
   if (error || !orderRow) return { ok: false, error: 'Order not found.' };
+  if (orderRow.purchase_route === PURCHASE_ROUTES.ESCROW && orderRow.purchase_policy_version === 4) {
+    const timestamp = Date.parse(deliveredAt);
+    if (!Number.isFinite(timestamp)) return { ok: false, error: 'Enter the verified carrier delivery date and time.' };
+    const { data, error: deliveryError } = await supabaseAdmin.rpc('record_kariv_escrow_delivery', {
+      p_store_id: STORE_ID, p_order_id: orderId, p_recorded_by: admin.id,
+      p_reference: String(reference || '').trim(), p_delivered_at: new Date(timestamp).toISOString(),
+    });
+    if (deliveryError || !data) return { ok: false, error: 'Check the carrier evidence, tracking and actual delivery time.' };
+    return { ok: true, order: await getAdminOrder(orderId) };
+  }
   const result = await transitionEscrow(orderRow, 'verified', { delivery_confirmed_at: new Date().toISOString() });
   if (!result.ok) return result;
   return { ok: true, order: await shapeOrderDetail(result.order) };
@@ -1188,18 +1287,19 @@ export async function getAdminOrderDispute(orderId) {
 
 export async function resolveDispute({ disputeId, outcome, mediatorNotes, financialReference }) {
   const admin = await requireAdmin();
-  if (!['release_funds', 'refund', 'close_order'].includes(outcome)) return { ok: false, error: 'Invalid dispute outcome.' };
+  const protectedCase = ['protected_refund','resume_inspection'].includes(outcome);
+  if (!protectedCase && !['release_funds', 'refund', 'close_order'].includes(outcome)) return { ok: false, error: 'Invalid dispute outcome.' };
   const normalizedFinancialReference = typeof financialReference === 'string' ? financialReference.trim() : '';
-  if (['release_funds', 'refund'].includes(outcome) && normalizedFinancialReference.length < 3) {
+  if (['release_funds', 'refund', 'protected_refund'].includes(outcome) && normalizedFinancialReference.length < 3) {
     return { ok: false, error: 'Enter the completed refund or payout transaction reference before resolving this dispute.' };
   }
   if (normalizedFinancialReference.length > 250) {
     return { ok: false, error: 'The completed transaction reference must be 250 characters or fewer.' };
   }
-  const { data, error } = await supabaseAdmin.rpc('resolve_kariv_order_dispute', {
+  const { data, error } = await supabaseAdmin.rpc(protectedCase ? 'review_kariv_protected_case' : 'resolve_kariv_order_dispute', {
     p_store_id: STORE_ID,
     p_dispute_id: disputeId,
-    p_outcome: outcome,
+    p_outcome: outcome === 'protected_refund' ? 'refund' : outcome,
     p_financial_reference: normalizedFinancialReference,
     p_mediator_notes: typeof mediatorNotes === 'string' ? mediatorNotes.trim() : '',
     p_resolved_by: admin.id,

@@ -1,12 +1,12 @@
 import { notFound } from 'next/navigation';
 import CheckoutPageClient from '@/components/next-pages/CheckoutPageClient';
-import ProtectedArea from '@/components/next-pages/ProtectedArea';
 import { getProductById } from '@/lib/base44Server';
 import { localizedField, localizedMetadata, SUPPORTED_LOCALES } from '@/lib/seo';
 import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { CurrencyProvider } from '@/lib/currencyContext';
 import { getProductPurchasePolicy } from '@/lib/purchasePolicyServer';
 import { publicPurchasePolicy } from '@/lib/purchasePolicyUi';
+import { getShippingCountryCode } from '@/lib/shipping';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,10 +40,8 @@ export default async function CheckoutRoute({ params, searchParams }) {
   const productWithPolicy = { ...product, purchasePolicy };
 
   return (
-    <ProtectedArea>
-      <CurrencyProvider exchangeRates={exchangeRates}>
-        <CheckoutPageClient product={productWithPolicy} buyerRequestsProtection={query?.protection === 'kariv'} />
-      </CurrencyProvider>
-    </ProtectedArea>
+    <CurrencyProvider exchangeRates={exchangeRates}>
+      <CheckoutPageClient product={productWithPolicy} destination={getShippingCountryCode(query?.destination) || 'DE'} />
+    </CurrencyProvider>
   );
 }

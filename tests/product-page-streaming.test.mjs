@@ -19,6 +19,8 @@ import * as editorial from '../src/lib/listingEditorial.js';
 import { laterListingTranslations } from '../src/data/laterListingTranslations.js';
 import * as locales from '../src/lib/locales.js';
 import { attributeLabel } from '../src/lib/attributeLabels.js';
+import * as productCondition from '../src/lib/productCondition.js';
+import { COMPANY_DETAILS } from '../src/lib/companyDetails.js';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
 import { listingCollectionPath } from '../src/lib/brandCollectionRegistry.js';
 import { listingNavigation } from '../src/lib/listingNavigation.js';
@@ -41,7 +43,7 @@ function loadSource(path, imports) {
 
 const watch = {
   id: 'watch-1', slug: 'rolex-daytona', productTitle: 'Rolex Daytona Steel', brand: 'Rolex', brandSlug: 'catalogue-rolex',
-  price: 12000, stockQuantity: 1, availability: 'In Stock', isPublished: true, dealerId: 'dealer-1',
+  price: 12000, currency: 'EUR', stockQuantity: 1, availability: 'In Stock', isPublished: true, dealerId: 'dealer-1',
   productImages: ['/watch.webp'], productDescription: 'Watch description',
 };
 
@@ -86,7 +88,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
         sellerApproved: Boolean(product.dealerId),
         sellerName: product.dealerId ? product.dealerName || 'Dealer' : '',
         dealerTier: product.dealerId ? 'probationary' : null,
-        purchaseRoute: product.dealerId ? 'dealer_direct' : 'manual_review',
+        purchaseRoute: product.dealerId ? 'escrow' : 'manual_review',
         directEligible: Boolean(product.dealerId),
         escrowRequired: false,
         buyerMayChooseProtection: false,
@@ -95,7 +97,10 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
       }),
     },
     '@/components/shared/TrustBar': () => null,
-    '@/components/checkout/BuyNowAuthModal': () => null,
+    '@/components/checkout/PurchaseDisclosures': () => null,
+    '@/lib/productCondition': productCondition,
+    '@/lib/companyDetails': { COMPANY_DETAILS },
+    '@/hooks/useCheckoutQuoteTime': { useCheckoutQuoteTime: () => null },
     '@/components/product/ContactSellerDialog': () => React.createElement('button', null, 'pages.productDetail.sellerContact.button'),
     '@/components/product/DealerCustomerReviewsPreview': ({ dealer: preview }) => React.createElement('section', null, preview.displayName),
     '@/components/product/ProductDealerRating': () => null,
@@ -459,6 +464,21 @@ test('gallery markup uses the saved description for each image and a localized f
   assert.match(html, />Minute track around the dial\.<\/p>/);
   assert.match(html, /src="back.webp" alt="Watch - Photo 2 of 2"/);
   assert.ok(!html.includes('No associated photo'));
+});
+
+test('German cards omit unknown grades and years and retain the published price and watch route', () => {
+  const { Card, setLocale } = fixture();
+  setLocale('de');
+  const render = (fields) => renderToStaticMarkup(React.createElement(Card, { product: { ...watch, ...fields } }));
+  const graded = render({ condition: 'Very Good', yearOfProduction: 'N/A' });
+  assert.match(graded, />Sehr gut<\/p>/);
+  assert.match(graded, /href="\/product\/rolex-daytona"/);
+  assert.match(graded, /EUR 12000/);
+  assert.doesNotMatch(graded, /N\/A|Sehr gut ·/);
+  assert.match(render({ condition: 'Unworn', yearOfProduction: 2022 }), />Ungetragen · 2022<\/p>/);
+  assert.match(render({ condition: 'Unknown', yearOfProduction: 2021 }), />2021<\/p>/);
+  assert.match(render({ condition: 'N/A', merchantCondition: 'used' }), />Gebraucht<\/p>/);
+  assert.doesNotMatch(render({ condition: 'Not specified', yearOfProduction: 'unbekannt' }), /Not specified|unbekannt| · /);
 });
 
 test('storefront cards, detail headings, descriptions and metadata follow the selected product language', () => {

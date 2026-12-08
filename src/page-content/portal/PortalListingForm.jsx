@@ -50,6 +50,7 @@ export default function PortalListingForm({ id: providedId }) {
   const [uploadingImages, setUploadingImages] = useState(false);
   const [progress, setProgress] = useState('');
   const product = drafts[activeIndex] || drafts[0];
+  const legacyPrice = isEdit && product.currency !== 'EUR';
   const copySuggestions = isEdit ? {} : suggestListingCopy(product);
 
   useEffect(() => {
@@ -249,8 +250,9 @@ export default function PortalListingForm({ id: providedId }) {
             <Field label="Reference number"><input value={product.referenceNumber} onChange={(event) => setField('referenceNumber', event.target.value)} className={inputClass} /></Field>
             <SelectField label="Store category" value={product.categoryId} options={options.categories.map((item) => ({ value: item.id, label: item.name }))} onChange={(value) => setField('categoryId', value)} placeholder="Optional category" />
             <Field label="SKU"><input value={product.sku} onChange={(event) => setField('sku', event.target.value)} className={inputClass} /></Field>
-            <Field label="Price (EUR) *"><input type="number" min="0.01" step="0.01" value={product.price} onChange={(event) => setField('price', event.target.value)} className={inputClass} /></Field>
-            <Field label="Sale price (EUR)"><input type="number" min="0.01" step="0.01" value={product.salePrice} onChange={(event) => setField('salePrice', event.target.value)} className={inputClass} /></Field>
+            <Field label={`Price (${product.currency || 'currency unrecorded'}) *`}><input type="number" min="0.01" step="0.01" disabled={legacyPrice} value={product.price} onChange={(event) => setField('price', event.target.value)} className={inputClass} /></Field>
+            <Field label={`Sale price (${product.currency || 'currency unrecorded'})`}><input type="number" min="0.01" step="0.01" disabled={legacyPrice} value={product.salePrice} onChange={(event) => setField('salePrice', event.target.value)} className={inputClass} /></Field>
+            {legacyPrice && <button type="button" className="text-left text-sm underline" onClick={() => setProduct({ currency: 'EUR', price: '', salePrice: '' })}>Enter replacement prices in EUR</button>}
             <Field label="Stock quantity"><input type="number" min="0" step="1" value={product.stockQuantity} onChange={(event) => setField('stockQuantity', event.target.value)} className={inputClass} /></Field>
             <SelectField label="Merchant condition" value={product.merchantCondition} options={[{ value: 'new', label: 'New' }, { value: 'used', label: 'Used' }, { value: 'refurbished', label: 'Refurbished' }]} onChange={(value) => setField('merchantCondition', value)} />
             <Field label="Badge (optional)"><input value={product.badge} onChange={(event) => setField('badge', event.target.value)} maxLength={100} placeholder="e.g. New Arrival" className={inputClass} /></Field>

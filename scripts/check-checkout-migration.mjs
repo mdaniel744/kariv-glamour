@@ -18,7 +18,7 @@ async function check() {
     throw new Error('Check the Kariv store ID and server-side Supabase configuration.');
   }
 
-  const response = await fetch(new URL('/rest/v1/rpc/kariv_checkout_ready_dealers?select=dealer_user_id&limit=1', url), {
+  const response = await fetch(new URL('/rest/v1/rpc/kariv_escrow_checkout_ready_dealers?select=dealer_user_id&limit=1', url), {
     method: 'POST',
     headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_store_id: store }),
@@ -28,7 +28,7 @@ async function check() {
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     if (error.code === 'PGRST202') {
-      throw new Error('Apply 20261206090000_kariv_dealer_checkout.sql to the Kariv Supabase project, then retry.');
+      throw new Error('Apply 20261208090000_kariv_guest_escrow_checkout.sql to the Kariv Supabase project, then retry.');
     }
     throw new Error('Could not verify dealer checkout in Supabase (HTTP ' + response.status + ').');
   }
@@ -36,9 +36,17 @@ async function check() {
   if (!Array.isArray(dealers) || dealers.some(row => !row?.dealer_user_id)) {
     throw new Error('Supabase returned an unexpected dealer-readiness response.');
   }
+  const evidence = await fetch(new URL('/rest/v1/kariv_escrow_evidence?select=order_id&limit=0', url), {
+    headers: { apikey: key, Authorization: 'Bearer ' + key },
+    signal: AbortSignal.timeout(15000),
+    redirect: 'error',
+  });
+  if (!evidence.ok || !Array.isArray(await evidence.json())) {
+    throw new Error('Verify the Kariv escrow review migration (20261208110000_kariv_protected_review.sql) and the server connection before deployment.');
+  }
   console.log(dealers.length
     ? 'Kariv checkout migration verified. At least one dealer is ready.'
-    : 'Kariv checkout migration verified. No dealers can receive payments yet. Verify dealer payouts in the admin dashboard.');
+    : 'Kariv checkout migration verified. No dealers are ready for Kariv escrow checkout yet. Verify the Kariv escrow bank account and approved dealer assignments.');
 }
 
 check().catch(error => {

@@ -27,12 +27,12 @@ function fixture({
   const reads = [];
   const database = {
     rpc(name, params) {
-      assert.equal(name, 'kariv_checkout_ready_dealers');
+      assert.equal(name, 'kariv_escrow_checkout_ready_dealers');
       assert.equal(params.p_store_id, 'kariv');
       return { eq(field, id) {
         assert.equal(field, 'dealer_user_id');
         assert.equal(id, 'dealer-new');
-        return { maybeSingle: async () => ({ data: profile?.payment_details_verified_at ? { policy_revision: 3 } : null, error: profileError }) };
+        return { maybeSingle: async () => ({ data: destinations.some(row => row.purchase_route === 'escrow' && row.verified_at) ? { policy_revision: 1 } : null, error: destinationError }) };
       } };
     },
     from(table) {
@@ -78,7 +78,6 @@ function fixture({
     './supabaseAdmin.js': { isSupabaseAdminConfigured: true, supabaseAdmin: database },
     './supabaseData.js': { STORE_ID: 'kariv' },
     './orderIdentities.js': { loadIdentities: async () => new Map() },
-    './exchangeRatesServer.js': { getCzkExchangeRates: async () => { throw new Error('EUR policy must not fetch rates'); } },
     './purchasePolicy.js': purchasePolicy,
     './marketplaceDealers.js': marketplaceDealers,
   };
@@ -108,9 +107,8 @@ test('unassigned inventory cannot be purchased even with platform payment detail
   assert.deepEqual(f.reads, []);
 });
 
-test('an approved dealer with a verified payout immediately uses ordinary marketplace checkout', async () => {
+test('an approved dealer sells through the verified platform escrow destination', async () => {
   const f = fixture({
-    profile: { payment_details_verified_at: '2026-01-01' },
     destinations: [{
       purchase_route: 'escrow',
       beneficiary_name: 'Kariv Glamour s.r.o.',
@@ -130,22 +128,37 @@ test('an approved dealer with a verified payout immediately uses ordinary market
 
   assert.equal(policy.sellerName, 'New Dealer Ltd');
   assert.equal(policy.dealerTier, null);
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.DEALER_DIRECT);
-  assert.equal(policy.escrowRequired, false);
-  assert.equal(policy.directEligible, true);
+  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.ESCROW);
+  assert.equal(policy.escrowRequired, true);
+  assert.equal(policy.sourceValueEur, 4496);
+  assert.equal(policy.directEligible, false);
   assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
   assert.deepEqual(f.reads.map(({ table }) => table).sort(), ['dealer_applications', 'stores']);
 });
 
+test('a legacy foreign-currency watch remains attributable but cannot be ordered in euros', async () => {
+  const input = {
+    application: { company_name: 'Watches SA', status: 'approved', created_at: '2026-01-01' },
+    destinations: [{ purchase_route: 'escrow', verified_at: '2026-01-01' }],
+  };
+  const watch = { ...dealerProduct, price: 1000, sale_price: 900, currency: 'CHF' };
+  const policy = await fixture(input).getProductPurchasePolicy(watch);
+  assert.equal(policy.sellerApproved, true);
+  assert.equal(policy.sellerName, 'Watches SA');
+  assert.equal(policy.sourceValueEur, null);
+  assert.equal(policy.purchaseRoute, 'manual_review');
+  assert.deepEqual(policy.reasonCodes, ['eur_price_required']);
+});
+
 test('missing or unreadable payout setup keeps the product visible but unavailable for checkout', async () => {
-  for (const profileError of [null, { code: 'PGRST205' }, { code: 'PGRST000' }]) {
-    const f = fixture({ profileError, application: {
+  for (const destinationError of [null, { code: 'PGRST205' }, { code: 'PGRST000' }]) {
+    const f = fixture({ destinationError, application: {
       company_name: 'New Dealer Ltd', status: 'approved', created_at: '2026-01-01',
     } });
     const policy = await f.getProductPurchasePolicy(dealerProduct);
     assert.equal(policy.sellerApproved, true);
     assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.MANUAL_REVIEW);
-    assert.deepEqual(policy.reasonCodes, ['payout_unavailable']);
+    assert.deepEqual(policy.reasonCodes, ['escrow_payment_unavailable']);
   }
 });
 
@@ -188,7 +201,7 @@ test('sales history, tiers and dispute metrics are not queried for approved deal
     destinations: [{ purchase_route: 'escrow', beneficiary_name: 'Kariv', iban: 'CZ00', bank_name: 'Bank', verified_at: '2026-01-01' }],
   });
   const policy = await f.getProductPurchasePolicy(dealerProduct);
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.DEALER_DIRECT);
+  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.ESCROW);
   assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
   assert.equal(f.reads.some(({ table }) => ['dealer_commerce_profiles', 'orders', 'disputes'].includes(table)), false);
 });

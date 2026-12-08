@@ -45,13 +45,15 @@ async function main() {
   }
   const cutoff = new Date(Date.now() - FOURTEEN_DAYS_MS).toISOString();
 
-  const { data: candidates, error: fetchError } = await supabase
-    .from('orders')
-    .select('id, delivery_confirmed_at')
-    .eq('store_id', STORE_ID)
-    .eq('purchase_route', 'escrow')
-    .eq('escrow_status', 'verified')
-    .lte('delivery_confirmed_at', cutoff);
+  const payoutQuery = () => supabase.from('orders').select('id,open_cases:disputes()', { count: 'exact', head: true })
+    .eq('store_id', STORE_ID).eq('purchase_route', 'escrow').eq('escrow_status', 'verified')
+    .in('open_cases.status', ['open','under_review']).is('open_cases', null);
+  let result = await payoutQuery().or(`delivery_confirmed_at.lte.${cutoff},buyer_inspection_accepted_at.not.is.null`);
+  // During deployment the scheduled script can update before its migration.
+  if (['42703','PGRST204'].includes(result.error?.code) || result.status === 400) {
+    result = await payoutQuery().lte('delivery_confirmed_at', cutoff);
+  }
+  const { count: payoutDue, error: fetchError } = result;
 
   if (fetchError) {
     console.error('[releaseEscrowFunds] Failed to fetch candidates:', fetchError.message);
@@ -61,7 +63,6 @@ async function main() {
   // Payout itself happens outside this job. The admin order screen requires a
   // completed bank/provider reference and the database writes an immutable
   // financial event before the order can become completed.
-  const payoutDue = (candidates || []).length;
 
   const now = new Date().toISOString();
   const { count: overdueProofReviews, error: proofReviewError } = await supabase

@@ -1,7 +1,7 @@
 // Pure purchase-routing policy. Keep this module dependency-free so the same
 // rules can be used by server actions, rendered product pages and tests.
 
-export const PURCHASE_POLICY_VERSION = 3;
+export const PURCHASE_POLICY_VERSION = 4;
 
 export const PURCHASE_ROUTES = Object.freeze({
   KARIV_DIRECT: 'kariv_direct',
@@ -102,13 +102,11 @@ export function evaluatePurchasePolicy({
   dealerId = null,
   sellerName = '',
   sellerApproved = false,
+  platformEscrowPaymentReady = false,
   sourceValueEur = null,
 } = {}) {
   const euroValue = positiveNumber(sourceValueEur);
 
-  // Establish the seller's marketplace route from the approved application.
-  // The server separately checks that the dealer can presently receive a
-  // verified bank transfer before advertising or reserving the watch.
   if (!dealerId || !sellerApproved) {
     return {
       policyVersion: PURCHASE_POLICY_VERSION,
@@ -120,16 +118,16 @@ export function evaluatePurchasePolicy({
     };
   }
 
-  // Approved dealers use ordinary marketplace checkout.
+  // The named dealer sells the watch. Kariv receives the protected payment.
   return {
     policyVersion: PURCHASE_POLICY_VERSION,
     sellerType: 'dealer', sellerApproved: true, dealerId, sellerName, dealerTier: null,
-    purchaseRoute: PURCHASE_ROUTES.DEALER_DIRECT,
-    directEligible: true,
-    escrowRequired: false,
+    purchaseRoute: platformEscrowPaymentReady ? PURCHASE_ROUTES.ESCROW : PURCHASE_ROUTES.MANUAL_REVIEW,
+    directEligible: false,
+    escrowRequired: true,
     buyerMayChooseProtection: false,
     directLimitEur: null, sourceValueEur: euroValue,
-    reasonCodes: ['dealer_approved'],
+    reasonCodes: [platformEscrowPaymentReady ? 'dealer_approved' : 'escrow_payment_unavailable'],
   };
 }
 

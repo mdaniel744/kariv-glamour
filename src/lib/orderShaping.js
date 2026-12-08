@@ -50,7 +50,9 @@ export function mapOrderRow(row, { justificationMessage = null, identities = new
   const dealerIdentity = row.dealer_user_id ? identities.get(row.dealer_user_id) : null;
   const purchaseRoute = row.purchase_route || (row.dealer_user_id ? 'escrow' : 'kariv_direct');
   const policySnapshot = row.purchase_policy_snapshot || null;
-  const orderReference = formatEscrowReference(row.id);
+  const orderReference = row.purchase_policy_version === 4
+    ? 'KG-' + String(row.id).replace(/-/g, '').toUpperCase()
+    : formatEscrowReference(row.id);
 
   const shaped = {
     id: row.id,
@@ -59,6 +61,8 @@ export function mapOrderRow(row, { justificationMessage = null, identities = new
     escrowStatus: row.escrow_status,
     purchaseRoute,
     isProtected: purchaseRoute === 'escrow',
+    hasBuyerInspection: purchaseRoute === 'escrow' && row.purchase_policy_version === 4,
+    buyerInspectionAcceptedAt: row.buyer_inspection_accepted_at || null,
     purchaseStatus: row.purchase_status || null,
     buyerSelectedProtection: row.buyer_selected_protection === true,
     orderStatus: deriveOrderStatus(row.escrow_status, row.purchase_status),
@@ -82,8 +86,9 @@ export function mapOrderRow(row, { justificationMessage = null, identities = new
     deliveryConfirmedAt: row.delivery_confirmed_at,
     buyerId: row.buyer_user_id,
     dealerId: row.dealer_user_id,
-    customerName: buyerIdentity?.fullName || '',
-    customerEmail: buyerIdentity?.email || '',
+    customerName: row.checkout_contact?.billing_address?.fullName || buyerIdentity?.fullName || '',
+    customerEmail: row.checkout_contact?.email || buyerIdentity?.email || '',
+    billingDetails: row.checkout_contact?.billing_address || null,
     // Keep the verified business shown as seller of record stable for the
     // lifetime of the order. Clerk identity changes must not rewrite who the
     // buyer was told they were paying at checkout.

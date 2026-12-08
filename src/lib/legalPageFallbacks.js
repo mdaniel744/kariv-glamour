@@ -107,9 +107,9 @@ const RETURNS_POLICY = createLegalPage({
   titleDe: 'Rückgabe & Rückerstattung',
   descriptionEn: 'How to withdraw from a marketplace purchase, return a watch to your dealer and request a refund.',
   descriptionDe: 'Wie Sie einen Marktplatzkauf widerrufen, die Uhr an Ihren Händler zurücksenden und eine Erstattung erhalten.',
-  contentEn: `_Last updated: 6 December 2026_
+  contentEn: `_Last updated: 8 December 2026_
 
-Watches listed on 24kariv.com are sold by the independent professional dealer named in the listing. That dealer handles returns and owes any refund due. Kariv provides order support and coordinates protected payments where applicable. For an earlier purchase, use the seller and terms on your order confirmation.
+Watches listed on 24kariv.com are sold by the independent professional dealer named in the listing. That dealer handles returns and owes any refund due. Kariv provides order support and holds checkout payments in escrow. For an earlier purchase, use the seller and terms on your order confirmation.
 
 ## 1. Statutory right of withdrawal
 
@@ -131,13 +131,13 @@ You may inspect a watch as you would reasonably be permitted to do in a shop. Yo
 
 ### Escrow-protected orders
 
-If your order used Kariv escrow, the 14-day post-delivery inspection period starts when courier delivery is confirmed. If you want to return the watch, request a refund or report a problem during that period, open an order case from your account and select the return/refund reason or another applicable reason. This places the protected dealer payout on hold while the case is reviewed. You may also notify Kariv by email; an email notice is sufficient to exercise a statutory withdrawal right, but please open the account case too so the protected payout is paused. If you cannot access your account, tell Kariv immediately so support can help you report the issue before payout. If no case is open within the inspection period, Kariv may pay the dealer after that period and the required payout checks. No affirmative buyer confirmation is required. This does not end any statutory withdrawal, defect or misdescription right.
+For a new order through Kariv checkout, the 14-day inspection period starts at confirmed delivery. You can confirm receipt, conformity and authenticity to permit an earlier dealer payout, or open an order case from your secure guest order page or account if there is a problem. A timely case holds payout until it is resolved. If you cannot access your order, contact Kariv promptly with the order reference. Email notice to Kariv or the dealer is sufficient to exercise a statutory withdrawal right. If the period expires without an open case, Kariv may pay the dealer after the required checks. Earlier orders retain the payment terms on their confirmation. Your statutory rights continue.
 
 ## 3. Refund timing and method
 
 For a valid withdrawal, the amount legally due—including the cost of the least expensive standard delivery offered for the original order—must be refunded without undue delay and no later than 14 days after the withdrawal notice. The seller may withhold reimbursement until the watch is received or you provide evidence of return, whichever occurs first. A full refund is due where no lawful deduction applies; handling beyond what is needed to inspect the watch may result in a lawful deduction for diminished value.
 
-For a dealer sale paid directly to the dealer, that dealer is responsible for the refund and Kariv coordinates and follows up on the case. For an escrow-protected order, Kariv coordinates any eligible refund from protected funds before dealer payout. Refunds use the original payment method unless another method is expressly agreed, without additional refund fees. Extra costs for an upgraded delivery method are not refundable unless required by law. A bank or payment provider may take additional time to show an issued refund in your account.
+For an earlier order paid directly to the dealer, that dealer is responsible for the refund and Kariv coordinates and follows up on the case. For an escrow-protected order, Kariv coordinates any eligible refund from protected funds before dealer payout. Refunds use the original payment method unless another method is expressly agreed, without additional refund fees. Extra costs for an upgraded delivery method are not refundable unless required by law. A bank or payment provider may take additional time to show an issued refund in your account.
 
 ## 4. Defective, damaged or misdescribed watches
 
@@ -150,9 +150,9 @@ The right of withdrawal may be excluded only where the law permits—for example
 ## 6. Questions
 
 Contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) before returning any high-value item. Nothing in this policy limits rights that cannot lawfully be excluded.`,
-  contentDe: `_Zuletzt aktualisiert: 6. Dezember 2026_
+  contentDe: `_Zuletzt aktualisiert: 8. Dezember 2026_
 
-Uhren auf 24kariv.com werden vom unabhängigen gewerblichen Händler verkauft, der im Angebot genannt ist. Dieser Händler bearbeitet Rückgaben und schuldet fällige Erstattungen. Kariv unterstützt bei Bestellungen und koordiniert gegebenenfalls geschützte Zahlungen. Bei einem früheren Kauf gelten der in der Bestellbestätigung genannte Verkäufer und die damals vereinbarten Bedingungen.
+Uhren auf 24kariv.com werden vom unabhängigen gewerblichen Händler verkauft, der im Angebot genannt ist. Dieser Händler bearbeitet Rückgaben und schuldet fällige Erstattungen. Kariv unterstützt bei Bestellungen und verwahrt über den Checkout gezahlte Beträge treuhänderisch. Bei einem früheren Kauf gelten der in der Bestellbestätigung genannte Verkäufer und die damals vereinbarten Bedingungen.
 
 ## 1. Gesetzliches Widerrufsrecht
 
@@ -174,13 +174,13 @@ Sie dürfen die Uhr so prüfen, wie dies vernünftigerweise auch in einem Gesch�
 
 ### Bestellungen mit Treuhandschutz
 
-Bei einer Bestellung mit Kariv-Treuhandschutz beginnt die 14-tägige Prüfzeit mit der vom Versanddienst bestätigten Zustellung. Möchten Sie die Uhr in dieser Zeit zurückgeben, eine Erstattung beantragen oder ein Problem melden, eröffnen Sie auf der Bestellseite Ihres Kontos einen Fall und wählen Sie Rückgabe/Erstattung oder einen anderen passenden Grund. Dadurch bleibt die geschützte Händlerauszahlung bis zur Klärung zurückgehalten. Sie können Kariv auch per E-Mail informieren; eine E-Mail-Erklärung genügt zur Ausübung eines gesetzlichen Widerrufs. Eröffnen Sie bitte zusätzlich den Fall im Konto, damit die geschützte Auszahlung angehalten wird. Falls Sie nicht auf Ihr Konto zugreifen können, informieren Sie Kariv umgehend, damit der Support Sie vor der Auszahlung beim Melden des Problems unterstützen kann. Ist während der Prüfzeit kein Fall offen, kann Kariv den Händler danach und nach den erforderlichen Auszahlungskontrollen bezahlen. Eine ausdrückliche Bestätigung des Käufers ist dafür nicht erforderlich. Gesetzliche Widerrufs- und Mängelrechte sowie Rechte bei Falschbeschreibung bleiben bestehen.
+Bei neuen Bestellungen über den Kariv-Checkout beginnt die 14-tägige Prüffrist mit der bestätigten Zustellung. Sie können den Empfang, die Übereinstimmung mit der Beschreibung und die Echtheit bestätigen und damit eine frühere Händlerauszahlung ermöglichen. Melden Sie ein Problem innerhalb der Frist auf Ihrer geschützten Bestellseite für Gäste oder im Kundenkonto. Ein offener Fall hält die Auszahlung bis zur Klärung an. Haben Sie keinen Zugang zur Bestellung, kontaktieren Sie Kariv mit der Bestellnummer. Für den gesetzlichen Widerruf genügt auch die Mitteilung per E-Mail an Kariv oder den Händler. Ohne offenen Fall kann Kariv nach Fristablauf und den erforderlichen Prüfungen auszahlen. Für ältere Bestellungen gelten die damals bestätigten Zahlungsbedingungen. Ihre gesetzlichen Rechte bestehen fort.
 
 ## 3. Zeitpunkt und Art der Erstattung
 
 Bei einem wirksamen Widerruf sind die gesetzlich geschuldeten Beträge einschließlich der Kosten der günstigsten für die ursprüngliche Bestellung angebotenen Standardlieferung unverzüglich und spätestens 14 Tage nach Eingang der Widerrufserklärung zu erstatten. Der Verkäufer kann die Erstattung zurückhalten, bis die Uhr eingegangen ist oder Sie den Rückversand nachweisen, je nachdem, was zuerst eintritt. Eine vollständige Erstattung erfolgt, sofern kein rechtmäßiger Abzug anfällt; ein Umgang über die notwendige Prüfung hinaus kann zu einem gesetzlich zulässigen Abzug wegen Wertverlusts führen.
 
-Bei direkter Zahlung an einen Händler ist dieser für die Erstattung verantwortlich; Kariv koordiniert und verfolgt den Fall. Bei einer treuhandgeschützten Bestellung koordiniert Kariv eine berechtigte Erstattung aus den geschützten Mitteln vor Auszahlung an den Händler. Die Erstattung erfolgt ohne zusätzliche Erstattungsgebühren über den ursprünglichen Zahlungsweg, sofern nicht ausdrücklich etwas anderes vereinbart wird. Mehrkosten einer höherwertigen Versandart werden nur erstattet, wenn dies gesetzlich vorgeschrieben ist. Die Gutschrift einer bereits veranlassten Erstattung kann beim Zahlungsdienstleister oder der Bank zusätzliche Zeit benötigen.
+Bei einer früheren Bestellung mit direkter Zahlung an einen Händler ist dieser für die Erstattung verantwortlich; Kariv koordiniert und verfolgt den Fall. Bei einer treuhandgeschützten Bestellung koordiniert Kariv eine berechtigte Erstattung aus den geschützten Mitteln vor Auszahlung an den Händler. Die Erstattung erfolgt ohne zusätzliche Erstattungsgebühren über den ursprünglichen Zahlungsweg, sofern nicht ausdrücklich etwas anderes vereinbart wird. Mehrkosten einer höherwertigen Versandart werden nur erstattet, wenn dies gesetzlich vorgeschrieben ist. Die Gutschrift einer bereits veranlassten Erstattung kann beim Zahlungsdienstleister oder der Bank zusätzliche Zeit benötigen.
 
 ## 4. Mangelhafte, beschädigte oder falsch beschriebene Uhren
 
@@ -259,7 +259,7 @@ const TERMS_POLICY = createLegalPage({
   titleDe: 'Allgemeine Geschäftsbedingungen',
   descriptionEn: 'Who sells the watch, what Kariv provides as marketplace operator and which terms apply to dealer purchases.',
   descriptionDe: 'Wer die Uhr verkauft, welche Leistungen Kariv als Marktplatzbetreiber erbringt und was beim Kauf vom Händler gilt.',
-  contentEn: `_Last updated: 1 December 2026_
+  contentEn: `_Last updated: 8 December 2026_
 
 ## 1. Scope and operator
 
@@ -269,23 +269,23 @@ These terms govern use of the Kariv Glamour website, customer accounts and trans
 
 Kariv Glamour s.r.o. operates the marketplace. Each listing identifies the independent professional dealer offering the watch. Your purchase contract is with that dealer, who is responsible for the description and condition of the watch, delivery, returns, refunds and statutory remedies for defects. Kariv provides the marketplace services described below. For purchases already made, the contract and the seller identified on your order confirmation continue to apply.
 
-Kariv provides marketplace, communication, order-support and, for eligible transactions, buyer-protection or payment-coordination services. Approval of a seller account is permission to use the marketplace, not manufacturer authorisation or authentication of every watch they list. Kariv is not affiliated with, endorsed by, sponsored by or an authorised dealer of the watch manufacturers shown here.
+Kariv operates the marketplace, supports buyers and dealers and handles payments for new orders under the Buyer Protection terms below. Approval of a seller account is permission to use the marketplace, not manufacturer authorisation or authentication of every watch they list. Kariv is not affiliated with, endorsed by, sponsored by or an authorised dealer of the watch manufacturers shown here.
 
 ## 3. Accounts and eligibility
 
-You must provide accurate, current information, protect your login credentials and promptly report unauthorised account use. You must be legally capable of entering the transaction. We may request identity, address, source-of-funds or other compliance information where reasonably necessary for fraud prevention, sanctions checks, payment security or legal obligations.
+You may shop and order as a guest. Creating an account is optional. You must provide accurate, current information, protect your login credentials and promptly report unauthorised account use. You must be legally capable of entering the transaction. We may request identity, address, source-of-funds or other compliance information where reasonably necessary for fraud prevention, sanctions checks, payment security or legal obligations.
 
 ## 4. Listings, condition and availability
 
 Watches may be new, pre-owned or vintage. Read the entire listing, including condition, measurements, year, service history, scope of delivery, box and papers, warranty, seller identity, shipping availability and photographs. Minor colour or scale differences can occur between screens and physical products. A reference to an estimated production year or service history is not a guarantee unless expressly stated.
 
-Submitting an order is an offer to purchase. An automated acknowledgement does not necessarily constitute acceptance. A contract is formed when the seller accepts the order or Kariv Glamour sends an express acceptance confirmation on the seller’s behalf. Availability is not guaranteed until acceptance. We may reject or cancel an order where the product is unavailable, pricing is clearly erroneous, compliance checks fail or fraud is reasonably suspected; any amount already due for refund will be returned.
+When checkout is completed, the watch is reserved for your order with the named dealer. The order confirmation shows the amount due, the payment recipient and transfer instructions. The dealer ships after Kariv confirms receipt of payment. If the order cannot be fulfilled, Kariv and the selling dealer will notify you and coordinate repayment of any amount due.
 
 ## 5. Prices, taxes and payment
 
-The price, currency, included taxes, shipping amount (free for available EU destinations) and known mandatory fees are shown before the order is placed. Cross-border duties or import taxes are handled as stated in the Shipping Information page. Use only the payment instructions shown in the authenticated order area. Payments made directly to a seller or another person outside the approved process are not covered by Kariv Buyer Protection.
+The total shown before you order includes applicable VAT, insured shipping to the selected available EU destination and Kariv Buyer Protection. Shipping and Buyer Protection each cost €0. See the Shipping Information page for cross-border customs and import charges. Immediately after checkout, follow the bank transfer instructions in your secure order, available to guests and account holders. The recipient is Kariv Glamour s.r.o. Use the reference shown for your order.
 
-Eligible transactions may use a protected payment or escrow-style process. Funds are released according to the transaction status, delivery confirmation, inspection period and any open dispute. The availability and precise operation of that service are shown with the order.
+Every new purchase through Kariv checkout includes 14-day escrow automatically. Kariv Glamour s.r.o. holds the purchase price until the conditions for paying the selling dealer are met. From confirmed delivery, you have up to 14 days to check the watch, its authenticity and its conformity with the listing. You can expressly confirm acceptance to permit earlier release. Otherwise, payout may proceed after the period ends and the required checks are complete. A timely dispute holds the funds until resolution. Payments arranged privately with a seller are outside Kariv Buyer Protection.
 
 ## 6. Delivery, inspection, returns and defects
 
@@ -316,7 +316,7 @@ Please contact [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}) first
 ## 12. Changes and contact
 
 We may update these terms prospectively for legal, security or service changes. The version accepted for an order continues to govern that order unless the law requires otherwise. Questions can be sent to [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}).`,
-  contentDe: `_Zuletzt aktualisiert: 1. Dezember 2026_
+  contentDe: `_Zuletzt aktualisiert: 8. Dezember 2026_
 
 ## 1. Geltungsbereich und Betreiber
 
@@ -326,23 +326,23 @@ Diese Bedingungen regeln die Nutzung der Kariv-Glamour-Website, der Kundenkonten
 
 Kariv Glamour s.r.o. betreibt den Marktplatz. Jedes Angebot nennt den unabhängigen gewerblichen Händler, der die Uhr anbietet. Mit diesem Händler schließen Sie den Kaufvertrag. Er ist für Beschreibung und Zustand der Uhr, Lieferung, Rückgaben, Erstattungen und gesetzliche Mängelansprüche verantwortlich. Kariv erbringt die nachstehend beschriebenen Marktplatzdienste. Für bereits getätigte Käufe bleiben der geschlossene Vertrag und der in der Bestellbestätigung genannte Verkäufer maßgeblich.
 
-Kariv stellt Marktplatz-, Kommunikations- und Bestellunterstützung sowie bei berechtigten Transaktionen Käuferschutz- oder Zahlungskoordinationsdienste bereit. Die Freigabe eines Verkäuferkontos ist eine Erlaubnis zur Marktplatznutzung, keine Herstellerautorisierung oder Echtheitsbestätigung jeder angebotenen Uhr. Kariv ist mit den gezeigten Uhrenherstellern weder verbunden noch von ihnen unterstützt oder gesponsert und ist kein autorisierter Händler dieser Hersteller.
+Kariv betreibt den Marktplatz, unterstützt Käufer und Händler und wickelt Zahlungen für neue Bestellungen nach den unten genannten Käuferschutzbedingungen ab. Die Freigabe eines Verkäuferkontos ist eine Erlaubnis zur Marktplatznutzung, keine Herstellerautorisierung oder Echtheitsbestätigung jeder angebotenen Uhr. Kariv ist mit den gezeigten Uhrenherstellern weder verbunden noch von ihnen unterstützt oder gesponsert und ist kein autorisierter Händler dieser Hersteller.
 
 ## 3. Konten und Teilnahmeberechtigung
 
-Sie müssen richtige und aktuelle Angaben machen, Ihre Zugangsdaten schützen und eine unbefugte Kontonutzung unverzüglich melden. Sie müssen rechtlich zum Abschluss der Transaktion befugt sein. Soweit dies für Betrugsprävention, Sanktionsprüfung, Zahlungssicherheit oder gesetzliche Pflichten vernünftigerweise erforderlich ist, können wir Identitäts-, Adress-, Herkunftsnachweise für Gelder oder andere Compliance-Informationen anfordern.
+Sie können als Gast einkaufen und bestellen. Ein Kundenkonto ist freiwillig. Sie müssen richtige und aktuelle Angaben machen, Ihre Zugangsdaten schützen und eine unbefugte Kontonutzung unverzüglich melden. Sie müssen rechtlich zum Abschluss der Transaktion befugt sein. Soweit dies für Betrugsprävention, Sanktionsprüfung, Zahlungssicherheit oder gesetzliche Pflichten vernünftigerweise erforderlich ist, können wir Identitäts-, Adress-, Herkunftsnachweise für Gelder oder andere Compliance-Informationen anfordern.
 
 ## 4. Angebote, Zustand und Verfügbarkeit
 
 Uhren können neu, gebraucht oder vintage sein. Lesen Sie das gesamte Angebot, insbesondere Zustand, Maße, Jahr, Wartungsverlauf, Lieferumfang, Box und Papiere, Garantie, Verkäuferidentität, Versandmöglichkeiten und Fotos. Zwischen Bildschirmdarstellung und physischem Produkt können geringe Farb- oder Größenabweichungen entstehen. Eine Angabe zum geschätzten Herstellungsjahr oder Wartungsverlauf ist nur verbindlich, wenn dies ausdrücklich erklärt wird.
 
-Mit der Bestellung geben Sie ein Kaufangebot ab. Eine automatische Eingangsbestätigung ist nicht zwingend die Annahme. Der Vertrag kommt zustande, wenn der Verkäufer die Bestellung annimmt oder Kariv Glamour in dessen Namen eine ausdrückliche Annahmebestätigung sendet. Die Verfügbarkeit ist bis zur Annahme nicht garantiert. Eine Bestellung kann abgelehnt oder storniert werden, wenn der Artikel nicht verfügbar ist, ein Preis offensichtlich fehlerhaft ist, Compliance-Prüfungen scheitern oder ein begründeter Betrugsverdacht besteht; bereits erstattungspflichtige Beträge werden zurückgezahlt.
+Mit dem Abschluss des Kaufs wird die Uhr für Ihre Bestellung beim genannten Händler reserviert. Die Bestellbestätigung enthält den Zahlbetrag, den Zahlungsempfänger und die Überweisungsdaten. Der Händler versendet die Uhr nach Bestätigung des Zahlungseingangs durch Kariv. Kann die Bestellung nicht erfüllt werden, informieren Kariv und der Händler Sie und veranlassen die fällige Erstattung.
 
 ## 5. Preise, Steuern und Zahlung
 
-Preis, Währung, enthaltene Steuern, Versandbetrag (für verfügbare EU-Lieferziele kostenlos) und bekannte zwingende Gebühren werden vor Abgabe der Bestellung angezeigt. Grenzüberschreitende Zölle oder Einfuhrsteuern richten sich nach den Versandinformationen. Verwenden Sie ausschließlich die Zahlungsanweisungen im authentifizierten Bestellbereich. Direktzahlungen an einen Verkäufer oder Dritten außerhalb des genehmigten Prozesses sind nicht vom Kariv-Käuferschutz umfasst.
+Vor der Bestellung sehen Sie den Gesamtpreis einschließlich anfallender MwSt., versichertem Versand in das gewählte verfügbare EU-Lieferland und Kariv Käuferschutz. Versand und Käuferschutz kosten jeweils 0 €. Informationen zu grenzüberschreitenden Zöllen und Einfuhrabgaben finden Sie unter Versandinformationen. Die Bankverbindung steht Gästen und Kontoinhabern unmittelbar nach der Bestellung im geschützten Bestellzugang zur Verfügung. Zahlungsempfänger ist Kariv Glamour s.r.o. Geben Sie den Verwendungszweck Ihrer Bestellung an.
 
-Für berechtigte Transaktionen kann ein geschützter Zahlungs- oder Treuhandprozess angeboten werden. Die Freigabe der Gelder richtet sich nach Transaktionsstatus, Lieferbestätigung, Prüfzeitraum und offenen Streitfällen. Verfügbarkeit und genaue Funktionsweise werden bei der Bestellung angezeigt.
+Jeder neue Kauf über den Kariv-Checkout umfasst automatisch den 14-tägigen Treuhandschutz. Kariv Glamour s.r.o. verwahrt den Kaufpreis bis zur Freigabe an den verkaufenden Händler. Ab bestätigter Zustellung haben Sie bis zu 14 Tage Zeit, die Uhr, ihre Echtheit und die Übereinstimmung mit der Beschreibung zu prüfen. Ihre ausdrückliche Bestätigung ermöglicht eine frühere Auszahlung. Andernfalls kann Kariv nach Fristende und den erforderlichen Kontrollen auszahlen. Ein innerhalb der Frist eröffneter Fall hält die Gelder bis zur Klärung zurück. Privat mit einem Verkäufer vereinbarte Zahlungen fallen außerhalb des Kariv Käuferschutzes.
 
 ## 6. Lieferung, Prüfung, Rückgabe und Mängel
 

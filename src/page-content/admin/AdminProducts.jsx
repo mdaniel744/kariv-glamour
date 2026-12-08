@@ -28,6 +28,8 @@ export default function AdminProducts() {
   const [opening, setOpening] = useState(false);
   const [loadError, setLoadError] = useState('');
   const collectionOptions = getBrandCollectionsByName(form.brand).map((collection) => collection.name);
+  const legacyPrice = editing && editing !== 'new' && form.currency !== 'EUR';
+  const priceCurrency = editing === 'new' ? 'EUR' : form.currency;
   const translationFields = { form, setForm, locales: SUPPORTED_LOCALES, fallbackLocale: PRODUCT_SOURCE_LOCALE };
   const copySuggestions = editing === 'new' && form.productTitle_en?.trim() ? suggestListingCopy(form) : {};
 
@@ -155,7 +157,8 @@ export default function AdminProducts() {
           <Field label={t('fields.collection')} name="collection" type="select" options={collectionOptions} disabled={!form.brand} />
           <Field label={t('fields.model')} name="model" />
           <Field label={t('fields.referenceNumber')} name="referenceNumber" />
-          <Field label={t('fields.price')} name="price" type="number" />
+          <Field label={`${t('fields.price')}${priceCurrency ? ' (' + priceCurrency + ')' : ''}`} name="price" type="number" disabled={legacyPrice} />
+          {legacyPrice && <button type="button" className="text-left text-sm text-primary underline" onClick={() => setForm(current => ({ ...current, currency: 'EUR', price: '', salePrice: '' }))}>{t('enterEuroPrices')}</button>}
           <Field label={t('fields.condition')} name="condition" type="select" options={CONDITIONS} />
           <Field label={t('fields.gender')} name="gender" type="select" options={GENDERS} />
           <Field label={t('fields.year')} name="yearOfProduction" type="number" />
@@ -295,7 +298,7 @@ export default function AdminProducts() {
                       <p className="text-xs text-[#E5E5E5] truncate">{p.productTitle_de || p.productTitle}</p>
                       <p className="text-[10px] text-[#8E8E93]">{p.brand}{p.collection ? ` · ${p.collection}` : ''} · {p.condition} · {p.availability}</p>
                     </div>
-                    <span className="text-xs text-[#C5A367] font-medium">{formatPrice(p.price)}</span>
+                    <span className="text-xs text-[#C5A367] font-medium">{p.currency ? formatPrice(p.price, p.currency) : p.price}</span>
                     <div className="flex gap-2">
                       <button disabled={opening} aria-label={`${t('editProduct')} — ${p.productTitle}`} onClick={() => openEdit(p.id)} className="text-[#8E8E93] hover:text-[#C5A367]"><Pencil size={14} /></button>
                       <button disabled={opening} aria-label={`${t('delete')} — ${p.productTitle}`} onClick={() => handleDelete(p.id)} className="text-[#8E8E93] hover:text-red-400"><Trash2 size={14} /></button>

@@ -1,8 +1,9 @@
-const PURCHASE_ROUTES = new Set(['dealer_direct', 'escrow', 'manual_review']);
+const PURCHASE_ROUTES = new Set(['escrow', 'manual_review']);
 const PUBLIC_POLICY_FIELDS = [
   'sellerType',
   'dealerId',
   'sellerName',
+  'sellerApproved',
   'purchaseRoute',
   'buyerMayChooseProtection',
 ];
@@ -30,15 +31,13 @@ export function readPurchasePolicy(product) {
   return {
     sellerType,
     dealerId,
+    sellerApproved: Boolean(dealerId && source.dealerId === dealerId && source.sellerApproved === true),
     sellerName: dealerId ? (source.dealerId === dealerId && source.sellerName) || product?.dealerName || '' : '',
     dealerTier: source.dealerTier || null,
     purchaseRoute,
-    directEligible: purchaseRoute === 'dealer_direct' && source.directEligible === true,
+    directEligible: false,
     escrowRequired: purchaseRoute === 'escrow',
-    buyerMayChooseProtection:
-      sellerType === 'dealer' &&
-      purchaseRoute === 'dealer_direct' &&
-      source.buyerMayChooseProtection === true,
+    buyerMayChooseProtection: false,
     directLimitEur: source.directLimitEur == null ? null : Number(source.directLimitEur),
     reasonCodes: Array.isArray(source.reasonCodes) ? source.reasonCodes : [],
   };
