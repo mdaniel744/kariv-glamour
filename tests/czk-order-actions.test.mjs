@@ -1,3 +1,4 @@
+import * as checkoutTerms from '../src/lib/checkoutTerms.js';
 import * as shipping from '../src/lib/shipping.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -88,6 +89,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
     },
   };
   const imports = {
+    '@/lib/checkoutTerms': checkoutTerms,
     '@/lib/shipping': shipping,
     '@/lib/orderBuyer': { guestBuyerId: () => null },
     '@/lib/guestOrderEmail': {},
@@ -121,7 +123,7 @@ function checkout({ watch = product, rates = snapshot, existing = null } = {}) {
   return { createOrder: module.exports.createOrder, reads, writes, get rateCalls() { return rateCalls; } };
 }
 
-const request = { productId: 'watch', shippingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Praha', country: 'CZ', postalCode: '18600' }, email: 'buyer@example.test', billingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Praha', postalCode: '18600', country: 'CZ' }, idempotencyKey: 'checkout-reference', locale: 'cs', expectedPrice: 19360, expectedCurrency: 'CZK', expectedPurchaseRoute: 'escrow', expectedSellerKey: 'dealer:dealer' };
+const request = { productId: 'watch', shippingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Berlin', country: 'DE', postalCode: '10115' }, email: 'buyer@example.test', billingDetails: { fullName: 'Buyer', street: 'Example 1', city: 'Praha', postalCode: '18600', country: 'CZ' }, idempotencyKey: 'checkout-reference', locale: 'cs', expectedPrice: 19360, expectedCurrency: 'CZK', expectedPurchaseRoute: 'escrow', expectedSellerKey: 'dealer:dealer' };
 
 test('retired storefront locales cannot start another order or reserve inventory', async () => {
   for (const locale of ['cs', 'en']) {
@@ -140,7 +142,7 @@ test('checkout charges the exact reviewed EUR price and keeps the destination co
   assert.equal(response.order.totalAmount, 800);
   assert.equal(response.order.currency, 'EUR');
   const row = fixture.writes.find(({ table }) => table === 'orders').value;
-  assert.equal(row.shipping_address.country, 'CZ');
+  assert.equal(row.shipping_address.country, 'DE');
   assert.equal(row.products[0].conversion, undefined);
   assert.equal(fixture.rateCalls, 0);
 });

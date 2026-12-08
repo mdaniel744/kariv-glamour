@@ -3,6 +3,7 @@
 // whole fields so an older custom CMS policy can still be authoritative.
 const LEGACY_FIELDS = {
   'shipping-policy': [
+    '3425:6fzexn', '4021:1uq8tdo', '3274:5toi75',
     '3202:ll4jl5', '3731:8uiigh', '2982:d5l761', '89:lbi03f', '97:1y2f5ks', '95:eso6og',
     '2864:kiz1zc', '3388:18k4u3t', '2667:1lg2zxi',
     '3275:83xc12', '3820:1i3jo2e', '3062:tuzyzu',
@@ -18,11 +19,13 @@ const LEGACY_FIELDS = {
     '2342:1rf7qu3', '2710:18j4yr1', '2108:17mc56z',
   ],
   'terms-and-conditions': [
+    '6913:15emxx7', '7735:zw4d7p', '6122:1vonrrx',
     '6649:1rsc2s4', '7461:1ldaje0', '5804:lqfnmb',
     '6671:1ha1822', '7485:1slxc0x', '5891:nq80q3', '83:1ikrfn', '87:1fke4jf', '58:16tlq71',
     '5989:ymxxa2', '6760:jutdfi', '5228:wtnx7t',
   ],
   'privacy-policy': [
+    '5535:e8k2pb', '6442:1woe5rz', '4789:14rwp8m',
     '5379:ithord', '6288:1mzokrf', '4595:1j5iffs', '83:13ncfmz', '94:1py5x6r', '60:99k8dt',
   ],
   'authenticity-disclaimer': [
@@ -78,12 +81,18 @@ const RETIRED_PAYOUT_CLAIMS = [
 ];
 
 const RETIRED_CHECKOUT_COPY = {
+  'shipping-policy': [
+    /delivery (?:to other eu countries|within the czech republic): shipping is free/,
+    /lieferung in andere eu-länder: der versand ist .*kostenlos/,
+    /doručení do ostatních zemí eu: doprava je .*zdarma/,
+  ],
   'returns-refund-policy': [
     /open an order case from your account and select the return\/refund reason/,
     /auf der bestellseite ihres kontos einen fall und wählen sie/,
     /na stránce objednávky ve svém účtu a zvolte důvod/,
   ],
   'terms-and-conditions': [
+    /insured shipping to the selected available eu destination|versichertem versand in das gewählte verfügbare eu-lieferland|pojištěné dopravy do zvolené dostupné země eu/,
     /eligible transactions may use a protected payment or escrow-style process/,
     /für berechtigte transaktionen kann ein geschützter zahlungs- oder treuhandprozess angeboten werden/,
     /způsobilé transakce mohou využívat chráněnou platbu nebo postup obdobný úschově/,

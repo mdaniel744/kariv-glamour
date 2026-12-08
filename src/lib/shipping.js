@@ -1,10 +1,4 @@
-// Delivery destinations and transit windows are independent of the market
-// advertised in the German Merchant Center feed.
-export const SHIPPING_COUNTRIES = Object.freeze([
-  'DE', 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'GR',
-  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
-  'SI', 'ES', 'SE',
-]);
+export const SHIPPING_COUNTRIES = Object.freeze(['DE']);
 export const SHIPPING_TIME_ZONE = 'Europe/Berlin';
 export const SHIPPING_CUTOFF_HOUR = 14;
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -22,9 +16,6 @@ for (const locale of ['de', 'en', 'cs']) {
   const names = new Intl.DisplayNames([locale], { type: 'region' });
   for (const code of SHIPPING_COUNTRIES) countryCodes.set(countryKey(names.of(code)), code);
 }
-countryCodes.set('czech republic', 'CZ');
-countryCodes.set('ceska republika', 'CZ');
-countryCodes.set('tschechische republik', 'CZ');
 
 export function getShippingCountryCode(value) {
   return countryCodes.get(countryKey(value)) || null;
@@ -89,7 +80,6 @@ function addWorkingDays(start, days, serviceDays) {
 export function getShippingTerms(destination) {
   const countryCode = getShippingCountryCode(destination);
   if (!countryCode) return null;
-  if (countryCode !== 'DE') return { countryCode, shippingCost: 0, transitMinDays: 2, transitMaxDays: 7 };
   return {
     countryCode, shippingCost: 0, handlingMinDays: 1, handlingMaxDays: 3,
     transitMinDays: 1, transitMaxDays: 3,
@@ -99,9 +89,7 @@ export function getShippingTerms(destination) {
 
 export function getShippingEstimate(destination, orderedAt = new Date()) {
   const terms = getShippingTerms(destination);
-  // Only the German service has a confirmed handling calendar and cutoff.
-  // Other EU estimates are saved as the stated transit window after dispatch.
-  if (!terms?.handlingDays) return terms;
+  if (!terms) return null;
   const clock = Object.fromEntries(berlinClock.formatToParts(orderedAt).map(({ type, value }) => [type, value]));
   const localDay = new Date(Date.UTC(Number(clock.year), Number(clock.month) - 1, Number(clock.day)));
   const countsToday = isGermanServiceDay(localDay, terms.handlingDays) && Number(clock.hour) < SHIPPING_CUTOFF_HOUR;

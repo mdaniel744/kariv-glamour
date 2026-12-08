@@ -380,7 +380,7 @@
       "total": "Celkem",
       "checkout": "K pokladně",
       "trustSecure": "Bezpečná šifrovaná pokladna",
-      "trustShipping": "Pojištěná doprava v EU zdarma",
+      "trustShipping": "Pojištěná doprava do Německa zdarma",
       "trustAuth": "Projděte si údaje o pravosti konkrétních hodinek"
     },
     "about": {
@@ -702,7 +702,7 @@
       "bpEscrow": "Při placení si ověřte způsob platby dostupný pro tuto objednávku",
       "bpAuth": "Zkontrolujte uvedený stav ověření pravosti a vyžádejte si doklady",
       "bpReturns": "Zákonné právo na odstoupení do 14 dnů",
-      "bpShipping": "Pojištěná doprava do dostupných zemí EU",
+      "bpShipping": "Pojištěná doprava do Německa zdarma",
       "paymentRouteTitle": "Zvolte ochranu platby",
       "paymentRouteDesc": "U tohoto nákupu od prodejce můžete zaplatit přímo nebo přidat volitelnou ochranu Kariv.",
       "payDealerDirectly": "Zaplatit přímo prodejci",
@@ -725,7 +725,7 @@
       "orderPlacedTitle": "Objednávka potvrzena — Kariv Glamour",
       "orderTitle": "Vaše objednávka — Kariv Glamour",
       "trustSecure": "Bezpečná šifrovaná pokladna",
-      "trustShipping": "Pojištěná doprava v EU zdarma",
+      "trustShipping": "Pojištěná doprava do Německa zdarma",
       "trustAuth": "Projděte si údaje o pravosti konkrétních hodinek"
     },
     "wishlist": {
@@ -922,7 +922,7 @@
           "Povinné sledovací číslo",
           "Bezpečné balení",
           "Podpis při převzetí, je-li dostupný",
-          "Doručení do zemí EU nabízených v pokladně",
+          "Pojištěná doprava do Německa zdarma",
           "Podpora kupujícího při problémech s dopravou",
           "Povinné potvrzení doručení"
         ],

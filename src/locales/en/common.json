@@ -380,7 +380,7 @@
       "total": "Total",
       "checkout": "Checkout",
       "trustSecure": "Secure encrypted checkout",
-      "trustShipping": "The listing dealer arranges insured delivery to eligible EU destinations.",
+      "trustShipping": "The listing dealer arranges insured delivery to Germany.",
       "trustAuth": "Review each watch’s authenticity information"
     },
     "about": {
@@ -671,7 +671,7 @@
       "orderSummary": "Order Summary",
       "subtotal": "Subtotal",
       "shipping": "Shipping",
-      "free": "Free for available EU destinations",
+      "free": "Free within Germany",
       "total": "Total",
       "placeOrder": "Continue — Place Order",
       "processing": "Processing...",
@@ -702,7 +702,7 @@
       "bpEscrow": "Review the payment route offered for this order at checkout",
       "bpAuth": "Check the watch's stated authentication status and request supporting documentation",
       "bpReturns": "14-day statutory right of withdrawal",
-      "bpShipping": "The listing dealer arranges insured delivery to eligible EU destinations.",
+      "bpShipping": "The listing dealer arranges insured delivery to Germany.",
       "paymentRouteTitle": "Choose payment protection",
       "paymentRouteDesc": "This dealer purchase is eligible for direct payment or optional Kariv protection.",
       "payDealerDirectly": "Pay dealer directly",
@@ -725,7 +725,7 @@
       "orderPlacedTitle": "Order Confirmed — Kariv Glamour",
       "orderTitle": "Your Order — Kariv Glamour",
       "trustSecure": "Secure encrypted checkout",
-      "trustShipping": "The listing dealer arranges insured delivery to eligible EU destinations.",
+      "trustShipping": "The listing dealer arranges insured delivery to Germany.",
       "trustAuth": "Review each watch’s authenticity information"
     },
     "wishlist": {
@@ -922,7 +922,7 @@
           "Tracking number required",
           "Secure packaging",
           "Signature on delivery where available",
-          "Delivery to the EU destinations offered at checkout",
+          "Free insured delivery within Germany",
           "Buyer support in case of shipment issues",
           "Delivery confirmation required"
         ],

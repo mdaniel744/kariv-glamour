@@ -87,13 +87,10 @@ test('published human-authored Czech legal corrections take precedence', () => {
   for (const [key, value] of Object.entries(authored)) assert.equal(result[key], value);
 });
 
-test('shipping policy states free EU delivery and delivery estimates in all languages', () => {
+test('shipping policy states free German delivery and delivery estimates in all languages', () => {
   const shipping = getLegalPageFallback('shipping-policy');
 
   assert.match(shipping.content_en, /within Germany:\*\* Shipping is free on every order\.[^\n]+1–3 working days\*\* after dispatch/);
-  assert.match(shipping.content_en, /other EU countries:\*\* Shipping is free on every order\.[^\n]+2–7 working days\*\* after dispatch/);
   assert.match(shipping.content_de, /innerhalb Deutschlands:\*\* Der Versand ist bei jeder Bestellung kostenlos\. Nach dem Versand[^\n]+1–3 Werktage/);
-  assert.match(shipping.content_de, /andere EU-Länder:\*\* Der Versand ist bei jeder Bestellung kostenlos\. Nach dem Versand[^\n]+2–7 Werktage/);
   assert.match(shipping.content_cs, /v Německu:\*\* Doprava je u každé objednávky zdarma\. Po odeslání[^\n]+1–3 pracovní dny/);
-  assert.match(shipping.content_cs, /ostatních zemí EU:\*\* Doprava je u každé objednávky zdarma\. Po odeslání[^\n]+2–7 pracovních dnů/);
 });

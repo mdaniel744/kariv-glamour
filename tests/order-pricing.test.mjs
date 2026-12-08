@@ -1,3 +1,4 @@
+import * as checkoutTerms from '../src/lib/checkoutTerms.js';
 import * as shipping from '../src/lib/shipping.js';
 import { resolveListingDealerId } from '../src/lib/marketplaceDealers.js';
 import test from 'node:test';
@@ -107,6 +108,7 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
     },
   };
   const imports = {
+    '@/lib/checkoutTerms': checkoutTerms,
     '@/lib/shipping': shipping,
     '@/lib/orderBuyer': { guestBuyerId: () => null },
     '@/lib/guestOrderEmail': {},
@@ -153,7 +155,7 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
   return { createOrder: module.exports.createOrder, reads, writes, rpcCalls, policyCalls, authCalls: () => authCalls };
 }
 
-const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Prague', postalCode: '110 00', country: 'CZ' }, email: 'buyer@example.test', billingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Zurich', postalCode: '8001', country: 'CH' }, idempotencyKey: 'test-key', locale: 'de', expectedPrice: 2500, expectedCurrency: 'EUR', expectedPurchaseRoute: 'escrow', expectedSellerKey: 'dealer:dealer-1' };
+const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Berlin', postalCode: '10115', country: 'DE' }, email: 'buyer@example.test', billingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Zurich', postalCode: '8001', country: 'CH' }, idempotencyKey: 'test-key', locale: 'de', expectedPrice: 2500, expectedCurrency: 'EUR', expectedPurchaseRoute: 'escrow', expectedSellerKey: 'dealer:dealer-1' };
 
 test('real order action snapshots the shared validated current price and recorded currency', async () => {
   for (const [sale_price, expected] of [[2500, 2500], [null, 3000], [0, 3000], [-20, 3000], [4000, 3000], [3000, 3000]]) {
@@ -173,10 +175,12 @@ test('real order action snapshots the shared validated current price and recorde
     assert.equal(row.purchase_status, 'awaiting_payment');
     assert.equal(row.purchase_policy_version, purchasePolicy.PURCHASE_POLICY_VERSION);
     assert.equal(row.purchase_policy_snapshot.purchase_route, 'escrow');
-    assert.equal(row.shipping_address.country, 'CZ');
-    assert.equal(row.shipping_address.deliveryEstimate.countryCode, 'CZ');
-    assert.equal(row.shipping_address.deliveryEstimate.transitMinDays, 2);
-    assert.equal(row.shipping_address.deliveryEstimate.transitMaxDays, 7);
+    assert.equal(row.products[0].vat_rate, 19);
+    assert.equal(Math.round(row.products[0].net_amount * 100) + Math.round(row.products[0].vat_amount * 100), expected * 100);
+    assert.equal(row.shipping_address.country, 'DE');
+    assert.equal(row.shipping_address.deliveryEstimate.countryCode, 'DE');
+    assert.equal(row.shipping_address.deliveryEstimate.transitMinDays, 1);
+    assert.equal(row.shipping_address.deliveryEstimate.transitMaxDays, 3);
     // The atomic stock claim below reserves the unit up front, so cancelling
     // an unpaid order can correctly give it back via the existing
     // cancel_kariv_order_before_payment RPC, which checks this flag.
@@ -411,7 +415,7 @@ test('a listing excluded from German publication cannot be reserved or purchased
 });
 
 test('a rejected delivery address or an unavailable payout cannot create an order', async () => {
-  for (const [country, postalCode, code] of [['US', '10001', 'UNSUPPORTED_SHIPPING_DESTINATION'], ['DE', '', 'INVALID_SHIPPING_ADDRESS'], ['DE', '1234', 'INVALID_SHIPPING_ADDRESS']]) {
+  for (const [country, postalCode, code] of [['AT', '1010', 'UNSUPPORTED_SHIPPING_DESTINATION'], ['CZ', '11000', 'UNSUPPORTED_SHIPPING_DESTINATION'], ['US', '10001', 'UNSUPPORTED_SHIPPING_DESTINATION'], ['DE', '', 'INVALID_SHIPPING_ADDRESS'], ['DE', '1234', 'INVALID_SHIPPING_ADDRESS']]) {
     const f = fixture();
     const result = await f.createOrder({ ...input, shippingDetails: { ...input.shippingDetails, country, postalCode } });
     assert.equal(result.code, code);

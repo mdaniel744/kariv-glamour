@@ -6,7 +6,7 @@ import { useLocalizedField } from '@/lib/localize';
 import ReactMarkdown from 'react-markdown';
 import { ChevronRight } from 'lucide-react';
 import CompanyDetails from '@/components/legal/CompanyDetails';
-import { getLegalPageFallback, resolveLegalPage } from '@/lib/legalPageFallbacks';
+import { getLegalPageFallback, resolveLegalPage, withoutPolicyUpdateDates } from '@/lib/legalPageFallbacks';
 import { useTranslation } from 'react-i18next';
 
 function MarkdownLink({ node: _node, href = '', children, ...props }) {
@@ -112,7 +112,7 @@ export default function LegalPage({ slug: slugProp, initialPage = null }) {
         </section>
       )}
       <div className="legal-content">
-        <ReactMarkdown components={markdownComponents}>{localize(page, 'content')}</ReactMarkdown>
+        <ReactMarkdown components={markdownComponents}>{withoutPolicyUpdateDates(localize(page, 'content') || '')}</ReactMarkdown>
       </div>
     </div>
   );

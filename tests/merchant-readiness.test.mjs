@@ -17,11 +17,11 @@ test('contact links stay actionable and internal links use the German storefront
   }
 });
 
-test('shipping policy states that all offered EU deliveries are free', () => {
+test('shipping policy states that free insured delivery is limited to Germany', () => {
   const policy = getLegalPageFallback('shipping-policy');
-  assert.match(policy.content_en, /Delivery to other EU countries:\*\* Shipping is free/);
-  assert.match(policy.content_de, /Lieferung in andere EU-Länder:\*\* Der Versand ist .* kostenlos/);
-  assert.match(policy.content_cs, /Doručení do ostatních zemí EU:\*\* Doprava je .* zdarma/);
+  assert.match(policy.content_en, /deliver only to addresses in Germany/);
+  assert.match(policy.content_de, /ausschließlich an Adressen in Deutschland/);
+  assert.match(policy.content_cs, /pouze na adresy v Německu/);
   assert.doesNotMatch(policy.content_en, /A shipping charge applies/);
   assert.doesNotMatch(policy.content_de, /Für den Versand fallen Kosten an/);
   assert.doesNotMatch(policy.content_cs, /Doprava je zpoplatněna/);

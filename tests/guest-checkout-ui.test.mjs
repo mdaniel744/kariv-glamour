@@ -50,7 +50,7 @@ test('signed-out checkout renders the watch, address fields, country, and escrow
   imports['@/components/checkout/PurchaseDisclosures'] = component('src/components/checkout/PurchaseDisclosures.jsx', imports);
   const Checkout = component('src/page-content/Checkout.jsx', imports);
   const props = {
-    id: 'watch', destination: 'AT', initialProduct: { id: 'watch', productTitle: 'Testuhr', dealerId: 'verified', price: 1390,
+    id: 'watch', destination: 'DE', initialProduct: { id: 'watch', productTitle: 'Testuhr', dealerId: 'verified', price: 1390,
       currency: 'EUR', availability: 'In Stock', isPublished: true, stockQuantity: 1,
       purchasePolicy: { dealerId: 'verified', sellerName: 'Uhrenhaus', purchaseRoute: 'escrow' } },
   };
@@ -58,9 +58,11 @@ test('signed-out checkout renders the watch, address fields, country, and escrow
   assert.match(html, /als Gast bestellen/);
   assert.match(html, /name="email"/);
   assert.match(html, /name="shipping-postalCode"/);
+  assert.match(html, /<dt>Versicherter Versand<\/dt><dd[^>]*>Kostenlos<\/dd>/);
   assert.match(html, /Rechnungsadresse/);
-  assert.match(html, /value="AT" selected/);
-  for (const copy of ['Uhrenhaus', 'Kariv Glamour s.r.o.', 'Banküberweisung', 'Versicherter Versand', 'MwSt.', '14 Tage', 'Zahlungspflichtig bestellen']) assert.ok(html.includes(copy), copy);
+  assert.match(html, /value="DE" selected/);
+  assert.doesNotMatch(html, /value="AT"|Zusätzliche MwSt/);
+  for (const copy of ['Warenwert netto', 'MwSt. (19 %)', '1.168,07', '221,93', '1.390,00', 'Uhrenhaus', 'Kariv Glamour s.r.o.', 'Banküberweisung', 'Versicherter Versand', 'MwSt.', '14 Tage', 'Zahlungspflichtig bestellen']) assert.ok(html.includes(copy), copy);
   assert.doesNotMatch(html, /href="\/(login|register)/);
   const blocked = renderToStaticMarkup(React.createElement(Checkout, { ...props, initialProduct: {
     ...props.initialProduct, purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'manual_review' },
