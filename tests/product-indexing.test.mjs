@@ -113,3 +113,13 @@ test('temporary product failures never turn into missing or noindex pages', asyn
   await assert.rejects(route.generateMetadata(params()), failure);
   await assert.rejects(route.default(params()), failure);
 });
+
+test('social previews use the alt text for the selected photo and preserve the product URL', async () => {
+  const images = ['https://catalog.test/watch.jpg', 'https://catalog.test/bracelet.jpg'];
+  const route = productRoute(async () => ({ ...watch, productImages: images, featuredImage: images[1],
+    imageAlts: ['Datejust von vorn', 'Schließe des Stahlbands'] }));
+  const meta = await route.generateMetadata(params());
+  assert.deepEqual(meta.openGraph.images, [{ url: images[1], alt: 'Schließe des Stahlbands' }]);
+  assert.deepEqual(meta.twitter.images, meta.openGraph.images);
+  assert.equal(meta.alternates.canonical, '/product/test-watch');
+});

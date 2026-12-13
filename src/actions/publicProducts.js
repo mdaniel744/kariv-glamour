@@ -1,6 +1,6 @@
 'use server';
 
-import { loadVerifiedProductRows } from '../lib/supabaseData.js';
+import { loadVerifiedProductRows, STORE_ID } from '../lib/supabaseData.js';
 import { supabaseAdmin } from '../lib/supabaseAdmin.js';
 import { germanPublicationDecision } from '../lib/germanPublication.js';
 import { applyListingEditorial } from '../lib/listingEditorial.js';
@@ -42,19 +42,48 @@ function projectEditions(rows) {
     }
     if (germanPublicationDecision(result).reason) return [];
     result.reviewedCardTitle = { de: german.productTitle };
-    const photos = edition.images.map(src => {
-      const index = product.productImages.indexOf(src);
-      return listingPhotoText({ productId: product.id, src, locale: 'de',
-        alt: product.imageAlts[index], title: product.imageTitles[index], description: product.imageDescriptions[index],
-        allowUntranslated: germanSource });
-    });
     result.productImages = edition.images;
     result.featuredImage = edition.images[0];
-    result.imageAlts = photos.map(photo => photo.alt);
-    result.imageTitles = photos.map(photo => photo.title);
-    result.imageDescriptions = photos.map(photo => photo.description);
+    Object.assign(result, galleryFields(product, edition.images, germanSource));
     return [result];
   });
+}
+
+function galleryFields(original, images, allowUntranslated) {
+  const photos = images.map(src => {
+    const index = original.productImages.indexOf(src);
+    return listingPhotoText({
+      productId: original.id, src, locale: 'de', allowUntranslated,
+      alt: original.imageAlts[index], title: original.imageTitles[index],
+      description: original.imageDescriptions[index],
+    });
+  });
+  return {
+    imageAlts: photos.map(photo => photo.alt),
+    imageTitles: photos.map(photo => photo.title),
+    imageDescriptions: photos.map(photo => photo.description),
+  };
+}
+
+// Some ECOM imports have no source language. Confirm the saved edition for
+// this exact offer before projecting German media. Never expose SEO notes or
+// use the gallery language to qualify an otherwise unpublished watch.
+async function withGermanGallery(product, originals) {
+  if (!supabaseAdmin || product.sourceLocale || !product.metaTitle_de || !product.metaDescription_de) return product;
+  const original = originals.find(row => row.id === product.id);
+  if (!original?.imageAlts?.some(Boolean)) return product;
+  const { data, error } = await supabaseAdmin.from('product_seo')
+    .select('settings->>locale,settings->>canonical_path,settings->>social_image,settings->>social_title,settings->>social_description')
+    .eq('store_id', STORE_ID).eq('product_id', product.id).maybeSingle();
+  if (error || data?.locale !== 'de' || data.canonical_path !== '/product/' + productSlug(product)
+      || data.social_image !== product.featuredImage || data.social_title !== product.metaTitle_de
+      || data.social_description !== product.metaDescription_de) return product;
+  const fields = galleryFields(original, product.productImages, true);
+  // The gallery already displays the slide counter and the page has a summary.
+  // Reserve the visible caption for information specific to that photograph.
+  fields.imageDescriptions = fields.imageDescriptions.map(text =>
+    text === data.social_description || / · Händleraufnahme [0-9]+ von [0-9]+$/.test(text) ? '' : text);
+  return { ...product, ...fields };
 }
 
 export async function readPublicProducts(query = {}) {
@@ -81,11 +110,12 @@ export async function readPublicProducts(query = {}) {
 export async function findPublicProductBySlug(slug) {
   if (!isRouteSegment(slug)) return null;
   const exact = await exactRouteCandidates([slug]);
-  const editions = exact.size ? projectEditions(await loadVerifiedProductRows({ id: [...exact] }, supabaseAdmin)) : [];
+  const originals = exact.size ? await loadVerifiedProductRows({ id: [...exact] }, supabaseAdmin) : [];
+  const editions = projectEditions(originals);
   // A canonical URL belongs to its eligible watch. Never use a retired alias
   // to redirect traffic away from another watch's current canonical address.
   const current = editions.filter(product => productSlug(product) === slug);
-  if (current.length) return current.length === 1 ? current[0] : null;
+  if (current.length) return current.length === 1 ? withGermanGallery(current[0], originals) : null;
   const archivedId = Object.hasOwn(archivedAliases, slug) ? archivedAliases[slug] : null;
   const candidates = archivedId ? [archivedId] : [...new Set([
     ...editions.map(product => product.id), ...((await historicalTitleIndex()).get(slug) || []),

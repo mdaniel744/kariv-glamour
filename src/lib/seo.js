@@ -37,13 +37,14 @@ export function localizedMetadata({
   title,
   description,
   image,
+  imageAlt = '',
   type = 'website',
   index = true,
   availableLocales = SUPPORTED_LOCALES,
 }) {
   const canonical = `/${String(path || '').replace(/^\/+/, '')}`;
   const indexable = index && locale === DEFAULT_LOCALE && availableLocales.includes(DEFAULT_LOCALE) && isSearchIndexingEnabled();
-  const images = image ? [{ url: image }] : undefined;
+  const images = image ? [{ url: image, ...(imageAlt && { alt: imageAlt }) }] : undefined;
   const documentTitle = typeof title === 'string' && title.toLowerCase().includes(SITE_NAME.toLowerCase())
     ? { absolute: title }
     : title;
@@ -76,7 +77,7 @@ export function localizedMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: image ? [image] : undefined,
+      images: imageAlt ? images : image ? [image] : undefined,
     },
   };
 }

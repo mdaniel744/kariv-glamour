@@ -41,13 +41,17 @@ export async function generateMetadata({ params }) {
 
   const displayProduct = applyListingEditorial(product, locale);
   const title = productMetaTitle(displayProduct, locale);
+  const image = product.featuredImage || product.productImages?.[0];
+  const position = product.productImages?.indexOf(image) ?? -1;
+  const photos = projectListingPhotoFields(product, locale);
 
   return localizedMetadata({
     locale,
     path: `product/${productSlug(product)}`,
     title,
     description: productMetaDescription(displayProduct, locale),
-    image: product.featuredImage || product.productImages?.[0],
+    image,
+    imageAlt: (photos.imageAlts ?? product.imageAlts)?.[position] || localizedField(displayProduct, 'productTitle', locale),
     type: 'website',
   });
 }

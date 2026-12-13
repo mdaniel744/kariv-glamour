@@ -616,3 +616,41 @@ test('public catalog repairs only reviewed offers in named and ID filters before
   assert.equal(await adapter.Products.get(offer.id), null);
   assert.deepEqual(await adapter.Products.listPublished(), []);
 });
+
+test('only the matching German ECOM edition supplies saved gallery text on the public detail route', async t => {
+  const lead = 'https://catalog.test/monaco.webp';
+  const second = 'https://catalog.test/strap.webp';
+  const item = { ...completeWatch, id: 'ecom1', store_id: 'kariv', slug: 'monaco', status: 'active',
+    source_locale: null, images: [lead, second], image_alts: ['Monaco mit blauem Blatt', 'Schwarzes Lederband'],
+    image_titles: ['Blatt', 'Band'], image_descriptions: ['Zwei helle Zähler auf blauem Grund.', 'Monaco · Händleraufnahme 2 von 2'] };
+  const seo = { store_id: 'kariv', product_id: item.id, locale: 'de', social_image: lead,
+    canonical_path: '/product/monaco', social_title: 'Monaco', social_description: 'Diese Uhr hat zwei Zähler.',
+    focus_keyphrase: 'private notes', product_tags: ['internal'] };
+  const translations = Object.entries({ name: 'Monaco', description: germanDescription,
+    meta_title: seo.social_title, meta_description: seo.social_description }).map(([field_name, value]) =>
+    ({ store_id: 'kariv', entity_id: item.id, entity_type: 'product', field_name, locale: 'de', value }));
+  const catalog = { ...fixtures, products: [item], translations, product_seo: [seo, { ...seo, store_id: 'another' }] };
+  const requests = useFixtureEndpoint(t, { catalog });
+  const { findPublicProductBySlug, readPublicProducts } = await import('../src/actions/publicProducts.js');
+  await readPublicProducts({ isPublished: true });
+  assert.ok(!requests.some(r => r.table === 'product_seo'), 'no per-listing lookup for grids');
+  const product = await findPublicProductBySlug(item.slug);
+  assert.deepEqual(product.imageAlts, item.image_alts);
+  assert.deepEqual(product.imageTitles, item.image_titles);
+  assert.deepEqual(product.imageDescriptions, [item.image_descriptions[0], '']);
+  assert.doesNotMatch(JSON.stringify(product), /private notes|internal|product_tags/);
+  const { params } = requests.find(r => r.table === 'product_seo');
+  assert.equal(params.get('store_id'), 'eq.kariv');
+  assert.equal(params.get('product_id'), 'eq.ecom1');
+  assert.doesNotMatch(params.get('select'), /focus_keyphrase|product_tags|\*/);
+  for (const change of [{ locale: 'en' }, { social_image: second }, { social_title: 'Changed' },
+    { canonical_path: '/product/moved' }, { social_description: 'Changed' }, { store_id: 'other' }]) {
+    catalog.product_seo = [{ ...seo, ...change }];
+    assert.deepEqual((await findPublicProductBySlug(item.slug)).imageAlts, ['', '']);
+  }
+  catalog.product_seo = [seo];
+  item.source_locale = 'en';
+  assert.deepEqual((await findPublicProductBySlug(item.slug)).imageDescriptions, ['', '']);
+  item.status = 'draft';
+  assert.equal(await findPublicProductBySlug(item.slug), null);
+});
