@@ -7,7 +7,7 @@ import { productSlug } from '@/lib/slug';
 import { listingNavigation } from '@/lib/listingNavigation';
 import { buildProductMerchantSchema, productMetaDescription, productMetaTitle } from '@/lib/productMerchant';
 import { isProductIndexable } from '@/lib/productIndexing';
-import { applyListingEditorial } from '@/lib/listingEditorial';
+import { applyListingEditorial, dealerNarrative } from '@/lib/listingEditorial';
 import { projectListingPhotoFields } from '@/lib/listingPhotoText';
 import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { CurrencyProvider } from '@/lib/currencyContext';
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }) {
     });
   }
 
-  const displayProduct = applyListingEditorial(product, locale);
+  const displayProduct = dealerNarrative(applyListingEditorial(product, locale), locale);
   const title = productMetaTitle(displayProduct, locale);
   const image = product.featuredImage || product.productImages?.[0];
   const position = product.productImages?.indexOf(image) ?? -1;
@@ -65,22 +65,25 @@ export default async function ProductPage({ params }) {
     locale === 'cs' ? getCzkExchangeRates() : Promise.resolve(null),
   ]);
   const purchasePolicy = publicPurchasePolicy(rawPurchasePolicy);
-  const displayProduct = applyListingEditorial(product, locale);
+  const displayProduct = dealerNarrative(applyListingEditorial(product, locale), locale);
   const navigation = listingNavigation(product, locale);
   const productWithPolicy = {
     ...displayProduct,
     ...projectListingPhotoFields(product, locale),
     purchasePolicy,
     brandSlug: navigation.brandSlug,
-    discoveryLinks: navigation.links,
+    discoveryLinks: [...navigation.links, ...(displayProduct.comparisonLinks || []).filter(
+      link => !navigation.links.some(item => item.path === link.path),
+    )],
   };
 
   const name = localizedField(displayProduct, 'productTitle', locale);
   const siteUrl = getSiteUrl();
   const productUrl = `${siteUrl}/product/${canonicalSlug}`;
 
+  const schema = buildProductMerchantSchema(displayProduct, { locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy });
   const jsonLd = [
-    buildProductMerchantSchema(displayProduct, { locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy }),
+    ...(schema.offers ? [schema] : []),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',

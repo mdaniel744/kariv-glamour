@@ -236,7 +236,13 @@ export function buildProductMerchantSchema(product, { locale, url, purchasePolic
     : productLocalizedText(product, 'productDescription', locale) || summary || productListingFacts(product, locale);
   const dealerId = product.dealerId;
   const approvedSeller = dealerId && purchasePolicy?.dealerId === dealerId && purchasePolicy.sellerApproved === true;
-  const canTakeOrders = approvedSeller && purchasePolicy.purchaseRoute === 'escrow'
+  // A verified dealer can still advertise a price and take enquiries while
+  // escrow is unavailable. Other manual reviews never qualify.
+  const listedForEnquiry = approvedSeller && locale === 'de' && availability.inStock
+    && purchasePolicy.purchaseRoute === 'manual_review' && purchasePolicy.escrowRequired === true
+    && purchasePolicy.reasonCodes?.length === 1 && purchasePolicy.reasonCodes[0] === 'escrow_payment_unavailable'
+    && purchasePolicy.sourceValueEur === source.price;
+  const hasOffer = approvedSeller && (purchasePolicy.purchaseRoute === 'escrow' || listedForEnquiry)
     && source.currency === 'EUR' && source.price != null;
   const sellerName = approvedSeller ? knownIdentifier(purchasePolicy.sellerName) : undefined;
   return {
@@ -248,7 +254,7 @@ export function buildProductMerchantSchema(product, { locale, url, purchasePolic
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     model: knownIdentifier(product.model),
     category: locale === 'de' ? 'Luxusuhren' : 'Luxury Watches',
-    ...(canTakeOrders && product.isPublished === true && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
+    ...(hasOffer && product.isPublished === true && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
       offers: {
         '@type': 'Offer', url, price: source.price, priceCurrency: source.currency,
         availability: availability.schema, itemCondition: getProductCondition(product),

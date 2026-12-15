@@ -15,6 +15,8 @@ export function localizedHref(path) {
   // Collapsing extra slashes after an old locale must never create a network URL.
   const clean = rooted.replace(LEGACY_PREFIX, '/').replace(/^\/{2,}/, '/');
   const pathname = clean.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+  if (pathname === '/&' || pathname === '/$') return '#';
+  if (/^\/(?:mailto:|tel:)/i.test(clean)) return clean.slice(1);
   if (!Object.hasOwn(aliases, pathname)) return clean;
   const original = new URL(clean, 'https://24kariv.com');
   const target = new URL(aliases[pathname], original.origin);

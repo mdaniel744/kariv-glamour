@@ -141,3 +141,5 @@ export function applyListingEditorial(product, locale) {
   if (!excerpt) return product;
   return { ...product, [`shortDescription_${locale}`]: excerpt };
 }
+
+export { dealerNarrative } from './dealerNarrative.js';

@@ -18,5 +18,7 @@ PNPM_SPEC="$(node -p "require('./package.json').packageManager")"
 echo "Deploying $(git rev-parse --short HEAD) with ${PNPM_SPEC}."
 
 npm exec --yes "${PNPM_SPEC}" -- install --ignore-scripts --frozen-lockfile
+export KARIV_PUBLIC_DEPLOYMENT=1
 npm exec --yes "${PNPM_SPEC}" -- build
+node scripts/check-public-indexing.mjs
 pm2 restart kariv --update-env 9>&-

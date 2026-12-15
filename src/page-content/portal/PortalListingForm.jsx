@@ -51,7 +51,12 @@ export default function PortalListingForm({ id: providedId }) {
   const [progress, setProgress] = useState('');
   const product = drafts[activeIndex] || drafts[0];
   const legacyPrice = isEdit && product.currency !== 'EUR';
-  const copySuggestions = isEdit ? {} : suggestListingCopy(product);
+  const [draftStyle, setDraftStyle] = useState('notes');
+  const copySuggestions = isEdit ? {} : suggestListingCopy(product, draftStyle);
+  const draftListing = () => {
+    // Once previewed, clearing the description must not silently restore it on save.
+    setProduct({ ...copySuggestions, ...(copySuggestions.productDescription ? { draftObservation: '' } : {}) });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -345,12 +350,30 @@ export default function PortalListingForm({ id: providedId }) {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-foreground">Description</h2>
             {Object.keys(copySuggestions).length > 0 && (
-              <button type="button" onClick={() => setProduct(copySuggestions)} className="min-h-11 rounded-full border border-border px-4 text-sm font-medium">
+              <button type="button" onClick={draftListing} className="min-h-11 rounded-full border border-border px-4 text-sm font-medium">
                 Draft missing listing and search text
               </button>
             )}
           </div>
           <div className="space-y-4">
+            {!isEdit && !product.productDescription?.trim() && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Your observations about this watch">
+                  <textarea rows={3} maxLength={4000} value={product.draftObservation || ''}
+                    onChange={event => setField('draftObservation', event.target.value)}
+                    placeholder="In your own words, what sets this piece apart? Include marks, repairs or missing accessories where relevant."
+                    className={inputClass} />
+                </Field>
+                <Field label="Writing style for this batch">
+                  <select className={inputClass} value={draftStyle} onChange={event => setDraftStyle(event.target.value)}>
+                    <option value="notes">Use my words only</option>
+                    <option value="design">Open with dial and case details</option>
+                    <option value="technical">My notes first, then technical details</option>
+                  </select>
+                  <span className="mt-2 block text-xs text-muted-foreground">Draft to preview and edit. Your notes are saved as the description if you leave it blank.</span>
+                </Field>
+              </div>
+            )}
             <Field label="Short description"><textarea value={product.shortDescription} onChange={(event) => setField('shortDescription', event.target.value)} rows={2} maxLength={500} className={inputClass} placeholder="Identify this watch by reference, dial and case size when known." /></Field>
             <Field label="Full description"><textarea value={product.productDescription} onChange={(event) => setField('productDescription', event.target.value)} rows={7} maxLength={10000} className={inputClass} placeholder="Describe visible wear, included papers and accessories, and any service history you can document." /></Field>
           </div>

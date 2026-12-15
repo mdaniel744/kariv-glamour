@@ -187,12 +187,13 @@ test('the German route serializes genuine watch identifiers and the delivery ser
     const tree = await route.default({ params: { slug: product.slug, locale: 'de' } });
     const script = React.Children.toArray(tree.props.children).find(element => element.type === 'script');
     const node = JSON.parse(script.props.dangerouslySetInnerHTML.__html).find(item => item['@type'] === 'Product');
-    assert.equal(node.gtin13, product.gtin);
-    assert.equal(node.mpn, product.referenceNumber);
     if (!dealerId) {
-      assert.equal(node.offers, undefined);
+      assert.equal(node, undefined, 'Do not emit a Product without an offer or genuine review');
+      assert.ok(JSON.parse(script.props.dangerouslySetInnerHTML.__html).some(item => item['@type'] === 'BreadcrumbList'));
       continue;
     }
+    assert.equal(node.gtin13, product.gtin);
+    assert.equal(node.mpn, product.referenceNumber);
     assert.equal(node.offers.availability, 'https://schema.org/InStock');
     const service = node.offers.shippingDetails;
     assert.equal(service.shippingDestination.addressCountry, 'DE');

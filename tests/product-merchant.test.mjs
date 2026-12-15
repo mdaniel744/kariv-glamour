@@ -11,6 +11,22 @@ import { selectShopResults } from '../src/lib/shopSearch.js';
 const dealerId = 'dealer-alpha';
 const purchasePolicy = { dealerId, sellerApproved: true, purchaseRoute: 'escrow', sellerName: 'Atelier Alpha' };
 const options = { locale: 'en', url: 'https://24kariv.com/en/product/watch', purchasePolicy };
+test('only a verified public offer with a matching price survives an escrow payment outage', () => {
+  const policy = { ...purchasePolicy, purchaseRoute: 'manual_review', escrowRequired: true,
+    sourceValueEur: 2500, reasonCodes: ['escrow_payment_unavailable'] };
+  const offer = (changes = {}, watch = {}) => buildProductMerchantSchema({ ...product, ...watch }, {
+    locale: 'de', url: 'https://24kariv.com/product/watch', purchasePolicy: { ...policy, ...changes },
+  }).offers;
+  assert.equal(offer().price, 2500);
+  assert.equal(offer().seller.name, 'Atelier Alpha');
+  for (const changes of [{ sellerApproved: false }, { dealerId: 'other' }, { escrowRequired: false },
+    { sourceValueEur: 3000 }, { reasonCodes: [] }, { reasonCodes: ['escrow_payment_unavailable', 'hold'] }]) {
+    assert.equal(offer(changes), undefined);
+  }
+  for (const watch of [{ currency: 'USD' }, { stockQuantity: 0 }, { isPublished: false }]) {
+    assert.equal(offer({}, watch), undefined);
+  }
+});
 const product = {
   id: 'watch', dealerId, isPublished: true, productTitle_en: 'Example watch', productTitle_de: 'Beispieluhr',
   productDescription_en: '<p>Blue dial &amp; steel case.</p>', productDescription_de: '<p>Blaues Zifferblatt &amp; Stahlgehäuse.</p>',

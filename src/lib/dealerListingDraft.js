@@ -91,6 +91,8 @@ export function validateDealerListing(draft) {
 }
 
 export function dealerListingPayload(draft) {
+  const { draftObservation, ...listing } = draft;
+  const description = String(draft.productDescription || '').trim() || String(draftObservation || '').trim();
   const attributes = {};
   for (const { key, value } of draft.customAttributes || []) {
     if (String(key || '').trim() && String(value || '').trim()) {
@@ -98,14 +100,15 @@ export function dealerListingPayload(draft) {
     }
   }
   return {
-    ...draft,
+    ...listing,
+    productDescription: description,
     customAttributes: undefined,
     attributes,
     sourceLocale: 'en',
     productTitle: String(draft.productTitle).trim(),
     productTitle_en: String(draft.productTitle).trim(),
     shortDescription_en: String(draft.shortDescription || '').trim(),
-    productDescription_en: String(draft.productDescription || '').trim(),
+    productDescription_en: description,
     metaTitle_en: String(draft.metaTitle || '').trim(),
     metaDescription_en: String(draft.metaDescription || '').trim(),
     price: Number(draft.price),

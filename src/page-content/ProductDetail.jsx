@@ -148,6 +148,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   { label: t('pages.productDetail.specs.powerReserve'), value: product.powerReserve },
   { label: t('pages.productDetail.specs.shape'), value: attributeLabel(product.watchShape) },
   { label: t('pages.productDetail.specs.gender'), value: attributeLabel(product.gender) },
+  ...(product.supplementalSpecs || []),
   ...['serviceHistory', 'polishedStatus', 'originalPartsStatus', 'scopeOfDelivery', 'warrantyType', 'warrantyDuration'].map((field) => ({
     label: t(`products:${field}`), value: product[field],
   }))].
@@ -216,7 +217,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               {listingAttribute(product.referenceNumber) &&
               <p className="text-xs text-muted-foreground mt-1">{t('pages.productDetail.ref')} {product.referenceNumber}</p>
               }
-              {productLocalizedText(product, 'shortDescription', locale) && (
+              {!product.hideRepeatedSummary && productLocalizedText(product, 'shortDescription', locale) && (
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground" data-product-short-description>
                   {productLocalizedText(product, 'shortDescription', locale)}
                 </p>
@@ -343,6 +344,12 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 html={sellerDescription}
                 className="product-description text-sm text-muted-foreground leading-relaxed"
               />}
+              {product.dealerNotes?.length > 0 && (
+                <details className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  <summary className="cursor-pointer font-medium text-foreground">Weitere Angaben zum Angebot</summary>
+                  {product.dealerNotes.map(note => <p className="mt-2" key={note}>{note}</p>)}
+                </details>
+              )}
             </div>
           }
           <div>

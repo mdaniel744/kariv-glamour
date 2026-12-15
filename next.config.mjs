@@ -48,6 +48,10 @@ const nextConfig = {
   async headers() {
     const noindex = ['1', 'true'].includes(process.env.KARIV_NOINDEX?.toLowerCase()) || process.env.NODE_ENV === 'development' || ['preview', 'development'].includes(process.env.VERCEL_ENV);
     const noindexHeaders = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+    // Our reverse proxy can use a loopback Host upstream. Don't ship the
+    // localhost matcher to the public VPS, or a preview build to production.
+    const deployingPublicSite = process.env.KARIV_PUBLIC_DEPLOYMENT === '1';
+    if (deployingPublicSite && noindex) throw new Error('Refusing to deploy a noindex storefront');
     return [
       { source: '/guest-order/:path*', headers: [
         ...noindexHeaders,
@@ -58,9 +62,9 @@ const nextConfig = {
           value: "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
         }]),
       ] },
-      { source: '/:path*', headers: noindexHeaders, ...(noindex ? {} : {
+      ...(deployingPublicSite ? [] : [{ source: '/:path*', headers: noindexHeaders, ...(noindex ? {} : {
         has: [{ type: 'host', value: '(?:localhost|127[.]0[.]0[.]1|\[::1\])' }],
-      }) },
+      }) }]),
       {
         source: '/fonts/poppins/:font.woff2',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
