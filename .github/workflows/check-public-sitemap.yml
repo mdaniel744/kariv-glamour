@@ -20,6 +20,8 @@ jobs:
           import sys,json,collections,hashlib
           r=json.load(open(sys.argv[1]))
           print("SUMMARY",json.dumps(r["summary"]))
+          print("DIRECTIVES",dict(collections.Counter(i for p in r["pages"] for i in p["issues"])))
+          print("PATHS",dict(collections.Counter(p["path"].split("/")[1] if p["path"].count("/")>1 else "top" for p in r["pages"] if p["inSitemap"])))
           print("STATUS",collections.Counter((p['status'],p.get('noindex')) for p in r['pages']))
           print("SITEMAP",r['sitemapFiles'],r['sitemapIssues'][:10])
           print("FAILURES",len(r['sitemapVerification']['failures']))
