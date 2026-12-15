@@ -1,0 +1,31 @@
+name: Check public German sitemap
+on:
+  push:
+    branches: [audit/kariv-public-urls-20261215]
+permissions:
+  contents: read
+jobs:
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Check sitemap, HTTP headers and HTML links
+        run: |
+          python3 scripts/crawl_seo.py --origin https://24kariv.com --verify-sitemap --pages 1350 --timeout 18 --concurrency 3 --output "$RUNNER_TEMP/seo.json" || status=$?
+          python3 - "$RUNNER_TEMP/seo.json" <<'PY'
+          import sys,json,collections,hashlib
+          r=json.load(open(sys.argv[1]))
+          print("SUMMARY",json.dumps(r["summary"]))
+          print("STATUS",collections.Counter((p['status'],p.get('noindex')) for p in r['pages']))
+          print("SITEMAP",r['sitemapFiles'],r['sitemapIssues'][:10])
+          print("FAILURES",len(r['sitemapVerification']['failures']))
+          for p in r['sitemapVerification']['failures'][:30]: print("FAIL",json.dumps(p))
+          for p in r['sitemapUndiscoveredPaths'][:30]: print("UNLINKED",json.dumps(p))
+          for p in [x for x in r['pages'] if x['issues'] or x.get('noindex') or x['status']!=200][:40]:
+              print("CHECK",json.dumps({k:p.get(k) for k in ('path','status','from','issues','noindex','location','legacyLinks')})[:540])
+          PY
+          exit "${status:-0}"
