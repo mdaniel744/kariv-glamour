@@ -33,48 +33,17 @@ jobs:
               offer=products[0].get("offers",{}) if products else {}
               valid=bool(offer.get('price') and offer.get('priceCurrency')=='EUR' and offer.get('availability') and offer.get('seller'))
               return [len(products), int(valid), int('Auf einen Blick' in source and 'Zum Weitervergleichen' in source)]
-          for attempt in range(24):
-              status,headers,body,error=original(origin+watch,20,qa.HTML_LIMIT)
-              flags=product_flags(body)
-              print('PROBE',attempt,status,flags)
-              if status==200 and (flags[1] or not flags[2]): break
-              time.sleep(12)
-          else: raise SystemExit('Public release not visible yet')
-          history={}; results={}; products={}
-          def request(url,timeout,limit):
-              path=url[len(origin):]
-              for pause in (0.09,3,9,17):
-                  time.sleep(pause)
-                  status,headers,body,error=original(url,timeout,limit)
-                  history.setdefault(path,[]).append(status)
-                  if not error and status is not None and status<500 and status!=429: break
-              if path.startswith('/product/') and status==200: products[path]=product_flags(body)
-              return status,headers,body,error
-          qa.request=request
-          inspect=qa.crawl_page
-          def capture(*args,**kwargs):
-              row,links=inspect(*args,**kwargs)
-              results[row['path']]=row
-              if len(results)%100==0:print("PROGRESS",len(results))
-              return row,links
-          qa.crawl_page=capture
-          report=qa.crawl(origin,origin,1350,2,21,verify_sitemap=True)
-          s=report['summary']; failures=report['sitemapVerification']['failures']
-          print("SUMMARY",json.dumps(s))
-          print("SITEMAP",report['sitemapFiles'],report['sitemapIssues'][:4])
-          print("FAILURES",len(failures))
-          for failure in failures[:25]:print("FAIL",json.dumps(failure))
-          print('STATUS',collections.Counter((p['status'],p.get('noindex')) for p in results.values()))
-          print('RETRIES',collections.Counter(tuple(v) for v in history.values() if len(v)>1))
-          print('PRODUCTS',collections.Counter(tuple(v) for v in products.values()))
-          listed={r['path'] for r in report['pages'] if r['inSitemap']}|set(report['sitemapUndiscoveredPaths'])
-          for path in sorted(listed):
-              p=results[path]
-              print("URL",json.dumps([path,p['status'],p.get('noindex'),p.get('depth'),len(history[path]),products.get(path),p['issues']],separators=(',',':')))
-          for path in sorted(set(results)-listed):
-              print('EXTRA',json.dumps([path,results[path]['status'],results[path].get('noindex')]))
-          for path in ['/cs/audemars-piguet-royal-oak-kaufen','/cs/audemars-piguet/royal-oak','/de/shop','/de'+watch,'/robots.txt']:
-              status,headers,body,error=request(origin+path,20,qa.HTML_LIMIT)
-              print('ALIAS',path,status,headers.get("Location","") if headers else "",body.decode('utf8','replace')[:480] if path=='/robots.txt' else '')
-          if failures or report['sitemapIssues'] or not listed:raise SystemExit(1)
+          import html
+          for path in ["/product/girard-perregaux-vintage-1945-2596-e3fc63c8","/product/bulgari-octo-finissimo-automatic-103297-ef1a8ddc","/product/grand-seiko-masterpiece-collection-mas-micro-artist-new-full-set-sbgz003-8e114c7b","/product/jaeger-lecoultre-master-ultra-thin-moon-full-set-q1368420-d5d1c36d","/product/panerai-submersible-s-brabus-blue-shadow-47mm-carbotech-pam01241-fc8b01dc","/product/tudor-black-bay-new-2026-black-bay-chrono-39mm-bumblebee-yellow-m79310n-0001-2ef89ab5","/en/product/breitling-top-time-vintage-ref-810-venus-175-caliber-panda-dial-1960s-810"]:
+              status,headers,body,error=original(origin+path,20,qa.HTML_LIMIT)
+              source=body.decode('utf8','replace')
+              visible=re.sub(r'<(script|style|template)\b[^>]*>.*?</\1>','',source,flags=re.S|re.I)
+              visible=html.unescape(re.sub('<[^>]+>',' ',visible))
+              legacy=tuple(visible.count(k) for k in ('Auf einen Blick','Zum Weitervergleichen','Häufige Fragen'))
+              pos=source.find('product-description text-sm')
+              print('RENDER',path,status,headers.get('Location',''),(legacy,source.count('Auf einen Blick')),source[pos:pos+195] if pos>=0 else 'no prose container')
+              if path==watch:
+                  print('SCHEMA',product_flags(body))
+                  print('OLD-LOCATIONS',[(source[m.start()-52:m.start()+34]) for m in list(re.finditer('Auf einen Blick',source))[:4]])
+              time.sleep(0.8)
           PY
