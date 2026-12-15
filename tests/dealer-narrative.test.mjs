@@ -31,3 +31,11 @@ test('retired contact URLs and broken punctuation are never internal links', () 
   assert.equal(localizedHref('/&'), '#');
   assert.equal(localizedHref('https://www.24kariv.com/$'), '#');
 });
+
+test('an imported aside is removed only when the dealer already stated the same fact', () => {
+  const aside = '<p>Die Schließe beschreibt er als Roségold.</p>';
+  const lead = '<p>Am Band sitzt eine Roségoldschließe.</p>';
+  const render = intro => dealerNarrative({ ...row, productDescription_de: body.replace(opening, intro + aside) }, 'de');
+  assert.equal(render(lead).productDescription_de, lead);
+  assert.equal(render(opening).productDescription_de, opening + aside);
+});

@@ -1,3 +1,4 @@
+import * as shopCardProduct from '../src/lib/shopCardProduct.js';
 import { localizedHref } from '../src/lib/localizedHref.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -76,6 +77,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
       useStorefrontPricing: () => ({ locale, getPricing: (product) => productMerchant.getProductPricing(product, { locale, exchangeRates }), formatMoney: (price, currency = 'EUR') => `${currency} ${price}` }),
     },
     '@/lib/productMerchant': productMerchant,
+    '@/lib/shopCardProduct': shopCardProduct,
     '@/lib/shipping': shipping,
     '@/lib/productIndexing': productIndexing,
     '@/lib/listingEditorial': editorial,
@@ -379,15 +381,18 @@ test('optional dealer/related failures leave the main details and dealer fallbac
 test('resolved dealer company name/logo and related cards preserve their existing display', async () => {
   const { route } = fixture({
     dealer: async () => ({ displayName: 'Example Watches s.r.o.', logoImage: '/dealer-logo.webp' }),
-    related: async () => [{ id: 'watch-2', slug: 'individual-watch', productTitle: 'Related Rolex Watch', comparisonFacts: [{ key: 'boxIncluded', value: false }] }],
+    related: async () => [{ id: 'watch-2', slug: 'individual-watch', productTitle: 'Related Rolex Watch', productDescription_de: 'Old FAQ', comparisonFacts: [{ key: 'boxIncluded', value: false }] }],
   });
   const client = clientElement(await route.default({ params: { locale: 'en', slug: watch.slug } }));
   const dealerSection = client.props.dealerSlot.props.children;
   const relatedSection = client.props.relatedSlot.props.children;
   const dealerReviewSection = client.props.dealerReviewSlot.props.children;
+  const projectedCards = await relatedSection.type(relatedSection.props);
+  assert.equal(projectedCards.props.products[0].productDescription_de, undefined);
+  assert.equal(projectedCards.props.product.productDescription, undefined);
   const html = renderToStaticMarkup(React.cloneElement(client, {
     dealerSlot: await dealerSection.type(dealerSection.props),
-    relatedSlot: await relatedSection.type(relatedSection.props),
+    relatedSlot: projectedCards,
     dealerReviewSlot: await dealerReviewSection.type(dealerReviewSection.props),
   }));
   assert.match(html, /Example Watches s\.r\.o\./);

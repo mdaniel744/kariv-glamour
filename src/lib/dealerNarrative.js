@@ -19,8 +19,20 @@ export function dealerNarrative(product, locale) {
   if (locale !== 'de' || !product?.isPublished || product.reviewedSellerDescription?.de != null) return product;
   const html = product.productDescription_de;
   if (typeof html !== 'string') return product;
-  const [opening, tail, extra] = html.split('<h2>Auf einen Blick</h2>');
-  if (!tail || extra != null || !merchantPlainText(opening)) return product;
+  const [original, tail, extra] = html.split('<h2>Auf einen Blick</h2>');
+  if (!tail || extra != null || !merchantPlainText(original)) return product;
+  // Three old edit notes repeated an observation in the first-person account.
+  // Only remove the exact duplicate when the original evidence is still there.
+  let opening = original;
+  if (original.includes('sitzt eine Roségoldschließe.')) {
+    opening = opening.replace(/<p>Die Schließe beschreibt er als Roségold\.<\/p>$/u, '');
+  }
+  if (original.includes('Bei der Revision habe ich')) {
+    opening = opening.replace(/<p>Die Uhr wurde laut ursprünglicher Beschreibung revidiert\.<\/p>$/u, '');
+  }
+  if (original.includes('Zubehör oder zusätzliche Bandglieder sind nicht dabei.')) {
+    opening = opening.replace(' Zubehör oder weitere Glieder liegen laut ursprünglicher Beschreibung nicht bei.</p>', '</p>');
+  }
   const parts = tail.match(/^<ul>[\s\S]+?<\/ul><h2>Technische Daten<\/h2><table><tbody>(.+?)<\/tbody><\/table><h2>Häufige Fragen<\/h2>(.+?)<h2>Zum Weitervergleichen<\/h2><ul>((?:<li><a href="\/[a-z0-9/-]+">[^<]+<\/a><\/li>)+)<\/ul>\s*$/u);
   if (!parts || /<(?:a |img|video|iframe|script)/i.test(parts[1] + parts[2])) return product;
   const supplementalSpecs = [];
