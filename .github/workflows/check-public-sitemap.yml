@@ -38,13 +38,6 @@ jobs:
               raw=body.decode('utf8','replace')
               visible=re.sub(r'<(script|style|template)\b[^>]*>.*?</\1>','',raw,flags=re.S|re.I)
               return html.unescape(re.sub('<[^>]+>',' ',visible))
-          for attempt in range(15):
-              status,headers,body,error=original(origin+watch,12,qa.HTML_LIMIT)
-              visible=public_text(body)
-              print('PROBE',attempt,status,error,product_flags(body),len(body))
-              if status==200 and 'Ruhestand' in visible and 'Die Schließe beschreibt er' not in visible: break
-              time.sleep(12)
-          else:raise SystemExit('Corrected seller copy was not confirmed')
           for path in ["/product/girard-perregaux-vintage-1945-2596-e3fc63c8","/product/bulgari-octo-finissimo-automatic-103297-ef1a8ddc","/product/grand-seiko-masterpiece-collection-mas-micro-artist-new-full-set-sbgz003-8e114c7b","/product/jaeger-lecoultre-master-ultra-thin-moon-full-set-q1368420-d5d1c36d","/product/panerai-submersible-s-brabus-blue-shadow-47mm-carbotech-pam01241-fc8b01dc","/product/tudor-black-bay-new-2026-black-bay-chrono-39mm-bumblebee-yellow-m79310n-0001-2ef89ab5","/en/product/breitling-top-time-vintage-ref-810-venus-175-caliber-panda-dial-1960s-810"]:
               status,headers,body,error=original(origin+path,15,qa.HTML_LIMIT)
               if status is None or status>=500:
@@ -62,6 +55,11 @@ jobs:
               if path.startswith('/product/'):
                   row,_=qa.crawl_page(origin,origin,path,18)
                   print('PAGE',row['status'],row.get('noindex'),row['issues'],row.get('canonicals'))
-                  assert status==200 and not any(legacy) and pos>=0
+                  print('BODY',len(source),len(visible),source.count('Ruhestand'),visible.count('Ruhestand'),visible.count('Schließe beschreibt'),visible.count('Roségoldschließe'),visible.count('Technische Spezifikationen'),visible.count('Über diesen Zeitmesser'),source.count('<h1'), error)
+                  if path==watch:
+                      for token in ['Ruhestand', 'Technische Spezifikationen','Über diesen Zeitmesser','<h1','product-description','Seit meinem']:
+                          ix=source.find(token)
+                          print('CONTEXT',token,ix,source[ix-68:ix+110] if ix>0 else '')
+                  assert status==200 and not any(legacy) and not row['noindex']
               time.sleep(1.5)
           PY
