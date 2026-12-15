@@ -15,19 +15,66 @@ jobs:
           sparse-checkout: scripts
       - name: Check sitemap, HTTP headers and HTML links
         run: |
-          python3 scripts/crawl_seo.py --origin https://24kariv.com --verify-sitemap --pages 1350 --timeout 18 --concurrency 3 --output "$RUNNER_TEMP/seo.json" || status=$?
-          python3 - "$RUNNER_TEMP/seo.json" <<'PY'
-          import sys,json,collections,hashlib
-          r=json.load(open(sys.argv[1]))
-          print("SUMMARY",json.dumps(r["summary"]))
-          print("DIRECTIVES",dict(collections.Counter(i for p in r["pages"] for i in p["issues"])))
-          print("PATHS",dict(collections.Counter(p["path"].split("/")[1] if p["path"].count("/")>1 else "top" for p in r["pages"] if p["inSitemap"])))
-          print("STATUS",collections.Counter((p['status'],p.get('noindex')) for p in r['pages']))
-          print("SITEMAP",r['sitemapFiles'],r['sitemapIssues'][:10])
-          print("FAILURES",len(r['sitemapVerification']['failures']))
-          for p in r['sitemapVerification']['failures'][:30]: print("FAIL",json.dumps(p))
-          for p in r['sitemapUndiscoveredPaths'][:30]: print("UNLINKED",json.dumps(p))
-          for p in [x for x in r['pages'] if x['issues'] or x.get('noindex') or x['status']!=200][:40]:
-              print("CHECK",json.dumps({k:p.get(k) for k in ('path','status','from','issues','noindex','location','legacyLinks')})[:540])
+          python3 -u - <<'PY'
+          import sys,json,time,re,collections,hashlib
+          sys.path.insert(0,'scripts')
+          import crawl_seo as qa
+          origin='https://24kariv.com'
+          watch='/product/girard-perregaux-vintage-1945-2596-e3fc63c8'
+          original=qa.request
+          def product_flags(body):
+              source=body.decode('utf8','replace')
+              items=[]
+              for block in re.findall(r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>',source,re.S):
+                  try: data=json.loads(block)
+                  except ValueError: continue
+                  items.extend(data if isinstance(data,list) else [data])
+              products=[item for item in items if isinstance(item,dict) and item.get('@type')=='Product']
+              offer=products[0].get("offers",{}) if products else {}
+              valid=bool(offer.get('price') and offer.get('priceCurrency')=='EUR' and offer.get('availability') and offer.get('seller'))
+              return [len(products), int(valid), int('Auf einen Blick' in source and 'Zum Weitervergleichen' in source)]
+          for attempt in range(24):
+              status,headers,body,error=original(origin+watch,20,qa.HTML_LIMIT)
+              flags=product_flags(body)
+              print('PROBE',attempt,status,flags)
+              if status==200 and (flags[1] or not flags[2]): break
+              time.sleep(12)
+          else: raise SystemExit('Public release not visible yet')
+          history={}; results={}; products={}
+          def request(url,timeout,limit):
+              path=url[len(origin):]
+              for pause in (0.09,3,9,17):
+                  time.sleep(pause)
+                  status,headers,body,error=original(url,timeout,limit)
+                  history.setdefault(path,[]).append(status)
+                  if not error and status is not None and status<500 and status!=429: break
+              if path.startswith('/product/') and status==200: products[path]=product_flags(body)
+              return status,headers,body,error
+          qa.request=request
+          inspect=qa.crawl_page
+          def capture(*args,**kwargs):
+              row,links=inspect(*args,**kwargs)
+              results[row['path']]=row
+              if len(results)%100==0:print("PROGRESS",len(results))
+              return row,links
+          qa.crawl_page=capture
+          report=qa.crawl(origin,origin,1350,2,21,verify_sitemap=True)
+          s=report['summary']; failures=report['sitemapVerification']['failures']
+          print("SUMMARY",json.dumps(s))
+          print("SITEMAP",report['sitemapFiles'],report['sitemapIssues'][:4])
+          print("FAILURES",len(failures))
+          for failure in failures[:25]:print("FAIL",json.dumps(failure))
+          print('STATUS',collections.Counter((p['status'],p.get('noindex')) for p in results.values()))
+          print('RETRIES',collections.Counter(tuple(v) for v in history.values() if len(v)>1))
+          print('PRODUCTS',collections.Counter(tuple(v) for v in products.values()))
+          listed={r['path'] for r in report['pages'] if r['inSitemap']}|set(report['sitemapUndiscoveredPaths'])
+          for path in sorted(listed):
+              p=results[path]
+              print("URL",json.dumps([path,p['status'],p.get('noindex'),p.get('depth'),len(history[path]),products.get(path),p['issues']],separators=(',',':')))
+          for path in sorted(set(results)-listed):
+              print('EXTRA',json.dumps([path,results[path]['status'],results[path].get('noindex')]))
+          for path in ['/cs/audemars-piguet-royal-oak-kaufen','/cs/audemars-piguet/royal-oak','/de/shop','/de'+watch,'/robots.txt']:
+              status,headers,body,error=request(origin+path,20,qa.HTML_LIMIT)
+              print('ALIAS',path,status,headers.get("Location","") if headers else "",body.decode('utf8','replace')[:480] if path=='/robots.txt' else '')
+          if failures or report['sitemapIssues'] or not listed:raise SystemExit(1)
           PY
-          exit "${status:-0}"
