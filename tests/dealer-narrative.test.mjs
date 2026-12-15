@@ -37,5 +37,8 @@ test('an imported aside is removed only when the dealer already stated the same 
   const lead = '<p>Am Band sitzt eine Roségoldschließe.</p>';
   const render = intro => dealerNarrative({ ...row, productDescription_de: body.replace(opening, intro + aside) }, 'de');
   assert.equal(render(lead).productDescription_de, lead);
+  const repeated = body.replace(opening, lead + aside).replace('<h2>Häufige Fragen</h2>',
+    '<h2>Häufige Fragen</h2><h3>Welches Band oder welche Schließe gehört dazu?</h3>' + aside);
+  assert.deepEqual(dealerNarrative({ ...row, productDescription_de: repeated }, 'de').dealerNotes, ['Kratzer bei vier Uhr.']);
   assert.equal(render(opening).productDescription_de, opening + aside);
 });

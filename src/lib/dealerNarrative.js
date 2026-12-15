@@ -40,7 +40,9 @@ export function dealerNarrative(product, locale) {
     if (!Object.hasOwn(fields, label)) return product;
     if (label === 'Kaliber' || !product[fields[label]]) supplementalSpecs.push({ label, value: merchantPlainText(value) });
   }
-  const text = merchantPlainText(opening);
+  // Use the pre-edit text for deduplication so a removed sentence cannot
+  // reappear through its copy in the old FAQ or short description.
+  const text = merchantPlainText(original);
   const notes = new Set();
   for (const [, question, answer] of parts[2].matchAll(/<h3>([^<]+)<\/h3><p>([^<]+)<\/p>/gu)) {
     const note = merchantPlainText(answer);
