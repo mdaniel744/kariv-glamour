@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 import json
 import re
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import crawl_seo as qa
 
@@ -58,7 +58,8 @@ def probe(path):
         values = page.robots + headers.get_all('X-Robots-Tag', [])
         if re.search(r'\b(?:noindex|none)\b', ' '.join(values), re.I):
             flags.append('noindex')
-        if page.canonicals != [SITE + path]:
+        base = urljoin(SITE + path, page.base or "")
+        if [qa.absolute_canonical(base, href) for href in page.canonicals] != [SITE + path]:
             flags.append('canonical')
         if not page.language.lower().startswith('de'):
             flags.append('language')
@@ -96,6 +97,7 @@ def main(wait):
         time.sleep(4)
     print('MAPS', files, len(paths), 'errors', len(issues))
     if issues or not {'/', '/shop'} <= paths or not any(p.startswith('/product/') for p in paths):
+        print("Sitemap issues", issues[:10])
         raise SystemExit('Invalid or incomplete sitemap')
     if len(paths) > 1800:
         raise SystemExit('Review crawl size before running')
