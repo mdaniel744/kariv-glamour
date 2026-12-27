@@ -1,4 +1,4 @@
-name: Compare first visit and HTML response headers
+name: Verify HTML entry responses across the public sitemap
 on:
   push:
     branches: [audit/kariv-public-urls-20261215]
@@ -19,21 +19,21 @@ jobs:
                'crawler-token':'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
                'inspection-token':'Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)'}
           
-          def test(args):
+          def with_browser_cookies(args, jar):
               path,ua,mode=args
               entry="https://24kariv.com"+path
               hdr={'User-Agent':uas[ua], 'Accept':'*/*' if mode=='default' else 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8','Accept-Encoding':'identity'}
               if mode=='document':hdr.update({'Sec-Fetch-Dest':'document','Sec-Fetch-Mode':'navigate','Sec-Fetch-Site':'none','Upgrade-Insecure-Requests':'1'})
               result=[]
               try:
-                  for _ in range(4):
+                  for _ in range(5):
                       target=url.urlsplit(entry)
                       host=target.hostname
                       if target.scheme!='https' or not (host in ('24kariv.com','clerk.24kariv.com','clerk.karivglamour.com') or host.endswith('.clerk.accounts.dev')):break
                       if host!='24kariv.com' and target.path!='/v1/client/handshake':break
                       with tempfile.TemporaryDirectory() as d:
                           head=d+'/h'
-                          cmd=['curl','-q','--compressed','-sS','--connect-timeout','5','--max-time','12','-D',head]
+                          cmd=['curl','-q','--compressed','-sS','--connect-timeout','5','--max-time','12','-D',head,'--cookie',jar,'--cookie-jar',jar]
                           for k,v in hdr.items():cmd.extend(['-H',k+': '+v])
                           got=subprocess.run(cmd+[entry],capture_output=True)
                           if got.returncode:
@@ -57,9 +57,53 @@ jobs:
               except Exception as e:
                   print('INCOMPLETE',json.dumps([path,ua,mode,result,type(e).__name__]))
               time.sleep(0.55)
-          paths=['/','/rolex/oyster-perpetual','/product/panerai-luminor-power-reserve-pam00241-215f6af5','/shop','/brands/laurent-ferrier','/robots.txt','/sitemap.xml']
-          tasks=[(p,'desktop','document') for p in paths]+[(p,ua,mode) for p in paths[:3] for ua,mode in [('desktop','default'),('desktop','html'),('crawler-token','document'),('crawler-token','html'),('inspection-token','document')]]
-          if test(('/robots.txt','reader','default')) or test(('/','reader','default')):
-              tasks.extend([('/product/laurent-ferrier-classic-micro-rotor-40mm-fbn229-01-f61e7892','desktop','document'),('/shop','crawler-token','document')])
-              with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(test,tasks))
+          import http.client, xml.etree.ElementTree as et
+          from collections import Counter
+          root='https://24kariv.com'
+          def readmap(name):
+              assert re.fullmatch('sitemap(-[a-z]+)?.xml',name)
+              result=subprocess.run(['curl','-q','-fsS','--max-time','14','--retry','1',root+'/'+name],capture_output=True,check=True)
+              return [n.text for n in et.fromstring(result.stdout).findall('./*/{*}loc')]
+          addresses=[]
+          for sub in readmap('sitemap.xml'):
+              assert sub.startswith(root+'/')
+              addresses.extend(readmap(sub[len(root)+1:]))
+          assert 0<len(addresses)<=880 and all(a.startswith(root+'/') and re.fullmatch(r'/[-a-zA-Z0-9/_.%]*',a[len(root):]) for a in addresses)
+          import hashlib
+          paths=sorted(set(a[len(root):] for a in addresses))
+          print('SUMMARY',len(paths),hashlib.sha256('\n'.join(paths).encode()).hexdigest())
+          for p in ['/','/shop','/rolex/oyster-perpetual','/product/panerai-luminor-power-reserve-pam00241-215f6af5','/product/laurent-ferrier-classic-micro-rotor-40mm-fbn229-01-f61e7892','/rolex-maintenance']:
+              with tempfile.TemporaryDirectory() as tmp:
+                  with_browser_cookies((p,'desktop','document'),tmp+'/anonymous')
+              time.sleep(.3)
+          # First response only. Do not follow any redirect or pass a session to the next page.
+          stats=Counter()
+          conn=None
+          def fetch(path):
+              global conn
+              for attempt in range(2):
+                  try:
+                      if conn is None:conn=http.client.HTTPSConnection('24kariv.com',timeout=8)
+                      conn.request('GET',path,headers={'User-Agent':'Kariv-SEO-QA/1.0','Accept':'text/html,application/xhtml+xml,*/*;q=0.8','Sec-Fetch-Dest':'document','Sec-Fetch-Mode':'navigate','Connection':'keep-alive'})
+                      r=conn.getresponse()
+                      dest=url.urlsplit(r.getheader('Location',''))
+                      clerk=(dest.hostname or '').endswith('.clerk.accounts.dev') and dest.path=='/v1/client/handshake'
+                      missing=r.getheader('x-clerk-auth-reason')=='dev-browser-missing'
+                      tag='noindex' in (r.getheader('x-robots-tag') or '').lower()
+                      r.read()
+                      return (r.status,clerk,missing,tag)
+                  except (OSError,http.client.HTTPException):
+                      if conn:conn.close()
+                      conn=None
+                      time.sleep(1)
+              return (0,False,False,False)
+          for p in paths:
+              start=time.monotonic()
+              stat=fetch(p)
+              stats[stat]+=1
+              if stat!=(307,True,True,False):print("EXCEPTION",p,stat)
+              if stat[0]==429 or sum(n for (s,*_),n in stats.items() if s==0 or s>=500)>=4:break
+              time.sleep(max(.04,.30-(time.monotonic()-start)))
+          print("SUMMARY",sum(stats.values()),stats)
+          if conn:conn.close()
           PY
