@@ -1,4 +1,4 @@
-name: Compare public storefront responses
+name: Compare first visit and HTML response headers
 on:
   push:
     branches: [audit/kariv-public-urls-20261215]
@@ -9,42 +9,45 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check public migration and robots responses
+      - name: Check anonymous storefront navigations without logging cookies or query values
         run: |
           python3 -u - <<'PY'
-          import re,json,time,subprocess,socket,tempfile,os
-          from urllib.parse import urlsplit
-          from html import unescape
-          from collections import Counter
+          import re, json, time, urllib.parse as url
+          import http.client
           from concurrent.futures import ThreadPoolExecutor
-          
-          sites = ['karivglamour.com','www.karivglamour.com','24kariv.com','www.24kariv.com']
-          def dns(site):
-              try:print('RESOLVE',site,sorted({x[4][0] for x in socket.getaddrinfo(site,443)}))
-              except OSError as e:print('RESOLVE',site,str(e))
-          for site in sites:dns(site)
           uas={'reader':'Kariv-Public-SEO-Check/1.0','desktop':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
                'crawler-token':'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
                'inspection-token':'Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)'}
-          def fetch(pair):
-              url,mode=pair
-              with tempfile.TemporaryDirectory() as t:
-                  h,b=[os.path.join(t,k) for k in ('headers','body')]
-                  proc=subprocess.run(['curl','--max-time','14','--connect-timeout','7','--compressed','-sS','-A',uas[mode],'-D',h,'-o',b,'-w','%{http_code} %{http_version} %{remote_ip} %{time_total}',url],capture_output=True,text=True)
-                  hdr=open(h).read() if os.path.isfile(h) else ''
-                  body=open(b,encoding='utf8',errors='replace').read() if os.path.isfile(b) else ''
-                  page=re.sub(r'<script\b.*?</script>','',body,flags=re.I|re.S)
-                  text=unescape(re.sub(r'\s+',' ',re.sub(r'<[^>]*>',' ',page)))
-                  select=[v[:165] for v in hdr.splitlines() if re.match('^(server|location|x-robots-tag|via|content-type|cf-cache-status|x-cache|age|vary|x-powered-by|x-nextjs-cache):',v,re.I)]
-                  tags=re.findall(r'<meta[^>]+name="(?:robots|googlebot)"[^>]*>|<link[^>]+rel="canonical"[^>]*>',page,re.I)
-                  products=set(re.findall('href="/product/([^"?#]+)',page))
-                  info=[url,mode,proc.stdout,proc.stderr[:142],select,tags,len(products),len(body),text[:96] if not products or 'robots.txt' in url else '']
-                  print('PUBLIC',json.dumps(info,ensure_ascii=False))
-                  time.sleep(0.4)
-          checks=[(scheme+'://'+host+p,'reader') for host in sites[:2] for scheme in ('http','https') for p in ('/', '/en/rolex-maintenance')]
-          checks += [('https://karivglamour.com/de/product/girard-perregaux-vintage-1945-2596-e3fc63c8','reader')]
-          checks += [(u,'reader') for u in ['http://24kariv.com/','https://www.24kariv.com/','http://www.24kariv.com/']]
-          checks += [('https://24kariv.com'+p,user) for p in ['/','/rolex/oyster-perpetual','/product/panerai-luminor-power-reserve-pam00241-215f6af5','/robots.txt','/sitemap.xml','/de/shop'] for user in uas]
-          checks += [('https://24kariv.com'+p,'reader') for p in ['/omega-speedmaster-kaufen','/omega/speedmaster','/cartier-tank-kaufen','/brands/patek-philippe','/brands/omega','/brands/cartier','/brands/rolex','/brands/laurent-ferrier','/shop','/rolex-maintenance']]
-          with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(fetch,checks))
+          
+          def test(args):
+              path,ua,mode=args
+              entry="https://24kariv.com"+path
+              hdr={'User-Agent':uas[ua], 'Accept':'*/*' if mode=='default' else 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8','Accept-Encoding':'identity'}
+              if mode=='document':hdr.update({'Sec-Fetch-Dest':'document','Sec-Fetch-Mode':'navigate','Sec-Fetch-Site':'none','Upgrade-Insecure-Requests':'1'})
+              result=[]
+              try:
+                  for _ in range(4):
+                      target=url.urlsplit(entry)
+                      host=target.hostname
+                      if target.scheme!='https' or not (host in ('24kariv.com','clerk.24kariv.com','clerk.karivglamour.com') or host.endswith('.clerk.accounts.dev')):break
+                      if host!='24kariv.com' and target.path!='/v1/client/handshake':break
+                      conn=http.client.HTTPSConnection(host,timeout=14)
+                      conn.request("GET",target.path+('?' + target.query if target.query else ''),headers=hdr)
+                      r=conn.getresponse()
+                      loc=r.getheader('Location')
+                      robots=r.getheader('X-Robots-Tag')
+                      body=r.read()
+                      conn.close()
+                      if host=='24kariv.com' and target.path!=path:break
+                      dom='storefront' if host=='24kariv.com' else 'Clerk development' if host.endswith('.clerk.accounts.dev') else 'Clerk custom'
+                      result.append([dom,'callback' if '__clerk_handshake' in target.query else 'entry' if host=='24kariv.com' else 'handshake',r.status,robots,'dev' if b'.clerk.accounts.dev' in body else '',bool(re.search(b'<meta[^>]+name="robots"[^>]+noindex',body,re.I))])
+                      if not loc or r.status not in (301,302,303,307,308):break
+                      entry=url.urljoin(entry,loc)
+                  print("OBSERVED",json.dumps([path,ua,mode,result]))
+              except Exception as e:
+                  print('INCOMPLETE',json.dumps([path,ua,mode,result,type(e).__name__]))
+              time.sleep(0.55)
+          paths=['/','/rolex/oyster-perpetual','/product/panerai-luminor-power-reserve-pam00241-215f6af5','/shop','/brands/laurent-ferrier','/robots.txt','/sitemap.xml']
+          tasks=[(p,'desktop','document') for p in paths]+[(p,ua,mode) for p in paths[:3] for ua,mode in [('desktop','default'),('desktop','html'),('crawler-token','document'),('crawler-token','html'),('inspection-token','document')]]
+          with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(test,tasks))
           PY
