@@ -1,4 +1,4 @@
-name: Check public German sitemap
+name: Compare public storefront responses
 on:
   push:
     branches: [audit/kariv-public-urls-20261215]
@@ -7,47 +7,44 @@ permissions:
 jobs:
   public-pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts
-      - name: Check sitemap, HTTP headers and HTML links
+      - name: Check public migration and robots responses
         run: |
           python3 -u - <<'PY'
-          import sys,json,time,re,collections,hashlib
-          sys.path.insert(0,'scripts')
-          import crawl_seo as qa
-          origin='https://24kariv.com'
-          watch='/product/girard-perregaux-vintage-1945-2596-e3fc63c8'
-          original=qa.request
-          def product_flags(body):
-              source=body.decode('utf8','replace')
-              items=[]
-              for block in re.findall(r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>',source,re.S):
-                  try: data=json.loads(block)
-                  except ValueError: continue
-                  items.extend(data if isinstance(data,list) else [data])
-              products=[item for item in items if isinstance(item,dict) and item.get('@type')=='Product']
-              offer=products[0].get("offers",{}) if products else {}
-              valid=bool(offer.get('price') and offer.get('priceCurrency')=='EUR' and offer.get('availability') and offer.get('seller'))
-              return [len(products), int(valid), int('Auf einen Blick' in source and 'Zum Weitervergleichen' in source)]
-          import html
-          def public_text(body):
-              raw=body.decode('utf8','replace')
-              visible=re.sub(r'<(script|style|template)\b[^>]*>.*?</\1>','',raw,flags=re.S|re.I)
-              return html.unescape(re.sub('<[^>]+>',' ',visible))
-          time.sleep(70)
-          for attempt in range(8):
-              status,headers,body,error=original(origin+watch,15,qa.HTML_LIMIT)
-              visible=public_text(body)
-              print("FINAL",status,error,product_flags(body),visible.count('Ruhestand'),visible.count('Die Schließe beschreibt er'),visible.count('Originalbox und Originalpapiere sind nicht dabei.'),len(body))
-              if status==200 and 'Ruhestand' in visible and 'Die Schließe beschreibt er' not in visible and 'Originalbox und Originalpapiere sind nicht dabei.' in visible:
-                  row,_=qa.crawl_page(origin,origin,watch,15)
-                  print('CONFIRMED',row['status'],row.get('noindex'),row.get('canonicals'),row['issues'])
-                  assert product_flags(body)==[1,1,0] and not row['issues'] and row.get('noindex') is False
-                  break
-              time.sleep(12)
-          else: raise SystemExit('Check live deployment')
+          import re,json,time,subprocess,socket,tempfile,os
+          from urllib.parse import urlsplit
+          from html import unescape
+          from collections import Counter
+          from concurrent.futures import ThreadPoolExecutor
+          
+          sites = ['karivglamour.com','www.karivglamour.com','24kariv.com','www.24kariv.com']
+          def dns(site):
+              try:print('RESOLVE',site,sorted({x[4][0] for x in socket.getaddrinfo(site,443)}))
+              except OSError as e:print('RESOLVE',site,str(e))
+          for site in sites:dns(site)
+          uas={'reader':'Kariv-Public-SEO-Check/1.0','desktop':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+               'crawler-token':'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+               'inspection-token':'Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)'}
+          def fetch(pair):
+              url,mode=pair
+              with tempfile.TemporaryDirectory() as t:
+                  h,b=[os.path.join(t,k) for k in ('headers','body')]
+                  proc=subprocess.run(['curl','--max-time','14','--connect-timeout','7','--compressed','-sS','-A',uas[mode],'-D',h,'-o',b,'-w','%{http_code} %{http_version} %{remote_ip} %{time_total}',url],capture_output=True,text=True)
+                  hdr=open(h).read() if os.path.isfile(h) else ''
+                  body=open(b,encoding='utf8',errors='replace').read() if os.path.isfile(b) else ''
+                  page=re.sub(r'<script\b.*?</script>','',body,flags=re.I|re.S)
+                  text=unescape(re.sub(r'\s+',' ',re.sub(r'<[^>]*>',' ',page)))
+                  select=[v[:165] for v in hdr.splitlines() if re.match('^(server|location|x-robots-tag|via|content-type|cf-cache-status|x-cache|age|vary|x-powered-by|x-nextjs-cache):',v,re.I)]
+                  tags=re.findall(r'<meta[^>]+name="(?:robots|googlebot)"[^>]*>|<link[^>]+rel="canonical"[^>]*>',page,re.I)
+                  products=set(re.findall('href="/product/([^"?#]+)',page))
+                  info=[url,mode,proc.stdout,proc.stderr[:142],select,tags,len(products),len(body),text[:96] if not products or 'robots.txt' in url else '']
+                  print('PUBLIC',json.dumps(info,ensure_ascii=False))
+                  time.sleep(0.4)
+          checks=[(scheme+'://'+host+p,'reader') for host in sites[:2] for scheme in ('http','https') for p in ('/', '/en/rolex-maintenance')]
+          checks += [('https://karivglamour.com/de/product/girard-perregaux-vintage-1945-2596-e3fc63c8','reader')]
+          checks += [(u,'reader') for u in ['http://24kariv.com/','https://www.24kariv.com/','http://www.24kariv.com/']]
+          checks += [('https://24kariv.com'+p,user) for p in ['/','/rolex/oyster-perpetual','/product/panerai-luminor-power-reserve-pam00241-215f6af5','/robots.txt','/sitemap.xml','/de/shop'] for user in uas]
+          checks += [('https://24kariv.com'+p,'reader') for p in ['/omega-speedmaster-kaufen','/omega/speedmaster','/cartier-tank-kaufen','/brands/patek-philippe','/brands/omega','/brands/cartier','/brands/rolex','/brands/laurent-ferrier','/shop','/rolex-maintenance']]
+          with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(fetch,checks))
           PY
