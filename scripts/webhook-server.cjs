@@ -2,7 +2,7 @@
 // events, then runs deploy.sh. No dependencies beyond Node's built-ins.
 const http = require('http');
 const crypto = require('crypto');
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const path = require('path');
 
 const PORT = process.env.WEBHOOK_PORT || 9003;
@@ -19,6 +19,21 @@ function verifySignature(payload, signatureHeader) {
   const a = Buffer.from(expected);
   const b = Buffer.from(signatureHeader);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Parse only signed data. GitHub can deliver JSON directly or in a form field.
+// Never pass a payload-provided path, SHA or branch to the shell.
+function isMainPush(body, contentType) {
+  try {
+    const raw = body.toString('utf8');
+    const payload = JSON.parse(contentType?.split(';')[0] === 'application/x-www-form-urlencoded'
+      ? new URLSearchParams(raw).get('payload') : raw);
+    return payload?.repository?.full_name?.toLowerCase() === 'mdaniel744/kariv-glamour'
+      && payload.ref === 'refs/heads/main' && payload.deleted === false
+      && typeof payload.after === 'string' && /^(?!0{40}$)[a-f0-9]{40}$/i.test(payload.after);
+  } catch {
+    return false;
+  }
 }
 
 const server = http.createServer((req, res) => {
@@ -40,9 +55,9 @@ const server = http.createServer((req, res) => {
     }
 
     const event = req.headers['x-github-event'];
-    if (event !== 'push') {
+    if (event !== 'push' || !isMainPush(body, req.headers['content-type'])) {
       res.writeHead(200, { 'Content-Type': 'text/plain' });
-      res.end(`Ignored event: ${event}`);
+      res.end('Ignored event');
       return;
     }
 
@@ -50,7 +65,7 @@ const server = http.createServer((req, res) => {
     res.end('Deploy started');
 
     const deployScript = path.join(__dirname, 'deploy.sh');
-    exec(`bash ${deployScript}`, (error, stdout, stderr) => {
+    execFile('bash', [deployScript, '--webhook'], (error, stdout, stderr) => {
       if (error) {
         console.error('Deploy failed:', error.message);
         console.error(stderr);
