@@ -40,6 +40,7 @@ jobs:
                   echo "$url passed with HTTP $code on attempt $attempt"
                   return 0
                 fi
+                echo "Attempt $attempt for $url returned HTTP $code"
               fi
               sleep 5
             done
@@ -61,7 +62,29 @@ jobs:
           done
           check https://24kariv.com/login '200|307' '*' || failures=1
           check https://24kariv.com/deploy-hook 405 '' || failures=1
-          check https://accounts.24kariv.com/sign-in '200|30[1278]' '*' || failures=1
-          # The API root has no document. A 404 here is a valid TLS response.
-          check https://clerk.24kariv.com/ '200|30[1278]|400|401|403|404' '*' || failures=1
+          # The public website checks are separate from Clerk's TLS provisioning.
+          # The account portal can challenge non-browser clients. Never follow a
+          # redirect carrying cookies, or log the location, response or headers.
+          python3 - <<'PY'
+          import http.client
+          import ssl
+          from urllib.parse import urlsplit
+          for host, path in [('clerk.24kariv.com', '/'), ('accounts.24kariv.com', '/sign-in')]:
+              conn = http.client.HTTPSConnection(host, context=ssl.create_default_context(), timeout=15)
+              conn.connect()
+              cert = conn.sock.getpeercert()
+              print(host, "verified TLS through", cert['notAfter'])
+              conn.request('GET', path, headers={'Accept': 'text/html'})
+              response = conn.getresponse()
+              print(host, "HTTP", response.status)
+              redirect = urlsplit(response.getheader('Location') or '').hostname
+              if redirect and redirect != '24kariv.com' and not redirect.endswith('.24kariv.com'):
+                  raise SystemExit('Review unexpected Clerk redirect destination')
+              if response.status in {403, 429} and response.getheader('cf-mitigated') == 'challenge':
+                  print(f'::warning::{host} requires an interactive Cloudflare challenge. Check the page in a browser.')
+              elif response.status not in {200, 301, 302, 307, 308}:
+                  if path != '/' or response.status not in {400, 401, 404}:
+                      raise SystemExit(f'Unexpected {host} HTTP status {response.status}')
+              conn.close()
+          PY
           exit "$failures"
