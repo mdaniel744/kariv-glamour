@@ -13,7 +13,7 @@ jobs:
         run: |
           python3 -u - <<'PY'
           import re, json, time, urllib.parse as url
-          import http.client
+          import subprocess, tempfile, os
           from concurrent.futures import ThreadPoolExecutor
           uas={'reader':'Kariv-Public-SEO-Check/1.0','desktop':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
                'crawler-token':'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
@@ -31,23 +31,35 @@ jobs:
                       host=target.hostname
                       if target.scheme!='https' or not (host in ('24kariv.com','clerk.24kariv.com','clerk.karivglamour.com') or host.endswith('.clerk.accounts.dev')):break
                       if host!='24kariv.com' and target.path!='/v1/client/handshake':break
-                      conn=http.client.HTTPSConnection(host,timeout=14)
-                      conn.request("GET",target.path+('?' + target.query if target.query else ''),headers=hdr)
-                      r=conn.getresponse()
-                      loc=r.getheader('Location')
-                      robots=r.getheader('X-Robots-Tag')
-                      body=r.read()
-                      conn.close()
+                      with tempfile.TemporaryDirectory() as d:
+                          head=d+'/h'
+                          cmd=['curl','-q','--compressed','-sS','--connect-timeout','5','--max-time','12','-D',head]
+                          for k,v in hdr.items():cmd.extend(['-H',k+': '+v])
+                          got=subprocess.run(cmd+[entry],capture_output=True)
+                          if got.returncode:
+                              result.append(['network',got.returncode])
+                              break
+                          body=got.stdout
+                          lines=open(head,encoding='latin-1').read().splitlines()
+                          data={line.split(':',1)[0].lower():line.split(':',1)[1].strip() for line in lines if ':' in line}
+                          status=int([l.split()[1] for l in lines if l.startswith('HTTP/')][-1])
+                          loc=data.get('location')
+                          robots=data.get('x-robots-tag')
+                          reason=data.get('x-clerk-auth-reason')
+                          if reason and not re.fullmatch('[a-zA-Z_-]{1,52}',reason):reason='other'
                       if host=='24kariv.com' and target.path!=path:break
                       dom='storefront' if host=='24kariv.com' else 'Clerk development' if host.endswith('.clerk.accounts.dev') else 'Clerk custom'
-                      result.append([dom,'callback' if '__clerk_handshake' in target.query else 'entry' if host=='24kariv.com' else 'handshake',r.status,robots,'dev' if b'.clerk.accounts.dev' in body else '',bool(re.search(b'<meta[^>]+name="robots"[^>]+noindex',body,re.I))])
-                      if not loc or r.status not in (301,302,303,307,308):break
+                      result.append([dom,'callback' if '__clerk_handshake' in target.query else 'entry' if host=='24kariv.com' else 'handshake',status,robots,reason,'dev' if b'.clerk.accounts.dev' in body else '',bool(re.search(b'<meta[^>]+name="robots"[^>]+noindex',body,re.I))])
+                      if not loc or status not in (301,302,303,307,308):break
                       entry=url.urljoin(entry,loc)
-                  print("OBSERVED",json.dumps([path,ua,mode,result]))
+                  print("OBSERVED "+json.dumps([path,ua,mode,result]))
+                  return result and result[0][0]!="network"
               except Exception as e:
                   print('INCOMPLETE',json.dumps([path,ua,mode,result,type(e).__name__]))
               time.sleep(0.55)
           paths=['/','/rolex/oyster-perpetual','/product/panerai-luminor-power-reserve-pam00241-215f6af5','/shop','/brands/laurent-ferrier','/robots.txt','/sitemap.xml']
           tasks=[(p,'desktop','document') for p in paths]+[(p,ua,mode) for p in paths[:3] for ua,mode in [('desktop','default'),('desktop','html'),('crawler-token','document'),('crawler-token','html'),('inspection-token','document')]]
-          with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(test,tasks))
+          if test(('/robots.txt','reader','default')) or test(('/','reader','default')):
+              tasks.extend([('/product/laurent-ferrier-classic-micro-rotor-40mm-fbn229-01-f61e7892','desktop','document'),('/shop','crawler-token','document')])
+              with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(test,tasks))
           PY
