@@ -25,7 +25,7 @@ module.exports = {
     },
     {
       // GitHub webhook receiver (scripts/webhook-server.cjs) — nginx proxies
-      // https://karivglamour.com/deploy-hook to this on WEBHOOK_PORT (9003 by
+      // https://24kariv.com/deploy-hook to this on WEBHOOK_PORT (9003 by
       // default), which verifies the HMAC signature then runs deploy.sh.
       name: 'kariv-webhook',
       script: 'node',

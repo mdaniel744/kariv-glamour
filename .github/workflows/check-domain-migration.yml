@@ -1,0 +1,67 @@
+name: Check domain migration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-domain-migration.yml'
+      - 'scripts/deploy.sh'
+      - 'scripts/webhook-server.cjs'
+      - 'scripts/kariv-domain-migration.py'
+      - 'deploy/nginx/karivglamour-redirect.conf'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test delivery handling and safe deployment skips
+        run: |
+          bash -n scripts/deploy.sh
+          node --test tests/kariv-webhook-deployment.test.mjs
+      - name: Verify public certificates and old-site routes
+        if: always()
+        run: |
+          set -euo pipefail
+          check() {
+            local url="$1" expect="$2" location="$3" result code dest
+            for attempt in 1 2 3 4; do
+              if result="$(curl -sS --proto '=https,http' -H 'Accept: text/html' -H 'Sec-Fetch-Dest: document' --max-time 15 --output /dev/null -w '%{http_code}|%{redirect_url}' "$url")"; then
+                code="${result%%|*}"
+                dest="${result#*|}"
+                if [[ "$code" =~ ^($expect)$ && ( "$location" == '*' || "$dest" == "$location" ) ]]; then
+                  echo "$url passed with HTTP $code on attempt $attempt"
+                  return 0
+                fi
+              fi
+              sleep 5
+            done
+            echo "::error::Unexpected status or redirect for $url"
+            return 1
+          }
+          failures=0
+          for host in karivglamour.com www.karivglamour.com; do
+            for protocol in http https; do
+              base="$protocol://$host"
+              check "$base/" '301|308' 'https://24kariv.com/' || failures=1
+              check "$base/en/rolex-maintenance" '301|308' 'https://24kariv.com/rolex-maintenance' || failures=1
+              check "$base/de/shop?a=1&a=2" '301|308' 'https://24kariv.com/shop?a=1&a=2' || failures=1
+              check "$base/de/checkout/example" 404 '' || failures=1
+            done
+          done
+          for path in / /shop /brands/laurent-ferrier /rolex-maintenance /sitemap.xml; do
+            check "https://24kariv.com$path" 200 '' || failures=1
+          done
+          check https://24kariv.com/login '200|307' '*' || failures=1
+          check https://24kariv.com/deploy-hook 405 '' || failures=1
+          check https://accounts.24kariv.com/sign-in '200|30[1278]' '*' || failures=1
+          # The API root has no document. A 404 here is a valid TLS response.
+          check https://clerk.24kariv.com/ '200|30[1278]|400|401|403|404' '*' || failures=1
+          exit "$failures"
