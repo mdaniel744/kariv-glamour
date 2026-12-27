@@ -25,7 +25,7 @@ import { getSiteUrl, localizedMetadata } from '../src/lib/seo.js';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 function loadSource(path, imports) {
   const { outputText } = ts.transpileModule(read(path), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: path,
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: path,
   });
   const module = { exports: {} };
   compileFunction(outputText, ['require', 'module', 'exports'])((name) => {
@@ -47,8 +47,19 @@ test('all 261 existing SEO routes have bilingual researched content; all 71 guid
     assert.equal(new Set(article.sections.map((section) => section.id)).size, article.sections.length);
     assert.ok(article.sources.length);
     for (const id of article.sources) assert.ok(SOURCES[id], id);
-    assert.equal(article.dateModified, REVIEW_DATE);
+    const revised = route.pageData.isGuide && (['story', 'choice'].includes(article.topic)
+      || (locale === 'de' && ['price', 'vintage', 'maintenance', 'newPreowned'].includes(article.topic) && canonicalSeoSlug(route, routes) === route.slug));
+    assert.equal(article.dateModified, revised ? '2026-12-27' : REVIEW_DATE, route.slug);
     if (locale === 'de') assert.notEqual(article.sections[0].paragraphs[0], getResearchArticle(route, 'en').sections[0].paragraphs[0]);
+  }
+});
+
+test('every canonical German guide adds advice absent from the other guides', () => {
+  const guides = routes.filter(route => route.pageData.isGuide && canonicalSeoSlug(route, routes) === route.slug);
+  const copies = guides.map(route => getResearchArticle(route, 'de').sections.flatMap(section => section.paragraphs));
+  const all = copies.flat();
+  for (const [index, paragraphs] of copies.entries()) {
+    assert.ok(paragraphs.some(p => all.indexOf(p) === all.lastIndexOf(p)), guides[index].slug);
   }
 });
 
@@ -147,6 +158,17 @@ test('every brand guide server-renders one heading, meaningful content and click
   imports['./ResearchSources'] = loadSource('src/components/guides/ResearchSources.jsx', imports);
   const Article = loadSource('src/components/guides/BrandResearchArticle.jsx', imports).default;
   const commercial = routes.find((route) => route.slug === 'rolex-submariner-kaufen');
+  const comparison = renderToStaticMarkup(React.createElement(Article, {
+    route: routes.find(route => route.slug === 'rolex-herren'), locale: 'de', compact: true,
+    products: [
+      { slug: 'one', title: 'Rolex Eins', reference: '124300', year: '2022', diameter: '41 mm', box: true, papers: false },
+      { slug: 'two', title: 'Rolex Zwei', reference: 'unknown', year: 'unbekannt', diameter: '36.5 mm', papers: null },
+    ],
+  }));
+  for (const fact of ['href="/product/one"', 'href="/product/two"', '124300', '2022', '41 mm und 36,5 mm', '>Ja<', '>Nein<', 'Keine Angabe']) {
+    assert.ok(comparison.includes(fact), fact);
+  }
+  assert.doesNotMatch(comparison, /unknown|unbekannt|undefined|>null</);
   const mixed = { ...commercial, pageData: { filter: { collection: ['Submariner', 'Daytona'] } } };
   assert.equal(landingCollectionLink(mixed), null);
   for (const [slug, path] of [

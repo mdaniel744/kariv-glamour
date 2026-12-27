@@ -1,10 +1,9 @@
 import { clerkMiddleware, clerkClient } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
-import { storefrontAccess, preferredHostUrl, splitStorefrontPath, isServicePath } from './src/lib/publicRoutes';
+import { storefrontAccess, preferredHostUrl, splitStorefrontPath, isServicePath, isPublicStorefrontRead } from './src/lib/publicRoutes';
 
 const storefront = clerkMiddleware(async (auth, request) => {
   const { pathname, search } = request.nextUrl;
-
 
   const { signedIn, admin, dealer, invalid } = storefrontAccess(pathname);
   if (invalid) return new NextResponse(null, { status: 404 });
@@ -50,6 +49,19 @@ export default async function middleware(request, event) {
     headers.set('x-kariv-legacy-path', path);
     headers.delete('x-kariv-legacy-origin');
     headers.set('x-kariv-route', 'legacy');
+    return NextResponse.next({ request: { headers } });
+  }
+  // Clerk can issue a handshake redirect before its callback runs. Public
+  // catalogue reads must be routed here for every visitor, before Clerk.
+  // Mutations (including Server Actions on the same URL) still use Clerk.
+  if (isPublicStorefrontRead(request)) {
+    const headers = new Headers(request.headers);
+    for (const key of Array.from(headers.keys())) {
+      if (key.startsWith('x-clerk-')) headers.delete(key);
+    }
+    headers.delete('x-kariv-legacy-path');
+    headers.delete('x-kariv-legacy-origin');
+    headers.set('x-kariv-route', 'render');
     return NextResponse.next({ request: { headers } });
   }
   const result = await storefront(request, event);

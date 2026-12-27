@@ -56,10 +56,9 @@ export const BRAND_COLLECTION_ROUTES = Object.values(BRAND_COLLECTION_GROUPS).fl
 );
 
 export function getBrandCollection(routeKey, slug) {
-  const group = BRAND_COLLECTION_GROUPS[routeKey];
-  if (!group) return null;
-  const collection = group.collections.find((item) => item.slug === slug);
-  return collection ? { ...group, collection } : null;
+  // A stable route reference lets React share one inventory read between
+  // metadata and the page without caching a seller's stock across requests.
+  return BRAND_COLLECTION_ROUTES.find(item => item.pageKey === routeKey && item.collection.slug === slug) || null;
 }
 
 export function getBrandCollectionsByName(brandName) {

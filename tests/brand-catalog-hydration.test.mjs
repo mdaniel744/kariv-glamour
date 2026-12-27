@@ -132,11 +132,17 @@ test('brand search previews preserve editorial metadata for the matching storefr
   };
   const route = loadSource('app/[locale]/brands/[slug]/page.jsx', {
     'next/navigation': {}, '@/components/next-pages/BrandRouteClient': () => null, '@/components/seo/BrandDirectory': () => null,
-    '@/lib/base44Server': { getBrandBySlug: async () => brand },
+    '@/lib/base44Server': { getBrandPageData: async () => ({ brand, products: brand.products }) },
     '@/lib/constants': { BRAND_DATA: [{ slug: 'rolex', name: 'Rolex' }] },
     '@/lib/brandCatalogProduct': {}, '@/lib/contentIndexing': content, '@/lib/seo': seo,
   });
+  brand.products = [];
   const metadata = (locale) => route.generateMetadata({ params: { locale, slug: 'rolex' } });
+  assert.equal((await metadata('de')).robots.index, false);
+  brand.products = null;
+  assert.equal((await metadata('de')).robots.index, true);
+  brand.products = [{ isPublished: true, availability: 'In Stock', stockQuantity: 1, currency: 'EUR', price: 3400 }];
+  assert.equal((await metadata('de')).robots.index, true);
   assert.equal((await metadata('de')).title, 'Deutscher Titel');
   assert.equal((await metadata('de')).description, 'German editorial copy');
   assert.deepEqual(await metadata('en'), {});

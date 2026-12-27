@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from crawl_seo import check_redirect_map, compare, crawl, public_path
+from crawl_seo import check_redirect_map, compare, crawl, public_path, crawl_page
 from check_merchant_landings import inspect_feed
 
 
@@ -23,7 +23,9 @@ class Fixture(BaseHTTPRequestHandler):
         self.server.requests.append(path)
         status, mime, location = 200, "text/html; charset=utf-8", None
         body = f'<link rel="canonical" href="{PUBLIC}{path}">'
-        if path == "/sitemap.xml":
+        if path == "/fresh-visitor" and self.headers.get("Accept", "").startswith("text/html") and self.headers.get("Sec-Fetch-Dest") == "document" and not self.headers.get("Cookie"):
+            status, location = 307, "https://auth.example/handshake?nonce=private-value"
+        elif path == "/sitemap.xml":
             mime = "application/xml"
             body = f'<sitemapindex><sitemap><loc>{PUBLIC}/sitemap-pages.xml</loc></sitemap></sitemapindex>'
         elif path == "/sitemap-pages.xml":
@@ -64,6 +66,21 @@ class Fixture(BaseHTTPRequestHandler):
 
 
 class CrawlTests(unittest.TestCase):
+    def test_first_visit_catches_auth_redirect_without_logging_query(self):
+        with ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
+            server.requests = []
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                row, links = crawl_page(f"http://127.0.0.1:{server.server_port}", PUBLIC, "/fresh-visitor", 3)
+                self.assertEqual(row["status"], 307)
+                self.assertIn("redirect-outside-scope", row["issues"])
+                self.assertNotIn("private-value", repr(row))
+                self.assertEqual(links, [])
+            finally:
+                server.shutdown()
+                thread.join()
+
     def test_merchant_sale_price_matches_canonical_dealer_offer(self):
         uid = "63d3138e-c8a9-43eb-b43d-7305292c86ed"
         path = "/product/testuhr"

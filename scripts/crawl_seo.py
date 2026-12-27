@@ -88,7 +88,16 @@ class ManualRedirect(HTTPRedirectHandler):
 
 
 def request(url, timeout, limit):
-    req = Request(url, headers={"User-Agent": "Kariv-SEO-QA/1.0", "Accept-Encoding": "identity"})
+    # A generic */* request skips document-only authentication redirects.
+    # Deliberately start each navigation without a cookie jar. Never follow
+    # third-party handshakes or keep their query values in the audit report.
+    headers = {"User-Agent": "Kariv-SEO-QA/1.1", "Accept-Encoding": "identity"}
+    if urlsplit(url).path.endswith(".xml"):
+        headers["Accept"] = "application/xml,text/xml;q=0.9,*/*;q=0.1"
+    else:
+        headers.update({"Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+                        "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate"})
+    req = Request(url, headers=headers)
     try:
         try:
             response = build_opener(ManualRedirect()).open(req, timeout=timeout)
@@ -149,7 +158,7 @@ def crawl_page(site, published, path, timeout, legacy=False, staging=False):
         location = headers.get("Location")
         destination = (public_path(location, url, site, legacy) or
                        public_path(location, url, published, legacy)) if location else None
-        row.update(location=location, redirectTarget=destination)
+        row.update(location=location.split("?", 1)[0] if location else None, redirectTarget=destination)
         if not destination:
             row["issues"].append("redirect-outside-scope" if location else "missing-redirect-location")
         return row, [destination] if destination else []

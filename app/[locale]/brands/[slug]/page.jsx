@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation';
 import BrandDirectory from '@/components/seo/BrandDirectory';
 import BrandRouteClient from '@/components/next-pages/BrandRouteClient';
-import { getBrandBySlug, getBrandPageData } from '@/lib/base44Server';
+import { getBrandPageData } from '@/lib/base44Server';
 import { BRAND_DATA } from '@/lib/constants';
 import { brandCatalogProduct } from '@/lib/brandCatalogProduct';
-import { germanEditorialField, indexableBrandLocales } from '@/lib/contentIndexing';
+import { germanEditorialField, hasCurrentOffer, indexableBrandLocales } from '@/lib/contentIndexing';
 import {
   getSiteUrl,
   localizedField,
@@ -29,14 +29,8 @@ export async function generateMetadata({ params }) {
   if (!SUPPORTED_LOCALES.includes(locale)) return {};
 
   const staticBrand = staticBrandForSlug(slug);
-  const brand = await getBrandBySlug(slug, Boolean(staticBrand));
-  let availableLocales = SUPPORTED_LOCALES;
-  if (!staticBrand) {
-    const { products } = await getBrandPageData(slug, undefined, locale);
-    const translated = indexableBrandLocales(brand, Boolean(products?.length));
-    if (!products && translated.length !== SUPPORTED_LOCALES.length) throw new Error('Brand inventory temporarily unavailable');
-    availableLocales = translated;
-  }
+  const { brand, products } = await getBrandPageData(slug, staticBrand?.name, locale);
+  const availableLocales = products === null || products.some(hasCurrentOffer) ? SUPPORTED_LOCALES : [];
   const name = localizedField(brand, 'brandName', locale) || staticBrand?.name || slug;
   const title = germanEditorialField(brand, 'seoTitle')
     || (locale === 'cs' ? `Hodinky ${name}` : locale === 'de' ? `${name} Uhren kaufen` : `Buy ${name} Watches`);
@@ -60,8 +54,7 @@ export default async function BrandPage({ params }) {
   const staticBrand = staticBrandForSlug(slug);
   const data = await getBrandPageData(slug, staticBrand?.name, locale);
   if (!staticBrand && !data.brand) notFound();
-  if (!staticBrand && !indexableBrandLocales(data.brand, Boolean(data.products?.length)).includes(locale)) {
-    if (!data.products) throw new Error('Brand inventory temporarily unavailable');
+  if (!staticBrand && data.products !== null && !indexableBrandLocales(data.brand, Boolean(data.products?.length)).includes(locale)) {
     notFound();
   }
 

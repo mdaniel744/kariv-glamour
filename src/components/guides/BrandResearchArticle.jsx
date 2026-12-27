@@ -9,7 +9,58 @@ import { getGuideMedia } from '@/lib/watchResearch/media';
 import GuideFigure from './GuideFigure';
 import { CZECH_BRAND_PROFILES } from '@/lib/watchResearch/czech';
 
-export default function BrandResearchArticle({ route, locale, compact = false }) {
+const includedLabel = (value) => value === true ? 'Ja' : value === false ? 'Nein' : '';
+
+function GermanOfferComparison({ products, route, brand }) {
+  if (!products.length) return null;
+  const rows = products.map(product => {
+    const diameter = /^(\d{1,3}(?:[.,]\d{1,2})?)\s*mm$/i.exec(String(product.diameter || '').trim());
+    return {
+      ...product,
+      reference: /^[\p{L}\d][\p{L}\d. _/-]{1,48}$/u.test(product.reference || '') && !/^(?:unknown|unbekannt|n\/a|none)$/i.test(product.reference)
+        ? product.reference : '',
+      diameter: diameter && Number(diameter[1].replace(',', '.')) > 0 ? diameter[1].replace('.', ',') + ' mm' : '',
+      year: /^(?:1[5-9]|20)\d{2}$/.test(product.year || '') ? String(product.year) : '',
+      box: includedLabel(product.box),
+      papers: includedLabel(product.papers),
+    };
+  });
+  const fields = [
+    ['reference', 'Referenz'], ['year', 'Baujahr'], ['diameter', 'Durchmesser'], ['box', 'Box'], ['papers', 'Papiere'],
+  ].filter(([key]) => rows.some(row => row[key]));
+  const diameters = [...new Set(rows.map(row => row.diameter).filter(Boolean))];
+  const references = rows.map(row => row.reference).filter(Boolean);
+  const duplicate = references.find((value, index) => references.indexOf(value) !== index);
+  const missing = fields.some(([key]) => rows.some(row => !row[key]));
+  let note = '';
+  if (route.pageData.preOwnedOnly) note = brand.inspect.de;
+  else if (duplicate) note = 'Die Referenz ' + duplicate + ' ist mehrfach vertreten. Vergleichen Sie bei diesen Exemplaren die Belege zu Service und Teiletausch und fragen Sie, welche Zubehörteile jeweils mitgeliefert werden.';
+  else if (diameters.length > 1) note = 'Die Gehäuse in dieser Auswahl messen ' + new Intl.ListFormat('de').format(diameters) + '. Messen Sie zum Vergleich Ihre eigene Uhr ohne Krone und fragen Sie auch nach dem Abstand zwischen den äußeren Enden der Bandanstöße.';
+  else if (route.pageData.filter?.gender || route.pageData.collectionFilter?.gender) note = 'Für den Sitz der Uhr zählt neben der Gehäusegröße auch der geschlossene Innenumfang des Bands. Geben Sie Ihren Handgelenkumfang an und fragen Sie, wie weit sich die Schließe verstellen lässt.';
+  else if (rows.some(row => row.papers === 'Ja')) note = 'Welche Papiere sind dabei? Lassen Sie sich vor dem Kauf bestätigen, ob Garantiekarte, ursprüngliche Rechnung oder Werkstattbelege zur angebotenen Referenz vorliegen.';
+
+  return <section className="mt-5 space-y-4">
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <caption className="mb-2 text-left text-muted-foreground">Angaben der Anbieter zu den ausgewählten Uhren</caption>
+        <thead><tr>
+          <th scope="col" className="p-3">Angebot</th>
+          {fields.map(([key, label]) => <th key={key} scope="col" className="p-3">{label}</th>)}
+        </tr></thead>
+        <tbody>{rows.map(row => <tr key={row.slug} className="border-t border-border">
+          <th scope="row" className="p-3 font-medium">
+            <Link href={'/product/' + row.slug} className="text-primary underline underline-offset-4">{row.title}</Link>
+          </th>
+          {fields.map(([key]) => <td key={key} className="whitespace-nowrap p-3">{row[key] || 'Keine Angabe'}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>
+    {missing && <p className="text-sm text-muted-foreground">Fehlende Angaben können Sie direkt beim Anbieter erfragen.</p>}
+    {note && <p className="max-w-3xl leading-7">{note}</p>}
+  </section>;
+}
+
+export default function BrandResearchArticle({ route, locale, compact = false, products = [] }) {
   const article = getResearchArticle(route, locale);
   if (!article) return null;
   const de = locale === 'de';
@@ -26,9 +77,9 @@ export default function BrandResearchArticle({ route, locale, compact = false })
   const collectionLinks = compact ? [] : guideCollectionLinks(route, article.topic);
   const landingFamily = compact && landingCollectionLink(route);
   const browse = landingFamily || { path: `/brands/${route.brandSlug}`, label: route.brandName };
-  const sections = compact ? [
-    { id: 'buying-context', title: cs ? 'Vyberte správnou referenci' : de ? 'Die passende Referenz finden' : 'Find the right reference', paragraphs: [cs ? CZECH_BRAND_PROFILES[route.pageKey].choose : brand.choose[locale]], sources: [] },
-    { id: 'buying-checks', title: cs ? 'Porovnejte stav a příslušenství' : de ? 'Zustand und Lieferumfang vergleichen' : 'Compare condition and what is included', paragraphs: [cs ? CZECH_BRAND_PROFILES[route.pageKey].inspect : brand.inspect[locale]], sources: [] },
+  const sections = compact && de ? [] : compact ? [
+    { id: 'buying-context', title: cs ? 'Vyberte správnou referenci' : 'Find the right reference', paragraphs: [cs ? CZECH_BRAND_PROFILES[route.pageKey].choose : brand.choose[locale]], sources: [] },
+    { id: 'buying-checks', title: cs ? 'Porovnejte stav a příslušenství' : 'Compare condition and what is included', paragraphs: [cs ? CZECH_BRAND_PROFILES[route.pageKey].inspect : brand.inspect[locale]], sources: [] },
   ] : article.sections;
   return <article className="bg-background font-body text-foreground">
     <div className="mx-auto max-w-6xl px-5 py-9 sm:px-7 md:py-12">
@@ -47,7 +98,8 @@ export default function BrandResearchArticle({ route, locale, compact = false })
           <GuideFigure media={media?.hero} locale={locale} priority />
         </div>
       </header>}
-      {compact && <h2 className="text-2xl font-semibold">{cs ? 'Rady k nákupu:' : de ? 'Kaufwissen:' : 'Buying notes:'} {article.title}</h2>}
+      {compact && <h2 className="text-2xl font-semibold">{cs ? 'Rady k nákupu:' : de ? '' : 'Buying notes:'} {article.title}</h2>}
+      {compact && de && <GermanOfferComparison products={products} route={route} brand={brand} />}
       <div className={compact ? 'mt-6 max-w-3xl' : 'mt-10 grid items-start gap-8 border-t border-border pt-9 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-14'}>
         <div className="min-w-0">
           {comparison && <section className="mb-8">

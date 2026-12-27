@@ -73,7 +73,7 @@ test('a cold database outage does not publish a partial inventory or suppress an
   const generate = catalog({
     readProducts: () => {
       if (!available) throw new Error('network unavailable');
-      return [{ id: 'p1', slug: 'watch', brand: 'Independent', isPublished: published, dealerId: 'dealer', dealerName: 'Musteruhren',
+      return [{ id: 'p1', slug: 'watch', brand: 'Independent', isPublished: published, availability: 'In Stock', stockQuantity: 1, currency: 'EUR', price: 2400, dealerId: 'dealer', dealerName: 'Musteruhren',
         productTitle_de: 'Independent Uhr', productDescription_de: 'Diese Uhr hat ein silbernes Zifferblatt und ein Armband aus Edelstahl.',
         productImages: ['https://cdn.example.com/watch.jpg'], referenceNumber: '126200', condition: 'gebraucht' },
         { slug: 'archived', isPublished: false }];
@@ -96,7 +96,7 @@ test('a cold database outage does not publish a partial inventory or suppress an
   const body = await recovered.text();
   assert.match(body, /\.com\/product\/watch/);
   assert.match(body, /\.com\/brands\/independent/);
-  assert.match(body, /\.com\/brands\/written/);
+  assert.doesNotMatch(body, /\.com\/brands\/written/);
   assert.match(body, /\.com\/dealer-profile\/dealer/);
   assert.doesNotMatch(body, /archived|brands\/empty|\/(?:de|en|cs)\/|hreflang/);
   published = false;

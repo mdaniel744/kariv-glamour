@@ -7,7 +7,7 @@ import { getPublishedGuides } from '@/lib/publishedGuides';
 import { EDITORIAL_GUIDES } from '@/lib/editorialGuides';
 import { BRAND_DATA } from '@/lib/constants';
 import { indexableGuideLocales } from '@/lib/guideIndexing';
-import { indexableBrandLocales, indexableLegalLocales } from '@/lib/contentIndexing';
+import { hasCurrentOffer, indexableLegalLocales } from '@/lib/contentIndexing';
 import { productSlug } from '@/lib/slug';
 import { isProductIndexable } from '@/lib/productIndexing';
 import { isRouteSegment, sitemapUrlsetXml, xmlResponse } from '@/lib/sitemapXml';
@@ -22,15 +22,14 @@ async function loadProducts() {
     const slug = productSlug(product);
     if (!isRouteSegment(slug)) continue;
     records.push({ path: `product/${slug}`, lastModified: product.updated_date || product.created_date });
-    if (product.brand) inventoryBrands.add(product.brand);
+    if (product.brand && hasCurrentOffer(product)) inventoryBrands.add(product.brand);
     if (isRouteSegment(product.dealerId)) dealers.add(product.dealerId);
   }
   for (const dealerId of dealers) records.push({ path: `dealer-profile/${encodeURIComponent(dealerId)}` });
   const curated = new Set(BRAND_DATA.map((brand) => brand.slug));
   for (const brand of brands) {
     if (!isRouteSegment(brand.slug) || curated.has(brand.slug)) continue;
-    const locales = indexableBrandLocales(brand, inventoryBrands.has(brand.brandName));
-    if (locales.length) records.push({ path: `brands/${brand.slug}`, locales });
+    if (inventoryBrands.has(brand.brandName)) records.push({ path: 'brands/' + brand.slug });
   }
   return records;
 }

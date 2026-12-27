@@ -1,0 +1,26 @@
+name: Verify public HTML navigation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'middleware.js'
+      - 'scripts/verify_indexing.py'
+      - 'scripts/crawl_seo.py'
+      - 'src/lib/publicRoutes.js'
+      - 'app/sitemap*/route.js'
+permissions:
+  contents: read
+concurrency:
+  group: kariv-public-navigation
+  cancel-in-progress: true
+jobs:
+  check-public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public first visits after release
+        run: python3 -B -u scripts/verify_indexing.py --wait 420

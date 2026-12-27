@@ -1,5 +1,5 @@
 import { normalizeLocale } from './locales.js';
-import { merchantPlainText } from './productMerchant.js';
+import { getProductAvailability, getProductPricing, merchantPlainText } from './productMerchant.js';
 
 export function germanEditorialField(record, field) {
   const translated = record?.[field + '_de'];
@@ -26,4 +26,13 @@ export function indexableBrandLocales(brand, hasInventory) {
   const descriptions = ['longDescription', 'shortDescription'].map((field) => merchantPlainText(germanEditorialField(brand, field)));
   if (descriptions.some((description) => description && description.toLowerCase() !== name)) return ['de'];
   return germanBrandFaqs(brand).length ? ['de'] : [];
+}
+
+// Products exposed by the catalogue have already passed dealer, language,
+// duplicate-slug and publication checks. Stock and a public EUR price are
+// necessary for a shopping destination, even when an old listing stays online.
+export function hasCurrentOffer(product) {
+  if (!product || !getProductAvailability(product).inStock) return false;
+  const price = getProductPricing(product);
+  return price.currency === 'EUR' && price.price != null;
 }

@@ -1,36 +1,41 @@
 import 'server-only';
-import { Products } from './supabaseData.js';
+import { cache } from 'react';
+import { hasCurrentOffer } from './contentIndexing.js';
+import { selectCommercialPage } from './commercialDiscovery.js';
+import { Products, isCatalogDatabaseConfigured } from './supabaseData.js';
 import { productSlug } from './slug.js';
 import { localizedField } from './seo.js';
 import { matchesBrandIdentity } from './seoProductIdentity.js';
-import { getCollectionProducts } from './collectionProductSelection.js';
 import { selectCollectionPageProducts } from './collectionPageProducts.js';
 
-export async function loadCollectionPageProducts(route, locale) {
+export const loadCollectionPageProducts = cache(async (route, locale) => {
   try {
-    return await selectCollectionPageProducts(Products, route, locale);
+    if (!isCatalogDatabaseConfigured) throw new Error('Catalogue unavailable');
+    return await selectCollectionPageProducts(Products, route, locale, hasCurrentOffer);
   } catch (error) {
-    console.error('Unable to load collection page products:', error);
+    console.error('Unable to load collection page products:', error?.message || error);
     return { cards: null, links: [] };
   }
-}
+});
 
-export async function getSeoProductLinks(brand, selection, locale, limit = 4) {
-  if (!brand) return [];
+export const loadCommercialPage = cache(async (route, locale) => {
+  if (route.pageData.isGuide) return { destination: null, hasOffers: null, links: [] };
   try {
-    const products = await getCollectionProducts(
-      Products,
-      brand,
-      selection,
-      limit,
-      (product) => matchesBrandIdentity(product, brand),
-    );
-    return products.map((product) => ({
-      slug: productSlug(product),
-      title: localizedField(product, 'productTitle', locale),
-    })).filter((product) => product.slug && product.title);
+    if (!isCatalogDatabaseConfigured) throw new Error('Catalogue unavailable');
+    const { products, destination } = await selectCommercialPage(Products, route);
+    const links = products.filter(product => matchesBrandIdentity(product, route.brandName)).slice(0, 4)
+      .map(product => ({
+        slug: productSlug(product),
+        title: localizedField(product, 'productTitle', locale),
+        reference: product.referenceNumber,
+        diameter: product.caseDiameter,
+        year: product.yearOfProduction,
+        box: product.boxIncluded,
+        papers: product.papersIncluded,
+      })).filter(product => product.slug && product.title);
+    return { destination, hasOffers: products.length > 0, links };
   } catch (error) {
-    console.error('Unable to load SEO page product links:', error);
-    return [];
+    console.error('Unable to load purchasing selection:', error?.message || error);
+    return { destination: null, hasOffers: null, links: [] };
   }
-}
+});

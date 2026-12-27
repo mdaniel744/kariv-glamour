@@ -3,7 +3,7 @@ import SeoLandingRouteClient from '@/components/next-pages/SeoLandingRouteClient
 import { getSeoLandingRoute, SEO_LANDING_ROUTES } from '@/lib/brandSeoRegistry';
 import BrandResearchArticle from '@/components/guides/BrandResearchArticle';
 import RelatedProductLinks from '@/components/seo/RelatedProductLinks';
-import { getSeoProductLinks } from '@/lib/seoProductLinks';
+import { loadCommercialPage } from '@/lib/seoProductLinks';
 import { canonicalSeoSlug, getResearchArticle } from '@/lib/watchResearch/articles';
 import { getGuideMedia } from '@/lib/watchResearch/media';
 import {
@@ -30,10 +30,13 @@ export async function generateMetadata({ params }) {
     });
   }
 
+  const canonicalSlug = canonicalSeoSlug(route, SEO_LANDING_ROUTES);
+  const { hasOffers, destination } = await loadCommercialPage(getSeoLandingRoute(canonicalSlug), locale);
   const article = getResearchArticle(route, locale);
   return localizedMetadata({
     locale,
-    path: canonicalSeoSlug(route, SEO_LANDING_ROUTES),
+    path: destination || canonicalSlug,
+    index: hasOffers !== false,
     title: article?.title || localizedField(route.pageData, 'title', locale),
     description: route.pageData.isGuide ? article?.excerpt : localizedField(route.pageData, 'description', locale),
     image: route.pageData.isGuide ? getGuideMedia(route, locale)?.hero.src : route.pageData.image,
@@ -49,15 +52,14 @@ export default async function SeoLandingPage({ params }) {
   if (!route) notFound();
 
   const canonicalSlug = canonicalSeoSlug(route, SEO_LANDING_ROUTES);
+  const { destination, links: productLinks } = await loadCommercialPage(getSeoLandingRoute(canonicalSlug), locale);
+  if (destination) permanentRedirect(destination);
   if (slug !== canonicalSlug) permanentRedirect(`/${canonicalSlug}`);
   const siteUrl = getSiteUrl();
   const url = `${siteUrl}/${canonicalSlug}`;
   const article = getResearchArticle(route, locale);
   const title = article?.title || localizedField(route.pageData, 'title', locale);
   const description = route.pageData.isGuide ? article?.excerpt : localizedField(route.pageData, 'description', locale);
-  const productLinks = route.pageData.isGuide
-    ? []
-    : await getSeoProductLinks(route.brandName, route.pageData, locale);
 
   const jsonLd = [
     {
@@ -104,8 +106,8 @@ export default async function SeoLandingPage({ params }) {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       {!route.pageData.isGuide && <SeoLandingRouteClient pageKey={route.pageKey} slug={slug} />}
-      <RelatedProductLinks locale={locale} products={productLinks} />
-      <BrandResearchArticle route={route} locale={locale} compact={!route.pageData.isGuide} />
+      {locale !== 'de' && <RelatedProductLinks locale={locale} products={productLinks} />}
+      <BrandResearchArticle route={route} locale={locale} compact={!route.pageData.isGuide} products={productLinks} />
     </>
   );
 }

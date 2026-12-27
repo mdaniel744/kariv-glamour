@@ -17,7 +17,8 @@ export function storefrontAccess(pathname) {
   }
   // Next can decode static segments while matching a route. Apply role checks
   // to the same decoded segment names and reject ambiguous separators.
-  if (/%(?:2f|5c)/i.test(pathname) || path.includes('\\') || [...path].some(char => char < ' ')) {
+  if (/%(?:2f|5c)/i.test(pathname) || /%[0-9a-f]{2}/i.test(path)
+    || path.includes('\\') || path.includes('//') || [...path].some(char => char < ' ')) {
     return { invalid: true };
   }
   return {
@@ -33,6 +34,31 @@ export function isSignedInPath(pathname) {
 
 export function isServicePath(pathname) {
   return SERVICE.test(pathname);
+}
+
+// Keep this list independent of the large editorial registries in the edge
+// bundle. Tests check all registered collection and landing routes against it.
+// New route families default to Clerk, including sign-in, checkout and APIs.
+const PUBLIC_PAGE = /^\/(?:about|authentication|buyer-protection|customer-service|guides|sell-trade|brands|shop)?$/;
+const PUBLIC_DETAIL = /^\/(?:product|brands|guides|watch-guides|dealer-profile|legal|collections)\/[^/]+$/;
+const BRAND = 'rolex|patek-philippe|omega|cartier|hublot|breitling|audemars-piguet|grand-seiko|iwc-schaffhausen|jaeger-lecoultre|tag-heuer|tudor|panerai|bvlgari|girard-perregaux';
+const BRAND_DETAIL = new RegExp('^/(?:' + BRAND + ')/[^/]+$');
+const BRAND_LANDING = new RegExp('^/(?:(?:gebrauchte|welche|was-kostet-eine|vintage|serpenti)-)?(?:' + BRAND + '|bulgari)(?:-[a-z0-9]+)*$');
+
+export function isPublicStorefrontRead(request) {
+  const { method, headers, nextUrl: { pathname, searchParams }, cookies } = request;
+  if ((method !== 'GET' && method !== 'HEAD') || headers.has('next-action')) return false;
+  if (!(PUBLIC_PAGE.test(pathname) || PUBLIC_DETAIL.test(pathname)
+    || BRAND_DETAIL.test(pathname) || BRAND_LANDING.test(pathname))) return false;
+  const access = storefrontAccess(pathname);
+  if (access.invalid || access.signedIn) return false;
+  // A real return from Clerk must still be verified and set its session
+  // cookies. Ordinary sessions hydrate via the client-side ClerkProvider.
+  if (cookies.has('__clerk_handshake') || cookies.has('__clerk_handshake_nonce')) return false;
+  for (const [key, value] of searchParams) {
+    if (value && (key.startsWith('__clerk_') || key === '__dev_session')) return false;
+  }
+  return true;
 }
 
 export function preferredHostUrl(requestUrl, hostHeader, forwardedProto) {

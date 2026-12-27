@@ -5,9 +5,9 @@ import { matchesBrandIdentity } from './seoProductIdentity.js';
 import { shopCardProduct } from './shopCardProduct.js';
 import { collectionSelection, getCollectionProducts } from './collectionProductSelection.js';
 
-export async function selectCollectionPageProducts(entity, route, locale) {
+export async function selectCollectionPageProducts(entity, route, locale, include) {
   const selection = collectionSelection(route.collection, route.collections);
-  const products = await getCollectionProducts(entity, route.brandName, selection);
+  const products = await getCollectionProducts(entity, route.brandName, selection, undefined, include);
   const cards = products.slice(0, 50).map((product) =>
     shopCardProduct(withReviewedCardTitle(product, locale))
   );

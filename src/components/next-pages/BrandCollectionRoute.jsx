@@ -29,6 +29,7 @@ export async function buildBrandCollectionMetadata({ params }, routeKey) {
     });
   }
 
+  const inventory = await loadCollectionPageProducts(route, locale);
   const name = route.collection.name;
   const description = collectionDescription(route.collection, locale);
   const title = locale === 'cs' ? `Hodinky ${route.brandName} ${name}` : locale === 'de'
@@ -39,6 +40,7 @@ export async function buildBrandCollectionMetadata({ params }, routeKey) {
     locale,
     path: `${route.pathPrefix}/${slug}`,
     title,
+    index: inventory.cards === null || inventory.cards.length > 0,
     description,
     image: route.collection.image,
   });
