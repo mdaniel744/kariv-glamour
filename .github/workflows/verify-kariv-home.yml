@@ -8,6 +8,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +20,7 @@ jobs:
       - name: Install locked packages
         run: npm exec --yes pnpm@10.34.4 -- install --ignore-scripts --frozen-lockfile
       - name: Check homepage rendering, images, shopping routes and brand choice
-        run: node --test tests/home-showcase.test.mjs tests/home-media-performance.test.mjs tests/mobile-shopping-flow.test.mjs tests/product-server-cache.test.mjs
+        run: node --test --test-concurrency=3 tests/*.test.mjs
       - name: Build storefront
         run: npm exec --yes pnpm@10.34.4 -- build
       - name: Confirm the five public campaign destinations respond
