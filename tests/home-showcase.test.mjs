@@ -13,9 +13,13 @@ const read = path => readFileSync(new URL(path, root), 'utf8');
 const home = 'src/components/home/';
 const css = read(home + 'Showcase.module.css');
 const icon = () => null;
+const dictionary = JSON.parse(read('src/locales/de/common.json'));
 const modules = {
+  'react-i18next': { useTranslation: () => ({
+    t: key => key.split('.').reduce((entry, part) => entry[part], dictionary),
+  }) },
   react: React,
-  'lucide-react': { ArrowLeft: icon, ArrowRight: icon, Pause: icon, Play: icon, Search: icon },
+  'lucide-react': { ArrowRight: icon, Search: icon },
   'next/navigation': { useRouter: () => ({}) },
   '@/lib/languageContext': { useLanguage: () => ({ localePath: path => path }) },
   '@/components/LocalizedLink': ({to, children}) => React.createElement('a', {href:to}, children),
@@ -36,20 +40,30 @@ function render(name) {
   return renderToStaticMarkup(React.createElement(exports.default));
 }
 
-test('home presents a server-rendered watch, controls and two real editorial destinations', () => {
+test('home opens on the model search and watch trio with both collection banners below', () => {
   const hero = render('HeroSection');
   const promos = render('CollectionBanners');
-  assert.match(hero, /Royal Oak/);
-  assert.match(hero, /href="\/audemars-piguet\/royal-oak"/);
-  assert.match(hero, /href="\/shop"/);
-  assert.match(hero, /Diashow pausieren/);
-  assert.match(hero, /Nächstes Modell/);
-  assert.match(hero, /Vorheriges Modell/);
-  assert.doesNotMatch(hero, /Bestellanfragen sind unverbindlich|Finden Sie Ihre nächste Uhr/);
+  assert.match(hero, /Santos, Nautilus.*oder .*Submariner\?/);
+  assert.match(hero, /role="search"/);
+  assert.match(hero, /name="search"/);
+  assert.match(hero, /aria-label="Suchen"/);
+  assert.doesNotMatch(hero, /Karussell|Diashow|Finden Sie Ihre nächste Uhr/);
+  for (const watch of ['patek-nautilus', 'cartier-santos', 'rolex-submariner']) {
+    const image = '/media/home/' + watch + '.webp';
+    assert.ok(hero.includes('src="' + image + '"'));
+    assert.ok(existsSync(new URL('public' + image, root)));
+  }
+  for (const href of ['/shop', '/shop?movementType=Automatic', '/shop?isVintage=true', '/shop?priceMax=10000', '/brands']) {
+    assert.ok(hero.includes('href="' + href + '"'), href);
+  }
   assert.match(promos, /href="\/brands\/grand-seiko"/);
   assert.match(promos, /href="\/rolex\/daytona"/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(read(home+'HeroSection.jsx'), /document.hidden/);
+});
+
+test('the watch entrance is finite, respects reduced motion and uses no cycling timer', () => {
+  assert.match(css, /prefers-reduced-motion: no-preference\)\s*\{\s*\.intro[\s\S]+?\.centerWatch \{ animation: settle/);
+  assert.doesNotMatch(css, /infinite/);
+  assert.doesNotMatch(read(home+'HeroSection.jsx'), /setTimeout|setInterval/);
 });
 
 test('local campaign and category photos exist and use the matching responsive styles', () => {

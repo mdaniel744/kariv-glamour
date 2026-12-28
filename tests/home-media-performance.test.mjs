@@ -34,9 +34,9 @@ test('home artwork uses responsive images and prioritizes the hero watch', () =>
   const models = readFileSync(new URL('../src/components/home/PopularModels.jsx', import.meta.url), 'utf8');
   const logo = readFileSync(new URL('../src/components/shared/KarivLogo.jsx', import.meta.url), 'utf8');
 
-  assert.match(hero, /priority=\{i === 0\}/);
-  assert.match(hero, /fetchPriority=\{i === 0 \? 'high' : 'low'\}/);
-  assert.match(hero, /sizes="\(max-width: 760px\) 100vw, 66vw"/);
+  assert.match(hero, /rolex-submariner\.webp[^>]*priority fetchPriority="high"/);
+  assert.equal(hero.match(/fetchPriority="high"/g)?.length, 1);
+  assert.equal(hero.match(/<MediaImage\b[^>]*\bsizes=/g)?.length, 3);
   for (const component of [hero, categories, models, logo]) {
     assert.doesNotMatch(component, /\bunoptimized\b/);
   }

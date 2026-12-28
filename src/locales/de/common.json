@@ -103,7 +103,7 @@
   "seo": {
     "home": {
       "title": "Luxusuhren von unabhängigen Händlern",
-      "description": "Entdecken Sie Luxusuhren bei 24Kariv. Vergleichen Sie Referenzen, Preise und Händlerangebote für Modelle wie Royal Oak, Submariner und Reverso."
+      "description": "Entdecken Sie bei 24Kariv die Cartier Santos, die Patek Philippe Nautilus und die Rolex Submariner. Vergleichen Sie Referenzen und Preise unabhängiger Händler."
     },
     "shop": {
       "title": "Luxusuhren von unabhängigen Händlern",
@@ -149,51 +149,18 @@
   "components": {
     "hero": {
       "slide1": {
-        "eyebrow": "Unabhängiger Uhrenmarktplatz",
-        "title1": "Finden",
-        "title2": "Sie",
-        "title3": "Ihre nächste",
-        "title4": "Uhr.",
-        "description": "Entdecken Sie neue, gebrauchte und Vintage-Uhren von unabhängigen Händlern. Im Angebot sehen Sie, wer die Uhr verkauft und was zum Lieferumfang gehört.",
+        "eyebrow": "24Kariv · Marktplatz für Luxusuhren",
+        "opening": "Santos, Nautilus",
+        "or": "oder",
+        "highlight": "Submariner?",
+        "description": "Vergleichen Sie neue und gebrauchte Luxusuhren von unabhängigen Händlern nach Baujahr, Zustand und Preis.",
         "cta": "Uhren entdecken"
       },
-      "slide2": {
-        "eyebrow": "Uhrenkollektionen",
-        "title1": "Marken von",
-        "title2": "Weltklasse —",
-        "title3": "jede mit ihrer",
-        "title4": "eigenen Geschichte.",
-        "description": "Entdecken Sie Uhrenkollektionen, Modellgeschichten und Referenzratgeber für die Wahl Ihrer nächsten Uhr.",
-        "cta": "Marken erkunden"
-      },
-      "slide3": {
-        "eyebrow": "Kariv Sicherheit",
-        "title1": "Jedes Angebot",
-        "title2": "verdient",
-        "title3": "klare Angaben",
-        "title4": "und Verantwortung.",
-        "description": "Wir verlangen echte Uhren und prüfen die eingereichten Angebotsangaben. Eine physische Echtheitsprüfung wird nur angegeben, wenn sie für die konkrete Uhr dokumentiert ist.",
-        "cta": "Unser Prozess"
-      },
-      "slide4": {
-        "eyebrow": "Verkaufen & Tauschen",
-        "title1": "Ihre Uhr",
-        "title2": "verkaufen oder",
-        "title3": "tauschen —",
-        "title4": "fair und transparent.",
-        "description": "Unser Marktplatzteam hilft Ihnen bei Anfragen zu Verkauf oder Inzahlungnahme. Jeder Händler entscheidet selbst, welche Uhren für ihn infrage kommen.",
-        "cta": "Anfrage zur Uhr"
-      },
-      "prevSlide": "Vorherige Folie",
-      "nextSlide": "Nächste Folie",
-      "slideN": "Folie {{n}}",
-      "searchLabel": "Uhren suchen",
-      "searchPlaceholder": "Uhren, Modelle oder Referenzen suchen...",
-      "searchCta": "Uhren suchen",
+      "searchLabel": "Uhr nach Marke, Modell oder Referenz suchen",
+      "searchPlaceholder": "Modell oder Referenz",
+      "searchCta": "Suchen",
       "popularSearches": "Beliebt",
-      "certified": "Ausgewählte gebrauchte Uhren",
-      "underTen": "Unter 10.000 €",
-      "imageAlt": "Uhr auf Karivs unabhängigem Marktplatz"
+      "imageAlt": "Rolex Submariner mit blauem Zifferblatt und Armband aus Stahl und Gold"
     },
     "brandMarquee": {
       "title": "Uhrenmarken",

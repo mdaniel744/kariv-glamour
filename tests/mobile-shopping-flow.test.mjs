@@ -49,13 +49,15 @@ test('the home hero keeps its primary shopping controls compact on mobile', () =
 
   assert.match(source, /data-site-hero="home"/);
   const css = read('src/components/home/Showcase.module.css');
-  assert.match(source, /onTouchEnd=\{endSwipe\}/);
-  assert.match(source, /aria-label="Nächstes Modell"/);
-  assert.match(source, /to="\/shop">Alle Uhren/);
   assert.match(source, /id="home-watch-search"/);
+  assert.match(source, /onSubmit=\{submitSearch\}/);
+  assert.match(source, /encodeURIComponent\(query\)/);
+  assert.match(source, /min-w-0 w-full max-w-full items-stretch overflow-hidden/);
+  assert.match(source, /h-\[190px\].*max-w-\[190px\]/);
+  assert.match(source, /min-h-\[200px\]/);
+  assert.match(source, /hidden max-w-xl[\s\S]*md:block/);
+  assert.match(source, /mt-5 hidden flex-wrap[\s\S]*md:flex/);
   assert.match(css, /@media\(max-width:760px\)/);
-  assert.match(css, /\.copy h1 \{font-size:clamp\(44px,13\.6vw,70px\)/);
-  assert.match(css, /\.arrows button \{width:40px;height:40px;/);
   assert.match(css, /\.promos \{grid-template-columns:1fr/);
 });
 
