@@ -5,7 +5,11 @@ import SectionHeading from '@/components/shared/SectionHeading';
 import { useTranslation } from 'react-i18next';
 import MediaImage from '@/components/shared/MediaImage';
 
-const TEXTURE_BG = "https://media.base44.com/images/public/6a3f1710b5d8247379a67f8a/4957f596d_generated_310565b9.png";
+const photos = [
+  '/brand-assets/rolex/rolex-watchmaking.avif',
+  '/brand-assets/rolex/rolex-box-and-papers.webp',
+  '/brand-assets/breitling/page/breitling-navitimer-collector-guide.optimized.webp',
+];
 
 export default function EditorialSection() {
   const { t } = useTranslation();
@@ -18,15 +22,16 @@ export default function EditorialSection() {
 
   return (
     <section className="py-16 md:py-24 relative">
-      <div className="absolute inset-0 opacity-10">
-        <MediaImage src={TEXTURE_BG} alt="" fill sizes="100vw" quality={70} className="object-cover" />
-      </div>
       <div className="relative max-w-7xl mx-auto px-6">
         <SectionHeading index="06" title={t('components.editorialSection.title')} subtitle={t('components.editorialSection.subtitle')} linkTo="/guides" />
         <div className="grid md:grid-cols-3 gap-8">
-          {guides.map((guide) => (
+          {guides.map((guide, index) => (
             <LocalizedLink key={guide.slug} to={`/guides/${guide.slug}`} className="group block">
-              <div className="border border-border p-8 hover:border-primary/30 transition-colors h-full flex flex-col">
+              <div className="h-full flex flex-col">
+                <div className="relative mb-6 aspect-[16/10] overflow-hidden bg-secondary">
+                  <MediaImage src={photos[index]} alt="" fill sizes="(max-width: 767px) 100vw, 390px" quality={78}
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+                </div>
                 <span className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-primary">{t(guide.tagKey)}</span>
                 <h3 className="mb-3 font-display text-xl font-semibold leading-tight text-foreground transition-colors group-hover:text-primary">
                   {t(guide.titleKey)}

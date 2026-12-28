@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import CollectionBanners from '@/components/home/CollectionBanners';
 import HeroSection from '@/components/home/HeroSection';
 import BrandMarquee from '@/components/home/BrandMarquee';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
@@ -11,15 +12,14 @@ import EditorialSection from '@/components/home/EditorialSection';
 import EditorialHero from '@/components/home/EditorialHero';
 import TrustBar from '@/components/shared/TrustBar';
 
-export default function HomePageClient({ featured, newArrivals, certifiedPreOwned, brands, orderNotice }) {
+export default function HomePageClient({ featured, newArrivals, certifiedPreOwned, brands }) {
   const { t } = useTranslation();
 
   return (
-    <div className="-mt-16 md:-mt-28">
-      <HeroSection orderNotice={orderNotice} />
+    <div className="-mt-[10px] md:-mt-[5px]">
+      <HeroSection />
       <BrandMarquee initialBrands={brands} />
-      <CategoryGrid />
-      <PopularModels />
+      <CollectionBanners />
       <FeaturedProducts
         index="01"
         title={t('components.featuredProducts.section01.title')}
@@ -29,7 +29,7 @@ export default function HomePageClient({ featured, newArrivals, certifiedPreOwne
         linkTo="/shop"
         limit={4}
       />
-      <TrustBar />
+      <CategoryGrid />
       <FeaturedProducts
         index="02"
         title={t('components.featuredProducts.section02.title')}
@@ -39,6 +39,7 @@ export default function HomePageClient({ featured, newArrivals, certifiedPreOwne
         linkTo="/shop?isNewArrival=true"
         limit={4}
       />
+      <PopularModels />
       <EditorialHero />
       <FeaturedProducts
         index="03"
@@ -50,6 +51,7 @@ export default function HomePageClient({ featured, newArrivals, certifiedPreOwne
         limit={4}
       />
       <EditorialSection />
+      <TrustBar />
     </div>
   );
 }

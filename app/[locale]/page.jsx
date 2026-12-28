@@ -1,4 +1,3 @@
-import { catalogOrderNotice } from '@/lib/purchasePolicyServer';
 import { notFound } from 'next/navigation';
 import HomePageClient from '@/components/next-pages/HomePageClient';
 import { getHomeBrandMarquee, getHomeFeaturedSections } from '@/lib/base44Server';
@@ -32,10 +31,9 @@ export default async function LocaleHomePage({ params }) {
     notFound();
   }
 
-  const [featuredSections, brands, orderNotice] = await Promise.all([
+  const [featuredSections, brands] = await Promise.all([
     getHomeFeaturedSections(locale),
     getHomeBrandMarquee(),
-    catalogOrderNotice(),
   ]);
   const siteUrl = getSiteUrl();
   const jsonLd = [
@@ -77,7 +75,7 @@ export default async function LocaleHomePage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <HomePageClient {...featuredSections} brands={brands} orderNotice={orderNotice} />
+      <HomePageClient {...featuredSections} brands={brands} />
     </>
   );
 }

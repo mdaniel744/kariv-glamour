@@ -49,14 +49,14 @@ export default function BrandMarquee({ initialBrands = null }) {
     const el = scrollRef.current;
     if (!el) return;
     const cardWidth = el.querySelector('[data-brand-card]')?.offsetWidth || 240;
-    el.scrollBy({ left: dir * (cardWidth + 40), behavior: 'smooth' });
+    el.scrollBy({ left: dir * (cardWidth + 40), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
   if (brands.length === 0) return null;
 
   return (
-    <section className="border-y border-border bg-background py-10 md:py-12">
-      <div className="mx-auto mb-7 flex max-w-7xl items-center justify-between px-6">
+    <section className="border-y border-border bg-background py-6 md:py-7">
+      <div className="mx-auto mb-4 flex max-w-7xl items-center justify-between px-6">
         <div>
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{t('components.brandMarquee.title')}</span>
           <p className="mt-1.5 text-sm text-muted-foreground">{t('components.brandMarquee.subtitle')}</p>
@@ -80,7 +80,7 @@ export default function BrandMarquee({ initialBrands = null }) {
               key={`${brand.slug}-${i}`}
               to={`/brands/${brand.slug}`}
               data-brand-card
-              className="group flex h-20 min-w-[150px] flex-shrink-0 snap-start items-center justify-center border border-border px-6 transition-colors hover:border-primary/40 md:h-24 md:min-w-[190px]"
+              className="group flex h-16 min-w-[150px] flex-shrink-0 snap-start items-center justify-center border border-border px-6 transition-colors hover:border-primary/40 md:h-20 md:min-w-[190px]"
             >
               {i < visibleLogos ? (
                 <BrandLogo

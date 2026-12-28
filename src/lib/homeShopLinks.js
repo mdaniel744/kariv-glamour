@@ -2,44 +2,44 @@ export const HOME_CATEGORY_LINKS = [
   {
     key: 'mens',
     query: { gender: 'Men' },
-    image: 'https://media.base44.com/images/public/6a3f1710b5d8247379a67f8a/b346ef9ce_generated_77e08c04.png',
+    image: '/brand-assets/iwc-schaffhausen/page/iwc-schaffhausen-ingenieur-guide.jpg',
   },
   {
     key: 'womens',
     query: { gender: 'Women' },
-    image: 'https://media.base44.com/images/public/6a3f1710b5d8247379a67f8a/3615c809c_generated_76b5ac75.png',
+    image: '/brand-assets/grand-seiko/page/grand-seiko-shunbun-guide.webp',
   },
   {
     key: 'certified',
     query: { isCertifiedPreOwned: true },
-    image: '/media/home/rolex-datejust.webp',
+    image: '/brand-assets/rolex/buy-rolex-datejust.webp',
   },
   {
     key: 'vintage',
     query: { isVintage: true },
-    image: 'https://media.base44.com/images/public/6a3f1710b5d8247379a67f8a/99e2654b4_generated_582b8b21.png',
+    image: '/brand-assets/breitling/page/breitling-buying-guide.jpg',
   },
   {
     key: 'automatic',
     query: { movementType: 'Automatic' },
-    image: '/media/home/omega-speedmaster.webp',
+    image: '/brand-assets/audemars-piguet/page/ap-royal-oak-guide.webp',
   },
   {
     key: 'gold',
     query: {
       caseMaterial: ['Yellow Gold', 'Rose Gold', 'White Gold', 'Steel and Gold', 'Steel and Rose Gold'],
     },
-    image: '/media/home/rolex-day-date.webp',
+    image: '/brand-assets/patek-philippe/patek-philippe-grand-complications-guide.jpg',
   },
   {
     key: 'newArrivals',
     query: { isNewArrival: true },
-    image: 'https://media.base44.com/images/public/6a3f1710b5d8247379a67f8a/01b715f36_generated_902f4c1f.png',
+    image: '/brand-assets/rolex/buy-rolex-gmt-master-ii-watches.jpg',
   },
   {
     key: 'underTen',
     query: { priceMax: 10000 },
-    image: '/media/home/iwc-portugieser.webp',
+    image: '/brand-assets/omega/page/omega-speedmaster-guide.jpg',
   },
 ];
 

@@ -14,8 +14,8 @@ export default function PopularModels() {
     <section className="border-y border-border bg-secondary/55 py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          title={german ? 'Modellführer' : t('components.popularModels.title')}
-          subtitle={german ? 'Entdecken Sie die Besonderheiten dieser Modellreihen. Für manche Modelle liegen derzeit keine Angebote vor.' : t('components.popularModels.subtitle')}
+          title={t('components.popularModels.title')}
+          subtitle={t('components.popularModels.subtitle')}
           linkLabel={german ? 'Zum Uhrenangebot' : undefined}
           linkTo="/shop"
         />
@@ -33,7 +33,7 @@ export default function PopularModels() {
                   fill
                   sizes="(max-width: 639px) calc(50vw - 1.5rem), (max-width: 1023px) calc(50vw - 2rem), 280px"
                   quality={76}
-                  className="scale-[1.12] object-contain transition-transform duration-700 group-hover:scale-[1.18]"
+                  className="scale-[1.12] object-contain transition-transform duration-700 motion-safe:group-hover:scale-[1.18]"
                 />
                 <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center border border-border bg-background/75 text-muted-foreground opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 group-hover:text-primary">
                   <ArrowUpRight size={14} />
