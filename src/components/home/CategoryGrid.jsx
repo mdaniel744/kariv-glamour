@@ -33,12 +33,12 @@ export default function CategoryGrid() {
                 className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 sm:p-5">
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 min-[370px]:p-3 sm:p-4 lg:p-5">
                 <div>
-                  <h3 className="font-display text-lg font-semibold leading-tight text-white sm:text-xl">{categoryTitle(category)}</h3>
+                  <h3 className="font-display text-sm font-semibold leading-tight text-white min-[370px]:text-base sm:text-xl md:text-lg xl:text-xl">{categoryTitle(category)}</h3>
                   <p className="mt-1 hidden text-xs font-medium tracking-wide text-white/95 sm:block">{t(`components.categoryGrid.${category.key}.subtitle`)}</p>
                 </div>
-                <ArrowUpRight size={15} className="flex-shrink-0 text-white transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight size={15} className="hidden flex-shrink-0 xl:block text-white transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </div>
             </LocalizedLink>
           ))}
