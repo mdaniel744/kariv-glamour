@@ -1,0 +1,28 @@
+name: Check watch homepage
+on:
+  push:
+    branches: ['checks/kariv-home-85958a8']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked packages
+        run: npm exec --yes pnpm@10.34.4 -- install --ignore-scripts --frozen-lockfile
+      - name: Check homepage rendering, images, shopping routes and brand choice
+        run: node --test tests/home-showcase.test.mjs tests/home-media-performance.test.mjs tests/mobile-shopping-flow.test.mjs tests/product-server-cache.test.mjs
+      - name: Build storefront
+        run: npm exec --yes pnpm@10.34.4 -- build
+      - name: Confirm the five public campaign destinations respond
+        run: |
+          for path in /audemars-piguet/royal-oak /rolex/submariner /jaeger-lecoultre/reverso /brands/grand-seiko /rolex/daytona; do
+            curl -sSfL --max-time 35 --retry 1 --output /dev/null --write-out '%{response_code} %{url_effective}\n' "https://24kariv.com$path"
+          done
