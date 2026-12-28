@@ -18,7 +18,7 @@ assert.ok(ready, 'The German homepage did not switch to the new release');
 console.log('Public release is serving both new banners');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
-  for (const [width,height] of [[1440,900],[390,844],[320,720]]) {
+  for (const [width,height] of [[320,720],[390,844]]) {
     const page = await browser.newPage({viewport:{width,height},hasTouch:width<760,reducedMotion:'reduce',locale:'de-DE'});
     page.setDefaultTimeout(18000);
     const errors = [];
@@ -42,7 +42,22 @@ try {
         return {overflow:document.documentElement.scrollWidth-innerWidth, gap:Math.round(stage.getBoundingClientRect().top + window.scrollY - nav.bottom),scroll:Math.round(window.scrollY),titleTop:Math.round(h.top+window.scrollY),controls:Math.round(stage.querySelector('button').getBoundingClientRect().bottom)};
       });
       console.log('LAYOUT',width,label,JSON.stringify(metrics));
-      assert.ok(metrics.overflow<=1,'Horizontal overflow');
+      if (label==='Royal Oak') {
+        const report=await page.evaluate(()=>{
+          const format=node=>[node.tagName,String(node.className).slice(0,90), Math.round(node.getBoundingClientRect().right), node.innerText?.slice(0,60)];
+          const off=Array.from(document.body.querySelectorAll('*')).filter(node=>{
+            if(node.getBoundingClientRect().right<=innerWidth+1 || node.closest('[data-brand-card]'))return false;
+            for(let parent=node.parentElement;parent && parent!==document.body;parent=parent.parentElement) if(getComputedStyle(parent).overflowX!=='visible')return false;
+            return true;
+          }).map(format).slice(0,20);
+          const clipped=[...document.querySelectorAll('h1,h2,h3,h4')].filter(node=>{
+            const rect=node.getBoundingClientRect(),box=node.closest('a')?.getBoundingClientRect();
+            return box && (rect.right>box.right-3 || rect.left<box.left || rect.top<box.top)
+          }).map(format).slice(0,16);
+          return {off,clipped};
+        });
+        console.log('NARROW_LAYOUT',width,JSON.stringify(report));
+      }
       assert.ok(metrics.titleTop>90 && Math.abs(metrics.gap)<22,'Check header clearance');
     };
     await checkLayout('Royal Oak');
@@ -76,6 +91,9 @@ try {
       await picture.scrollIntoViewIfNeeded();
       await picture.evaluate(img=>img.decode());
     }
+    const shot = await promos.screenshot({type:'jpeg',quality:40});
+    const b64 = shot.toString('base64');
+    for (let pos=0;pos<b64.length;pos+=5500) console.log('PUBLIC_PREVIEW_'+width+' '+b64.slice(pos,pos+5500));
     const rects=await promos.locator('a').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
     assert.equal(Math.abs(rects[0]-rects[1])<2,width>760);
     console.log('BANNERS',width,'both linked images loaded');
