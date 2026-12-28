@@ -276,7 +276,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                   to={checkoutPath}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary transition-colors hover:bg-primary/5">
                   <Lock size={16} />
-                  {t(canRequest ? 'pages.checkout.request.start' : 'pages.productDetail.buyNowDirect')}
+                  {t(canRequest ? 'pages.productDetail.viewCheckout' : 'pages.productDetail.buyNowDirect')}
                 </LocalizedLink>
               </div>}
               {purchasePolicy.dealerId && purchasePolicy.sellerName && (
@@ -286,7 +286,6 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                   </LocalizedLink>
                 </p>
               )}
-              {canRequest && <p className="text-sm leading-relaxed">{t('pages.checkout.request.intro')}</p>}
               {canPurchase && <ProductBuyerProtection locale={locale} paymentAvailable={canPurchase} />}
               {canPurchase && (
                 <div id="dealer-contact" className="scroll-mt-32 space-y-3">

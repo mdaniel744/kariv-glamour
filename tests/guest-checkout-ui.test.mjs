@@ -93,7 +93,7 @@ test('availability checkout describes an unpaid request and rejects ineligible l
   props.initialProduct.purchasePolicy.purchaseRoute = 'availability_request';
   const html = renderToStaticMarkup(React.createElement(Checkout, props));
   for (const copy of ['als Gast', 'name="email"', 'name="shipping-postalCode"', '1.390,00', 'Uhrenhaus',
-    'Der Händler bleibt Ihr Verkäufer', 'im Auftrag des Händlers', 'Zahlungen derzeit deaktiviert',
+    'Der Händler bleibt Ihr Verkäufer', 'im Auftrag des Händlers', 'Zahlungen derzeit deaktiviert', 'reserviert die Uhr nicht',
     '1.168,07', '221,93', 'MwSt. (19 %)', 'Unverbindlich anfragen']) {
     assert.ok(html.includes(copy), copy);
   }
@@ -192,10 +192,12 @@ test('refreshed carts exclude paused watches from checkout and subtotals', () =>
     purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'manual_review' } };
   const request = renderCart([paused, { ...props.initialProduct,
     purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'availability_request' } }]);
-  assert.match(request, /Uhr anfragen/);
-  assert.match(request, /Verfügbarkeit auf Anfrage/);
+  for (const label of ['Zur Kasse', 'Bestellübersicht', 'Gesamtpreis', 'Warenwert netto', 'MwSt. (19 %)', 'Versicherter Versand', '1.390,00']) {
+    assert.ok(request.includes(label), label);
+  }
+  assert.doesNotMatch(request, /Uhr anfragen|Ihre Anfrage|Verfügbarkeit auf Anfrage|Kariv prüft die Verfügbarkeit|reserviert die Uhr nicht|keine Zahlung fällig|Zahlungen derzeit deaktiviert|Vorausrechnung/);
   assert.match(request, /href="\/checkout\/watch\?destination=DE"/);
-  assert.doesNotMatch(request, /Banküberweisung|Bestellübersicht|24 Stunden|2\.380,00/);
+  assert.doesNotMatch(request, /Banküberweisung|24 Stunden|2\.380,00/);
   const none = renderCart([paused]);
   assert.match(none, /Derzeit nicht verfügbar/);
   assert.doesNotMatch(none, /href="\/checkout\/|Banküberweisung|Bestellübersicht/);

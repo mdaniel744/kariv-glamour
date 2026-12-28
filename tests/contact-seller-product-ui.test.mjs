@@ -226,11 +226,11 @@ test('a dealer request links to checkout without promising stock, escrow or rese
     ...baseProduct, dealerId: 'dealer-1',
     purchasePolicy: { dealerId: 'dealer-1', sellerType: 'dealer', sellerApproved: true, sellerName: 'Chronos', purchaseRoute: 'availability_request' },
   }, 'de');
-  assert.match(html, /href="\/checkout\/watch-1"[^>]*>Uhr anfragen</);
+  assert.match(html, /href="\/checkout\/watch-1"[^>]*>Zur Kasse</);
   assert.match(html, /Verfügbarkeit auf Anfrage/);
   assert.match(html, /In den Warenkorb/);
   assert.match(html, /Chronos/);
-  assert.match(html, /reserviert die Uhr nicht/);
+  assert.doesNotMatch(html, /Kariv prüft die Verfügbarkeit|reserviert die Uhr nicht|keine Zahlung fällig|Zahlungen derzeit deaktiviert|Vorausrechnung|Uhr anfragen/);
   assert.doesNotMatch(html, /Auf Lager|Jetzt kaufen|Banküberweisung|24 Stunden|Käuferschutz|Derzeit nicht verfügbar/);
 });
 
