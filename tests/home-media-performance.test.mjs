@@ -48,3 +48,12 @@ test('product cards render only the first gallery image before interaction', () 
   assert.match(card, /index === activeImage \|\| \(galleryActivated && Math\.abs\(index - activeImage\) <= 1\)/);
   assert.match(card, /onPointerDown=\{handlePointerDown\}/);
 });
+
+test('home imagery uses a quality permitted by the Next image optimizer', () => {
+  for (const name of ['HeroSection', 'CollectionBanners', 'EditorialSection', 'EditorialHero', 'CategoryGrid', 'PopularModels']) {
+    const source = readFileSync(new URL('../src/components/home/' + name + '.jsx', import.meta.url), 'utf8');
+    for (const [,quality] of source.matchAll(/quality=\{(\d+)\}/g)) {
+      assert.ok(nextConfig.images.qualities.includes(Number(quality)), name + ' uses unsupported image quality ' + quality);
+    }
+  }
+});

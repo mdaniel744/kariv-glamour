@@ -7,7 +7,7 @@ for (let attempt = 0; attempt < 30; attempt++) {
   try {
     const response = await fetch(origin, { signal: AbortSignal.timeout(12000) });
     const html = await response.text();
-    if (response.ok && html.includes('Licht auf dem Zifferblatt') && html.includes('Sekunden im Blick')) {
+    if (response.ok && html.includes('Licht auf dem Zifferblatt') && html.includes('Sekunden im Blick') && /ap-story\.webp[^"<>]{1,60}q=84/.test(html)) {
       ready = true;
       break;
     }
@@ -24,6 +24,7 @@ try {
     const errors = [];
     page.on('pageerror',e => errors.push(e.name));
     await page.goto(origin,{waitUntil:'domcontentloaded',timeout:50000});
+    page.on('response',r=>{if(r.status()>=400 && r.url().startsWith(origin+'_next/image')) console.log('IMAGE_FAILED',r.status(),r.url().slice(0,160));});
     const hero = page.locator('[data-site-hero="home"]');
     await hero.getByRole('button',{name:'Diashow starten'}).waitFor();
     assert.match(await hero.locator('h1').innerText(), /Royal Oak/);
@@ -41,6 +42,11 @@ try {
       assert.ok(metrics.titleTop>90 && Math.abs(metrics.gap)<22,'Check header clearance');
     };
     await checkLayout('Royal Oak');
+    if (width !== 320) {
+      const shot = await page.screenshot({type:'jpeg',quality:48});
+      const b64 = shot.toString('base64');
+      for (let pos=0;pos<b64.length;pos+=6000) console.log('PUBLIC_PREVIEW_'+width+' '+b64.slice(pos,pos+6000));
+    }
     const next=hero.getByRole('button',{name:'Nächstes Modell'});
     for (const [name,link] of [['Submariner','/rolex/submariner'], ['Reverso','/jaeger-lecoultre/reverso'],['Royal Oak','/audemars-piguet/royal-oak']]) {
       await next.click();

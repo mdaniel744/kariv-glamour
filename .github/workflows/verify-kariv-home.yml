@@ -15,6 +15,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Check responsive image settings
+        run: |
+          npm exec --yes pnpm@10.34.4 -- install --ignore-scripts --frozen-lockfile
+          node --test tests/home-media-performance.test.mjs tests/home-showcase.test.mjs
       - name: Test the public desktop and mobile layouts on the runner
         run: |
           cp tests/public-home-smoke.mjs "$RUNNER_TEMP/"
