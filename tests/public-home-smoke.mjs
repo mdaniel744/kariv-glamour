@@ -19,7 +19,7 @@ console.log('Public release is serving both new banners');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   for (const [width,height] of [[1440,900],[390,844],[320,720]]) {
-    const page = await browser.newPage({viewport:{width,height},reducedMotion:'reduce',locale:'de-DE'});
+    const page = await browser.newPage({viewport:{width,height},hasTouch:width<760,reducedMotion:'reduce',locale:'de-DE'});
     page.setDefaultTimeout(18000);
     const errors = [];
     page.on('pageerror',e => errors.push(e.name));
@@ -27,6 +27,10 @@ try {
     page.on('response',r=>{if(r.status()>=400 && r.url().startsWith(origin+'_next/image')) console.log('IMAGE_FAILED',r.status(),r.url().slice(0,160));});
     const hero = page.locator('[data-site-hero="home"]');
     await hero.getByRole('button',{name:'Diashow starten'}).waitFor();
+    const decline = page.getByRole('button',{name:'Optionale Cookies ablehnen'});
+    await decline.click();
+    await decline.waitFor({state:'hidden'});
+    await page.evaluate(()=>document.fonts.ready);
     assert.match(await hero.locator('h1').innerText(), /Royal Oak/);
     assert.doesNotMatch(await hero.innerText(), /Bestellanfragen sind unverbindlich|keine Zahlung fällig/);
     await hero.locator('img').first().evaluate(img=>img.decode());
@@ -35,17 +39,23 @@ try {
         const stage=document.querySelector('[data-site-hero="home"]');
         const h=stage.querySelector('h1').getBoundingClientRect();
         const nav=document.querySelector('nav.site-navigation').getBoundingClientRect();
-        return {overflow:document.documentElement.scrollWidth-innerWidth, gap:Math.round(stage.getBoundingClientRect().top-nav.bottom),titleTop:Math.round(h.top),controls:Math.round(stage.querySelector('button').getBoundingClientRect().bottom)};
+        return {overflow:document.documentElement.scrollWidth-innerWidth, gap:Math.round(stage.getBoundingClientRect().top + window.scrollY - nav.bottom),scroll:Math.round(window.scrollY),titleTop:Math.round(h.top+window.scrollY),controls:Math.round(stage.querySelector('button').getBoundingClientRect().bottom)};
       });
       console.log('LAYOUT',width,label,JSON.stringify(metrics));
       assert.ok(metrics.overflow<=1,'Horizontal overflow');
       assert.ok(metrics.titleTop>90 && Math.abs(metrics.gap)<22,'Check header clearance');
     };
     await checkLayout('Royal Oak');
-    if (width !== 320) {
-      const shot = await page.screenshot({type:'jpeg',quality:48});
-      const b64 = shot.toString('base64');
-      for (let pos=0;pos<b64.length;pos+=6000) console.log('PUBLIC_PREVIEW_'+width+' '+b64.slice(pos,pos+6000));
+    if (width<760) {
+      const session = await page.context().newCDPSession(page);
+      for (const direction of [-1,1]) {
+        for (const [index,offset] of [0,28,60,88].entries()) {
+          await session.send('Input.dispatchTouchEvent', { type: index===0?'touchStart':'touchMove',touchPoints:[{x:width/2+direction*(offset-44),y:185}] });
+        }
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await hero.locator('h1').filter({hasText:direction<0?'Submariner':'Royal Oak'}).waitFor();
+      }
+      console.log('BIDIRECTIONAL SWIPE',width,'passed');
     }
     const next=hero.getByRole('button',{name:'Nächstes Modell'});
     for (const [name,link] of [['Submariner','/rolex/submariner'], ['Reverso','/jaeger-lecoultre/reverso'],['Royal Oak','/audemars-piguet/royal-oak']]) {
