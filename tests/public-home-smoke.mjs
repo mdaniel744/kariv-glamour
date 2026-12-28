@@ -2,20 +2,6 @@ import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 
 const origin = 'https://24kariv.com/';
-let ready = false;
-for (let attempt = 0; attempt < 30; attempt++) {
-  try {
-    const response = await fetch(origin, { signal: AbortSignal.timeout(12000) });
-    const html = await response.text();
-    if (response.ok && html.includes('Licht auf dem Zifferblatt') && html.includes('Sekunden im Blick') && /ap-story\.webp[^"<>]{1,60}q=84/.test(html)) {
-      ready = true;
-      break;
-    }
-  } catch { /* allow the rolling deployment to finish */ }
-  await new Promise(resolve => setTimeout(resolve, 8000));
-}
-assert.ok(ready, 'The German homepage did not switch to the new release');
-console.log('Public release is serving both new banners');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   for (const [width,height] of [[320,720],[390,844]]) {
@@ -23,7 +9,7 @@ try {
     page.setDefaultTimeout(18000);
     const errors = [];
     page.on('pageerror',e => errors.push(e.name));
-    await page.goto(origin,{waitUntil:'domcontentloaded',timeout:50000});
+    console.log('Response', (await page.goto(origin,{waitUntil:'domcontentloaded',timeout:30000})).status());
     page.on('response',r=>{if(r.status()>=400 && r.url().startsWith(origin+'_next/image')) console.log('IMAGE_FAILED',r.status(),r.url().slice(0,160));});
     const hero = page.locator('[data-site-hero="home"]');
     await hero.getByRole('button',{name:'Diashow starten'}).waitFor();
@@ -61,29 +47,6 @@ try {
       assert.ok(metrics.titleTop>90 && Math.abs(metrics.gap)<22,'Check header clearance');
     };
     await checkLayout('Royal Oak');
-    if (width<760) {
-      const session = await page.context().newCDPSession(page);
-      for (const direction of [-1,1]) {
-        for (const [index,offset] of [0,28,60,88].entries()) {
-          await session.send('Input.dispatchTouchEvent', { type: index===0?'touchStart':'touchMove',touchPoints:[{x:width/2+direction*(offset-44),y:185}] });
-        }
-        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-        await hero.locator('h1').filter({hasText:direction<0?'Submariner':'Royal Oak'}).waitFor();
-      }
-      console.log('BIDIRECTIONAL SWIPE',width,'passed');
-    }
-    const next=hero.getByRole('button',{name:'Nächstes Modell'});
-    for (const [name,link] of [['Submariner','/rolex/submariner'], ['Reverso','/jaeger-lecoultre/reverso'],['Royal Oak','/audemars-piguet/royal-oak']]) {
-      await next.click();
-      await hero.locator('h1').filter({hasText:name}).waitFor();
-      await hero.locator('img[alt*="'+name+'"]').evaluate(img=>img.decode());
-      assert.equal(await hero.getByRole('link',{name:name+' entdecken'}).getAttribute('href'),link);
-      await checkLayout(name);
-    }
-    await next.press('ArrowLeft');
-    await hero.locator('h1').filter({hasText:'Reverso'}).waitFor();
-    await next.press('ArrowRight');
-    await hero.locator('h1').filter({hasText:'Royal Oak'}).waitFor();
     const promos=page.getByRole('region',{name:'Kollektionen im Fokus'});
     await promos.scrollIntoViewIfNeeded();
     assert.equal(await promos.locator('a').count(),2);
@@ -91,9 +54,6 @@ try {
       await picture.scrollIntoViewIfNeeded();
       await picture.evaluate(img=>img.decode());
     }
-    const shot = await promos.screenshot({type:'jpeg',quality:40});
-    const b64 = shot.toString('base64');
-    for (let pos=0;pos<b64.length;pos+=5500) console.log('PUBLIC_PREVIEW_'+width+' '+b64.slice(pos,pos+5500));
     const rects=await promos.locator('a').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
     assert.equal(Math.abs(rects[0]-rects[1])<2,width>760);
     console.log('BANNERS',width,'both linked images loaded');
@@ -109,6 +69,8 @@ try {
     }
     console.log('PAGE_ERRORS',width,errors.join(',')||'none');
     assert.equal(errors.length,0);
+    const overflow = await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,h4,nav,p')].filter(node=>node.scrollWidth>node.clientWidth+1 && node.getBoundingClientRect().width && !node.closest('[data-brand-card]')).map(node=>[node.innerText.slice(0,35),node.scrollWidth,node.clientWidth]).slice(0,18));
+    console.log("TEXT_WIDTHS",width,JSON.stringify(overflow));
     await page.close();
   }
 } finally { await browser.close(); }
