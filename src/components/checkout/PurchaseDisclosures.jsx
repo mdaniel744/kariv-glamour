@@ -75,10 +75,6 @@ export default function PurchaseDisclosures({ amount, currency, country, ordered
           </div>
         </dl>
         <p className="text-xs text-muted-foreground">{translate('common:priceWithVat')}</p>
-        {!summaryOnly && <>
-          <p>{translate('pages.checkout.request.intro')}</p>
-          <p className="text-xs leading-relaxed">{translate('pages.checkout.request.terms')}</p>
-        </>}
       </section>
     );
   }

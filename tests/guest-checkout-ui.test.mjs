@@ -93,11 +93,12 @@ test('availability checkout describes an unpaid request and rejects ineligible l
   props.initialProduct.purchasePolicy.purchaseRoute = 'availability_request';
   const html = renderToStaticMarkup(React.createElement(Checkout, props));
   for (const copy of ['als Gast', 'name="email"', 'name="shipping-postalCode"', '1.390,00', 'Uhrenhaus',
-    'Der Händler bleibt Ihr Verkäufer', 'im Auftrag des Händlers', 'Zahlungen derzeit deaktiviert', 'reserviert die Uhr nicht',
+    'Unverbindliche Bestellanfrage', 'Angebotspreis inkl. Versand',
     '1.168,07', '221,93', 'MwSt. (19 %)', 'Unverbindlich anfragen']) {
     assert.ok(html.includes(copy), copy);
   }
   assert.doesNotMatch(html, /24 Stunden|Käuferschutz|sofortigem Zahlungseingang|Banküberweisung|Zahlungspflichtig bestellen/);
+  assert.doesNotMatch(html, /Kariv prüft die Verfügbarkeit|reserviert die Uhr nicht|keine Zahlung fällig|Der Händler bleibt Ihr Verkäufer|Zahlungen derzeit deaktiviert|Vorausrechnung|request\.(intro|terms)/);
   for (const change of [{ stockQuantity: 0 }, { dealerId: 'different' }, { currency: 'USD' }, { isPublished: false }]) {
     const blocked = renderToStaticMarkup(React.createElement(Checkout, { ...props, initialProduct: { ...props.initialProduct, ...change } }));
     assert.match(blocked, /Derzeit nicht verfügbar/);
@@ -162,6 +163,7 @@ test('guest and account requests retry safely, suppress purchase events and show
     assert.equal(Boolean(submissions[1].guestAccessKey), !user);
     const html = renderToStaticMarkup(render());
     assert.match(html, /Ihre Anfrage ist eingegangen/);
+    assert.doesNotMatch(html, /Kariv prüft die Verfügbarkeit|Die Uhr ist nicht reserviert|Zahlungen derzeit deaktiviert|Vorausrechnung|request\.(intro|terms)/);
     assert.match(html, /REQ123/);
     assert.match(html, user ? /href="\/portal\/orders\/123"/ : /href="\/guest-order\/123"/);
     if (!user) assert.match(html, /E-Mail-Versand konnte nicht bestätigt werden/);

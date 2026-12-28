@@ -172,7 +172,6 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
       {requested && <>
         <p className="font-medium">{localize(product, 'productTitle')}</p>
         <p>{t('pages.checkout.request.next')}</p>
-        <p className="text-sm">{t('pages.checkout.request.terms')}</p>
         {guestOrderPath && !confirmationEmailSent && <p role="status" className="text-sm">{t('pages.checkout.request.unsent')}</p>}
       </>}
       {deadline && <p>{t('pages.checkout.orderReceived')}</p>}
