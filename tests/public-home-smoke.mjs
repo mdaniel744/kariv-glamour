@@ -1,0 +1,80 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+
+const origin = 'https://24kariv.com/';
+let ready = false;
+for (let attempt = 0; attempt < 30; attempt++) {
+  try {
+    const response = await fetch(origin, { signal: AbortSignal.timeout(12000) });
+    const html = await response.text();
+    if (response.ok && html.includes('Licht auf dem Zifferblatt') && html.includes('Sekunden im Blick')) {
+      ready = true;
+      break;
+    }
+  } catch { /* allow the rolling deployment to finish */ }
+  await new Promise(resolve => setTimeout(resolve, 8000));
+}
+assert.ok(ready, 'The German homepage did not switch to the new release');
+console.log('Public release is serving both new banners');
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+try {
+  for (const [width,height] of [[1440,900],[390,844],[320,720]]) {
+    const page = await browser.newPage({viewport:{width,height},reducedMotion:'reduce',locale:'de-DE'});
+    page.setDefaultTimeout(18000);
+    const errors = [];
+    page.on('pageerror',e => errors.push(e.name));
+    await page.goto(origin,{waitUntil:'domcontentloaded',timeout:50000});
+    const hero = page.locator('[data-site-hero="home"]');
+    await hero.getByRole('button',{name:'Diashow starten'}).waitFor();
+    assert.match(await hero.locator('h1').innerText(), /Royal Oak/);
+    assert.doesNotMatch(await hero.innerText(), /Bestellanfragen sind unverbindlich|keine Zahlung fällig/);
+    await hero.locator('img').first().evaluate(img=>img.decode());
+    const checkLayout=async label=>{
+      const metrics=await page.evaluate(()=>{
+        const stage=document.querySelector('[data-site-hero="home"]');
+        const h=stage.querySelector('h1').getBoundingClientRect();
+        const nav=document.querySelector('nav.site-navigation').getBoundingClientRect();
+        return {overflow:document.documentElement.scrollWidth-innerWidth, gap:Math.round(stage.getBoundingClientRect().top-nav.bottom),titleTop:Math.round(h.top),controls:Math.round(stage.querySelector('button').getBoundingClientRect().bottom)};
+      });
+      console.log('LAYOUT',width,label,JSON.stringify(metrics));
+      assert.ok(metrics.overflow<=1,'Horizontal overflow');
+      assert.ok(metrics.titleTop>90 && Math.abs(metrics.gap)<22,'Check header clearance');
+    };
+    await checkLayout('Royal Oak');
+    const next=hero.getByRole('button',{name:'Nächstes Modell'});
+    for (const [name,link] of [['Submariner','/rolex/submariner'], ['Reverso','/jaeger-lecoultre/reverso'],['Royal Oak','/audemars-piguet/royal-oak']]) {
+      await next.click();
+      await hero.locator('h1').filter({hasText:name}).waitFor();
+      await hero.locator('img[alt*="'+name+'"]').evaluate(img=>img.decode());
+      assert.equal(await hero.getByRole('link',{name:name+' entdecken'}).getAttribute('href'),link);
+      await checkLayout(name);
+    }
+    await next.press('ArrowLeft');
+    await hero.locator('h1').filter({hasText:'Reverso'}).waitFor();
+    await next.press('ArrowRight');
+    await hero.locator('h1').filter({hasText:'Royal Oak'}).waitFor();
+    const promos=page.getByRole('region',{name:'Kollektionen im Fokus'});
+    await promos.scrollIntoViewIfNeeded();
+    assert.equal(await promos.locator('a').count(),2);
+    for (const picture of await promos.locator('img').all()) {
+      await picture.scrollIntoViewIfNeeded();
+      await picture.evaluate(img=>img.decode());
+    }
+    const rects=await promos.locator('a').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
+    assert.equal(Math.abs(rects[0]-rects[1])<2,width>760);
+    console.log('BANNERS',width,'both linked images loaded');
+    if (width===1440) {
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await hero.scrollIntoViewIfNeeded();
+      await page.mouse.move(0,0);
+      await hero.getByRole('button',{name:'Diashow pausieren'}).waitFor();
+      await hero.locator('h1').filter({hasText:'Submariner'}).waitFor();
+      await hero.getByRole('button',{name:'Diashow pausieren'}).click();
+      await hero.getByRole('button',{name:'Diashow starten'}).waitFor();
+      console.log('AUTOPLAY and pause verified');
+    }
+    console.log('PAGE_ERRORS',width,errors.join(',')||'none');
+    assert.equal(errors.length,0);
+    await page.close();
+  }
+} finally { await browser.close(); }

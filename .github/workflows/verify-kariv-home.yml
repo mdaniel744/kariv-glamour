@@ -1,15 +1,13 @@
-name: Check watch homepage
+name: Check the deployed watch homepage
 on:
   push:
     branches: ['checks/kariv-home-85958a8']
 permissions:
   contents: read
 jobs:
-  verify:
+  public-home:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,14 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install locked packages
-        run: npm exec --yes pnpm@10.34.4 -- install --ignore-scripts --frozen-lockfile
-      - name: Check homepage rendering, images, shopping routes and brand choice
-        run: node --test --test-concurrency=3 tests/*.test.mjs
-      - name: Build storefront
-        run: npm exec --yes pnpm@10.34.4 -- build
-      - name: Confirm the five public campaign destinations respond
+      - name: Test the public desktop and mobile layouts on the runner
         run: |
-          for path in /audemars-piguet/royal-oak /rolex/submariner /jaeger-lecoultre/reverso /brands/grand-seiko /rolex/daytona; do
-            curl -sSfL --max-time 35 --retry 1 --output /dev/null --write-out '%{response_code} %{url_effective}\n' "https://24kariv.com$path"
-          done
+          cp tests/public-home-smoke.mjs "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+          node public-home-smoke.mjs
