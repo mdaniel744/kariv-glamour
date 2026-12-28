@@ -29,7 +29,13 @@ function fixture({
     rpc(name, params) {
       assert.equal(name, 'kariv_escrow_checkout_ready_dealers');
       assert.equal(params.p_store_id, 'kariv');
-      return { eq(field, id) {
+      return { select(columns) {
+        assert.equal(columns, 'policy_revision');
+        return { limit: async n => {
+          assert.equal(n, 1);
+          return { data: destinations, error: destinationError };
+        } };
+      }, eq(field, id) {
         assert.equal(field, 'dealer_user_id');
         assert.equal(id, 'dealer-new');
         return { maybeSingle: async () => ({ data: destinations.some(row => row.purchase_route === 'escrow' && row.verified_at) ? { policy_revision: 1 } : null, error: destinationError }) };
@@ -86,8 +92,14 @@ function fixture({
     assert.ok(specifier in imports, `Unmocked dependency ${specifier}`);
     return imports[specifier];
   }, module, module.exports);
-  return { getProductPurchasePolicy: module.exports.getProductPurchasePolicy, reads };
+  return { getProductPurchasePolicy: module.exports.getProductPurchasePolicy, catalogOrderNotice: module.exports.catalogOrderNotice, reads };
 }
+
+test('catalogue notice states a payment pause only after confirming no eligible dealers', async () => {
+  assert.match(await fixture().catalogOrderNotice(), /derzeit pausiert/);
+  assert.match(await fixture({destinationError: new Error()}).catalogOrderNotice(), /jeweiligen Angebot/);
+  assert.equal(await fixture({destinations: [{policy_revision: 1}]}).catalogOrderNotice(), '');
+});
 
 const karivProduct = {
   id: 'watch-1', dealer_id: null, price: 4000, sale_price: 3500, currency: 'EUR',

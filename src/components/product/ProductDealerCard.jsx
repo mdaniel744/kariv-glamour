@@ -30,7 +30,9 @@ export default function ProductDealerCard({ product, initialProfile = null }) {
             <p className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground">{locale === 'cs' ? 'Prodejce' : locale === 'de' ? 'Verkäufer' : 'Sold By'}</p>
             <p className="text-sm text-foreground break-words group-hover:text-primary transition-colors">{profile?.displayName || product.dealerName || (locale === 'cs' ? 'Zobrazit profil prodejce' : locale === 'de' ? 'Händlerprofil ansehen' : 'View Dealer Profile')}</p>
             {profile?.country && <p className="text-xs text-muted-foreground">{profile.country}</p>}
-            {profile?.ratingsAvailable === true ? (
+            {profile?.ratingsAvailable === true && Number(profile.totalReviews) === 0 ? (
+              <p className="mt-1 text-xs text-muted-foreground">{locale === 'de' ? 'Noch keine Bewertungen' : locale === 'cs' ? 'Zatím bez hodnocení' : 'No reviews yet'}</p>
+            ) : profile?.ratingsAvailable === true ? (
               <div className="flex items-center gap-1.5 mt-0.5">
                 <StarRating rating={Math.round(averageRating)} size={10} />
                 <span className="text-[10px] text-muted-foreground">{averageRating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ({Number(profile.totalReviews || 0)} {locale === 'cs' ? 'hodnocení' : locale === 'de' ? 'Bewertungen' : 'reviews'})</span>

@@ -4,6 +4,21 @@ import { STORE_ID } from './supabaseData.js';
 import { isOfferUnderReview, loadVerifiedMarketplaceDealers, resolveListingDealerId } from './marketplaceDealers.js';
 import { evaluatePurchasePolicy } from './purchasePolicy.js';
 
+// A storefront notice only. A positive result never authorizes an individual order.
+export async function catalogOrderNotice() {
+  const unknown = 'Ob Sie eine Uhr online bestellen können, sehen Sie im jeweiligen Angebot.';
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) return unknown;
+  try {
+    const { data, error } = await supabaseAdmin.rpc('kariv_escrow_checkout_ready_dealers', { p_store_id: STORE_ID })
+      .select('policy_revision').limit(1);
+    if (error || !Array.isArray(data)) return unknown;
+    if (!data.length) return 'Onlinebestellungen sind derzeit pausiert. Sie können Uhren vergleichen und Fragen an den Kundenservice senden.';
+    return data[0]?.policy_revision > 0 ? '' : unknown;
+  } catch {
+    return unknown;
+  }
+}
+
 function currentSourcePrice(product = {}) {
   const regular = Number(product.price);
   const proposedSale = Number(product.sale_price ?? product.salePrice);

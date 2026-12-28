@@ -20,7 +20,7 @@ const HERO = {
   link: '/shop',
 };
 
-export default function HeroSection() {
+export default function HeroSection({ orderNotice }) {
   const { t } = useTranslation();
   const { locale, fromEuro, formatMoney } = useStorefrontPricing();
   const budget = fromEuro(10000);
@@ -50,9 +50,15 @@ export default function HeroSection() {
             {t(HERO.title[2])} <span className="text-[#9b7333]">{t(HERO.title[3])}</span>
           </h1>
 
-          <p className="hidden max-w-xl text-lg leading-8 text-[#496057] dark:text-[#d0d8df] md:block">
-            {t(HERO.description)}
-          </p>
+          {orderNotice ? (
+            <p className="max-w-xl text-sm font-medium leading-relaxed text-[#213d34] dark:text-[#d0d8df] md:text-lg">
+              {orderNotice} <a href="/customer-service" className="underline underline-offset-4">Kontakt</a>
+            </p>
+          ) : (
+            <p className="hidden max-w-xl text-lg leading-8 text-[#496057] dark:text-[#d0d8df] md:block">
+              {t(HERO.description)}
+            </p>
+          )}
 
           <form
             onSubmit={submitSearch}

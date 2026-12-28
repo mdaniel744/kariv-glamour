@@ -377,7 +377,8 @@ test('compact sold-by card shows zero reviews and a distinct unavailable state',
     product,
     initialProfile: { displayName: 'New Dealer', ratingsAvailable: true, averageRating: 0, totalReviews: 0 },
   }));
-  assert.match(zeroHtml, /0\.0 \(0 reviews\)/);
+  assert.match(zeroHtml, /No reviews yet/);
+  assert.doesNotMatch(zeroHtml, /data-stars/);
   assert.match(zeroHtml, /href="\/customer-service"/);
   assert.match(zeroHtml, /without signing in/);
 
@@ -386,7 +387,7 @@ test('compact sold-by card shows zero reviews and a distinct unavailable state',
     initialProfile: { displayName: 'New Dealer', ratingsAvailable: false },
   }));
   assert.match(unavailableHtml, /Ratings unavailable/);
-  assert.doesNotMatch(unavailableHtml, /0\.0 \(0 reviews\)/);
+  assert.doesNotMatch(unavailableHtml, /No reviews yet/);
 });
 
 test('dealer customer reviews render after related products and the trust banner', () => {

@@ -4,10 +4,10 @@
   "customerService": "Kundenservice",
   "searchPlaceholder": "Suche nach Marke, Kollektion, Referenznummer...",
   "searchPlaceholderMobile": "Suche nach Marke, Kollektion...",
-  "buyWatch": "Uhr kaufen",
+  "buyWatch": "Uhren entdecken",
   "watchBrands": "Uhrenmarken",
   "watchCategories": "Uhrenkategorien",
-  "topDeals": "Top Angebote",
+  "topDeals": "Alle Uhren",
   "watchCollections": "Uhrenkollektionen",
   "karivSecurity": "Kariv Schutz",
   "watchGuides": "Uhrenratgeber",
@@ -27,7 +27,7 @@
     "shippingDelivery": "Versand & Lieferung"
   },
   "footer": {
-    "description": "Ein unabhängiger Uhrenmarktplatz mit Sitz in Prag. Sie kaufen beim geprüften Händler, der im Angebot genannt ist.",
+    "description": "Ein unabhängiger Uhrenmarktplatz mit Sitz in Prag. Ihr Vertragspartner beim Kauf ist der Händler, der im Angebot genannt ist.",
     "company": "Unternehmen",
     "service": "Kundenservice",
     "legal": "Rechtliches",

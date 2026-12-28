@@ -1,3 +1,4 @@
+import { catalogOrderNotice } from '@/lib/purchasePolicyServer';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import ShopPageClient from '@/components/next-pages/ShopPageClient';
@@ -52,6 +53,7 @@ export async function generateMetadata(props) {
 
 export default async function LocaleShopPage(props) {
   const { locale, request } = await shopRequest(props);
+  const notice = catalogOrderNotice();
   let initialResults;
   if (request.page > 1) {
     initialResults = await readPage(locale, request.search);
@@ -65,5 +67,15 @@ export default async function LocaleShopPage(props) {
     }
   }
 
-  return <ShopPageClient key={request.search} initialSearch={request.search} initialResults={initialResults} />;
+  const orderNotice = await notice;
+  return (
+    <>
+      {orderNotice && (
+        <p className="mx-auto max-w-7xl border-b border-border px-5 py-4 text-sm leading-relaxed">
+          {orderNotice} <a href="/customer-service" className="font-medium underline underline-offset-4">Kontakt</a>
+        </p>
+      )}
+      <ShopPageClient key={request.search} initialSearch={request.search} initialResults={initialResults} />
+    </>
+  );
 }

@@ -11,12 +11,12 @@ import EditorialSection from '@/components/home/EditorialSection';
 import EditorialHero from '@/components/home/EditorialHero';
 import TrustBar from '@/components/shared/TrustBar';
 
-export default function HomePageClient({ featured, newArrivals, certifiedPreOwned, brands }) {
+export default function HomePageClient({ featured, newArrivals, certifiedPreOwned, brands, orderNotice }) {
   const { t } = useTranslation();
 
   return (
     <div className="-mt-16 md:-mt-28">
-      <HeroSection />
+      <HeroSection orderNotice={orderNotice} />
       <BrandMarquee initialBrands={brands} />
       <CategoryGrid />
       <PopularModels />
