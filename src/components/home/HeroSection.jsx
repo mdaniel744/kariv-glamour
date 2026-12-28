@@ -104,7 +104,7 @@ export default function HeroSection() {
         <div className={styles.photo} key={item.model} data-active={i === current}
           style={{ '--tone': item.tone }} aria-hidden={i !== current}>
           <MediaImage src={item.image} alt={item.alt} fill sizes="(max-width: 760px) 100vw, 66vw"
-            quality={85} priority={i === 0} fetchPriority={i === 0 ? 'high' : 'low'}
+            quality={84} priority={i === 0} fetchPriority={i === 0 ? 'high' : 'low'}
             style={{ objectFit: 'cover', objectPosition: item.position }} />
         </div>
       ))}

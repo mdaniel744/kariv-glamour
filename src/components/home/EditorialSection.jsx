@@ -29,7 +29,7 @@ export default function EditorialSection() {
             <LocalizedLink key={guide.slug} to={`/guides/${guide.slug}`} className="group block">
               <div className="h-full flex flex-col">
                 <div className="relative mb-6 aspect-[16/10] overflow-hidden bg-secondary">
-                  <MediaImage src={photos[index]} alt="" fill sizes="(max-width: 767px) 100vw, 390px" quality={78}
+                  <MediaImage src={photos[index]} alt="" fill sizes="(max-width: 767px) 100vw, 390px" quality={76}
                     className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
                 </div>
                 <span className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-primary">{t(guide.tagKey)}</span>
