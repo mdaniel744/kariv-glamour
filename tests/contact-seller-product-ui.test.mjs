@@ -168,33 +168,28 @@ test('dealer-owned product renders standard cart actions plus Contact Seller cho
   assert.doesNotMatch(html, />Ask an Expert</);
 });
 
-test('a vetted dealer watch with paused payments keeps its guest cart, checkout summary and attribution', () => {
+test('a vetted dealer watch with paused payments retains attribution without advertising a purchase', () => {
   const html = renderProduct({
     ...baseProduct, dealerId: 'dealer-1',
     purchasePolicy: { dealerId: 'dealer-1', sellerName: 'Chronos Prague', sellerApproved: true, purchaseRoute: 'manual_review' },
   });
-  assert.match(html, /href="\/checkout\/watch-1"[^>]*>View checkout</);
-  assert.match(html, />Add to Cart</);
+  assert.match(html, />Currently unavailable</);
+  assert.doesNotMatch(html, /href="\/checkout\/|>Add to Cart<|>In Stock<|>Make an offer</i);
   assert.match(html, /Sold by Chronos Prague/i);
-  assert.doesNotMatch(html, /Online payment is currently unavailable|Price and buyer protection|Item price before VAT/);
-  assert.match(html, /href="\/buyer-protection"/);
-  assert.match(html, /<details[^>]*><summary[^>]*>How Buyer Protection works<\/summary>/);
-  assert.doesNotMatch(html, /<details[^>]*\bopen\b/);
-  assert.match(html, /<details[^>]*>[\s\S]*?Buyer Protection is automatically included[\s\S]*?href="\/buyer-protection"[\s\S]*?<\/details>/);
+  assert.doesNotMatch(html, /Bank transfer in euros|Price and buyer protection|Item price before VAT/);
+  assert.match(html, /href="\/customer-service"/);
   assert.doesNotMatch(html, />Buy Now<|href="\/(?:login|register)/);
 });
 
-test('the foreign price and dealer stay visible with a guest request for an EUR price', () => {
+test('foreign-currency listings keep their price without an order or alternate payment CTA', () => {
   const html = renderProduct({
     ...baseProduct, currency: 'CHF', dealerId: 'dealer-1',
     purchasePolicy: { dealerId: 'dealer-1', sellerName: 'Chronos Prague', sellerApproved: true, purchaseRoute: 'manual_review' },
   });
   assert.match(html, /CHF 12000/);
   assert.match(html, /Sold by Chronos Prague/i);
-  assert.match(html, /href="\/checkout\/watch-1"[^>]*>View checkout</);
-  assert.match(html, /id="dealer-contact"/);
-  assert.match(html, /mailto:info@24kariv\.com\?subject=[^"]*watch-1/);
-  assert.doesNotMatch(html, />Buy Now<|Bank transfer in euros/);
+  assert.match(html, />Currently unavailable</);
+  assert.doesNotMatch(html, /href="\/checkout\/|>Buy Now<|>Add to Cart<|Bank transfer in euros|mailto:/);
 });
 
 test('an unassigned watch offers no purchase or contact action', () => {
@@ -211,11 +206,19 @@ test('a German buyer sees the shipping and return terms next to an orderable wat
   const html = renderProduct(approved, 'de');
   const terms = localizedText('de', 'pages.productDetail.germanDelivery', shipping.getShippingTerms('DE'));
   assert.ok(html.includes(terms));
+  assert.match(html, /Inkl\. 19 % MwSt\./);
+  assert.match(html, /24 Stunden/);
+  assert.match(html, /nach bestätigtem Zahlungseingang/);
+  assert.match(html, /<details/);
   assert.match(html, /href="\/legal\/shipping-policy"/);
   assert.match(html, /Rücksendekosten/);
   assert.match(html, /href="\/legal\/returns-refund-policy"/);
   const paused = renderProduct({ ...approved, stockQuantity: 0 }, 'de');
   assert.ok(!paused.includes(terms));
+  assert.doesNotMatch(paused, /href="\/checkout\/|Auf Lager|Jetzt kaufen|In den Warenkorb/);
+  const blocked = renderProduct({ ...approved, purchasePolicy: { ...approved.purchasePolicy, purchaseRoute: 'manual_review' } }, 'de');
+  assert.match(blocked, /Derzeit nicht verfügbar/);
+  assert.doesNotMatch(blocked, /href="\/checkout\/|Auf Lager|Jetzt kaufen|In den Warenkorb|Banküberweisung/);
 });
 
 test('all storefront languages define the seller contact action labels', () => {

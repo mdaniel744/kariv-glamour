@@ -11,14 +11,13 @@ import { selectShopResults } from '../src/lib/shopSearch.js';
 const dealerId = 'dealer-alpha';
 const purchasePolicy = { dealerId, sellerApproved: true, purchaseRoute: 'escrow', sellerName: 'Atelier Alpha' };
 const options = { locale: 'en', url: 'https://24kariv.com/en/product/watch', purchasePolicy };
-test('only a verified public offer with a matching price survives an escrow payment outage', () => {
+test('an escrow outage prevents an offer even for a vetted dealer with the exact listing price', () => {
   const policy = { ...purchasePolicy, purchaseRoute: 'manual_review', escrowRequired: true,
     sourceValueEur: 2500, reasonCodes: ['escrow_payment_unavailable'] };
   const offer = (changes = {}, watch = {}) => buildProductMerchantSchema({ ...product, ...watch }, {
     locale: 'de', url: 'https://24kariv.com/product/watch', purchasePolicy: { ...policy, ...changes },
   }).offers;
-  assert.equal(offer().price, 2500);
-  assert.equal(offer().seller.name, 'Atelier Alpha');
+  assert.equal(offer(), undefined);
   for (const changes of [{ sellerApproved: false }, { dealerId: 'other' }, { escrowRequired: false },
     { sourceValueEur: 3000 }, { reasonCodes: [] }, { reasonCodes: ['escrow_payment_unavailable', 'hold'] }]) {
     assert.equal(offer(changes), undefined);
@@ -172,7 +171,9 @@ test('missing/invalid price, currency or publication status does not produce a f
   for (const updates of [{ price: null }, { price: 0 }, { price: -1 }, { currency: 'not valid' }, { isPublished: false }]) {
     assert.equal(buildProductMerchantSchema({ ...product, ...updates }, options).offers, undefined);
   }
-  assert.equal(buildProductMerchantSchema({ ...product, stockQuantity: 0 }, options).offers.availability, 'https://schema.org/OutOfStock');
+  for (const change of [{ stockQuantity: 0 }, { availability: 'Sold' }, { availability: 'Reserved' }]) {
+    assert.equal(buildProductMerchantSchema({ ...product, ...change }, options).offers, undefined);
+  }
 });
 
 test('real product images resolve to absolute URLs and unsupported image schemes are excluded', () => {
@@ -221,8 +222,8 @@ test('visible product and card prices use the same helpers as structured data an
     assert.match(source, /formatPrice\(pricing\.price, pricing\.currency\)/);
     assert.doesNotMatch(source, /formatPrice\(product\.(salePrice|price)\)/);
   }
-  assert.match(detail, /disabled=\{!canViewCheckout\}/);
-  assert.match(detail, /if \(!canViewCheckout\) return/);
+  assert.match(detail, /canPurchase = canOrderWatch\(product, purchasePolicy\)/);
+  assert.match(detail, /if \(!canPurchase\) return/);
   const route = readFileSync(new URL('../app/[locale]/product/[slug]/page.jsx', import.meta.url), 'utf8');
   assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy \}\)/);
   assert.doesNotMatch(route, /PreOrder|referenceNumber \|\| undefined|salePrice \|\| product\.price/);

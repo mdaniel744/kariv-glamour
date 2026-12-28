@@ -3,12 +3,14 @@
 // whole fields so an older custom CMS policy can still be authoritative.
 const LEGACY_FIELDS = {
   'shipping-policy': [
+    '3671:19p23gf', // German shipping before the payment-receipt clarification
     '3425:6fzexn', '4021:1uq8tdo', '3274:5toi75',
     '3202:ll4jl5', '3731:8uiigh', '2982:d5l761', '89:lbi03f', '97:1y2f5ks', '95:eso6og',
     '2864:kiz1zc', '3388:18k4u3t', '2667:1lg2zxi',
     '3275:83xc12', '3820:1i3jo2e', '3062:tuzyzu',
   ],
   'returns-refund-policy': [
+    '7030:5umlga', // German returns before the current and historical order distinction
     '6221:1tcslrs', '7334:1d53qi7', '5964:zsobvn',
     '5668:7xacne', '6655:1cilovc', '5393:1ph5dvn',
     '6121:1fusar3', '7085:1i4agvy', '5736:1t5tg2b', '82:79b4f', '83:sgr8h6', '76:4p2pif',
@@ -19,6 +21,7 @@ const LEGACY_FIELDS = {
     '2342:1rf7qu3', '2710:18j4yr1', '2108:17mc56z',
   ],
   'terms-and-conditions': [
+    '7665:cqp7mt', // German terms before the reservation deadline disclosure
     '6913:15emxx7', '7735:zw4d7p', '6122:1vonrrx',
     '6649:1rsc2s4', '7461:1ldaje0', '5804:lqfnmb',
     '6671:1ha1822', '7485:1slxc0x', '5891:nq80q3', '83:1ikrfn', '87:1fke4jf', '58:16tlq71',

@@ -6,6 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as jsxRuntime from 'react/jsx-runtime';
 import ts from 'typescript';
+import { isUsableDealerName } from '../src/lib/marketplaceDealers.js';
 
 const STORE_ID = '7efd71bc-0287-4f40-8a2f-1de330c49522';
 
@@ -57,10 +58,10 @@ test('public dealer reviews exclude private buyer, order, and moderation identif
   });
 });
 
-function serverFixture({ applicationStatus = 'approved', reviewError = null, reviewHeadResult = undefined, reviewRows = null, onSelect = null } = {}) {
+function serverFixture({ applicationStatus = 'approved', companyName = 'Prague Watch House', reviewError = null, reviewHeadResult = undefined, reviewRows = null, onSelect = null } = {}) {
   const tables = {
     dealer_applications: [{
-      dealer_user_id: 'dealer-1', store_id: STORE_ID, company_name: 'Prague Watch House',
+      dealer_user_id: 'dealer-1', store_id: STORE_ID, company_name: companyName,
       country: 'Czech Republic', status: applicationStatus, created_at: '2026-09-20T00:00:00.000Z',
     }],
     products: [
@@ -148,7 +149,7 @@ function serverFixture({ applicationStatus = 'approved', reviewError = null, rev
     react: { cache: (fn) => fn },
     '@/lib/supabaseAdmin': { isSupabaseAdminConfigured: true, supabaseAdmin: { from } },
     '@/lib/supabaseData': { STORE_ID },
-    '@/lib/orderIdentities': { loadIdentities: async () => new Map([['dealer-1', { fullName: 'Dealer User', imageUrl: '/dealer.webp' }]]) },
+    './marketplaceDealers.js': { isUsableDealerName },
     '@/lib/dealerReviewsData': dealerReviewsData,
   });
 }
@@ -220,6 +221,11 @@ test('dealer rating totals remain exact beyond a normal result page without tran
 
 test('unapproved dealer never receives a public product-page profile preview', async () => {
   const { getProductDealerPreviewData } = serverFixture({ applicationStatus: 'pending' });
+  assert.equal(await getProductDealerPreviewData('dealer-1'), null);
+});
+
+test('address-only approval never receives a seller badge or profile preview', async () => {
+  const { getProductDealerPreviewData } = serverFixture({ companyName: '43 Quai Perrache, 69002 Lyon' });
   assert.equal(await getProductDealerPreviewData('dealer-1'), null);
 });
 
@@ -372,6 +378,8 @@ test('compact sold-by card shows zero reviews and a distinct unavailable state',
     initialProfile: { displayName: 'New Dealer', ratingsAvailable: true, averageRating: 0, totalReviews: 0 },
   }));
   assert.match(zeroHtml, /0\.0 \(0 reviews\)/);
+  assert.match(zeroHtml, /href="\/customer-service"/);
+  assert.match(zeroHtml, /without signing in/);
 
   const unavailableHtml = renderToStaticMarkup(React.createElement(Card, {
     product,

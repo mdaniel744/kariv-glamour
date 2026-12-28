@@ -1,7 +1,7 @@
 import 'server-only';
 import { isSupabaseAdminConfigured, supabaseAdmin } from './supabaseAdmin.js';
 import { STORE_ID } from './supabaseData.js';
-import { loadVerifiedMarketplaceDealers, resolveListingDealerId } from './marketplaceDealers.js';
+import { isOfferUnderReview, loadVerifiedMarketplaceDealers, resolveListingDealerId } from './marketplaceDealers.js';
 import { evaluatePurchasePolicy } from './purchasePolicy.js';
 
 function currentSourcePrice(product = {}) {
@@ -43,6 +43,10 @@ export async function getProductPurchasePolicy(productOrId) {
     product = data;
   }
   if (!product) return null;
+  // A stale basket or a direct order request must not bypass publication holds.
+  if (isOfferUnderReview(product.id)) {
+    return { ...evaluatePurchasePolicy({}), reasonCodes: ['offer_under_review'] };
+  }
 
   const dealerId = resolveListingDealerId(product);
   const sourcePrice = currentSourcePrice(product);

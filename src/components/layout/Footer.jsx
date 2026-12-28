@@ -68,6 +68,9 @@ export default function Footer() {
                 </p>
               )}
             </address>
+            <LocalizedLink to="/legal/widerruf" className="mt-5 inline-flex items-center rounded border border-current px-4 py-3 text-sm font-semibold text-[#213d34] hover:underline dark:text-white">
+              Vertrag widerrufen
+            </LocalizedLink>
             <div className="mt-8">
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary dark:text-white">
                 {t('footer.appearance')}

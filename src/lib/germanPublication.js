@@ -1,6 +1,7 @@
 // Shared with the Kariv ECOM feed. Inputs are listing fields and a dealer name
 // resolved from current, same-store marketplace approval by the caller.
 import { reviewedGermanEdition } from './reviewedGermanPublication.js';
+import { isOfferUnderReview, isUsableDealerName } from './marketplaceDealers.js';
 const emptyFact = /^(?:-|–|—|n\/?a|none|null|unknown|unbekannt|nicht angegeben|nicht bekannt|tbd|test|placeholder)$/iu;
 const placeholderImage = /(?:^|\/)(?:placeholder|no[-_]?image|image[-_]?missing|default[-_]?watch)(?:[._/-]|$)/iu;
 const germanProse = /\b(?:der|die|das|den|dem|des|diese[rsnm]?|eine?[rsmn]?|keine?[rsmn]?|ist|sind|mit|und|aus|ohne|zum|zur|für|wurde|wird|bei|liegt|hat|trägt|zeigen|befindet|verkauf|neuwertig|ungetragen|getragen|gebraucht|zustand|lieferumfang|uhr|papieren?|zifferblatt|armband|gehäuse|lünette|kaliber|edelstahl|saphirglas|revision|garantie|vollständig)\b/iu;
@@ -39,7 +40,8 @@ export function listingSourceLocale(row) {
 
 export function germanPublicationDecision(product) {
   if (product?.isPublished !== true) return { reason: 'inactive' };
-  if (!product.dealerId || !fact(product.dealerName)) return { reason: 'unverified_dealer' };
+  if (isOfferUnderReview(product.id)) return { reason: 'offer_under_review' };
+  if (!product.dealerId || !isUsableDealerName(fact(product.dealerName))) return { reason: 'unverified_dealer' };
   const sourceIsGerman = /^de(?:[-_]|$)/iu.test(product.sourceLocale || '');
   const reviewed = reviewedGermanEdition(product);
   const title = fact(product.productTitle_de) || reviewed?.title || (sourceIsGerman && fact(product.productTitle));

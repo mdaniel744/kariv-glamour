@@ -99,6 +99,14 @@ export default function LegalPage({ slug: slugProp, initialPage = null }) {
       </div>
 
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-10">{localize(page, 'title')}</h1>
+      {['returns-refund-policy', 'terms-and-conditions'].includes(slug) && (
+        <div className="mb-8 flex flex-wrap items-center gap-4">
+          <LocalizedLink to="/legal/widerruf" className="rounded bg-primary px-5 py-3 font-semibold text-primary-foreground">
+            Vertrag widerrufen
+          </LocalizedLink>
+          <span className="text-sm">Auch für Gäste und ohne Anmeldung.</span>
+        </div>
+      )}
       <CompanyDetails locale={locale} compact={slug !== 'impressum'} />
       {slug === 'authenticity-disclaimer' && (
         <section className="mb-10 rounded-2xl border border-border bg-card p-6 sm:p-8" aria-labelledby="seller-authenticity-checks">

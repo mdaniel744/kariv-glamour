@@ -32,7 +32,8 @@ export async function buildBrandCollectionMetadata({ params }, routeKey) {
   const inventory = await loadCollectionPageProducts(route, locale);
   const name = route.collection.name;
   const description = collectionDescription(route.collection, locale);
-  const title = locale === 'cs' ? `Hodinky ${route.brandName} ${name}` : locale === 'de'
+  const guideOnly = inventory.cards?.length === 0 && !inventory.links?.length;
+  const title = guideOnly ? `${route.brandName} ${name} – Modellführer` : locale === 'cs' ? `Hodinky ${route.brandName} ${name}` : locale === 'de'
     ? `${route.brandName} ${name} kaufen`
     : `Buy ${route.brandName} ${name} Watches`;
 
@@ -41,7 +42,7 @@ export async function buildBrandCollectionMetadata({ params }, routeKey) {
     path: `${route.pathPrefix}/${slug}`,
     title,
     index: inventory.cards === null || inventory.cards.length > 0,
-    description,
+    description: guideOnly ? `Aktuell keine Angebote für ${route.brandName} ${name}. ${description}` : description,
     image: route.collection.image,
   });
 }
@@ -67,6 +68,7 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
   const guide = getSeoLandingRoute(route.collection.guideSlug);
   const navigationTitle = { en: `Explore ${name}`, de: `${name} entdecken`, cs: `Více o kolekci ${name}` }[locale];
   const inventory = await loadCollectionPageProducts(route, locale);
+  const guideOnly = inventory.cards?.length === 0 && !inventory.links?.length;
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -92,7 +94,16 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
-      <BrandCollectionPageClient key={url} pageKey={route.pageKey} slug={slug} locale={locale} initialInventory={inventory} />
+      {guideOnly ? (
+        <article className="mx-auto max-w-6xl px-5 py-12 sm:px-7 md:py-16">
+          <Link href={`/brands/${route.brandSlug}`} className="text-sm text-primary underline underline-offset-4">Zur Marke {route.brandName}</Link>
+          <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Modellführer</p>
+          <h1 className="mt-3 font-display text-4xl font-semibold text-primary md:text-5xl">{name}</h1>
+          <p className="mt-5 text-lg">Für diese Modellreihe gibt es derzeit keine Angebote auf Kariv Glamour.</p>
+          {description && <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{description}</p>}
+          <Link className="mt-6 inline-block font-semibold text-primary underline underline-offset-4" href="/shop">Andere Uhren im Shop ansehen</Link>
+        </article>
+      ) : <BrandCollectionPageClient key={url} pageKey={route.pageKey} slug={slug} locale={locale} initialInventory={inventory} />}
       {(family.length > 0 || guide) && (
         <nav aria-label={navigationTitle} className="mx-auto max-w-6xl px-5 pb-10 sm:px-7">
           <h2 className="mb-3 text-sm font-semibold text-foreground">{navigationTitle}</h2>

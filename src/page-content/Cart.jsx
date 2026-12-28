@@ -7,7 +7,7 @@ import ShippingCountrySelect from '@/components/checkout/ShippingCountrySelect';
 import { useCart } from '@/lib/cartContext';
 import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
-import { getProductAvailability } from '@/lib/productMerchant';
+import { canOrderWatch } from '@/lib/productMerchant';
 import { readPurchasePolicy } from '@/lib/purchasePolicyUi';
 import { getCheckoutQuote } from '@/lib/checkoutTerms';
 import { readCartListings } from '@/actions/cart';
@@ -49,15 +49,15 @@ export default function Cart() {
 
   const list = listings.map(item => {
     const pricing = getPricing(item);
-    const inStock = Boolean(item.dealerId && getProductAvailability(item).inStock && pricing.price != null && pricing.currency);
     const policy = readPurchasePolicy(item);
     const quote = getCheckoutQuote({ amount: pricing.price, currency: pricing.currency, country, orderedAt });
-    return { item, pricing, policy, inStock, payable: inStock && pricing.currency === 'EUR' && quote.total != null && policy.purchaseRoute === 'escrow' };
+    return { item, pricing, policy, payable: canOrderWatch(item, policy) && quote.total != null };
   });
-  const selected = list.find(({ item }) => item.id === selectedId) || list.find(row => row.payable) || list.find(row => row.inStock) || list[0];
+  const orderable = list.filter(row => row.payable);
+  const selected = orderable.find(({ item }) => item.id === selectedId) || orderable[0];
   const subtotals = new Map();
-  for (const { pricing, inStock } of list) {
-    if (inStock) subtotals.set(pricing.currency, (subtotals.get(pricing.currency) || 0) + Math.round(pricing.price * 100));
+  for (const { pricing } of orderable) {
+    subtotals.set(pricing.currency, (subtotals.get(pricing.currency) || 0) + Math.round(pricing.price * 100));
   }
 
   if (loading || !cartRestored) return <div role="status" className="min-h-64 grid place-items-center">{t('common:loading')}</div>;
@@ -65,7 +65,7 @@ export default function Cart() {
     <p>{t('pages.cart.refreshError')}</p>
     <button className="mt-4 underline" onClick={() => setRetry(value => value + 1)}>{t('common:retry')}</button>
   </div>;
-  if (!selected) return (
+  if (!list.length) return (
     <div className="max-w-7xl mx-auto px-6 py-20 text-center">
       <ShoppingBag size={48} className="text-muted-foreground/30 mx-auto mb-6" />
       <h1 className="font-display text-3xl mb-3">{t('pages.cart.emptyTitle')}</h1>
@@ -82,10 +82,10 @@ export default function Cart() {
       </div>
       <div className="grid gap-8 lg:grid-cols-[1fr_minmax(22rem,0.65fr)] lg:gap-12">
         <section aria-label={t('pages.cart.title')}>
-          {list.length > 1 && <p className="mb-5 text-sm text-muted-foreground">{t('pages.cart.selectWatch')}</p>}
-          {list.map(({ item, pricing, policy, inStock }) => (
+          {orderable.length > 1 && <p className="mb-5 text-sm text-muted-foreground">{t('pages.cart.selectWatch')}</p>}
+          {list.map(({ item, pricing, policy, payable }) => (
             <article key={item.id} className="flex gap-4 border-b border-border py-5">
-              {list.length > 1 && <input type="radio" name="watch-for-checkout" checked={selected.item.id === item.id}
+              {payable && orderable.length > 1 && <input type="radio" name="watch-for-checkout" checked={selected.item.id === item.id}
                 aria-label={localize(item, 'productTitle') || t('common:currentlyUnavailable')}
                 className="accent-primary" onChange={() => setSelectedId(item.id)} />}
               {item.featuredImage && <LocalizedLink to={`/product/${productSlug(item)}`} className="shrink-0">
@@ -99,7 +99,7 @@ export default function Cart() {
                   {policy.sellerName ? t('pages.productDetail.soldByDealer', { seller: policy.sellerName }) : t('pages.productDetail.dealerPreview.viewProfile')}
                 </LocalizedLink></p>}
                 <p className="text-sm">{pricing.price != null ? formatMoney(pricing.price, pricing.currency) : t('common:priceUnavailable')}</p>
-                {item.productTitle && !inStock && <p className="text-xs text-muted-foreground">{t('common:currentlyUnavailable')}</p>}
+                {item.productTitle && !payable && <p className="text-xs text-muted-foreground">{t('common:currentlyUnavailable')}</p>}
               </div>
               <button aria-label={t('pages.cart.removeWatch')} onClick={() => removeFromCart(item.id)} className="self-start p-2 text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
             </article>
@@ -109,19 +109,17 @@ export default function Cart() {
           </div>}
           <LocalizedLink to="/shop" className="mt-5 inline-flex items-center gap-2 text-sm"><ArrowLeft size={14} />{t('pages.cart.continueShopping')}</LocalizedLink>
         </section>
-        <aside className="space-y-5 border border-border bg-card p-5 md:p-6 self-start">
+        {selected && <aside className="space-y-5 border border-border bg-card p-5 md:p-6 self-start">
           <h2 className="font-display text-xl">{t('pages.cart.summary')}</h2>
           {list.length > 1 && <p className="text-sm">{localize(selected.item, 'productTitle') || t('common:currentlyUnavailable')}</p>}
           <ShippingCountrySelect value={country} onChange={setCountry} locale={locale} />
           <PurchaseDisclosures amount={selected.pricing.price} currency={selected.pricing.currency} country={country} orderedAt={orderedAt}
             locale={locale} paymentAvailable={selected.payable} />
-          {selected.inStock && selected.pricing.currency !== 'EUR' && <LocalizedLink to={`/product/${productSlug(selected.item)}#dealer-contact`}
-            className="block text-sm underline">{t('pages.checkout.askEuroPrice')}</LocalizedLink>}
-          {selected.inStock && <LocalizedLink to={`/checkout/${selected.item.id}?destination=${country}`}
+          <LocalizedLink to={`/checkout/${selected.item.id}?destination=${country}`}
             className="block w-full bg-primary text-primary-foreground p-4 text-center text-sm font-medium">
             {t('pages.cart.checkout')}
-          </LocalizedLink>}
-        </aside>
+          </LocalizedLink>
+        </aside>}
       </div>
     </div>
   );

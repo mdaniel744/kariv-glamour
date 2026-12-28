@@ -51,7 +51,7 @@ export default function DealerCustomerReviewsPreview({ dealer }) {
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 id="dealer-customer-reviews-title" className="truncate text-xl font-semibold text-foreground sm:text-2xl">
+                  <h2 id="dealer-customer-reviews-title" className="break-words text-xl font-semibold text-foreground sm:text-2xl">
                     {dealer.displayName}
                   </h2>
                   <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-primary">

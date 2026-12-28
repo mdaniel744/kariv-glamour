@@ -251,6 +251,7 @@ test('public reads require an unambiguous approved independent dealer before tra
   const catalog = {
     ...fixtures,
     dealer_applications: [
+      app('address', 'approved', '2026-01-01', 'kariv', '43 Quai Perrache, 69002 Lyon'),
       app('house', 'approved', '2026-01-01'), app('pending', 'approved', '2026-01-01'), app('pending', 'pending', '2026-01-02'),
       app('foreign', 'approved', '2026-01-01', 'other'), app('tied', 'approved', '2026-01-01'), app('tied', 'rejected', '2026-01-01'),
       app('unknown', 'approved', '2026-01-01'), app('unknown', 'pending', null), app('blank', 'approved', '2026-01-01', 'kariv', ' '),
@@ -259,7 +260,7 @@ test('public reads require an unambiguous approved independent dealer before tra
     products: [
       watch('p0'), watch('p1', 'house'), watch('p2', 'dealer', 'foreign'), watch('p3', null, 'dealer'), watch('p4', 'tied'),
       watch('p5', 'pending'), watch('p6', 'unknown'), watch('p7', 'foreign'), watch('p8', 'blank'), watch('p9', 'dealer', 'dealer'),
-      watch('p10', 'dealer', null, 'draft'),
+      watch('p10', 'dealer', null, 'draft'), watch('p11', 'address'),
     ],
   };
   const requests = useFixtureEndpoint(t, { catalog, rowLimit: 2 });
@@ -273,6 +274,7 @@ test('public reads require an unambiguous approved independent dealer before tra
   assert.deepEqual(page.map((p) => p.id), ['p9']);
   assert.deepEqual(await Products.filter({ slug: 'p1', isPublished: true }), []);
   assert.equal((await readEditorProduct('p1')).dealerId, 'house');
+  assert.equal((await readEditorProduct('p11')).dealerId, 'address');
 });
 
 test('dealer verification failure rejects the read and is retried without caching an empty public catalogue', async (t) => {
@@ -528,6 +530,26 @@ test('external ECOM edits reach search, slug and ID lookup on the next read', as
   item.status = 'active';
   assert.equal((await findPublicProductBySlug(item.slug)).id, item.id);
   assert.equal((await Products.get(item.id)).productTitle, 'Daytona Deutsch');
+});
+
+test('offer holds block public ID, slug, search and sitemap inventory but keep another watch of that reference and editor access', async (t) => {
+  const watches = [
+    ['cacafa00-9e0f-40e9-b67e-57fe011aad36', 'IW500107', 'held-iwc'],
+    ['4cacce1b-7463-46c9-846a-b97e0841a87a', 'Q622656J', 'held-jlc'],
+    ['bdaa235f-7fcb-4437-ac19-f52aaadc7fa2', 'IW500107', 'other-iwc'],
+  ].map(([id, reference_number, slug]) => ({
+    ...completeWatch, id, reference_number, slug, status: 'active', store_id: 'kariv', stock_quantity: 1,
+  }));
+  useFixtureEndpoint(t, { catalog: { ...fixtures, products: watches, translations: [] } });
+  const { findPublicProductBySlug } = await import('../src/actions/publicProducts.js');
+  for (const watch of watches.slice(0, 2)) {
+    assert.equal(await Products.get(watch.id), null);
+    assert.equal(await findPublicProductBySlug(watch.slug), null);
+    assert.equal(await findPublicProductBySlug(watch.id), null);
+    assert.equal((await readEditorProduct(watch.id)).id, watch.id);
+  }
+  assert.deepEqual((await Products.listPublished()).map(p => p.id), [watches[2].id]);
+  assert.equal((await findPublicProductBySlug(watches[2].slug)).id, watches[2].id);
 });
 
 test('conflicting canonical URLs and ambiguous old titles never identify a different watch', async (t) => {

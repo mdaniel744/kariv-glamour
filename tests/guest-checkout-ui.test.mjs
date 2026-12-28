@@ -29,7 +29,7 @@ function component(path, imports) {
   return exports.default;
 }
 
-test('signed-out checkout renders the watch, address fields, country, and escrow quote without waiting for authentication', () => {
+function checkoutFixture() {
   const empty = () => null;
   const formatMoney = (amount, currency = 'EUR') => new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(amount);
   const imports = {
@@ -52,13 +52,17 @@ test('signed-out checkout renders the watch, address fields, country, and escrow
   const props = {
     id: 'watch', destination: 'DE', initialProduct: { id: 'watch', productTitle: 'Testuhr', dealerId: 'verified', price: 1390,
       currency: 'EUR', availability: 'In Stock', isPublished: true, stockQuantity: 1,
-      purchasePolicy: { dealerId: 'verified', sellerName: 'Uhrenhaus', purchaseRoute: 'escrow' } },
+      purchasePolicy: { dealerId: 'verified', sellerApproved: true, sellerName: 'Uhrenhaus', purchaseRoute: 'escrow' } },
   };
+  return { Checkout, props, imports, empty };
+}
+
+test('signed-out checkout renders the watch, address fields, country, and escrow quote without waiting for authentication', () => {
+  const { Checkout, props } = checkoutFixture();
   const html = renderToStaticMarkup(React.createElement(Checkout, props));
   assert.match(html, /als Gast bestellen/);
   assert.match(html, /name="email"/);
   assert.match(html, /name="shipping-postalCode"/);
-  assert.match(html, /<dt>Versicherter Versand<\/dt><dd[^>]*>Kostenlos<\/dd>/);
   assert.match(html, /Rechnungsadresse/);
   assert.match(html, /value="DE" selected/);
   assert.doesNotMatch(html, /value="AT"|Zusätzliche MwSt/);
@@ -67,15 +71,50 @@ test('signed-out checkout renders the watch, address fields, country, and escrow
   const blocked = renderToStaticMarkup(React.createElement(Checkout, { ...props, initialProduct: {
     ...props.initialProduct, purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'manual_review' },
   } }));
-  assert.match(blocked, /Onlinezahlung derzeit nicht verfügbar/);
+  assert.match(html, /24 Stunden reserviert/);
+  assert.match(html, /bestätigtem Zahlungseingang/);
+  assert.match(blocked, /Derzeit nicht verfügbar/);
   assert.match(blocked, /Testuhr/);
-  const foreignListing = renderToStaticMarkup(React.createElement(Checkout, { ...props, initialProduct: {
-    ...props.initialProduct, currency: 'USD',
-  } }));
-  assert.match(foreignListing, /1.390,00/);
-  assert.match(foreignListing, /Beim Händler einen Angebotspreis in Euro anfragen/);
-  assert.match(foreignListing, /href="\/product\/testuhr#dealer-contact"/);
-  assert.doesNotMatch(foreignListing, /Zahlungspflichtig bestellen/);
+  assert.doesNotMatch(blocked, /<form|<input|Banküberweisung|Zahlungspflichtig bestellen/);
+  for (const change of [
+    { currency: 'USD' }, { stockQuantity: 0 }, { dealerId: 'different' }, { isPublished: false },
+    { purchasePolicy: { ...props.initialProduct.purchasePolicy, sellerApproved: false } },
+  ]) {
+    const unavailable = renderToStaticMarkup(React.createElement(Checkout, { ...props,
+      initialProduct: { ...props.initialProduct, ...change } }));
+    assert.match(unavailable, /Derzeit nicht verfügbar/);
+    assert.doesNotMatch(unavailable, /<form|<input|Banküberweisung|Zahlungspflichtig bestellen/);
+    assert.match(unavailable, /href="\/product\/testuhr"/);
+  }
+});
+
+test('refreshed carts exclude paused watches from checkout and subtotals', () => {
+  const { props, imports, empty } = checkoutFixture();
+  const renderCart = listings => {
+    const Cart = component('src/page-content/Cart.jsx', {
+      ...imports,
+      react: {
+        ...React,
+        // Render the state after the server refresh has supplied the items.
+        useState: initial => [Array.isArray(initial) ? listings : initial === true ? false : initial, empty],
+        useEffect: empty,
+      },
+      'lucide-react': { ArrowLeft: empty, ShoppingBag: empty, Trash2: empty },
+      '@/lib/cartContext': { useCart: () => ({ cartRestored: true, cartItems: [] }) },
+      '@/actions/cart': {},
+      '@/hooks/useSEO': { useSEO: empty },
+    });
+    return renderToStaticMarkup(React.createElement(Cart));
+  };
+  const paused = { ...props.initialProduct, id: 'paused', productTitle: 'Pausiert', price: 990,
+    purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'manual_review' } };
+  const none = renderCart([paused]);
+  assert.match(none, /Derzeit nicht verfügbar/);
+  assert.doesNotMatch(none, /href="\/checkout\/|Banküberweisung|Bestellübersicht/);
+  const mixed = renderCart([paused, props.initialProduct]);
+  assert.match(mixed, /href="\/checkout\/watch\?destination=DE"/);
+  assert.doesNotMatch(mixed, /href="\/checkout\/paused|2\.380,00/);
+  assert.match(mixed, /1\.390,00/);
 });
 
 test('guest retries retain two independent 256-bit keys; confirmed orders and account changes get new keys', () => {

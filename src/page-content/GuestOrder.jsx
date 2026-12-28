@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { confirmBuyerInspection, confirmPaymentSent, flagOrder, getGuestReceipt, restoreGuestOrderAccess } from '@/actions/orders';
 import { uploadPaymentProof } from '@/actions/storage';
+import { useCheckoutQuoteTime } from '@/hooks/useCheckoutQuoteTime';
+import { currentPaymentDeadline } from '@/lib/checkoutTerms';
 
 const states = {
   pending_review: 'Bestellung eingegangen',
@@ -58,6 +60,8 @@ export default function GuestOrder({ id }) {
   }
 
   const o = receipt?.order;
+  const clock = useCheckoutQuoteTime();
+  const deadline = currentPaymentDeadline(o, clock ?? Date.now());
   const awaitingPayment = o?.escrowStatus === 'dealer_accepted' && o.purchaseStatus === 'awaiting_payment';
   const inspected = Boolean(o?.buyerInspectionAcceptedAt);
   const openIssue = ['open', 'under_review'].includes(receipt?.dispute?.status);
@@ -78,7 +82,8 @@ export default function GuestOrder({ id }) {
       </section>
       {awaitingPayment && !o.paymentProofUrl && <section className="space-y-3">
         <h2 className="text-xl">Zahlung per Banküberweisung</h2>
-        {o.sellerPaymentInstructions ? <>
+        {deadline ? <>
+          <p>Reserviert bis {deadline} Uhr (Berliner Zeit). Bitte überweisen Sie nach Fristablauf nicht mehr. Falls der Betrag bereits unterwegs ist, reichen Sie Ihren Zahlungsbeleg ein.</p>
           <p className="break-all">Verwendungszweck: {o.orderReference}</p>
           <p className="whitespace-pre-line">{o.sellerPaymentInstructions}</p>
         </> : <p>Bitte überweisen Sie vorerst keinen Betrag. Falls Sie bereits bezahlt haben, können Sie Ihren Beleg einreichen oder den Kundenservice kontaktieren.</p>}

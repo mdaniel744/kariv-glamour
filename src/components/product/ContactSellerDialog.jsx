@@ -15,7 +15,7 @@ import { productSlug } from '@/lib/slug';
 export default function ContactSellerDialog({ product, sellerName }) {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
-  const { localePath } = useLanguage();
+  const { localePath, locale } = useLanguage();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [requestType, setRequestType] = useState('quote');
@@ -93,7 +93,7 @@ export default function ContactSellerDialog({ product, sellerName }) {
             </DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
               {t('pages.productDetail.sellerContact.description', {
-                seller: sellerName || t('pages.productDetail.verifiedDealer'),
+                seller: sellerName || product.dealerName || (locale === 'de' ? 'dem Verkäufer' : 'the seller'),
               })}
             </DialogDescription>
           </DialogHeader>
@@ -136,6 +136,9 @@ export default function ContactSellerDialog({ product, sellerName }) {
               <p className="rounded-xl border border-border bg-card p-4 text-sm leading-relaxed text-muted-foreground">
                 {t('pages.productDetail.sellerContact.signInRequired')}
               </p>
+              <LocalizedLink to="/customer-service" className="block text-sm text-primary underline underline-offset-4">
+                {locale === 'de' ? 'Ohne Anmeldung eine Händlerfrage an Kariv senden' : 'Ask Kariv about this seller without signing in'}
+              </LocalizedLink>
               <LocalizedLink
                 to={`/login?returnTo=${encodeURIComponent(returnTo)}`}
                 className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-4 text-[11px] font-medium uppercase tracking-[0.14em] text-primary-foreground"

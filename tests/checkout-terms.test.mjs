@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getCheckoutQuote } from '../src/lib/checkoutTerms.js';
+import { currentPaymentDeadline, getCheckoutQuote } from '../src/lib/checkoutTerms.js';
 import { getEscrowCopy } from '../src/lib/escrowCopy.js';
+
+test('bank instructions expire at the actual reservation cutoff and cannot restart on refresh', () => {
+  const order = { purchaseStatus: 'awaiting_payment', sellerPaymentInstructions: 'confirmed', reservationExpiresAt: '2026-12-28T13:25:00Z' };
+  const cutoff = Date.parse(order.reservationExpiresAt);
+  assert.match(currentPaymentDeadline(order, cutoff - 1), /14:25/);
+  assert.equal(currentPaymentDeadline(order, cutoff), '');
+  assert.equal(currentPaymentDeadline(order, cutoff + 1000), '');
+  for (const change of [{ reservationExpiresAt: null }, { purchaseStatus: 'cancelled' }, { sellerPaymentInstructions: '' }]) {
+    assert.equal(currentPaymentDeadline({ ...order, ...change }, cutoff - 1), '');
+  }
+});
 
 test('net, included German VAT and free shipping reconcile to the advertised cent', () => {
   for (const [gross, net, vat] of [[3750, 3151.26, 598.74], [1950.50, 1639.08, 311.42], [0.03, 0.03, 0], [0.04, 0.03, 0.01]]) {

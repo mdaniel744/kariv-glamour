@@ -9,9 +9,8 @@ import { Products, Brands, Collections, LegalPages, STORE_ID, isCatalogDatabaseC
 import { withReviewedCardTitle } from '@/lib/listingEditorial';
 import { getLegalPageFallback, mergeLegalPageFallbacks, resolveLegalPage } from '@/lib/legalPageFallbacks';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { loadIdentities } from '@/lib/orderIdentities';
 import { loadApprovedDealerReviews, summarizeDealerReviews } from '@/lib/dealerReviewsData';
-import { loadVerifiedMarketplaceDealers } from '@/lib/marketplaceDealers';
+import { isUsableDealerName, loadVerifiedMarketplaceDealers, publicDealerWebsite } from '@/lib/marketplaceDealers';
 
 export const getProductById = cache(async (id) => {
   if (!id) return null;
@@ -215,7 +214,7 @@ async function getRealDealerProfile(userId) {
       specialties: data.specialties || [],
       establishedYear: data.established_year || null,
       responseTime: data.response_time || '',
-      websiteUrl: data.website_url || '',
+      websiteUrl: publicDealerWebsite(data.website_url),
       averageRating: 0,
       totalReviews: 0,
     };
@@ -224,39 +223,25 @@ async function getRealDealerProfile(userId) {
   }
 }
 
-// Until a dealer fills out their real DealerProfileSettings form (or while
-// the dealer_profiles table doesn't exist at all yet), fall back to what we
-// already have on file — their approved application's company name/website,
-// and their Clerk account photo — rather than showing a bare "Dealer"
-// placeholder with no image.
-async function getFallbackDealerProfile(userId) {
-  const [application, identities] = await Promise.all([
+// Only use data already public on the profile and product page. Neither a
+// Clerk account nor an application contact is a public business identity.
+export async function getDealerProfileSummary(userId) {
+  if (!userId) return null;
+  const [application, profile] = await Promise.all([
     supabaseAdmin
-      .from('dealer_applications').select('company_name, website, status')
+      .from('dealer_applications').select('company_name, website, country, status')
       .eq('store_id', STORE_ID).eq('dealer_user_id', userId)
       .order('created_at', { ascending: false }).limit(1).maybeSingle()
       .then(({ data }) => data).catch(() => null),
-    loadIdentities([userId]),
+    getRealDealerProfile(userId),
   ]);
-  const approvedApplication = application?.status === 'approved' ? application : null;
-  const identity = identities.get(userId);
-  const displayName = approvedApplication?.company_name || identity?.fullName || '';
-  const logoImage = identity?.imageUrl || '';
-  if (!displayName && !logoImage) return null;
-
+  if (application?.status !== 'approved' || !isUsableDealerName(application.company_name)) return null;
   return {
-    displayName,
-    bio: '', bannerImage: '', location: '', specialties: [], establishedYear: null, responseTime: '',
-    websiteUrl: approvedApplication?.website || '',
-    logoImage,
-    averageRating: 0,
-    totalReviews: 0,
+    ...profile,
+    displayName: application.company_name.trim(),
+    country: application.country?.trim() || '',
+    websiteUrl: profile?.websiteUrl || publicDealerWebsite(application.website),
   };
-}
-
-export async function getDealerProfileSummary(userId) {
-  if (!userId) return null;
-  return (await getRealDealerProfile(userId)) || (await getFallbackDealerProfile(userId));
 }
 
 export const getDealerPageData = cache(async (userId) => {

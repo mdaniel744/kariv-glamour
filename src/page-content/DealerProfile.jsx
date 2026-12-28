@@ -7,16 +7,19 @@ import StarRating from '@/components/dealer/StarRating';
 import DealerReviewCard from '@/components/dealer/DealerReviewCard';
 import DealerReviewComposer from '@/components/dealer/DealerReviewComposer';
 import ProductCard from '@/components/shared/ProductCard';
-import { BadgeCheck, MapPin, Clock, Globe, ShieldCheck, Star, Package } from 'lucide-react';
+import { BadgeCheck, MapPin, Clock, Globe, Star, Package } from 'lucide-react';
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
+import { COMPANY_DETAILS } from '@/lib/companyDetails';
+import LocalizedLink from '@/components/LocalizedLink';
+
 export default function DealerProfile({
   id: idProp,
   initialProfile = null,
   initialListings = [],
   initialReviews = [],
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = idProp || (typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '');
   const { user } = useAuth();
   const [profile, setProfile] = useState(initialProfile);
@@ -60,7 +63,10 @@ export default function DealerProfile({
     );
   }
 
-  const displayName = profile?.displayName || listings[0]?.dealerName || t('components.productCard.verifiedDealer');
+  const displayName = profile?.displayName?.trim();
+  if (!displayName || profile.verifiedStatus !== 'verified') return null;
+  const german = (i18n.resolvedLanguage || i18n.language || 'de').startsWith('de');
+  const subject = encodeURIComponent(`${german ? 'Händleranfrage' : 'Dealer inquiry'} – ${displayName}`);
   const avgRating = profile?.averageRating || (reviews.length > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0);
   const totalReviews = profile?.totalReviews || reviews.length;
   const activeListings = listings.filter(p => p.availability === 'In Stock');
@@ -110,9 +116,9 @@ export default function DealerProfile({
                 <span className="text-sm text-foreground font-medium">{avgRating.toFixed(1)}</span>
                 <span className="text-xs text-muted-foreground">({t('components.dealerReviews.reviewsCount', { count: totalReviews })})</span>
               </div>
-              {profile?.location && (
+              {(profile.location || profile.country) && (
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin size={12} /> {profile.location}
+                  <MapPin size={12} /> {[...new Set([profile.location, profile.country].filter(Boolean))].join(', ')}
                 </span>
               )}
               {profile?.responseTime && (
@@ -122,7 +128,7 @@ export default function DealerProfile({
               )}
               {profile?.websiteUrl && (
                 <a href={profile.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline">
-                  <Globe size={12} /> {t('pages.portal.labelWebsite')}
+                  <Globe size={12} /> {new URL(profile.websiteUrl).hostname}
                 </a>
               )}
             </div>
@@ -134,6 +140,18 @@ export default function DealerProfile({
             </div>
           </div>
         </div>
+
+        <section className="mb-8 border border-border bg-card p-5 text-sm leading-relaxed">
+          <h2 className="font-semibold">{german ? 'Verkäufer und Kontakt' : 'Seller and contact'}</h2>
+          <p className="mt-2">{t('components.dealerProfile.businessRole', { dealer: displayName })}</p>
+          <p className="mt-2 text-muted-foreground">{german
+            ? 'Die Zulassung bezieht sich auf das Händlerkonto bei Kariv. Für Fragen zum Verkäufer, zum Versandort oder zur Rücksendung erreichen Sie Kariv auch ohne Anmeldung.'
+            : 'Approval applies to the dealer account on Kariv. For questions about the seller, dispatch location or returns, you can contact Kariv without signing in.'}</p>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-primary underline underline-offset-4">
+            <a href={`mailto:${COMPANY_DETAILS.email}?subject=${subject}`}>{COMPANY_DETAILS.email}</a>
+            <LocalizedLink to="/customer-service">{german ? 'Kariv-Kontaktformular' : 'Kariv contact form'}</LocalizedLink>
+          </div>
+        </section>
 
         {/* Bio */}
         {profile?.bio && (
@@ -214,13 +232,7 @@ export default function DealerProfile({
           )}
         </div>
 
-        {/* Trust note */}
-        <div className="border border-primary/20 bg-primary/5 p-5 mb-12 flex items-start gap-3">
-          <ShieldCheck size={18} className="text-primary flex-shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground">
-            {t('components.dealerProfile.businessRole', { dealer: displayName })}
-          </p>
-        </div>
+
       </div>
     </div>
   );

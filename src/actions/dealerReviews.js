@@ -97,16 +97,12 @@ export async function getDealerRatingSummaries(dealerIds) {
     approvedIds = approvedPublicDealerIds(ids, applicationRows);
     if (approvedIds.length === 0) return {};
 
-    const [reviewResult, identities] = await Promise.all([
-      loadApprovedRatingRows(approvedIds),
-      loadIdentities(approvedIds).catch(() => new Map()),
-    ]);
+    const reviewResult = await loadApprovedRatingRows(approvedIds);
 
     return buildDealerRatingSummaries({
       dealerIds: approvedIds,
       reviewRows: reviewResult.rows,
       applicationRows,
-      identitiesById: identities,
       ratingsAvailable: reviewResult.ratingsAvailable,
     });
   } catch (error) {

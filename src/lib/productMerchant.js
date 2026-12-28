@@ -184,6 +184,17 @@ export function getProductAvailability(product = {}) {
   };
 }
 
+// A positive inventory count alone does not mean a customer can place an
+// order. Use the same seller, payment and stock checks for the UI and JSON-LD.
+// The server re-evaluates the policy and reserves the unit on submission.
+export function canOrderWatch(product, policy = product?.purchasePolicy) {
+  if (!product?.dealerId || policy?.dealerId !== product.dealerId ||
+      policy.sellerApproved !== true || policy.purchaseRoute !== 'escrow') return false;
+  const source = getProductPricing(product);
+  return getProductAvailability(product).inStock && source.currency === 'EUR' &&
+    source.price != null && Math.round(source.price * 100) > 0;
+}
+
 function knownIdentifier(value) {
   const identifier = typeof value === 'string' ? value.trim() : '';
   return identifier && !/[<>\u0000-\u001f]/u.test(identifier)
@@ -235,16 +246,8 @@ export function buildProductMerchantSchema(product, { locale, url, purchasePolic
   const description = product.reviewedBuyingNote ? summary
     : productLocalizedText(product, 'productDescription', locale) || summary || productListingFacts(product, locale);
   const dealerId = product.dealerId;
-  const approvedSeller = dealerId && purchasePolicy?.dealerId === dealerId && purchasePolicy.sellerApproved === true;
-  // A verified dealer can still advertise a price and take enquiries while
-  // escrow is unavailable. Other manual reviews never qualify.
-  const listedForEnquiry = approvedSeller && locale === 'de' && availability.inStock
-    && purchasePolicy.purchaseRoute === 'manual_review' && purchasePolicy.escrowRequired === true
-    && purchasePolicy.reasonCodes?.length === 1 && purchasePolicy.reasonCodes[0] === 'escrow_payment_unavailable'
-    && purchasePolicy.sourceValueEur === source.price;
-  const hasOffer = approvedSeller && (purchasePolicy.purchaseRoute === 'escrow' || listedForEnquiry)
-    && source.currency === 'EUR' && source.price != null;
-  const sellerName = approvedSeller ? knownIdentifier(purchasePolicy.sellerName) : undefined;
+  const hasOffer = Boolean(purchasePolicy) && canOrderWatch(product, purchasePolicy);
+  const sellerName = hasOffer ? knownIdentifier(purchasePolicy.sellerName) : undefined;
   return {
     '@context': SCHEMA.slice(0, -1), '@type': 'Product', '@id': `${url}#product`, url,
     name: merchantPlainText(localizedField(product, 'productTitle', locale)),

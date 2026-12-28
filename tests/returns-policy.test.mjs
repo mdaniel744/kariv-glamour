@@ -54,6 +54,32 @@ test('German deliveries disclose who pays postage for withdrawal and defects bef
   assert.match(buyerProtection, /trägt der Händler die angemessenen Rücksendekosten/);
 });
 
+test('German storefront distinguishes new checkout deadlines from prior orders and statutory returns', () => {
+  const { pages } = JSON.parse(readFileSync(new URL('../src/locales/de/common.json', import.meta.url), 'utf8'));
+  const terms = getLegalPageFallback('terms-and-conditions').content_de;
+  const shipping = getLegalPageFallback('shipping-policy').content_de;
+  const returns = getLegalPageFallback('returns-refund-policy').content_de;
+  const protection = pages.buyerProtection;
+  for (const text of [terms, protection.howItWorks.steps[1].text]) {
+    assert.match(text, /24 Stunden/);
+    assert.match(text, /Kariv Glamour s\.r\.o\./);
+    assert.match(text, /Überweisen Sie nach .*nicht mehr/);
+  }
+  for (const text of [terms, pages.authentication.purchaseDesc, protection.hero.description]) {
+    assert.match(text, /bestätigter Zustellung .*bis zu 14 Tage/i);
+  }
+  assert.match(shipping, /Zahlungseingang bestätigt .*1–3 Werktage für die Bearbeitung/);
+  assert.match(shipping, /sofortigen Zahlungseingang/);
+  assert.doesNotMatch(shipping, /Bei Bestellungen ab/);
+  assert.match(shipping, /Für frühere Bestellungen/);
+  assert.match(returns, /Bei einer früheren Bestellung mit direkter Zahlung/);
+  assert.match(returns, /Online-Widerrufsfunktion.*an den Händler oder per E-Mail an Kariv/);
+  assert.match(returns, /innerhalb von 14 Tagen nach Ihrem Widerruf/);
+  assert.match(protection.moneyBack.returnSteps[1].text, /innerhalb von 14 Tagen nach Ihrem Widerruf/);
+  assert.match(protection.escrow.importantText, /älteren Bestellungen/);
+  assert.match(protection.moneyBack.withdrawalLink, /Vertrag widerrufen/);
+});
+
 test('the previously bundled returns terms are replaced even after a dashboard metadata edit', () => {
   const policy = getLegalPageFallback('returns-refund-policy');
   for (const [locale, start, end, accountOnly] of [

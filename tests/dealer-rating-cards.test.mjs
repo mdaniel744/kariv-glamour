@@ -226,7 +226,7 @@ test('batch summaries page through every approved review and never load an unapp
   const summaries = await actions.getDealerRatingSummaries(['dealer-1', 'dealer-2']);
   assert.equal(summaries['dealer-1'].totalReviews, 1005);
   assert.equal(summaries['dealer-2'], undefined);
-  assert.deepEqual(identityRequests, [['dealer-1']]);
+  assert.deepEqual(identityRequests, [], 'ratings should never read private account identities');
   assert.deepEqual(ranges, [[0, 999], [1000, 1999]]);
 });
 

@@ -19,7 +19,8 @@ function staticBrandForSlug(slug) {
   return BRAND_DATA.find((brand) => brand.slug === slug) || null;
 }
 
-function brandDescription(brand, name) {
+function brandDescription(brand, name, guideOnly = false) {
+  if (guideOnly) return `Derzeit gibt es auf Kariv Glamour keine Angebote für Uhren von ${name}. Entdecken Sie die Modellreihen im unabhängigen Markenführer.`;
   return germanEditorialField(brand, 'seoDescription') || germanEditorialField(brand, 'shortDescription')
     || `Vergleichen Sie Angebote für ${name} Uhren, Zustand und Verkäuferangaben auf Kariv Glamour. Unabhängiger Marktplatz ohne Verbindung zum Hersteller.`;
 }
@@ -32,9 +33,10 @@ export async function generateMetadata({ params }) {
   const { brand, products } = await getBrandPageData(slug, staticBrand?.name, locale);
   const availableLocales = products === null || products.some(hasCurrentOffer) ? SUPPORTED_LOCALES : [];
   const name = localizedField(brand, 'brandName', locale) || staticBrand?.name || slug;
-  const title = germanEditorialField(brand, 'seoTitle')
+  const guideOnly = availableLocales.length === 0;
+  const title = guideOnly ? `${name} Uhren – Markenführer` : germanEditorialField(brand, 'seoTitle')
     || (locale === 'cs' ? `Hodinky ${name}` : locale === 'de' ? `${name} Uhren kaufen` : `Buy ${name} Watches`);
-  const description = brandDescription(brand, name);
+  const description = brandDescription(brand, name, guideOnly);
 
   return localizedMetadata({
     locale,
@@ -61,6 +63,9 @@ export default async function BrandPage({ params }) {
   const name = localizedField(data.brand, 'brandName', locale) || staticBrand?.name || slug;
   const siteUrl = getSiteUrl();
   const brandUrl = `${siteUrl}/brands/${slug}`;
+  // A failed inventory read still uses the client recovery path. Only a
+  // complete snapshot can establish that there are no current offers.
+  const guideOnly = Array.isArray(data.products) && !data.products.some(hasCurrentOffer);
 
   const jsonLd = [
     {
@@ -70,7 +75,7 @@ export default async function BrandPage({ params }) {
       url: brandUrl,
       name: `${name} Uhren`,
       inLanguage: 'de',
-      description: brandDescription(data.brand, name),
+      description: brandDescription(data.brand, name, guideOnly),
       about: { '@type': 'Brand', name },
       publisher: { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'Kariv Glamour', url: siteUrl },
       isPartOf: { '@id': `${siteUrl}/#website` },
@@ -94,13 +99,23 @@ export default async function BrandPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <BrandRouteClient
+      {guideOnly ? (
+        <>
+          <section className="mx-auto max-w-7xl px-6 py-12 md:py-16">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Unabhängiger Markenführer</p>
+            <h1 className="mt-3 font-display text-4xl font-semibold text-primary md:text-5xl">{name} Uhren</h1>
+            <p className="mt-5 max-w-2xl text-lg">Derzeit gibt es auf Kariv Glamour keine Angebote für Uhren von {name}.</p>
+            <a className="mt-5 inline-block font-semibold text-primary underline underline-offset-4" href="/shop">Angebote anderer Marken ansehen</a>
+          </section>
+          {staticBrand && <BrandDirectory slug={slug} guideOnly />}
+        </>
+      ) : <BrandRouteClient
         slug={slug}
         directory={staticBrand ? <BrandDirectory slug={slug} /> : null}
         brand={data.brand}
         products={data.products?.map(brandCatalogProduct) ?? null}
         collections={data.collections}
-      />
+      />}
     </>
   );
 }

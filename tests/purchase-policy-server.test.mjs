@@ -136,6 +136,33 @@ test('an approved dealer sells through the verified platform escrow destination'
   assert.deepEqual(f.reads.map(({ table }) => table).sort(), ['dealer_applications', 'stores']);
 });
 
+test('an approved seller and payment destination cannot override an offer-specific hold', async () => {
+  const f = fixture({
+    application: { company_name: 'Dealer GmbH', status: 'approved', created_at: '2026-01-01' },
+    destinations: [{ purchase_route: 'escrow', verified_at: '2026-01-01' }],
+  });
+  for (const id of ['cacafa00-9e0f-40e9-b67e-57fe011aad36', '4cacce1b-7463-46c9-846a-b97e0841a87a']) {
+    const policy = await f.getProductPurchasePolicy({ ...dealerProduct, id });
+    assert.equal(policy.purchaseRoute, 'manual_review');
+    assert.deepEqual(policy.reasonCodes, ['offer_under_review']);
+    assert.equal(policy.directEligible, false);
+  }
+  assert.deepEqual(f.reads, []);
+  const other = await f.getProductPurchasePolicy({ ...dealerProduct, id: 'bdaa235f-7fcb-4437-ac19-f52aaadc7fa2' });
+  assert.equal(other.purchaseRoute, 'escrow');
+});
+
+test('an approved address alone cannot authorize a sale, even with a payment destination', async () => {
+  const input = {
+    application: { company_name: '43 Quai Perrache, 69002 Lyon', status: 'approved', created_at: '2026-01-01' },
+    destinations: [{ purchase_route: 'escrow', verified_at: '2026-01-01' }],
+  };
+  const policy = await fixture(input).getProductPurchasePolicy(dealerProduct);
+  assert.equal(policy.sellerApproved, false);
+  assert.equal(policy.purchaseRoute, 'manual_review');
+  assert.notEqual(policy.sellerName, input.application.company_name);
+});
+
 test('a legacy foreign-currency watch remains attributable but cannot be ordered in euros', async () => {
   const input = {
     application: { company_name: 'Watches SA', status: 'approved', created_at: '2026-01-01' },

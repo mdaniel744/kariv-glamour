@@ -85,6 +85,9 @@ export default function Authentication() {
           <div>
             <h2 className="mb-4 font-display text-2xl font-semibold text-foreground">{t('pages.authentication.purchaseTitle')}</h2>
             <p className="text-base leading-relaxed text-muted-foreground">{t('pages.authentication.purchaseDesc')}</p>
+            <LocalizedLink to="/buyer-protection" className="mt-4 inline-block text-base text-primary underline underline-offset-4">
+              {t('pages.buyerProtection.hero.secondaryCta')}
+            </LocalizedLink>
           </div>
         </div>
       </section>

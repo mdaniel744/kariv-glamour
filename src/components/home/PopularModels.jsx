@@ -7,14 +7,16 @@ import { HOME_MODEL_LINKS } from '@/lib/homeShopLinks';
 import MediaImage from '@/components/shared/MediaImage';
 
 export default function PopularModels() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const german = i18n.language?.startsWith('de');
 
   return (
     <section className="border-y border-border bg-secondary/55 py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          title={t('components.popularModels.title')}
-          subtitle={t('components.popularModels.subtitle')}
+          title={german ? 'Modellführer' : t('components.popularModels.title')}
+          subtitle={german ? 'Entdecken Sie die Besonderheiten dieser Modellreihen. Für manche Modelle liegen derzeit keine Angebote vor.' : t('components.popularModels.subtitle')}
+          linkLabel={german ? 'Zum Uhrenangebot' : undefined}
           linkTo="/shop"
         />
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

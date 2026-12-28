@@ -80,7 +80,8 @@ export default function ProductDealerRating({ dealerId, dealerName = '', initial
 
   if (!dealerId) return null;
 
-  const seller = summary?.displayName || dealerName || t('components.productCard.verifiedDealer');
+  const seller = summary?.displayName || dealerName;
+  if (!seller) return null;
   const averageRating = Number(summary?.averageRating || 0);
   const totalReviews = Number(summary?.totalReviews || 0);
   const ratingsAvailable = summary?.ratingsAvailable !== false;

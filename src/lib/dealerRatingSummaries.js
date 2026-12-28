@@ -1,3 +1,5 @@
+import { isUsableDealerName } from './marketplaceDealers.js';
+
 export const MAX_PUBLIC_DEALER_SUMMARIES = 50;
 
 const EMPTY_SUMMARY = Object.freeze({
@@ -37,14 +39,16 @@ function latestApplicationMap(dealerIds, applicationRows = []) {
 export function approvedPublicDealerIds(dealerIds, applicationRows = []) {
   const ids = normalizePublicDealerIds(dealerIds);
   const latestApplications = latestApplicationMap(ids, applicationRows);
-  return ids.filter((dealerId) => latestApplications.get(dealerId)?.status === 'approved');
+  return ids.filter((dealerId) => {
+    const row = latestApplications.get(dealerId);
+    return row?.status === 'approved' && isUsableDealerName(row.company_name);
+  });
 }
 
 export function buildDealerRatingSummaries({
   dealerIds,
   reviewRows = [],
   applicationRows = [],
-  identitiesById = new Map(),
   ratingsAvailable = true,
 }) {
   const ids = approvedPublicDealerIds(dealerIds, applicationRows);
@@ -66,15 +70,12 @@ export function buildDealerRatingSummaries({
   return Object.fromEntries(ids.map((dealerId) => {
     const aggregate = reviewTotals.get(dealerId);
     const approvedApplication = latestApplications.get(dealerId);
-    const identity = identitiesById instanceof Map
-      ? identitiesById.get(dealerId)
-      : identitiesById?.[dealerId];
     const averageRating = aggregate.count
       ? Math.round((aggregate.total / aggregate.count) * 10) / 10
       : 0;
 
     return [dealerId, {
-      displayName: approvedApplication?.company_name || identity?.fullName || '',
+      displayName: approvedApplication.company_name.trim(),
       verifiedStatus: approvedApplication ? 'verified' : 'unverified',
       averageRating,
       totalReviews: aggregate.count,

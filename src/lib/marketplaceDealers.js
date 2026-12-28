@@ -10,6 +10,43 @@ export function resolveListingDealerId(product = {}) {
 
 export const PUBLIC_DEALER_BATCH_SIZE = 50;
 
+// Temporary public offer holds. Use immutable offer IDs, never model numbers.
+// Remove individual entries only after the dealer has reconciled the listing.
+// This leaves inventory, editor access and existing order records untouched.
+const OFFER_REVIEW_HOLDS = new Set([
+  'cacafa00-9e0f-40e9-b67e-57fe011aad36', // IW500107 — confirm price and evidence for service history.
+  '4cacce1b-7463-46c9-846a-b97e0841a87a', // Q622656J — reconcile condition and dial colour.
+]);
+
+export function isOfferUnderReview(id) {
+  return typeof id === 'string' && OFFER_REVIEW_HOLDS.has(id.trim().toLowerCase());
+}
+
+// Reject obvious field mix-ups. Passing this check does not establish the
+// dealer's identity. ECOM still has to review the trader's documentation.
+export function isUsableDealerName(value) {
+  if (typeof value !== 'string') return false;
+  const name = value.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+  if (name.length > 256 || !/\p{L}/u.test(name) || /@|^https?:\/\/|^www\./iu.test(name)) return false;
+  const streetFirst = /^\d+[a-z]?\s*,?\s+(?:quai|rue|avenue|boulevard|place|cours|allée|chemin|route|via|calle)\b/iu;
+  const streetLast = /(?:straße|strasse|str\.|platz|gasse|weg|allee|ring|damm|ufer|chaussee|quai)\s+\d+[a-z]?(?:$|[ ,/-])/iu;
+  const numberedStreet = /^\d+[a-z]?\s+.+\s(?:street|st\.?|road|rd\.?|avenue|ave\.?|lane|drive|blvd\.?|way)(?:$|[ ,])/iu;
+  const postalAddress = /(?:^|\d[a-z]?,\s*)(?:[a-z]{1,2}-)?\d{4,6}\s+\p{L}/iu;
+  return ![streetFirst, streetLast, numberedStreet, postalAddress].some(pattern => pattern.test(name));
+}
+
+// Public profile URLs may come from older, unstructured dealer records.
+export function publicDealerWebsite(value) {
+  if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) return '';
+  try {
+    const url = new URL(value.trim());
+    if (url.username || url.password || !url.hostname.includes('.')) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
 function applicationTime(value) {
   const millis = Date.parse(value);
   if (!Number.isFinite(millis)) return null;
@@ -32,9 +69,9 @@ export function verifiedApplications(rows, owner) {
       continue;
     }
     const prior = latest.get(id);
-    const eligible = row.status === 'approved' && Boolean(row.company_name?.trim());
+    const eligible = row.status === 'approved' && isUsableDealerName(row.company_name);
     if (!prior || time > prior.time) latest.set(id, { time, eligible, row });
-    else if (time === prior.time && (!eligible || prior.row.company_name?.trim() !== row.company_name?.trim())) prior.eligible = false;
+    else if (time === prior.time && (!eligible || !prior.eligible || prior.row.company_name.trim() !== row.company_name.trim())) prior.eligible = false;
   }
   const approved = new Map();
   for (const [id, state] of latest) {

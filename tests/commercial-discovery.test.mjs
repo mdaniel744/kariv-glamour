@@ -126,7 +126,11 @@ test('Oyster Perpetual renders the real empty Rolex view, updates robots with in
   assert.equal((await getMeta()).robots.follow, true);
   assert.equal((await Buy.generateMetadata(buy)).robots.index, false);
   const html = renderToStaticMarkup(await Collection.default({ ...params('oyster-perpetual'), routeKey: 'rolex' }));
-  assert.match(html, /collectionPage.noWatches/);
+  assert.match(html, /Modellführer/);
+  assert.match(html, /derzeit keine Angebote/);
+  assert.match(html, /href="\/shop"/);
+  assert.doesNotMatch(html, /collectionPage.watchesTitle/);
+  assert.doesNotMatch((await getMeta()).title, /kaufen/i);
   assert.match(html, /Oyster Perpetual/);
   assert.match(html, /https:\/\/24kariv.com\/rolex\/oyster-perpetual/);
   items = null;

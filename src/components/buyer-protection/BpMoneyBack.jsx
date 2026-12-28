@@ -1,5 +1,6 @@
 import React from 'react';
 import { RotateCcw, ClipboardCheck, MessageCircle, PackageCheck, CreditCard } from 'lucide-react';
+import LocalizedLink from '@/components/LocalizedLink';
 import BpSection from './BpSection';
 
 const RETURN_ICONS = [MessageCircle, PackageCheck, CreditCard];
@@ -56,6 +57,11 @@ export default function BpMoneyBack({ copy }) {
               </div>
               <h3 className="font-display text-lg text-white mb-3">{s.title}</h3>
               <p className="text-sm text-white/70 leading-relaxed">{s.text}</p>
+              {i === 0 && copy.withdrawalLink && (
+                <LocalizedLink to="/legal/widerruf" className="mt-3 inline-block text-sm text-white underline underline-offset-4">
+                  {copy.withdrawalLink}
+                </LocalizedLink>
+              )}
             </div>
             );
           })}

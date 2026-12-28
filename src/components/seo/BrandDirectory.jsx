@@ -8,7 +8,7 @@ const canonicalTopics = SEO_LANDING_ROUTES.filter(route =>
   canonicalSeoSlug(route, SEO_LANDING_ROUTES) === route.slug
 );
 
-export default function BrandDirectory({ slug }) {
+export default function BrandDirectory({ slug, guideOnly = false }) {
   const brand = Object.values(BRAND_COLLECTION_GROUPS).find(group => group.brandSlug === slug);
   if (!brand) return null;
 
@@ -19,7 +19,7 @@ export default function BrandDirectory({ slug }) {
     { heading: 'Modellreihen', links: brand.collections.map(collection => ({
       href: `/${brand.pathPrefix}/${collection.slug}`, label: collection.name,
     })) },
-    { heading: 'Kauf nach Modell und Ausstattung', links: topicLinks(false) },
+    ...(!guideOnly ? [{ heading: 'Kauf nach Modell und Ausstattung', links: topicLinks(false) }] : []),
     { heading: 'Ratgeber', links: topicLinks(true) },
   ];
 
@@ -32,7 +32,7 @@ export default function BrandDirectory({ slug }) {
       related.set(href, { href, label: link.label_de || link.text_de });
     }
   }
-  groups.push({ heading: 'Weitere Marken und Themen', links: [...related.values()] });
+  if (!guideOnly) groups.push({ heading: 'Weitere Marken und Themen', links: [...related.values()] });
 
   const headingId = `verzeichnis-${slug}`;
   return <nav aria-labelledby={headingId} className="bg-secondary py-12 md:py-16">

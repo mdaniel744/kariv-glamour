@@ -13,9 +13,9 @@ import { useCart } from '@/lib/cartContext';
 import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
 import { productSlug } from '@/lib/slug';
-import { getProductAvailability } from '@/lib/productMerchant';
+import { canOrderWatch } from '@/lib/productMerchant';
 import { readPurchasePolicy } from '@/lib/purchasePolicyUi';
-import { getCheckoutQuote } from '@/lib/checkoutTerms';
+import { currentPaymentDeadline, getCheckoutQuote } from '@/lib/checkoutTerms';
 import { trackCheckoutOrderCreated } from '@/lib/googleAdsTag';
 import { getCheckoutAttempt, forgetCheckoutAttempt } from '@/lib/checkoutAttempt';
 import { formatShippingEstimate, getShippingAddressError, getShippingCountryCode } from '@/lib/shipping';
@@ -100,7 +100,7 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
   const pricing = revisedPricing?.locale === locale ? revisedPricing.value : getPricing(product || {});
   const purchasePolicy = readPurchasePolicy(product);
   const quote = getCheckoutQuote({ amount: pricing.price, currency: pricing.currency, country: shipping.country, orderedAt });
-  const availableToPurchase = getProductAvailability(product).inStock && pricing.currency === 'EUR' && quote.total != null && purchasePolicy.purchaseRoute === 'escrow';
+  const availableToPurchase = canOrderWatch(product, purchasePolicy) && pricing.currency === 'EUR' && quote.total != null;
   const billingDetails = separateBilling ? billing : shipping;
   const contactEmail = (user?.email || email).trim();
   const shippingError = getShippingAddressError(shipping);
@@ -154,19 +154,22 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
 
   if (result) {
     const { order, guestOrderPath, confirmationEmailSent } = result;
+    const deadline = currentPaymentDeadline(order, orderedAt ?? Date.now());
     const confirmedDelivery = formatShippingEstimate(order.shippingDetails?.deliveryEstimate, locale);
     return <section className="mx-auto max-w-2xl space-y-6 px-6 py-16">
       <Check className="text-primary" size={30} />
       <h1 className="font-display text-3xl">{t('pages.checkout.orderConfirmed')}</h1>
-      {order.purchaseStatus === 'awaiting_payment' && <p>{t('pages.checkout.orderReceived')}</p>}
+      {deadline && <p>{t('pages.checkout.orderReceived')}</p>}
+      {!deadline && order.purchaseStatus === 'awaiting_payment' && locale === 'de' && <p>Bitte überweisen Sie vorerst keinen Betrag. Prüfen Sie den Zahlungsstatus in Ihren Bestelldetails oder wenden Sie sich an den Kundenservice.</p>}
       {confirmationEmailSent && <p className="text-sm">{t('pages.checkout.emailSent', { email: order.customerEmail })}</p>}
       <dl className="space-y-3 border border-border p-5 text-sm">
         <div className="flex justify-between gap-4"><dt>{t('pages.checkout.orderRef')}</dt><dd>{order.orderReference || order.escrowReference}</dd></div>
         <div className="flex justify-between gap-4"><dt>{t('pages.checkout.total')}</dt><dd>{formatPrice(order.totalAmount, order.currency)}</dd></div>
         {confirmedDelivery && <div className="flex justify-between gap-4"><dt>{t('pages.checkout.estimatedDelivery')}</dt><dd>{confirmedDelivery}</dd></div>}
       </dl>
-      {order.purchaseStatus === 'awaiting_payment' && order.sellerPaymentInstructions && <section className="space-y-3 border border-primary/40 bg-card p-5">
+      {deadline && <section className="space-y-3 border border-primary/40 bg-card p-5">
         <h2 className="font-display text-xl">{t('pages.checkout.transferDetails')}</h2>
+        {locale === 'de' && <p>{t('pages.checkout.reservedUntil', { deadline })}</p>}
         <p className="whitespace-pre-line break-words text-sm">{order.sellerPaymentInstructions}</p>
         <p className="text-sm font-medium">{t('pages.checkout.total')} · {formatPrice(order.totalAmount, order.currency)}</p>
         <p className="break-all text-sm"><strong>{t('pages.checkout.transferReference')}</strong> · {order.orderReference || order.escrowReference}</p>
@@ -197,6 +200,14 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
   }
 
   const priceLabel = pricing.price != null && pricing.currency ? formatPrice(pricing.price, pricing.currency) : t('common:priceUnavailable');
+  if (!availableToPurchase) return (
+    <section className="mx-auto max-w-2xl space-y-5 px-6 py-16">
+      <h1 className="font-display text-3xl">{t('common:currentlyUnavailable')}</h1>
+      <p>{localize(product, 'productTitle')}</p>
+      <LocalizedLink to={`/product/${productSlug(product)}`} className="block underline">{t('pages.checkout.backToProduct')}</LocalizedLink>
+      <LocalizedLink to="/shop" className="block underline">{t('pages.cart.continueShopping')}</LocalizedLink>
+    </section>
+  );
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
       <LocalizedLink to={`/product/${productSlug(product)}`} className="inline-flex items-center gap-2 text-xs text-muted-foreground"><ArrowLeft size={14} />{t('pages.checkout.backToProduct')}</LocalizedLink>
@@ -234,8 +245,6 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
           </div>
           <PurchaseDisclosures amount={pricing.price} currency={pricing.currency} country={shipping.country} orderedAt={orderedAt}
             locale={locale} paymentAvailable={availableToPurchase} />
-          {pricing.currency && pricing.currency !== 'EUR' && purchasePolicy.dealerId && <LocalizedLink to={`/product/${productSlug(product)}#dealer-contact`}
-            className="block text-sm underline">{t('pages.checkout.askEuroPrice')}</LocalizedLink>}
           <p className="text-xs text-muted-foreground">{shipping.country === 'DE' && t('pages.checkout.returnPostage')}{' '}<LocalizedLink to="/legal/returns-refund-policy" className="underline">{t('pages.checkout.returnsPolicyLink')}</LocalizedLink></p>
           <label className="flex items-start gap-3 text-xs">
             <input type="checkbox" required checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-0.5 accent-primary" />
@@ -244,7 +253,7 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
           {checkoutError && <p role="alert" className="text-sm text-destructive">{checkoutError}</p>}
           <button type="submit" disabled={!canSubmit() || submitting}
             className="flex w-full items-center justify-center gap-2 bg-primary p-4 text-sm font-medium text-primary-foreground disabled:opacity-50">
-            <Lock size={15} />{t(!availableToPurchase ? 'common:currentlyUnavailable' : submitting ? 'pages.checkout.processing' : 'pages.checkout.submitPaidOrder')}
+            <Lock size={15} />{t(submitting ? 'pages.checkout.processing' : 'pages.checkout.submitPaidOrder')}
           </button>
         </section>
       </form>

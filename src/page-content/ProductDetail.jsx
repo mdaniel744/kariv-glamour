@@ -18,11 +18,10 @@ import SafeHtml from '@/components/shared/SafeHtml';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductDealerCard from '@/components/product/ProductDealerCard';
 import RelatedProducts from '@/components/product/RelatedProducts';
-import { getProductAvailability, getProductPricing, productLocalizedText } from '@/lib/productMerchant';
+import { canOrderWatch, getProductAvailability, productLocalizedText } from '@/lib/productMerchant';
 import { getShippingTerms } from '@/lib/shipping';
 import { checkoutPath as buildCheckoutPath, readPurchasePolicy } from '@/lib/purchasePolicyUi';
 import { listingAttribute, listingConditionLabel } from '@/lib/productCondition';
-import { COMPANY_DETAILS } from '@/lib/companyDetails';
 
 const EMPTY_RELATED = [];
 
@@ -113,18 +112,17 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const sellerDescription = product.reviewedSellerDescription?.[locale] ?? localize(product, 'productDescription');
   const wishlisted = isInWishlist(product.id);
   const pricing = getPricing(product);
-  const sourcePricing = getProductPricing(product);
   const availability = getProductAvailability(product);
   const purchasePolicy = readPurchasePolicy(product);
-  const canViewCheckout = purchasePolicy.sellerApproved && availability.inStock && pricing.price != null && pricing.currency != null;
-  const canPurchase = canViewCheckout && purchasePolicy.purchaseRoute === 'escrow' && sourcePricing.currency === 'EUR';
-  const deliveryTerms = locale === 'de' && canViewCheckout ? getShippingTerms('DE') : null;
+  const canPurchase = canOrderWatch(product, purchasePolicy);
+  const availabilityKey = availability.inStock && !canPurchase ? 'currentlyUnavailable' : availability.labelKey;
+  const deliveryTerms = locale === 'de' && canPurchase ? getShippingTerms('DE') : null;
   const conditionLabel = listingConditionLabel(product, locale);
   const inCart = isInCart(product.id);
 
   const checkoutPath = buildCheckoutPath(product.id);
   const handleCartAction = () => {
-    if (!canViewCheckout) return;
+    if (!canPurchase) return;
     if (!inCart) addToCart(product);
     router.push(localePath('/cart'));
   };
@@ -235,9 +233,12 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 <span className="font-display text-2xl text-foreground sm:text-3xl">{pricing.price != null && pricing.currency ? formatPrice(pricing.price, pricing.currency) : t('common:priceUnavailable')}</span>
                 }
               </div>
+              {locale === 'de' && pricing.price != null && pricing.currency === 'EUR' && (
+                <p className="mt-1 text-xs text-muted-foreground">{t('common:priceWithVat')}</p>
+              )}
               <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
-                <span className={`text-[10px] tracking-[0.1em] uppercase px-2 py-1 ${availability.inStock ? 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400' : 'bg-muted text-muted-foreground'}`}>
-                  {t(`common:${availability.labelKey}`)}
+                <span className={`text-[10px] tracking-[0.1em] uppercase px-2 py-1 ${canPurchase ? 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400' : 'bg-muted text-muted-foreground'}`}>
+                  {t(`common:${availabilityKey}`)}
                 </span>
                 {conditionLabel &&
                 <span className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground">{conditionLabel}</span>
@@ -262,21 +263,20 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
             {/* Actions */}
             <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
+              {canPurchase && <div className="grid gap-3 sm:grid-cols-2">
                 <button
                   onClick={handleCartAction}
-                  disabled={!canViewCheckout}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">
                   <ShoppingBag size={16} />
-                  {!canViewCheckout ? t('common:currentlyUnavailable') : inCart ? t('pages.productDetail.viewCart') : t('pages.productDetail.addToCart')}
+                  {inCart ? t('pages.productDetail.viewCart') : t('pages.productDetail.addToCart')}
                 </button>
-                {canViewCheckout && <LocalizedLink
+                <LocalizedLink
                   to={checkoutPath}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary transition-colors hover:bg-primary/5">
                   <Lock size={16} />
-                  {canPurchase ? t('pages.productDetail.buyNowDirect') : t('pages.productDetail.viewCheckout')}
-                </LocalizedLink>}
-              </div>
+                  {t('pages.productDetail.buyNowDirect')}
+                </LocalizedLink>
+              </div>}
               {purchasePolicy.dealerId && purchasePolicy.sellerName && (
                 <p className="text-sm text-muted-foreground">
                   <LocalizedLink to={`/dealer-profile/${encodeURIComponent(purchasePolicy.dealerId)}`} className="text-foreground underline underline-offset-2">
@@ -284,18 +284,13 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                   </LocalizedLink>
                 </p>
               )}
-              <ProductBuyerProtection locale={locale} paymentAvailable={canPurchase} />
-              {purchasePolicy.sellerApproved && (
+              {canPurchase && <ProductBuyerProtection locale={locale} paymentAvailable={canPurchase} />}
+              {canPurchase && (
                 <div id="dealer-contact" className="scroll-mt-32 space-y-3">
                   <ContactSellerDialog product={product} sellerName={purchasePolicy.sellerName} />
-                  {sourcePricing.currency && sourcePricing.currency !== 'EUR' && (
-                    <a className="block text-sm underline underline-offset-2"
-                      href={`mailto:${COMPANY_DETAILS.email}?subject=${encodeURIComponent(t('pages.productDetail.euroPriceRequest', { watch: product.id }))}`}>
-                      {t('pages.productDetail.askForEuroPrice')}
-                    </a>
-                  )}
                 </div>
               )}
+              {!canPurchase && <LocalizedLink to="/customer-service" className="inline-block text-sm underline underline-offset-4">{t('common:pages.customerService.title')}</LocalizedLink>}
             </div>
 
             {/* Trust cluster */}

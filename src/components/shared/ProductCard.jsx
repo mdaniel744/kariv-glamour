@@ -9,6 +9,7 @@ import { productSlug } from '@/lib/slug';
 import { listingAttribute, listingConditionLabel } from '@/lib/productCondition';
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
+import { canOrderWatch } from '@/lib/productMerchant';
 
 export default function ProductCard({ product, enableGallery = true }) {
   const { t } = useTranslation();
@@ -23,6 +24,13 @@ export default function ProductCard({ product, enableGallery = true }) {
   const [galleryActivated, setGalleryActivated] = useState(false);
   const title = product.reviewedCardTitle?.[locale] || localize(product, 'productTitle');
   const pricing = getPricing(product);
+  // Catalogue projections can omit checkout policy. Never infer that an
+  // item is purchasable from those projections or the stock count alone.
+  const unavailable = product.purchasePolicy
+    ? !canOrderWatch(product)
+    : product.isPublished === false || (product.stockQuantity != null && !(Number(product.stockQuantity) > 0))
+      || (product.availability && String(product.availability).trim().toLowerCase() !== 'in stock')
+      || (pricing.currency && pricing.currency !== 'EUR');
   const productPath = `/product/${encodeURIComponent(productSlug(product))}`;
   const facts = [listingConditionLabel(product, locale), listingAttribute(product.yearOfProduction)].filter(Boolean);
   const sourceImages = enableGallery
@@ -223,6 +231,10 @@ export default function ProductCard({ product, enableGallery = true }) {
             <span className="text-sm font-medium text-foreground">{pricing.price != null && pricing.currency ? formatPrice(pricing.price, pricing.currency) : t('common:priceUnavailable')}</span>
           )}
         </div>
+        {locale === 'de' && pricing.price != null && pricing.currency === 'EUR' && (
+          <p className="text-[11px] text-muted-foreground">{t('common:priceWithVat')}</p>
+        )}
+        {unavailable && <p className="text-xs font-medium">{t('common:currentlyUnavailable')}</p>}
         {facts.length > 0 && (
           <p className="text-[10px] tracking-wide text-muted-foreground">{facts.join(' · ')}</p>
         )}

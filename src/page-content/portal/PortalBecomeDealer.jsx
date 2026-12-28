@@ -6,9 +6,10 @@ import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Store, Check, Clock, X } from 'lucide-react';
 import { isDealer } from '@/lib/escrowConstants';
+import { isUsableDealerName } from '@/lib/marketplaceDealers';
 
 export default function PortalBecomeDealer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const [application, setApplication] = useState(null);
@@ -29,21 +30,24 @@ export default function PortalBecomeDealer() {
       .finally(() => setLoading(false));
   }, []);
 
+  const validName = isUsableDealerName(form.companyName);
+  const ready = validName && [form.phone, form.address, form.city, form.country].every(value => value.trim());
+  const german = (i18n.resolvedLanguage || i18n.language || 'de').startsWith('de');
   const handleSubmit = async () => {
-    if (submittingRef.current) return;
+    if (!ready || submittingRef.current) return;
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      const address = [form.address, form.postalCode, form.city].filter(Boolean).join(', ');
+      const address = [form.address, form.postalCode, form.city].map(value => value.trim()).filter(Boolean).join(', ');
       await submitDealerApplication({
         dealerUserId: user.id,
         contactEmail: user.email,
-        companyName: form.companyName,
-        phone: form.phone,
+        companyName: form.companyName.trim(),
+        phone: form.phone.trim(),
         taxId: form.taxId,
         website: form.website,
         address,
-        country: form.country,
+        country: form.country.trim(),
         message: form.message,
       });
       toast({ title: t('pages.portal.applicationSubmitted') });
@@ -108,13 +112,18 @@ export default function PortalBecomeDealer() {
 
       <div className="space-y-4">
         <div>
-          <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelCompanyName')}</label>
-          <input value={form.companyName} onChange={e => setForm({...form, companyName: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
+          <label htmlFor="companyName" className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelCompanyName')} *</label>
+          <input id="companyName" required autoComplete="organization" aria-describedby="companyNameHint" aria-invalid={Boolean(form.companyName) && !validName} value={form.companyName} onChange={e => setForm({...form, companyName: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
+          <p id="companyNameHint" className={`mt-2 text-xs ${form.companyName && !validName ? 'text-destructive' : 'text-muted-foreground'}`}>
+            {german
+              ? 'Bitte geben Sie den vollständigen rechtlichen Namen Ihres Unternehmens an. Dieser Name erscheint öffentlich als Verkäufer. Tragen Sie die Anschrift unten separat ein.'
+              : 'Enter your full legal business name. Buyers will see it as the seller. Enter your business address separately below.'}
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelPhone')}</label>
-            <input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
+            <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelPhone')} *</label>
+            <input required autoComplete="tel" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
           </div>
           <div>
             <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelTaxId')}</label>
@@ -126,8 +135,8 @@ export default function PortalBecomeDealer() {
           <input value={form.website} onChange={e => setForm({...form, website: e.target.value})} placeholder={t('pages.portal.placeholderWebsite')} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
         </div>
         <div>
-          <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelBusinessAddress')}</label>
-          <input value={form.address} onChange={e => setForm({...form, address: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
+          <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelBusinessAddress')} *</label>
+          <input required autoComplete="street-address" value={form.address} onChange={e => setForm({...form, address: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -135,13 +144,13 @@ export default function PortalBecomeDealer() {
             <input value={form.postalCode} onChange={e => setForm({...form, postalCode: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
           </div>
           <div>
-            <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelCity')}</label>
-            <input value={form.city} onChange={e => setForm({...form, city: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
+            <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelCity')} *</label>
+            <input required autoComplete="address-level2" value={form.city} onChange={e => setForm({...form, city: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
           </div>
         </div>
         <div>
-          <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelCountry')}</label>
-          <input value={form.country} onChange={e => setForm({...form, country: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
+          <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelCountry')} *</label>
+          <input required autoComplete="country-name" value={form.country} onChange={e => setForm({...form, country: e.target.value})} className="w-full bg-card border border-border px-4 py-3 text-sm text-foreground outline-none focus:border-primary" />
         </div>
         <div>
           <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5 block">{t('pages.portal.labelMessage')}</label>
@@ -150,7 +159,7 @@ export default function PortalBecomeDealer() {
 
         <button
           onClick={handleSubmit}
-          disabled={!form.companyName || !form.phone || submitting}
+          disabled={!ready || submitting}
           className="w-full bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase font-medium py-3 disabled:opacity-50"
         >
           {submitting ? t('pages.portal.submitting') : t('pages.portal.submitApplication')}

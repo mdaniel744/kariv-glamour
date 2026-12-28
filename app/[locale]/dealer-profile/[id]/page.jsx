@@ -28,8 +28,8 @@ export async function generateMetadata({ params }) {
 
   const description = data.profile?.bio ||
     (locale === 'cs' ? `Profil prodejce ${displayName} na Kariv Glamour.` : locale === 'de'
-      ? `Verifiziertes Händlerprofil von ${displayName} bei Kariv Glamour.`
-      : `Verified dealer profile for ${displayName} at Kariv Glamour.`);
+      ? `Händlerprofil von ${displayName} bei Kariv Glamour.`
+      : `Dealer profile for ${displayName} at Kariv Glamour.`);
 
   return localizedMetadata({
     locale,
@@ -45,9 +45,9 @@ export default async function DealerProfileRoute({ params }) {
   if (!SUPPORTED_LOCALES.includes(locale)) notFound();
 
   const data = await getDealerPageData(id);
-  if (data.profile?.verifiedStatus !== 'verified') notFound();
+  if (data.profile?.verifiedStatus !== 'verified' || !data.profile.displayName?.trim()) notFound();
 
-  const displayName = data.profile?.displayName || data.listings[0]?.dealerName || 'Dealer';
+  const displayName = data.profile.displayName;
   const url = dealerProfileUrl(id, locale);
   const jsonLd = {
     '@context': 'https://schema.org',

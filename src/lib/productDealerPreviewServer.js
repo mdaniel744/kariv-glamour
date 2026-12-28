@@ -3,7 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '@/lib/supabaseAdmin';
 import { STORE_ID } from '@/lib/supabaseData';
-import { loadIdentities } from '@/lib/orderIdentities';
+import { isUsableDealerName } from './marketplaceDealers.js';
 import { DEALER_REVIEW_DISPLAY_SELECT, loadPublicDealerReviewsWithPurchases } from '@/lib/dealerReviewsData';
 
 const RATING_VALUES = [1, 2, 3, 4, 5];
@@ -129,7 +129,7 @@ async function countCompletedSales(dealerId) {
 async function loadProductDealerPreviewData(dealerId) {
   if (!dealerId || !isSupabaseAdminConfigured || !supabaseAdmin) return null;
 
-  const [applicationResult, identitiesResult, listingsResult, salesResult, reviewsResult] = await Promise.allSettled([
+  const [applicationResult, listingsResult, salesResult, reviewsResult] = await Promise.allSettled([
     supabaseAdmin
       .from('dealer_applications')
       .select('company_name, country, status')
@@ -138,7 +138,6 @@ async function loadProductDealerPreviewData(dealerId) {
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle(),
-    loadIdentities([dealerId]),
     countActiveListings(dealerId),
     countCompletedSales(dealerId),
     loadDealerReviewPreview(dealerId),
@@ -151,10 +150,7 @@ async function loadProductDealerPreviewData(dealerId) {
 
   // A public seller preview is an approval signal. If approval cannot be
   // established from the latest tenant-scoped application, render nothing.
-  if (!application) return null;
-
-  const identities = identitiesResult.status === 'fulfilled' ? identitiesResult.value : new Map();
-  const identity = identities.get(dealerId);
+  if (!application || !isUsableDealerName(application.company_name)) return null;
   const activeListings = listingsResult.status === 'fulfilled'
     ? listingsResult.value
     : { available: false, value: null };
@@ -176,9 +172,10 @@ async function loadProductDealerPreviewData(dealerId) {
   return {
     approved: true,
     dealerId,
-    displayName: application.company_name || identity?.fullName || 'Dealer',
+    displayName: application.company_name.trim(),
     country: application.country || '',
-    logoImage: identity?.imageUrl || '',
+    // A private account avatar is not a public business logo.
+    logoImage: '',
     verifiedStatus: 'verified',
     activeListingsAvailable: activeListings.available,
     activeListings: activeListings.value,

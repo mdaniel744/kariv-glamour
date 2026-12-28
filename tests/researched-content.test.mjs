@@ -266,7 +266,10 @@ test('German brand pages have one server-rendered canonical collection and bread
     assert.equal(page['@type'], 'CollectionPage');
     assert.equal(page.inLanguage, 'de');
     assert.equal(page.url, target);
-    assert.equal(page.description, summaries.seoDescription_de);
+    assert.match(page.description, /keine Angebote/);
+    assert.match(html, /Unabhängiger Markenführer/);
+    assert.match(html, /href="\/shop"/);
+    assert.doesNotMatch(html, /Uhren kaufen/);
     assert.equal(page.about.name, brand.name);
     assert.equal(page.publisher['@id'], 'https://24kariv.com/#organization');
     assert.equal(page.breadcrumb['@id'], breadcrumb['@id']);
