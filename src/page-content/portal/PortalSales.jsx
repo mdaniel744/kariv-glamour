@@ -53,7 +53,7 @@ export default function PortalSales() {
   };
 
   const declineOrder = async (sale) => {
-    if (!window.confirm(t('pages.portal.declineOrderConfirm'))) return;
+    if (!window.confirm(sale.availabilityRequest ? 'Diese Anfrage als nicht verfügbar ablehnen?' : t('pages.portal.declineOrderConfirm'))) return;
     setAcceptingOrderId(sale.id);
     setAcceptError((current) => ({ ...current, [sale.id]: '' }));
     try {
@@ -150,6 +150,21 @@ export default function PortalSales() {
                 </div>
               </div>
 
+              {sale.availabilityRequest && !sale.invoiceIssued ? (
+                <section className="space-y-3 border-t border-border pt-3 text-xs leading-relaxed">
+                  {sale.escrowStatus === 'pending_review' && <>
+                    <p>{sale.availabilityConfirmed
+                      ? 'Kariv hat Ihre Verfügbarkeitsbestätigung erfasst. Eine Rechnung wurde noch nicht ausgestellt.'
+                      : 'Bitte bestätigen Sie Kariv die Verfügbarkeit der Uhr zum angefragten Preis unter Angabe der Anfragenummer.'}</p>
+                    <p>Sie bleiben Verkäufer. Bitte fordern Sie keine Zahlung an und versenden Sie die Uhr noch nicht.</p>
+                    {acceptError[sale.id] && <p role="alert" className="text-destructive">{acceptError[sale.id]}</p>}
+                    <button type="button" onClick={() => declineOrder(sale)} disabled={acceptingOrderId === sale.id}
+                      className="rounded-lg border border-destructive/40 px-4 py-2 text-destructive disabled:opacity-50">
+                      Nicht verfügbar · Anfrage ablehnen
+                    </button>
+                  </>}
+                </section>
+              ) : <>
               <div className="text-[11px] text-muted-foreground border-t border-border pt-2">
                 <span className="text-primary">●</span> {(isProtectedOrder(sale) ? getEscrowCopy(locale) : getDirectOrderCopy(locale)).descriptions[sale.escrowStatus]}
               </div>
@@ -259,6 +274,7 @@ export default function PortalSales() {
                   {sale.trackingNumber && <p className="text-[10px] text-primary font-mono mt-2">{t('pages.portal.trackingLabel')}: {sale.trackingNumber}</p>}
                 </div>
               )}
+              </>}
             </div>
           ))}
         </div>

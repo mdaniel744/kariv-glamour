@@ -13,7 +13,7 @@ import { useCart } from '@/lib/cartContext';
 import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
 import { productSlug } from '@/lib/slug';
-import { canOrderWatch } from '@/lib/productMerchant';
+import { canOrderWatch, canRequestWatch } from '@/lib/productMerchant';
 import { readPurchasePolicy } from '@/lib/purchasePolicyUi';
 import { currentPaymentDeadline, getCheckoutQuote } from '@/lib/checkoutTerms';
 import { trackCheckoutOrderCreated } from '@/lib/googleAdsTag';
@@ -60,7 +60,7 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
   const [shipping, setShipping] = useState({ ...emptyAddress, country: destination });
   const [billing, setBilling] = useState(emptyAddress);
   const [separateBilling, setSeparateBilling] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
   const [revisedPricing, setRevisedPricing] = useState(null);
@@ -88,7 +88,7 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
   }, [user]);
 
   useEffect(() => {
-    if (!result?.order) return;
+    if (!result?.order || result.order.availabilityRequest) return;
     const trackPurchase = () => trackCheckoutOrderCreated(result.order);
     trackPurchase();
     window.addEventListener('kariv:ads-consent-granted', trackPurchase);
@@ -100,7 +100,13 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
   const pricing = revisedPricing?.locale === locale ? revisedPricing.value : getPricing(product || {});
   const purchasePolicy = readPurchasePolicy(product);
   const quote = getCheckoutQuote({ amount: pricing.price, currency: pricing.currency, country: shipping.country, orderedAt });
-  const availableToPurchase = canOrderWatch(product, purchasePolicy) && pricing.currency === 'EUR' && quote.total != null;
+  const availabilityRequest = locale === 'de' && canRequestWatch(product, purchasePolicy);
+  const paymentAvailable = canOrderWatch(product, purchasePolicy);
+  const availableToPurchase = (paymentAvailable || availabilityRequest) && pricing.currency === 'EUR' && quote.total != null;
+  const failureMessage = t(availabilityRequest ? 'pages.checkout.request.failed' : 'pages.checkout.orderFailed');
+  // A refreshed seller, price or route must never inherit consent from a different offer.
+  const termsKey = JSON.stringify([id, purchasePolicy.purchaseRoute, purchasePolicy.dealerId, quote.total, pricing.currency, shipping.country]);
+  const agreed = acceptedTerms === termsKey;
   const billingDetails = separateBilling ? billing : shipping;
   const contactEmail = (user?.email || email).trim();
   const shippingError = getShippingAddressError(shipping);
@@ -118,13 +124,15 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
     setSubmitting(true);
     setCheckoutError('');
     try {
-      attempt.current = getCheckoutAttempt(id, user?.id, attempt.current);
+      const attemptId = availabilityRequest ? 'availability_request:' + id : id;
+      attempt.current = getCheckoutAttempt(attemptId, user?.id, attempt.current);
       const { idempotencyKey, guestAccessKey } = attempt.current;
       const response = await createOrder({
         productId: id, email: contactEmail, shippingDetails: shipping, billingDetails, idempotencyKey,
         ...(guestAccessKey ? { guestAccessKey } : {}), locale,
         expectedPrice: quote.total, expectedCurrency: 'EUR',
-        expectedPurchaseRoute: 'escrow', expectedSellerKey: `dealer:${purchasePolicy.dealerId}`,
+        expectedPurchaseRoute: availabilityRequest ? 'availability_request' : 'escrow',
+        expectedSellerKey: `dealer:${purchasePolicy.dealerId}`,
       });
       if (response.ok) {
         setResult({ order: response.order, guestOrderPath: response.guestOrderPath, confirmationEmailSent: response.confirmationEmailSent === true });
@@ -136,16 +144,17 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
       } else {
         if (response.code === 'PRICE_CHANGED' && response.pricing) {
           setRevisedPricing({ locale, value: response.pricing });
-          setAgreed(false);
+          setAcceptedTerms(null);
         }
-        if (response.code === 'PURCHASE_ROUTE_CHANGED' || response.code === 'MANUAL_REVIEW_REQUIRED') {
-          setAgreed(false);
+        if (['PURCHASE_ROUTE_CHANGED', 'MANUAL_REVIEW_REQUIRED', 'request_unavailable', 'REQUEST_UNAVAILABLE'].includes(response.code)) {
+          setAcceptedTerms(null);
           router.refresh();
         }
-        setCheckoutError(response.error || t('pages.checkout.orderFailed'));
+        setCheckoutError(response.code?.toLowerCase() === 'request_unavailable'
+          ? t('pages.checkout.request.unavailable') : response.error || failureMessage);
       }
     } catch {
-      setCheckoutError(t('pages.checkout.orderFailed'));
+      setCheckoutError(failureMessage);
     } finally {
       busy.current = false;
       setSubmitting(false);
@@ -154,17 +163,24 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
 
   if (result) {
     const { order, guestOrderPath, confirmationEmailSent } = result;
-    const deadline = currentPaymentDeadline(order, orderedAt ?? Date.now());
-    const confirmedDelivery = formatShippingEstimate(order.shippingDetails?.deliveryEstimate, locale);
+    const requested = order.availabilityRequest === true;
+    const deadline = !requested && currentPaymentDeadline(order, orderedAt ?? Date.now());
+    const confirmedDelivery = !requested && formatShippingEstimate(order.shippingDetails?.deliveryEstimate, locale);
     return <section className="mx-auto max-w-2xl space-y-6 px-6 py-16">
       <Check className="text-primary" size={30} />
-      <h1 className="font-display text-3xl">{t('pages.checkout.orderConfirmed')}</h1>
+      <h1 className="font-display text-3xl">{t(requested ? 'pages.checkout.request.received' : 'pages.checkout.orderConfirmed')}</h1>
+      {requested && <>
+        <p className="font-medium">{localize(product, 'productTitle')}</p>
+        <p>{t('pages.checkout.request.next')}</p>
+        <p className="text-sm">{t('pages.checkout.request.terms')}</p>
+        {guestOrderPath && !confirmationEmailSent && <p role="status" className="text-sm">{t('pages.checkout.request.unsent')}</p>}
+      </>}
       {deadline && <p>{t('pages.checkout.orderReceived')}</p>}
-      {!deadline && order.purchaseStatus === 'awaiting_payment' && locale === 'de' && <p>Bitte überweisen Sie vorerst keinen Betrag. Prüfen Sie den Zahlungsstatus in Ihren Bestelldetails oder wenden Sie sich an den Kundenservice.</p>}
-      {confirmationEmailSent && <p className="text-sm">{t('pages.checkout.emailSent', { email: order.customerEmail })}</p>}
+      {!requested && !deadline && order.purchaseStatus === 'awaiting_payment' && locale === 'de' && <p>Bitte überweisen Sie vorerst keinen Betrag. Prüfen Sie den Zahlungsstatus in Ihren Bestelldetails oder wenden Sie sich an den Kundenservice.</p>}
+      {confirmationEmailSent && <p className="text-sm">{t(requested ? 'pages.checkout.request.sent' : 'pages.checkout.emailSent', { email: order.customerEmail })}</p>}
       <dl className="space-y-3 border border-border p-5 text-sm">
-        <div className="flex justify-between gap-4"><dt>{t('pages.checkout.orderRef')}</dt><dd>{order.orderReference || order.escrowReference}</dd></div>
-        <div className="flex justify-between gap-4"><dt>{t('pages.checkout.total')}</dt><dd>{formatPrice(order.totalAmount, order.currency)}</dd></div>
+        <div className="flex justify-between gap-4"><dt>{t(requested ? 'pages.checkout.request.reference' : 'pages.checkout.orderRef')}</dt><dd>{order.orderReference || order.escrowReference}</dd></div>
+        <div className="flex justify-between gap-4"><dt>{t(requested ? 'pages.checkout.request.total' : 'pages.checkout.total')}</dt><dd>{formatPrice(order.totalAmount, order.currency)}</dd></div>
         {confirmedDelivery && <div className="flex justify-between gap-4"><dt>{t('pages.checkout.estimatedDelivery')}</dt><dd>{confirmedDelivery}</dd></div>}
       </dl>
       {deadline && <section className="space-y-3 border border-primary/40 bg-card p-5">
@@ -175,8 +191,8 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
         <p className="break-all text-sm"><strong>{t('pages.checkout.transferReference')}</strong> · {order.orderReference || order.escrowReference}</p>
       </section>}
       {guestOrderPath ? <div className="space-y-3">
-        <p className="text-sm">{t('pages.checkout.privateReceiptHint')}</p>
-        <a className="inline-block bg-primary px-5 py-3 text-primary-foreground" href={guestOrderPath.split('#')[0]} rel="noreferrer">{t('pages.checkout.openReceipt')}</a>
+        <p className="text-sm">{t(requested ? 'pages.checkout.request.privateHint' : 'pages.checkout.privateReceiptHint')}</p>
+        <a className="inline-block bg-primary px-5 py-3 text-primary-foreground" href={guestOrderPath.split('#')[0]} rel="noreferrer">{t(requested ? 'pages.checkout.request.open' : 'pages.checkout.openReceipt')}</a>
         <button className="ml-4 text-sm underline" onClick={async () => {
           const url = new URL(guestOrderPath, window.location.origin).href;
           try {
@@ -191,10 +207,10 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
             window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
             setLinkStatus('saved');
           }
-        }}>{t('pages.checkout.copyReceipt')}</button>
-        {linkStatus && <p role="status" className="text-sm">{t('pages.checkout.' + linkStatus)}</p>}
+        }}>{t(requested ? 'pages.checkout.request.copy' : 'pages.checkout.copyReceipt')}</button>
+        {linkStatus && <p role="status" className="text-sm">{t(requested && linkStatus === 'saved' ? 'pages.checkout.request.saved' : 'pages.checkout.' + linkStatus)}</p>}
         <p><LocalizedLink to="/register" className="text-sm underline">{t('pages.checkout.optionalRegister')}</LocalizedLink></p>
-      </div> : <LocalizedLink to={`/portal/orders/${order.id}`} className="inline-block bg-primary px-5 py-3 text-primary-foreground">{t('pages.checkout.openOrderDetails')}</LocalizedLink>}
+      </div> : <LocalizedLink to={`/portal/orders/${order.id}`} className="inline-block bg-primary px-5 py-3 text-primary-foreground">{t(requested ? 'pages.checkout.request.open' : 'pages.checkout.openOrderDetails')}</LocalizedLink>}
       <LocalizedLink to="/shop" className="block text-sm underline">{t('pages.checkout.continueShopping')}</LocalizedLink>
     </section>;
   }
@@ -211,18 +227,18 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
       <LocalizedLink to={`/product/${productSlug(product)}`} className="inline-flex items-center gap-2 text-xs text-muted-foreground"><ArrowLeft size={14} />{t('pages.checkout.backToProduct')}</LocalizedLink>
-      <h1 className="mt-4 font-display text-3xl md:text-4xl">{t('pages.checkout.protectedCheckoutTitle')}</h1>
-      {!user && <p className="mt-2 text-sm text-muted-foreground">{t('pages.checkout.guestWelcome')}</p>}
+      <h1 className="mt-4 font-display text-3xl md:text-4xl">{t(availabilityRequest ? 'pages.checkout.request.title' : 'pages.checkout.protectedCheckoutTitle')}</h1>
+      {!user && <p className="mt-2 text-sm text-muted-foreground">{t(availabilityRequest ? 'pages.checkout.request.guest' : 'pages.checkout.guestWelcome')}</p>}
       <form onSubmit={handleSubmit} className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_minmax(22rem,0.7fr)]">
         <div className="space-y-8">
-          <label className="block text-sm">{t('pages.checkout.contactEmail')}
+          <label className="block text-sm">{t(availabilityRequest ? 'pages.checkout.request.contact' : 'pages.checkout.contactEmail')}
             <input type="email" name="email" autoComplete="email" required maxLength={254} className={inputStyle}
               readOnly={!!user?.email} value={user?.email || email} onChange={event => setEmail(event.target.value)} />
           </label>
           <fieldset className="space-y-4">
             <legend className="mb-2 font-display text-xl">{t('pages.checkout.deliveryAddress')}</legend>
             <ShippingCountrySelect value={shipping.country} locale={locale} onChange={country => {
-              setShipping(current => ({ ...current, country })); setAgreed(false);
+              setShipping(current => ({ ...current, country })); setAcceptedTerms(null);
             }} />
             <AddressFields address={shipping} update={setShipping} section="shipping" />
             {shippingError === 'invalidGermanPostalCode' && <p className="text-sm text-destructive">{t('pages.checkout.germanPostalCodeHint')}</p>}
@@ -234,7 +250,7 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
           </fieldset>
         </div>
         <section className="space-y-5 border border-border bg-card p-5 md:p-6 lg:sticky lg:top-24">
-          <h2 className="font-display text-xl">{t('pages.checkout.orderSummary')}</h2>
+          <h2 className="font-display text-xl">{t(availabilityRequest ? 'pages.checkout.request.summary' : 'pages.checkout.orderSummary')}</h2>
           <div className="flex gap-4 border-b border-border pb-4">
             {product.featuredImage && <img src={product.featuredImage} alt={localize(product, 'productTitle')} className="size-20 object-cover" />}
             <div className="min-w-0 text-sm">
@@ -244,16 +260,16 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
             </div>
           </div>
           <PurchaseDisclosures amount={pricing.price} currency={pricing.currency} country={shipping.country} orderedAt={orderedAt}
-            locale={locale} paymentAvailable={availableToPurchase} />
+            locale={locale} paymentAvailable={paymentAvailable} availabilityRequest={availabilityRequest} />
           <p className="text-xs text-muted-foreground">{shipping.country === 'DE' && t('pages.checkout.returnPostage')}{' '}<LocalizedLink to="/legal/returns-refund-policy" className="underline">{t('pages.checkout.returnsPolicyLink')}</LocalizedLink></p>
           <label className="flex items-start gap-3 text-xs">
-            <input type="checkbox" required checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-0.5 accent-primary" />
+            <input type="checkbox" required checked={agreed} onChange={e => setAcceptedTerms(e.target.checked ? termsKey : null)} className="mt-0.5 accent-primary" />
             <span>{t('pages.checkout.termsAgree')} <LocalizedLink to="/legal/terms-and-conditions" className="underline">{t('pages.checkout.termsLink')}</LocalizedLink>{' '}{t('pages.checkout.termsAgreeEnd')}</span>
           </label>
           {checkoutError && <p role="alert" className="text-sm text-destructive">{checkoutError}</p>}
           <button type="submit" disabled={!canSubmit() || submitting}
             className="flex w-full items-center justify-center gap-2 bg-primary p-4 text-sm font-medium text-primary-foreground disabled:opacity-50">
-            <Lock size={15} />{t(submitting ? 'pages.checkout.processing' : 'pages.checkout.submitPaidOrder')}
+            <Lock size={15} />{t(submitting ? 'pages.checkout.processing' : availabilityRequest ? 'pages.checkout.request.submit' : 'pages.checkout.submitPaidOrder')}
           </button>
         </section>
       </form>

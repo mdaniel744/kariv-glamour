@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import LocalizedLink from '@/components/LocalizedLink';
 import { formatPrice } from '@/lib/constants';
 import { ArrowLeft, ShieldCheck, Truck, Package, Flag, AlertTriangle, X, Star } from 'lucide-react';
+import DealerInvoicePanel from '@/components/orders/DealerInvoicePanel';
+import AvailabilityRequest from '@/components/orders/AvailabilityRequest';
 import OrderTimeline from '@/components/orders/OrderTimeline';
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
 import EscrowTrustBadge from '@/components/escrow/EscrowTrustBadge';
@@ -134,7 +136,7 @@ export default function PortalOrderDetail({ id: providedId }) {
   };
 
   const handleCancelOrder = async () => {
-    if (!window.confirm(t('pages.portal.cancelUnpaidConfirm'))) return;
+    if (!order.availabilityRequest && !window.confirm(t('pages.portal.cancelUnpaidConfirm'))) return;
     setCancelling(true);
     try {
       const res = await cancelMyUnpaidOrder(id);
@@ -147,6 +149,15 @@ export default function PortalOrderDetail({ id: providedId }) {
 
   if (loading) return <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-16 bg-card animate-pulse" />)}</div>;
   if (!order) return <div className="text-center py-12"><p className="text-sm text-muted-foreground">{t('pages.portal.orderNotFound', { defaultValue: 'Order not found.' })}</p></div>;
+
+  if (order.availabilityRequest && !order.invoiceIssued) {
+    return <div className="space-y-5">
+      <LocalizedLink to="/portal/orders" className="text-sm text-primary underline">{t('pages.portal.backToOrders')}</LocalizedLink>
+      <h1 className="font-display text-xl">Ihre Bestellanfrage</h1>
+      <AvailabilityRequest order={order} busy={cancelling} onCancel={handleCancelOrder} />
+      <LocalizedLink to="/customer-service" className="block text-sm text-primary underline">Kundenservice kontaktieren</LocalizedLink>
+    </div>;
+  }
 
   const protectedOrder = isProtectedOrder(order);
   const orderCopy = protectedOrder ? escrowCopy : getDirectOrderCopy(locale);
@@ -202,6 +213,8 @@ export default function PortalOrderDetail({ id: providedId }) {
         </div>
       )}
 
+      {order.invoiceIssued && <DealerInvoicePanel order={order} buyerView />}
+
       {/* Payment selection — only when dealer accepted and no method chosen */}
       {showPaymentSelector && (
         <div className="border border-primary/30 p-5 mb-6">
@@ -229,7 +242,7 @@ export default function PortalOrderDetail({ id: providedId }) {
         <div className="border border-primary/30 bg-primary/5 p-5 mb-6">
           <p className="text-xs font-medium text-primary mb-3">{t('pages.portal.paymentInstructions', { defaultValue: 'Payment Instructions' })}</p>
 
-          {order.paymentMethod === 'bank_transfer' && (
+          {!order.invoiceIssued && order.paymentMethod === 'bank_transfer' && (
             <div className="space-y-1.5 text-xs mb-4">
               <p className="text-muted-foreground">
                 {protectedOrder

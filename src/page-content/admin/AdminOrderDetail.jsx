@@ -10,6 +10,8 @@ import {
 import { formatPrice } from '@/lib/constants';
 import { useToast } from '@/components/ui/use-toast';
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
+import DealerInvoicePanel from '@/components/orders/DealerInvoicePanel';
+import AdminAvailabilityRequest from '@/components/orders/AdminAvailabilityRequest';
 import OrderTimeline from '@/components/orders/OrderTimeline';
 import { getEscrowCopy } from '@/lib/escrowCopy';
 import { getDirectOrderCopy, getPurchaseRouteLabel, isProtectedOrder } from '@/lib/orderPresentation';
@@ -259,6 +261,15 @@ export default function AdminOrderDetail({ id: providedId }) {
   if (loading) return <div className="space-y-3">{[...Array(6)].map((_, i) => <div key={i} className="h-16 bg-[#111] animate-pulse" />)}</div>;
   if (!order) return <div className="text-center py-16"><p className="text-[#8E8E93] text-sm">Order not found.</p></div>;
 
+  if (order.availabilityRequest && !order.invoiceIssued) {
+    return <div className="space-y-5">
+      <LocalizedLink to="/admin/orders" className="inline-flex items-center gap-1 text-xs text-[#C5A367]">
+        <ArrowLeft size={12} /> Alle Bestellungen
+      </LocalizedLink>
+      <AdminAvailabilityRequest key={order.id} order={order} onUpdated={setOrder} />
+    </div>;
+  }
+
   const protectedOrder = isProtectedOrder(order);
   const dealerDirectOrder = order.purchaseRoute === 'dealer_direct';
   const orderCopy = protectedOrder ? getEscrowCopy(locale, order.hasBuyerInspection) : getDirectOrderCopy(locale);
@@ -296,6 +307,8 @@ export default function AdminOrderDetail({ id: providedId }) {
         </div>
         <OrderStatusBadge order={order} status={order.escrowStatus} size="lg" locale={locale} />
       </div>
+
+      {order.invoiceIssued && <DealerInvoicePanel order={order} onUpdated={setOrder} />}
 
       {/* Timeline */}
       <div className="bg-[#111] border border-white/5 p-5 mb-6 overflow-x-auto">

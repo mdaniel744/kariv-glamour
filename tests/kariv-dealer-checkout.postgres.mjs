@@ -149,7 +149,7 @@ test('reserve, accept, reveal bank instructions, submit proof and confirm a deal
   assert.equal((await first('select purchase_status from public.orders where id=$1',[legacy.id])).purchase_status, 'awaiting_payment');
 });
 
-test('a guest purchase atomically issues verified Kariv transfer details and protects its stock and contact data', async t => {
+async function escrowDatabase(t) {
   const db = await existingDatabase(t);
   await db.exec(`
     alter table public.dealer_commerce_profiles add column escrow_enabled boolean default true;
@@ -161,6 +161,11 @@ test('a guest purchase atomically issues verified Kariv transfer details and pro
   `);
   const sql = await migration('20261208090000_kariv_guest_escrow_checkout.sql');
   await db.exec(sql); await db.exec(sql);
+  return db;
+}
+
+test('a guest purchase atomically issues verified Kariv transfer details and protects its stock and contact data', async t => {
+  const db = await escrowDatabase(t);
   const one = async (s, a=[]) => (await db.query(s,a)).rows[0];
   assert.equal((await one("select has_table_privilege('anon','public.kariv_checkout_contacts','select') as ok")).ok,false);
   assert.equal((await one("select has_function_privilege('authenticated','public.kariv_escrow_bank_instructions(uuid)','execute') as ok")).ok,false);
@@ -233,4 +238,99 @@ test('a guest purchase atomically issues verified Kariv transfer details and pro
   const untouched = await one('select stock_quantity,status,currency from public.products where id=$1',[foreign]);
   assert.deepEqual(untouched,{stock_quantity:1,status:'active',currency:'CHF'});
 
+});
+
+test('a confirmed request can become one voluntary protected offer under verified dealer authority', async t => {
+  const db = await escrowDatabase(t);
+  const install = await migration('20261228090000_issue_kariv_dealer_invoice.sql');
+  await db.exec(install);
+  await db.exec(install);
+  const one = async (sql,args=[]) => (await db.query(sql,args)).rows[0];
+  const signature = 'public.issue_kariv_dealer_invoice(uuid,uuid,text,jsonb,timestamptz)';
+  for (const role of ['anon','authenticated','service_role']) {
+    assert.equal((await one("select has_function_privilege($1,$2,'execute') as ok",[role,signature])).ok, role === 'service_role');
+  }
+  await db.exec('set role service_role');
+  const address = { country:'DE', city:'Berlin', street:'Testweg 1', fullName:'Test Buyer', postalCode:'10115' };
+  const policy = { version:4, origin:'availability_request', purchase_route:'manual_review', payment_due:false,
+    seller_type:'dealer', dealer_id:'dealer', seller_name:'Dealer GmbH', confirmed_at:'2026-01-01T12:00:00Z',
+    confirmed_by:'staff', confirmation_reference:'Dealer call 123' };
+  const invoice = { number:'F-100', address:'Testweg 2, Berlin', tax_id:'TEST', delivery:'Upon payment',
+    mandate:'Signed mandate 100', seller:'Dealer GmbH', authorized:true };
+  const line = { product_id:watch, currency:'EUR', quantity:1, price:2200, vat_rate:19, net_amount:1848.74, vat_amount:351.26 };
+  const createRequest = async (item=line) => (await one(`insert into public.orders(
+    store_id,buyer_user_id,dealer_user_id,products,total_amount,currency,payment_method,escrow_status,purchase_route,
+    purchase_status,buyer_selected_protection,purchase_policy_version,purchase_policy_snapshot,shipping_status,shipping_address,inventory_reserved)
+    values($1,'buyer','dealer',$2,2200,'EUR','bank_transfer','pending_review','manual_review','awaiting_seller_confirmation',
+      false,4,$3,'not_shipped',$4,false) returning id`,[store,JSON.stringify([item]),policy,address])).id;
+  const addContact = id => db.query(`insert into public.kariv_checkout_contacts(order_id,store_id,email,billing_address,is_guest)
+    values($1,$2,'test@example.test',$3,false)`,[id,store,address]);
+  const id = await createRequest();
+  const issue = async ({ tenant=store, orderId=id, data=invoice, staff='admin', at='2026-01-01' }={}) =>
+    (await one('select public.issue_kariv_dealer_invoice($1,$2,$3,$4,$5) as ok',[tenant,orderId,staff,data,at])).ok;
+  const stock = async () => (await one('select stock_quantity from products where id=$1',[watch])).stock_quantity;
+  assert.equal(await issue(),false); // A staged or incomplete request cannot expose bank instructions.
+  await addContact(id);
+  for (const changes of [{tenant:watch},{staff:' '},{at:'2026-01-02'},...[{authorized:false},{seller:'Other'},
+    {mandate:''},{number:null},{bank:'untrusted'}].map(extra => ({data:{...invoice,...extra}}))]) {
+    assert.equal(await issue(changes), false);
+  }
+  for (const [column,value,valid] of [
+    ['purchase_policy_snapshot',{...policy,origin:'legacy'},policy],
+    ['purchase_policy_snapshot',{...policy,confirmed_at:null},policy],
+    ['purchase_policy_snapshot',{...policy,confirmation_reference:''},policy],
+    ['purchase_policy_snapshot',{...policy,dealer_id:'other'},policy],
+    ['shipping_address',{...address,country:'AT'},address],
+    ['products',JSON.stringify([{...line,vat_rate:0}]),JSON.stringify([line])],
+    ['products',JSON.stringify([{...line,vat_amount:100}]),JSON.stringify([line])],
+    ['products',JSON.stringify([line,line]),JSON.stringify([line])],
+  ]) {
+    const change = data => db.query('update orders set '+column+'=$1 where id=$2',[data,id]);
+    await change(value);
+    assert.equal(await issue(),false);
+    await change(valid);
+  }
+  for (const [table,invalid,valid] of [
+    ['dealer_applications',"status='pending'","status='approved'"],
+    ['dealer_applications',"company_name='Another'","company_name='Dealer GmbH'"],
+    ['dealer_commerce_profiles',"refund_status='hold'","refund_status='clear'"],
+    ['store_payment_destinations','verified_at=null','verified_at=now()'],
+    ['store_payment_destinations',"beneficiary_name='Other'","beneficiary_name='Kariv Glamour s.r.o.'"],
+    ['products','stock_quantity=0','stock_quantity=1'],
+    ['products','sale_price=1900','sale_price=2200'],
+    ['products',"dealer_id='other'",'dealer_id=null'],
+  ]) {
+    await db.exec('update '+ table +' set '+invalid);
+    assert.equal(await issue(),false);
+    await db.exec('update '+ table +' set '+valid);
+  }
+  await db.exec('reset role; alter table order_payment_instructions add constraint simulate_failure check (false); set role service_role');
+  await assert.rejects(issue(), /simulate_failure/);
+  assert.equal(await stock(),1);
+  assert.equal((await one('select count(*)::int as n from order_purchase_policy_audits')).n,0);
+  assert.equal((await one('select count(*)::int as n from order_payment_instructions')).n,0);
+  await db.exec('reset role; alter table order_payment_instructions drop constraint simulate_failure; set role service_role');
+  assert.equal(await issue(),true);
+  assert.equal(await issue(),false);
+  assert.equal(await stock(),0);
+  const row = await one(`select *,reservation_expires_at=(purchase_policy_snapshot#>>'{invoice,issued_at}')::timestamptz
+    +interval '24 hours' as valid_deadline from orders where id=$1`,[id]);
+  assert.equal(row.valid_deadline,true);
+  assert.equal(row.inventory_reserved,true);
+  assert.equal(row.purchase_status,'awaiting_payment');
+  assert.equal(row.escrow_status,'dealer_accepted');
+  assert.equal(row.purchase_route,'escrow');
+  assert.equal(row.purchase_policy_snapshot.review_days,14);
+  assert.equal(row.purchase_policy_snapshot.payment_due,false);
+  assert.equal(row.purchase_policy_snapshot.confirmation_reference,policy.confirmation_reference);
+  assert.deepEqual(row.purchase_policy_snapshot.invoice,{...invoice,issued_by:'admin',issued_at:row.purchase_policy_snapshot.invoice.issued_at});
+  assert.doesNotMatch(JSON.stringify(row),/IBAN/);
+  assert.equal((await one('select public.kariv_escrow_order_payable($1,$2) as ok',[store,id])).ok,true);
+  assert.equal((await one('select count(*)::int as n from order_purchase_policy_audits')).n,1);
+  const other = '11111111-1111-4111-8111-222222222222';
+  await db.query("insert into public.products select $1,store_id,dealer_id,dealer_user_id,1,status,price,sale_price,currency,'2026-01-01' from public.products where id=$2",[other,watch]);
+  const next = await createRequest({...line,product_id:other});
+  await addContact(next);
+  assert.equal(await issue({orderId:next,data:{...invoice,number:'f-100'}}),false);
+  assert.equal(await issue({orderId:next,data:{...invoice,number:'F-101'}}),true);
 });

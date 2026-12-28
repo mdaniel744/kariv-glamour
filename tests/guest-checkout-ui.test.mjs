@@ -88,6 +88,88 @@ test('signed-out checkout renders the watch, address fields, country, and escrow
   }
 });
 
+test('availability checkout describes an unpaid request and rejects ineligible listings', () => {
+  const { Checkout, props } = checkoutFixture();
+  props.initialProduct.purchasePolicy.purchaseRoute = 'availability_request';
+  const html = renderToStaticMarkup(React.createElement(Checkout, props));
+  for (const copy of ['als Gast', 'name="email"', 'name="shipping-postalCode"', '1.390,00', 'Uhrenhaus',
+    'Der Händler bleibt Ihr Verkäufer', 'im Auftrag des Händlers', 'Zahlungen derzeit deaktiviert',
+    '1.168,07', '221,93', 'MwSt. (19 %)', 'Unverbindlich anfragen']) {
+    assert.ok(html.includes(copy), copy);
+  }
+  assert.doesNotMatch(html, /24 Stunden|Käuferschutz|sofortigem Zahlungseingang|Banküberweisung|Zahlungspflichtig bestellen/);
+  for (const change of [{ stockQuantity: 0 }, { dealerId: 'different' }, { currency: 'USD' }, { isPublished: false }]) {
+    const blocked = renderToStaticMarkup(React.createElement(Checkout, { ...props, initialProduct: { ...props.initialProduct, ...change } }));
+    assert.match(blocked, /Derzeit nicht verfügbar/);
+    assert.doesNotMatch(blocked, /<form|Unverbindlich anfragen/);
+  }
+});
+
+test('guest and account requests retry safely, suppress purchase events and show a private receipt', async () => {
+  for (const user of [null, { id: 'buyer', email: 'test@example.org' }]) {
+    const { props, imports, empty } = checkoutFixture();
+    props.initialProduct.purchasePolicy.purchaseRoute = 'availability_request';
+    const submissions = [];
+    const state = [];
+    let index = 0, purchases = 0;
+    const Checkout = component('src/page-content/Checkout.jsx', {
+      ...imports,
+      react: {
+        ...React,
+        useState(initial) {
+          const key = index++;
+          if (!(key in state)) state[key] = initial?.country === 'DE'
+            ? { ...initial, fullName: 'Test Buyer', street: 'Testweg 1', city: 'Berlin', postalCode: '10115' } : initial;
+          return [state[key], value => { state[key] = value; }];
+        },
+        useRef(initial) {
+          const key = index++;
+          return state[key] ??= { current: initial };
+        },
+        useEffect(effect, deps) { if (deps[0]?.order) effect(); },
+      },
+      '@/lib/AuthContext': { useAuth: () => ({ user }) },
+      '@/lib/cartContext': { useCart: () => ({ removeFromCart: empty }) },
+      '@/lib/checkoutAttempt': { getCheckoutAttempt, forgetCheckoutAttempt },
+      '@/lib/googleAdsTag': { trackCheckoutOrderCreated: () => { purchases++; } },
+      '@/actions/customers': { saveMyProfile: async () => {} },
+      '@/actions/orders': { createOrder: async payload => {
+        submissions.push(payload);
+        if (submissions.length === 1) throw new Error('Dropped response');
+        return {
+          ok: true, guestOrderPath: user ? null : '/guest-order/123#private-key',
+          order: {
+            availabilityRequest: true, id: '123', orderReference: 'REQ123', totalAmount: 1390, currency: 'EUR',
+            sellerPaymentInstructions: 'STALE DETAILS', purchaseStatus: 'awaiting_payment', reservationExpiresAt: '2099-01-01',
+          },
+        };
+      } },
+    });
+    const render = () => { index = 0; return Checkout(props); };
+    const form = render().props.children.find(child => child?.type === 'form');
+    if (!user) form.props.children[0].props.children[0].props.children[1].props.onChange({ target: { value: 'test@example.org' } });
+    const terms = form.props.children[1].props.children.find(child => child?.type === 'label');
+    terms.props.children[0].props.onChange({ target: { checked: true } });
+    const submit = () => render().props.children.find(child => child?.type === 'form').props.onSubmit({ preventDefault: empty });
+    await submit();
+    assert.match(renderToStaticMarkup(render()), /Bitte versuchen Sie es hier erneut/);
+    await submit();
+    assert.equal(submissions.length, 2);
+    assert.deepEqual(submissions[0], submissions[1]);
+    assert.equal(submissions[1].expectedPurchaseRoute, 'availability_request');
+    assert.equal(submissions[1].expectedSellerKey, 'dealer:verified');
+    assert.equal(submissions[1].expectedPrice, 1390);
+    assert.equal(Boolean(submissions[1].guestAccessKey), !user);
+    const html = renderToStaticMarkup(render());
+    assert.match(html, /Ihre Anfrage ist eingegangen/);
+    assert.match(html, /REQ123/);
+    assert.match(html, user ? /href="\/portal\/orders\/123"/ : /href="\/guest-order\/123"/);
+    if (!user) assert.match(html, /E-Mail-Versand konnte nicht bestätigt werden/);
+    assert.doesNotMatch(html, /STALE DETAILS|#private-key|Zahlungsdaten|Reserviert bis|Bestellung erfolgreich/);
+    assert.equal(purchases, 0);
+  }
+});
+
 test('refreshed carts exclude paused watches from checkout and subtotals', () => {
   const { props, imports, empty } = checkoutFixture();
   const renderCart = listings => {
@@ -108,6 +190,12 @@ test('refreshed carts exclude paused watches from checkout and subtotals', () =>
   };
   const paused = { ...props.initialProduct, id: 'paused', productTitle: 'Pausiert', price: 990,
     purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'manual_review' } };
+  const request = renderCart([paused, { ...props.initialProduct,
+    purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'availability_request' } }]);
+  assert.match(request, /Uhr anfragen/);
+  assert.match(request, /Verfügbarkeit auf Anfrage/);
+  assert.match(request, /href="\/checkout\/watch\?destination=DE"/);
+  assert.doesNotMatch(request, /Banküberweisung|Bestellübersicht|24 Stunden|2\.380,00/);
   const none = renderCart([paused]);
   assert.match(none, /Derzeit nicht verfügbar/);
   assert.doesNotMatch(none, /href="\/checkout\/|Banküberweisung|Bestellübersicht/);

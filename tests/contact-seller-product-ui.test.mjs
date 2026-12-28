@@ -221,6 +221,19 @@ test('a German buyer sees the shipping and return terms next to an orderable wat
   assert.doesNotMatch(blocked, /href="\/checkout\/|Auf Lager|Jetzt kaufen|In den Warenkorb|Banküberweisung/);
 });
 
+test('a dealer request links to checkout without promising stock, escrow or reservation', () => {
+  const html = renderProduct({
+    ...baseProduct, dealerId: 'dealer-1',
+    purchasePolicy: { dealerId: 'dealer-1', sellerType: 'dealer', sellerApproved: true, sellerName: 'Chronos', purchaseRoute: 'availability_request' },
+  }, 'de');
+  assert.match(html, /href="\/checkout\/watch-1"[^>]*>Uhr anfragen</);
+  assert.match(html, /Verfügbarkeit auf Anfrage/);
+  assert.match(html, /In den Warenkorb/);
+  assert.match(html, /Chronos/);
+  assert.match(html, /reserviert die Uhr nicht/);
+  assert.doesNotMatch(html, /Auf Lager|Jetzt kaufen|Banküberweisung|24 Stunden|Käuferschutz|Derzeit nicht verfügbar/);
+});
+
 test('all storefront languages define the seller contact action labels', () => {
   const requiredKeys = [
     'button',

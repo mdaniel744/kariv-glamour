@@ -1,4 +1,4 @@
-const PURCHASE_ROUTES = new Set(['escrow', 'manual_review']);
+const PURCHASE_ROUTES = new Set(['escrow', 'manual_review', 'availability_request']);
 const PUBLIC_POLICY_FIELDS = [
   'sellerType',
   'dealerId',

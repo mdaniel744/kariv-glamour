@@ -123,7 +123,7 @@
     },
     "buyerProtection": {
       "title": "Käuferschutz",
-      "description": "Uhr bei einem Händler auf 24kariv.com kaufen: Wer verkauft und versendet die Uhr? Lesen Sie, welche Zahlungsbedingungen gelten und wie Sie eine Rückgabe oder ein Problem melden."
+      "description": "So fragen Sie eine Uhr unverbindlich an. Erfahren Sie, wann Sie eine Rechnung erhalten können und wie der Käuferschutz bei geschützten Bestellungen funktioniert."
     },
     "customerService": {
       "title": "Kundenservice",
@@ -309,14 +309,14 @@
       "authenticated": "Angebotsprüfung & Echtheit",
       "authenticatedDesc": "Ablauf und Status des jeweiligen Angebots prüfen",
       "securePayment": "Käuferschutz",
-      "securePaymentDesc": "Kaufablauf und geltende Voraussetzungen verstehen",
+      "securePaymentDesc": "Von der unverbindlichen Anfrage bis zum geschützten Kauf",
       "insuredShipping": "Lieferinformationen",
       "insuredShippingDesc": "Lieferländer, Kosten und Lieferzeiten prüfen",
       "conditionReport": "Zustand der Uhr",
       "conditionReportDesc": "Zustandsangaben und Fotos des Händlers prüfen"
     },
     "dealerProfile": {
-      "businessRole": "Wenn Sie eine hier angebotene Uhr kaufen, ist {{dealer}} Ihr Verkäufer. Bei einer Bestellung über Kariv ist der Käuferschutz ohne Aufpreis enthalten.",
+      "businessRole": "{{dealer}} ist der Verkäufer. Kariv klärt die Verfügbarkeit für Sie. Ihre Anfrage ist unverbindlich und kostenfrei.",
       "about": "Über {{dealer}}",
       "watches": "Uhren von {{dealer}}",
       "active": "Aktive Angebote",
@@ -366,8 +366,8 @@
     "cart": {
       "refreshError": "Der Warenkorb konnte nicht aktualisiert werden. Laden Sie die Angebote erneut.",
       "removeWatch": "Uhr aus dem Warenkorb entfernen",
-      "selectWatch": "Die Uhren werden einzeln beim jeweiligen Händler bestellt. Wählen Sie die Uhr für diese Bestellung.",
-      "allAvailable": "Warenwert aller verfügbaren Uhren",
+      "selectWatch": "Wählen Sie eine Uhr aus. Sie können für jede Uhr einzeln fortfahren.",
+      "allAvailable": "Summe der auswählbaren Uhren",
       "emptyTitle": "Ihr Warenkorb ist leer",
       "emptyDesc": "Entdecken Sie unsere Auswahl an Luxusuhren-Angeboten.",
       "continueShopping": "Weiter einkaufen",
@@ -398,7 +398,7 @@
       "storyTitle2": "und der Händler",
       "storyP1": "Zwei Uhren mit derselben Referenz können eine ganz unterschiedliche Geschichte haben. Sehen Sie sich die Fotos und Zustandsangaben des Händlers an. Prüfen Sie die Bandlänge, vorhandene Servicebelege und den Lieferumfang.",
       "storyP2": "Der Händler beschreibt die Uhr, legt den Preis fest und kümmert sich um die Lieferung. Fehlt ein Wartungsdatum oder wirkt ein Teil ausgetauscht, fragen Sie vor der Bestellung direkt beim Händler nach.",
-      "storyP3": "Kariv prüft Händlerkonten und stellt die Suche, Nachrichtenfunktion und Bestellabwicklung auf dem Marktplatz bereit. Bei Fragen zu Ihrem Konto oder zum Stand einer Bestellung hilft Ihnen unser Marktplatzteam.",
+      "storyP3": "Kariv prüft Händlerkonten und vermittelt zwischen Ihnen und dem Verkäufer. Wenn Sie im Checkout eine Uhr anfragen, klären wir mit dem Händler, ob sie verfügbar ist. Sie gehen damit keine Kaufverpflichtung ein.",
       "storyAlt": "Luxusuhren Handwerkskunst",
       "valuesEyebrow": "Unsere Prinzipien",
       "valuesTitle": "Was uns leitet",
@@ -437,8 +437,8 @@
       "noFakesDesc": "Wenden Sie sich mit der Angebots- oder Bestellnummer und vorhandenen Fotos oder Unterlagen an den Händler und den Kariv-Support. Bewahren Sie eine bereits zugestellte Uhr samt Verpackung für die Prüfung auf. Für Ansprüche zur Uhr ist der Händler zuständig. Kariv kann das Angebot prüfen und bei der Bestellung helfen.",
       "independenceTitle": "Unabhängig von Uhrenherstellern",
       "independenceDesc": "Kariv Glamour ist mit den auf dieser Website gezeigten Uhrenmarken weder verbunden noch wird es von ihnen unterstützt oder gesponsert. Kariv ist kein autorisierter Händler dieser Hersteller. Markennamen, Logos und Modellbezeichnungen gehören ihren jeweiligen Inhabern und dienen der Identifikation angebotener Uhren.",
-      "purchaseTitle": "Checkout und Käuferschutz",
-      "purchaseDesc": "Der genannte Händler verkauft Ihnen die Uhr. Bei neuen Bestellungen über Kariv ist der Käuferschutz ohne Aufpreis enthalten. Sie überweisen innerhalb der 24-stündigen Reservierung an Kariv Glamour s.r.o. Ab bestätigter Zustellung haben Sie bis zu 14 Tage Zeit, die Uhr zu prüfen. Stimmen Sie nach der Prüfung ausdrücklich zu, kann Kariv den Händler früher auszahlen. Ein offener Fall stoppt die Auszahlung bis zur Klärung. Bei früheren Käufen gelten die damals vereinbarten Zahlungsbedingungen.",
+      "purchaseTitle": "Verfügbarkeit und Käuferschutz",
+      "purchaseDesc": "Der im Angebot genannte Händler ist Ihr Verkäufer. Die unverbindliche Anfrage reserviert die Uhr nicht. Bitte überweisen Sie dafür kein Geld. Bei Käufen mit Kariv Käuferschutz gilt die vereinbarte Prüffrist. Ab bestätigter Zustellung haben Sie bis zu 14 Tage Zeit, die Uhr zu prüfen. Ein offener Fall stoppt die Auszahlung bis zur Klärung.",
       "operatorTitle": "Wer 24kariv.com betreibt",
       "operatorIntro": "24kariv.com wird betrieben von",
       "companyDetailsLink": "Vollständige Unternehmensangaben im Impressum",
@@ -453,7 +453,7 @@
       "breadcrumb": "Kundenservice",
       "eyebrow": "Support",
       "title": "Kundenservice",
-      "subtitle": "Fragen zu Zustand, Zubehör oder Verfügbarkeit beantwortet der im Angebot genannte Händler. Kariv hilft Ihnen bei Fragen zum Marktplatzkonto oder zu einer Bestellung und nimmt Meldungen zu Angeboten entgegen. Geben Sie möglichst den Angebotslink oder die Bestellnummer an.",
+      "subtitle": "Kariv klärt Ihre Anfrage mit dem Händler und hilft bei Fragen zum Konto oder zu einer Bestellung. Der Händler beantwortet Fragen zu Zustand und Zubehör. Nennen Sie uns möglichst den Angebotslink oder die zugehörige Referenz.",
       "emailTitle": "E-Mail",
       "emailSub": "Antwort innerhalb von 24 Stunden",
       "phoneTitle": "Telefon",
@@ -479,6 +479,10 @@
         {
           "q": "Wohin schicke ich eine Rücksendung?",
           "a": "Informieren Sie den verkaufenden Händler und lassen Sie sich vor dem Versand die Rücksendeadresse für Ihre Bestellung geben. Probleme mit einer geschützten Bestellung können Sie auf der Bestellseite melden. Wenn Sie den Händler nicht erreichen, hilft Ihnen der Kariv-Support."
+        },
+        {
+          "q": "Muss ich nach meiner Anfrage bezahlen?",
+          "a": "Nein. Kariv fragt den Händler nach der Verfügbarkeit. Ihre Anfrage ist unverbindlich und reserviert die Uhr nicht. Für neue Anfragen sind Zahlungen derzeit deaktiviert. Bei einer Zahlungsaufforderung zu einer Anfrage kontaktieren Sie bitte unseren Kundenservice."
         }
       ]
     },
@@ -642,6 +646,29 @@
       }
     },
     "checkout": {
+      "request": {
+        "badge": "Verfügbarkeit auf Anfrage",
+        "start": "Uhr anfragen",
+        "intro": "Kariv prüft die Verfügbarkeit beim Händler. Ihre Anfrage ist unverbindlich und reserviert die Uhr nicht. Jetzt ist keine Zahlung fällig.",
+        "title": "Unverbindliche Bestellanfrage",
+        "guest": "Sie können Ihre Anfrage als Gast senden. Ein Kundenkonto ist freiwillig.",
+        "contact": "E-Mail-Adresse für die Rückmeldung",
+        "summary": "Ihre Anfrage",
+        "total": "Angebotspreis inkl. Versand",
+        "terms": "Der Händler bleibt Ihr Verkäufer. Für neue Anfragen sind Zahlungen derzeit deaktiviert. Nach Bestätigung der Verfügbarkeit und Freigabe des Zahlungseinzugs kann Kariv im Auftrag des Händlers eine Vorausrechnung ausstellen. Sie entscheiden dann, ob Sie das Angebot durch Zahlung annehmen.",
+        "submit": "Unverbindlich anfragen",
+        "failed": "Wir konnten den Eingang Ihrer Anfrage nicht bestätigen. Bitte versuchen Sie es hier erneut oder wenden Sie sich an den Kundenservice.",
+        "unavailable": "Diese Uhr kann derzeit nicht angefragt werden. Bitte prüfen Sie das aktuelle Angebot oder kontaktieren Sie den Kundenservice.",
+        "received": "Ihre Anfrage ist eingegangen",
+        "next": "Kariv klärt die Verfügbarkeit mit dem Händler und meldet sich bei Ihnen. Die Uhr ist nicht reserviert. Sie haben keinen Kaufvertrag geschlossen. Bitte überweisen Sie jetzt nichts.",
+        "sent": "Wir haben die Eingangsbestätigung an {{email}} gesendet.",
+        "unsent": "Der E-Mail-Versand konnte nicht bestätigt werden. Bitte speichern Sie Ihre Anfragenummer und senden Sie die Anfrage nicht erneut.",
+        "reference": "Anfragenummer",
+        "privateHint": "Speichern Sie Ihren privaten Link, um die Anfrage ohne Konto aufzurufen. Geben Sie den Link nicht weiter.",
+        "open": "Anfrage ansehen",
+        "copy": "Privaten Link kopieren",
+        "saved": "Der private Link wird als Textdatei heruntergeladen."
+      },
       "optionalPhone": "Telefonnummer (optional)",
       "orderFailed": "Die Bestellung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.",
       "orderReceived": "Ihre Bestellung ist eingegangen. Verwenden Sie ausschließlich die aktuell in Ihrer Bestellung angezeigten Zahlungsdaten.",
@@ -760,13 +787,13 @@
       "hero": {
         "eyebrow": "Käuferschutz",
         "title": "Kariv Käuferschutz",
-        "description": "Sie kaufen beim unabhängigen Händler im Angebot. Bei neuen Bestellungen über Kariv überweisen Sie den Kaufpreis an Kariv Glamour s.r.o. Der Käuferschutz ist ohne Aufpreis enthalten. Ab bestätigter Zustellung haben Sie bis zu 14 Tage Zeit, die Uhr zu prüfen.",
+        "description": "Sie fragen die Uhr unverbindlich an. Der Händler bleibt Verkäufer. Ihre Anfrage löst weder eine Reservierung noch eine Zahlung aus. Bei einem Kauf mit Kariv Käuferschutz haben Sie ab bestätigter Zustellung bis zu 14 Tage Zeit, die Uhr zu prüfen.",
         "primaryCta": "Angebote ansehen",
         "secondaryCta": "So funktioniert der Käuferschutz",
         "imageAlt": "Unterstützung beim Uhrenkauf",
         "protectedPurchase": "Unterstützung beim Kauf",
         "badges": [
-          "Zahlungsbedingungen der Bestellung",
+          "Unverbindliche Anfrage",
           "Angaben zur Echtheit",
           "Anwendbare Rückgaberechte",
           "Versandbedingungen",
@@ -778,8 +805,8 @@
         "title": "Wichtige Informationen zu Ihrem Kauf",
         "items": [
           {
-            "title": "Zahlungsbedingungen Ihrer Bestellung",
-            "text": "Kariv Glamour s.r.o. nimmt Ihre Zahlung entgegen und hält den Kaufpreis bis zur Freigabe an den Händler zurück. Die Gebühr für Käufer beträgt 0 €. Ein Kundenkonto ist freiwillig."
+            "title": "Verfügbarkeit anfragen",
+            "text": "Kariv klärt mit dem Händler, ob die Uhr verfügbar ist. Sie können auch als Gast anfragen. Für neue Anfragen ist die Zahlung derzeit deaktiviert."
           },
           {
             "title": "Verpflichtung zur Authentizität",
@@ -804,41 +831,41 @@
         ]
       },
       "howItWorks": {
-        "title": "So funktioniert der Kariv Käuferschutz",
+        "title": "Von der Anfrage zum geschützten Kauf",
         "steps": [
           {
-            "title": "Wählen Sie Ihre Uhr",
-            "text": "Prüfen Sie vor der Bestellung den Verkäufer sowie Referenz, Zustand, Fotos, Zubehör, Servicebelege, Preis und Lieferbedingungen der Uhr."
+            "title": "Uhr anfragen",
+            "text": "Prüfen Sie Händler, Zustand, Zubehör und Preis. Fragen Sie die Uhr unverbindlich an. Damit schließen Sie keinen Kaufvertrag ab und reservieren die Uhr nicht."
           },
           {
-            "title": "Zahlungsanweisungen prüfen",
-            "text": "Nach der Bestellung ist die Uhr 24 Stunden reserviert. Überweisen Sie innerhalb dieser Frist in Euro an Kariv Glamour s.r.o. Verwenden Sie nur die Bankverbindung und den Verwendungszweck aus Ihrer Bestellung. Ist die Zahlung bereits unterwegs, senden Sie den Beleg über die Bestellseite. Überweisen Sie nach Fristablauf nicht mehr."
+            "title": "Antwort abwarten",
+            "text": "Kariv prüft die Verfügbarkeit mit dem Händler. Auch bei einer Zusage entscheiden Sie selbst, ob Sie kaufen möchten. Bitte überweisen Sie noch kein Geld."
           },
           {
-            "title": "Der Händler versendet die Uhr",
-            "text": "Nach bestätigtem Zahlungseingang benötigt der Händler in der Regel 1–3 Werktage für die Bearbeitung. Für den versicherten Versand nach Deutschland rechnen Sie mit weiteren 1–3 Werktagen."
+            "title": "Rechnung prüfen",
+            "text": "Nach Bestätigung der Verfügbarkeit kann Kariv mit Vollmacht des Händlers und freigeschalteter geschützter Zahlung eine Vorausrechnung ausstellen. Sie entscheiden, ob Sie das Angebot durch Zahlung annehmen."
           },
           {
-            "title": "Prüfen Sie Ihre Uhr",
-            "text": "Nach der Lieferung haben Sie Zeit, die Uhr zu prüfen, sie mit dem Produktangebot zu vergleichen und sicherzustellen, dass Zustand, Dokumente und Zubehör der Beschreibung entsprechen."
+            "title": "Versicherter Versand",
+            "text": "Nach bestätigtem Zahlungseingang benötigt der Händler in der Regel 1–3 Werktage für die Bearbeitung und der Versand nach Deutschland weitere 1–3 Werktage."
           },
           {
-            "title": "Freigabe oder Problem melden",
-            "text": "Wenn Sie nach der Prüfung in Ihrer Bestellung ausdrücklich der Auszahlung zustimmen, kann Kariv den Kaufpreis früher freigeben. Melden Sie Bedenken innerhalb von 14 Tagen ab bestätigter Zustellung über die Bestellseite."
+            "title": "Uhr prüfen",
+            "text": "Vergleichen Sie Uhr, Unterlagen und Zubehör mit dem Angebot. Sie können die Auszahlung nach der Prüfung ausdrücklich freigeben."
           },
           {
-            "title": "Support steht zur Verfügung",
-            "text": "Wenn etwas nicht stimmt, begleitet Sie der Kariv Glamour Support bei den nächsten Schritten, einschließlich Rückgabe, Erstattung oder Streitfallprüfung, sofern zutreffend."
+            "title": "Problem melden",
+            "text": "Melden Sie ein Problem über die Bestellseite innerhalb von 14 Tagen ab bestätigter Zustellung. Ein offener Fall stoppt die Auszahlung bis zur Klärung."
           }
         ]
       },
       "escrow": {
         "title": "Käuferschutz und 14-tägige Prüffrist",
-        "intro": "Kariv Glamour s.r.o. verwahrt den Kaufpreis. Die Prüffrist von 14 Tagen beginnt mit der bestätigten Zustellung. Vergleichen Sie in Ruhe Uhr, Zubehör und Papiere mit dem Angebot und prüfen Sie die Echtheit.",
+        "intro": "Bei einer Bestellung mit Kariv Käuferschutz hält Kariv Glamour s.r.o. den Kaufpreis bis zur Freigabe zurück. Die Prüffrist von 14 Tagen beginnt mit der bestätigten Zustellung. Prüfen Sie in Ruhe Echtheit, Zubehör und Papiere.",
         "highlight": "Stimmen Sie nach der Prüfung in Ihrer Bestellung ausdrücklich zu, kann Kariv den Händler früher auszahlen. Andernfalls ist die Auszahlung nach Fristablauf und den erforderlichen Kontrollen möglich. Ein offener Fall hält die Händlerauszahlung bis zur Klärung an.",
         "points": [
           "Vertragspartner für den Uhrenkauf ist der im Angebot genannte Händler.",
-          "Zahlungsempfänger für den Kauf über Kariv ist Kariv Glamour s.r.o.",
+          "Bei geschützten Käufen nimmt Kariv Glamour s.r.o. die Zahlung für den Händler entgegen.",
           "Die Prüffrist beginnt mit der bestätigten Zustellung.",
           "Auch als Gast können Sie über Ihren geschützten Bestellzugang einen Fall eröffnen.",
           "Der Käuferschutz gilt nur für Zahlungen über die jeweilige Kariv-Bestellung."
@@ -966,7 +993,7 @@
         "appliesTitle": "Bedingungen Ihrer Bestellung prüfen",
         "applies": [
           "Prüfen Sie, wer die Uhr verkauft und wie Sie den Händler erreichen.",
-          "Verwenden Sie die von Kariv für Ihre Bestellung bestätigten Zahlungsanweisungen.",
+          "Überweisen Sie für eine Anfrage kein Geld. Für bestehende Bestellungen gelten die dort vereinbarten Zahlungsbedingungen.",
           "Bewahren Sie den geschützten Link oder Zugang zu Ihrer Bestellung auf, auch beim Gastkauf.",
           "Lesen Sie die geltenden Informationen zu Widerruf, Rückgabe und Beschwerden.",
           "Prüfen Sie die Uhr mit angemessener Sorgfalt und bewahren Sie enthaltenes Zubehör auf.",
@@ -999,7 +1026,7 @@
           "Identität, Kontaktdaten und vorhandene Bewertungen des anbietenden Händlers prüfen",
           "Lieferziel, Lieferzeit und Kosten für diese Bestellung prüfen",
           "Rückgabebedingungen lesen",
-          "Nur über den genehmigten Checkout von Kariv Glamour bezahlen"
+          "Bei einer Zahlungsaufforderung zu einer unverbindlichen Anfrage Kariv kontaktieren"
         ],
         "afterTitle": "Was nach der Lieferung zu tun ist",
         "after": [
@@ -1018,12 +1045,16 @@
         "title": "Häufig gestellte Fragen",
         "items": [
           {
+            "q": "Wann erhalte ich eine Rechnung?",
+            "a": "Für neue Anfragen ist die Zahlung derzeit deaktiviert. Erst wenn der Händler die Verfügbarkeit bestätigt und Kariv bevollmächtigt hat und die geschützte Zahlung freigeschaltet ist, kann Kariv im Namen des Händlers eine Vorausrechnung ausstellen. Diese verpflichtet Sie zu nichts. Wenn Sie das Angebot durch Zahlung annehmen möchten, verwenden Sie innerhalb der angegebenen Frist nur die Zahlungsdaten dieser Rechnung."
+          },
+          {
             "q": "Was ist der Kariv Käuferschutz?",
-            "a": "Der Kariv Käuferschutz sichert den Kaufpreis für Käufe über unseren Checkout. Kariv verwahrt das Geld während der Prüfung nach Zustellung und hält die Händlerauszahlung bei einem offenen Fall an. Die Teilnahme kostet Käufer nichts."
+            "a": "Bei einem geschützten Kauf hält Kariv den Kaufpreis während der Prüffrist nach Zustellung zurück. Ein offener Fall stoppt die Händlerauszahlung. Der Schutz kostet Käufer nichts. Eine Verfügbarkeitsanfrage allein begründet keinen Käuferschutz."
           },
           {
             "q": "Wie funktioniert die Auszahlung an den Händler?",
-            "a": "Sie überweisen an Kariv Glamour s.r.o. Mit bestätigter Zustellung beginnt die 14-tägige Prüffrist. Ihre Bestätigung der ordnungsgemäßen Lieferung und Echtheit erlaubt die frühere Freigabe, ein offener Fall hält die Auszahlung an."
+            "a": "Bei geschützten Käufen kann Kariv den Händler nach Ablauf der 14-tägigen Prüffrist ab bestätigter Zustellung und den erforderlichen Kontrollen auszahlen. Sie können die Auszahlung nach Prüfung der Uhr ausdrücklich früher freigeben. Ein offener Fall stoppt die Auszahlung."
           },
           {
             "q": "Wie lange kann ich meine Uhr prüfen?",
@@ -1051,7 +1082,7 @@
           },
           {
             "q": "Gilt der Käuferschutz auch bei einer Gastbestellung?",
-            "a": "Ja. Bei jeder neuen Bestellung über Kariv gilt der Käuferschutz ohne Aufpreis. Auch als Gast können Sie in Ihrer Bestellung innerhalb der Prüffrist von bis zu 14 Tagen ein Problem melden."
+            "a": "Ja, bei Käufen mit Kariv Käuferschutz können auch Gäste innerhalb der Prüffrist von bis zu 14 Tagen über ihren geschützten Bestellzugang ein Problem melden."
           },
           {
             "q": "Kann ich eine Uhr zurückgeben, weil ich meine Meinung geändert habe?",

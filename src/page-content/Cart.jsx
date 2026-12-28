@@ -7,7 +7,7 @@ import ShippingCountrySelect from '@/components/checkout/ShippingCountrySelect';
 import { useCart } from '@/lib/cartContext';
 import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
-import { canOrderWatch } from '@/lib/productMerchant';
+import { canOrderWatch, canRequestWatch } from '@/lib/productMerchant';
 import { readPurchasePolicy } from '@/lib/purchasePolicyUi';
 import { getCheckoutQuote } from '@/lib/checkoutTerms';
 import { readCartListings } from '@/actions/cart';
@@ -51,9 +51,11 @@ export default function Cart() {
     const pricing = getPricing(item);
     const policy = readPurchasePolicy(item);
     const quote = getCheckoutQuote({ amount: pricing.price, currency: pricing.currency, country, orderedAt });
-    return { item, pricing, policy, payable: canOrderWatch(item, policy) && quote.total != null };
+    const payable = canOrderWatch(item, policy) && quote.total != null;
+    const canRequest = locale === 'de' && canRequestWatch(item, policy) && quote.total != null;
+    return { item, pricing, policy, payable, canRequest, selectable: payable || canRequest };
   });
-  const orderable = list.filter(row => row.payable);
+  const orderable = list.filter(row => row.selectable);
   const selected = orderable.find(({ item }) => item.id === selectedId) || orderable[0];
   const subtotals = new Map();
   for (const { pricing } of orderable) {
@@ -83,9 +85,9 @@ export default function Cart() {
       <div className="grid gap-8 lg:grid-cols-[1fr_minmax(22rem,0.65fr)] lg:gap-12">
         <section aria-label={t('pages.cart.title')}>
           {orderable.length > 1 && <p className="mb-5 text-sm text-muted-foreground">{t('pages.cart.selectWatch')}</p>}
-          {list.map(({ item, pricing, policy, payable }) => (
+          {list.map(({ item, pricing, policy, selectable, canRequest }) => (
             <article key={item.id} className="flex gap-4 border-b border-border py-5">
-              {payable && orderable.length > 1 && <input type="radio" name="watch-for-checkout" checked={selected.item.id === item.id}
+              {selectable && orderable.length > 1 && <input type="radio" name="watch-for-checkout" checked={selected.item.id === item.id}
                 aria-label={localize(item, 'productTitle') || t('common:currentlyUnavailable')}
                 className="accent-primary" onChange={() => setSelectedId(item.id)} />}
               {item.featuredImage && <LocalizedLink to={`/product/${productSlug(item)}`} className="shrink-0">
@@ -99,7 +101,8 @@ export default function Cart() {
                   {policy.sellerName ? t('pages.productDetail.soldByDealer', { seller: policy.sellerName }) : t('pages.productDetail.dealerPreview.viewProfile')}
                 </LocalizedLink></p>}
                 <p className="text-sm">{pricing.price != null ? formatMoney(pricing.price, pricing.currency) : t('common:priceUnavailable')}</p>
-                {item.productTitle && !payable && <p className="text-xs text-muted-foreground">{t('common:currentlyUnavailable')}</p>}
+                {canRequest && <p className="text-xs text-muted-foreground">{t('pages.checkout.request.badge')}</p>}
+                {item.productTitle && !selectable && <p className="text-xs text-muted-foreground">{t('common:currentlyUnavailable')}</p>}
               </div>
               <button aria-label={t('pages.cart.removeWatch')} onClick={() => removeFromCart(item.id)} className="self-start p-2 text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
             </article>
@@ -110,14 +113,14 @@ export default function Cart() {
           <LocalizedLink to="/shop" className="mt-5 inline-flex items-center gap-2 text-sm"><ArrowLeft size={14} />{t('pages.cart.continueShopping')}</LocalizedLink>
         </section>
         {selected && <aside className="space-y-5 border border-border bg-card p-5 md:p-6 self-start">
-          <h2 className="font-display text-xl">{t('pages.cart.summary')}</h2>
+          <h2 className="font-display text-xl">{t(selected.canRequest ? 'pages.checkout.request.summary' : 'pages.cart.summary')}</h2>
           {list.length > 1 && <p className="text-sm">{localize(selected.item, 'productTitle') || t('common:currentlyUnavailable')}</p>}
           <ShippingCountrySelect value={country} onChange={setCountry} locale={locale} />
           <PurchaseDisclosures amount={selected.pricing.price} currency={selected.pricing.currency} country={country} orderedAt={orderedAt}
-            locale={locale} paymentAvailable={selected.payable} />
+            locale={locale} paymentAvailable={selected.payable} availabilityRequest={selected.canRequest} />
           <LocalizedLink to={`/checkout/${selected.item.id}?destination=${country}`}
             className="block w-full bg-primary text-primary-foreground p-4 text-center text-sm font-medium">
-            {t('pages.cart.checkout')}
+            {t(selected.canRequest ? 'pages.checkout.request.start' : 'pages.cart.checkout')}
           </LocalizedLink>
         </aside>}
       </div>

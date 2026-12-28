@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getEscrowCopy } from '../src/lib/escrowCopy.js';
+import { customerServiceFaqs } from '../src/lib/customerServiceFaqs.js';
 import { mergeCatalogTranslations } from '../src/lib/catalogTranslations.js';
 import { getAllLegalPageFallbacks, getLegalPageFallback, resolveLegalPage, withoutPolicyUpdateDates } from '../src/lib/legalPageFallbacks.js';
 
@@ -54,22 +55,37 @@ test('German deliveries disclose who pays postage for withdrawal and defects bef
   assert.match(buyerProtection, /trägt der Händler die angemessenen Rücksendekosten/);
 });
 
-test('German storefront distinguishes new checkout deadlines from prior orders and statutory returns', () => {
+test('German storefront separates unpaid requests from protected purchases and statutory returns', () => {
   const { pages } = JSON.parse(readFileSync(new URL('../src/locales/de/common.json', import.meta.url), 'utf8'));
   const terms = getLegalPageFallback('terms-and-conditions').content_de;
   const shipping = getLegalPageFallback('shipping-policy').content_de;
   const returns = getLegalPageFallback('returns-refund-policy').content_de;
   const protection = pages.buyerProtection;
-  for (const text of [terms, protection.howItWorks.steps[1].text]) {
-    assert.match(text, /24 Stunden/);
-    assert.match(text, /Kariv Glamour s\.r\.o\./);
-    assert.match(text, /Überweisen Sie nach .*nicht mehr/);
+  for (const text of [terms, JSON.stringify(protection), pages.authentication.purchaseDesc, JSON.stringify(pages.customerService.marketplaceFaqs)]) {
+    assert.match(text, /unverbindlich/i);
+    assert.match(text, /reservier.*nicht|weder eine Reservierung/i);
+    assert.doesNotMatch(text, /24 Stunden|24-stündig|sofortigen Zahlungseingang/i);
   }
+  for (const text of [terms, protection.faq.items.find(item => item.q.includes('Rechnung')).a]) {
+    assert.match(text, /Verfügbarkeit bestätigt/);
+    assert.match(text, /bevollmächtigt/);
+    assert.match(text, /geschützte Zahlung.*freigeschaltet/);
+    assert.match(text, /im Namen .*Händlers/);
+    assert.match(text, /Zahlungsdaten dieser Rechnung/);
+  }
+  assert.match(terms, /weder ein Kaufvertrag noch eine Zahlungspflicht/);
+  assert.match(terms, /Für neue Anfragen ist die Zahlung derzeit deaktiviert/);
+  assert.match(terms, /Der Händler bleibt Verkäufer/);
+  assert.match(terms, /Die Vorausrechnung begründet keine Zahlungspflicht/);
+  assert.match(terms, /Ohne Zahlung kommt kein Kaufvertrag zustande/);
+  assert.match(terms, /Kariv Glamour s\.r\.o\. nimmt .* als Vermittlerin/);
+  assert.match(terms, /Für bestehende Bestellungen gelten .* Zahlungsbedingungen und Fristen/);
   for (const text of [terms, pages.authentication.purchaseDesc, protection.hero.description]) {
-    assert.match(text, /bestätigter Zustellung .*bis zu 14 Tage/i);
+    assert.match(text, /bestätigter Zustellung .*?bis zu 14 Tage/i);
   }
   assert.match(shipping, /Zahlungseingang bestätigt .*1–3 Werktage für die Bearbeitung/);
-  assert.match(shipping, /sofortigen Zahlungseingang/);
+  assert.match(shipping, /unverbindlichen Anfrage beginnt noch keine Lieferfrist/);
+  assert.doesNotMatch(shipping, /sofortigen Zahlungseingang/);
   assert.doesNotMatch(shipping, /Bei Bestellungen ab/);
   assert.match(shipping, /Für frühere Bestellungen/);
   assert.match(returns, /Bei einer früheren Bestellung mit direkter Zahlung/);
@@ -78,6 +94,20 @@ test('German storefront distinguishes new checkout deadlines from prior orders a
   assert.match(protection.moneyBack.returnSteps[1].text, /innerhalb von 14 Tagen nach Ihrem Widerruf/);
   assert.match(protection.escrow.importantText, /älteren Bestellungen/);
   assert.match(protection.moneyBack.withdrawalLink, /Vertrag widerrufen/);
+});
+
+test('retired CMS policies and FAQs do not restore automatic reservation or transfer instructions', () => {
+  for (const [slug, content_de] of [
+    ['shipping-policy', 'Die Lieferprognose im Checkout setzt einen sofortigen Zahlungseingang voraus.'],
+    ['terms-and-conditions', 'Bei einer neuen Bestellung über Kariv wird die Uhr ab Bestellung <b>24 Stunden</b> für Sie reserviert.'],
+    ['returns-refund-policy', 'Bei neuen Bestellungen über den Kariv-Checkout nimmt Kariv Glamour s.r.o. die Zahlung entgegen.'],
+  ]) {
+    const current = getLegalPageFallback(slug).content_de;
+    assert.equal(resolveLegalPage({ slug, content_de }).content_de, current);
+  }
+  const defaults = [{ q: 'Wann zahlen?', a: 'Für Anfragen ist die Zahlung deaktiviert.' }];
+  const cms = [{ q: 'Wann zahlen?', a: 'Nach der Bestellung ist die Uhr 24 Stunden reserviert.' }];
+  assert.equal(customerServiceFaqs(defaults, cms)[0].a, defaults[0].a);
 });
 
 test('the previously bundled returns terms are replaced even after a dashboard metadata edit', () => {

@@ -3,6 +3,7 @@
 // whole fields so an older custom CMS policy can still be authoritative.
 const LEGACY_FIELDS = {
   'shipping-policy': [
+    '4000:1hbfs25', // German checkout assumed immediate payment
     '3671:19p23gf', // German shipping before the payment-receipt clarification
     '3425:6fzexn', '4021:1uq8tdo', '3274:5toi75',
     '3202:ll4jl5', '3731:8uiigh', '2982:d5l761', '89:lbi03f', '97:1y2f5ks', '95:eso6og',
@@ -10,6 +11,7 @@ const LEGACY_FIELDS = {
     '3275:83xc12', '3820:1i3jo2e', '3062:tuzyzu',
   ],
   'returns-refund-policy': [
+    '7343:1duhho5', // German checkout automatically took payment
     '7030:5umlga', // German returns before the current and historical order distinction
     '6221:1tcslrs', '7334:1d53qi7', '5964:zsobvn',
     '5668:7xacne', '6655:1cilovc', '5393:1ph5dvn',
@@ -21,6 +23,7 @@ const LEGACY_FIELDS = {
     '2342:1rf7qu3', '2710:18j4yr1', '2108:17mc56z',
   ],
   'terms-and-conditions': [
+    '8079:1lvtv38', // German checkout started a 24-hour reservation
     '7665:cqp7mt', // German terms before the reservation deadline disclosure
     '6913:15emxx7', '7735:zw4d7p', '6122:1vonrrx',
     '6649:1rsc2s4', '7461:1ldaje0', '5804:lqfnmb',
@@ -28,6 +31,7 @@ const LEGACY_FIELDS = {
     '5989:ymxxa2', '6760:jutdfi', '5228:wtnx7t',
   ],
   'privacy-policy': [
+    '6372:1myxjep', // German privacy notice before availability requests
     '5535:e8k2pb', '6442:1woe5rz', '4789:14rwp8m',
     '5379:ithord', '6288:1mzokrf', '4595:1j5iffs', '83:13ncfmz', '94:1py5x6r', '60:99k8dt',
   ],
@@ -87,17 +91,21 @@ const RETIRED_CHECKOUT_COPY = {
   'shipping-policy': [
     /delivery (?:to other eu countries|within the czech republic): shipping is free/,
     /lieferung in andere eu-länder: der versand ist .*kostenlos/,
+    /die lieferprognose im checkout setzt einen sofortigen zahlungseingang voraus/,
     /doručení do ostatních zemí eu: doprava je .*zdarma/,
   ],
   'returns-refund-policy': [
     /open an order case from your account and select the return\/refund reason/,
     /auf der bestellseite ihres kontos einen fall und wählen sie/,
+    /bei neuen bestellungen über den kariv-checkout (?:nimmt kariv|beginnt die 14-tägige prüffrist)/,
     /na stránce objednávky ve svém účtu a zvolte důvod/,
   ],
   'terms-and-conditions': [
     /insured shipping to the selected available eu destination|versichertem versand in das gewählte verfügbare eu-lieferland|pojištěné dopravy do zvolené dostupné země eu/,
     /eligible transactions may use a protected payment or escrow-style process/,
     /für berechtigte transaktionen kann ein geschützter zahlungs- oder treuhandprozess angeboten werden/,
+    /bei einer neuen bestellung über kariv wird die uhr ab bestellung 24 stunden für sie reserviert/,
+    /überweisen sie den kaufpreis in euro innerhalb der 24-stündigen reservierung/,
     /způsobilé transakce mohou využívat chráněnou platbu nebo postup obdobný úschově/,
   ],
 };

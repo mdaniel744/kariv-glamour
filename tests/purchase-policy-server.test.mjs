@@ -20,6 +20,9 @@ function fixture({
   ownerId = 'kariv-owner',
   applicationError = null,
   completedSales = 0,
+  disputedId = null,
+  orderPageCap = 100,
+  incompleteOrders = false,
   ordersError = null,
   unresolvedDisputes = 0,
   disputesError = null,
@@ -43,6 +46,7 @@ function fixture({
     },
     from(table) {
       const filters = [];
+      let after = 0, limit = Infinity;
       const result = table === 'store_payment_destinations'
         ? { data: destinations, error: destinationError }
         : table === 'dealer_commerce_profiles'
@@ -59,17 +63,32 @@ function fixture({
       assert.ok(result, `Unexpected table: ${table}`);
       const finish = () => {
         reads.push({ table, filters });
+        if (table === 'orders') {
+          const count = completedSales - after;
+          const length = incompleteOrders ? 0 : Math.min(count, orderPageCap, limit);
+          const data = Array.from({ length }, (_, i) => ({ id: 'order-' + (after + i + 1) }));
+          return Promise.resolve({ ...result, data, count });
+        }
+        if (table === 'disputes') {
+          const ids = filters.find(([field]) => field === 'order_id')[1];
+          return Promise.resolve({ ...result, count: ids.includes(disputedId) ? 1 : unresolvedDisputes });
+        }
         return Promise.resolve({ ...result, count: Array.isArray(result.data) ? result.data.length : null });
       };
       const query = {
-        select() { return query; },
+        select(columns) {
+          if (table === 'orders') assert.equal(columns, 'id');
+          if (table === 'disputes') assert.equal(columns, 'order_id');
+          return query;
+        },
+        gt(field, id) { assert.equal(field, 'id'); after = Number(id.slice(6)); return query; },
         eq(field, value) { filters.push([field, value]); return query; },
         in(field, values) {
           filters.push([field, values]);
           return table === 'store_payment_destinations' ? finish() : query;
         },
-        order() { return query; },
-        limit() { return query; },
+        order(field) { if (table === 'orders') assert.equal(field, 'id'); return query; },
+        limit(n) { limit = n; return query; },
         range() { return query; },
         single: finish,
         maybeSingle: finish,
@@ -95,10 +114,10 @@ function fixture({
   return { getProductPurchasePolicy: module.exports.getProductPurchasePolicy, catalogOrderNotice: module.exports.catalogOrderNotice, reads };
 }
 
-test('catalogue notice states a payment pause only after confirming no eligible dealers', async () => {
-  assert.match(await fixture().catalogOrderNotice(), /derzeit pausiert/);
-  assert.match(await fixture({destinationError: new Error()}).catalogOrderNotice(), /jeweiligen Angebot/);
-  assert.equal(await fixture({destinations: [{policy_revision: 1}]}).catalogOrderNotice(), '');
+test('catalogue describes requests independently of payment readiness', async () => {
+  for (const options of [{}, {destinationError: new Error()}, {destinations: [{policy_revision: 1}]}]) {
+    assert.match(await fixture(options).catalogOrderNotice(), /unverbindlich.*keine Zahlung/);
+  }
 });
 
 const karivProduct = {
@@ -119,7 +138,7 @@ test('unassigned inventory cannot be purchased even with platform payment detail
   assert.deepEqual(f.reads, []);
 });
 
-test('an approved dealer sells through the verified platform escrow destination', async () => {
+test('even an approved payment destination cannot skip availability confirmation', async () => {
   const f = fixture({
     destinations: [{
       purchase_route: 'escrow',
@@ -140,12 +159,12 @@ test('an approved dealer sells through the verified platform escrow destination'
 
   assert.equal(policy.sellerName, 'New Dealer Ltd');
   assert.equal(policy.dealerTier, null);
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.ESCROW);
-  assert.equal(policy.escrowRequired, true);
+  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.AVAILABILITY_REQUEST);
+  assert.equal(policy.escrowRequired, false);
   assert.equal(policy.sourceValueEur, 4496);
   assert.equal(policy.directEligible, false);
-  assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
-  assert.deepEqual(f.reads.map(({ table }) => table).sort(), ['dealer_applications', 'stores']);
+  assert.deepEqual(policy.reasonCodes, ['availability_required']);
+  assert.deepEqual(f.reads.map(({ table }) => table).sort(), ['dealer_applications', 'dealer_commerce_profiles', 'orders', 'stores']);
 });
 
 test('an approved seller and payment destination cannot override an offer-specific hold', async () => {
@@ -161,7 +180,7 @@ test('an approved seller and payment destination cannot override an offer-specif
   }
   assert.deepEqual(f.reads, []);
   const other = await f.getProductPurchasePolicy({ ...dealerProduct, id: 'bdaa235f-7fcb-4437-ac19-f52aaadc7fa2' });
-  assert.equal(other.purchaseRoute, 'escrow');
+  assert.equal(other.purchaseRoute, 'availability_request');
 });
 
 test('an approved address alone cannot authorize a sale, even with a payment destination', async () => {
@@ -189,15 +208,15 @@ test('a legacy foreign-currency watch remains attributable but cannot be ordered
   assert.deepEqual(policy.reasonCodes, ['eur_price_required']);
 });
 
-test('missing or unreadable payout setup keeps the product visible but unavailable for checkout', async () => {
+test('no bank details needed to submit a nonbinding request', async () => {
   for (const destinationError of [null, { code: 'PGRST205' }, { code: 'PGRST000' }]) {
     const f = fixture({ destinationError, application: {
       company_name: 'New Dealer Ltd', status: 'approved', created_at: '2026-01-01',
     } });
     const policy = await f.getProductPurchasePolicy(dealerProduct);
     assert.equal(policy.sellerApproved, true);
-    assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.MANUAL_REVIEW);
-    assert.deepEqual(policy.reasonCodes, ['escrow_payment_unavailable']);
+    assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.AVAILABILITY_REQUEST);
+    assert.deepEqual(policy.reasonCodes, ['availability_required']);
   }
 });
 
@@ -229,20 +248,35 @@ test('missing, rejected or unreadable applications do not become pending onboard
   assert.equal((await unavailable.getProductPurchasePolicy(dealerProduct)).purchaseRoute, purchasePolicy.PURCHASE_ROUTES.MANUAL_REVIEW);
 });
 
-test('sales history, tiers and dispute metrics are not queried for approved dealer checkout', async () => {
-  const f = fixture({
-    application: { status: 'approved', company_name: 'Dealer', created_at: '2025-01-01' },
-    profile: { tier: 'enterprise', underwritten: true, direct_sales_enabled: true, seller_verified: true,
-      direct_limit_eur: 100000, payment_details_verified_at: '2026-01-01', payment_beneficiary_name: 'Dealer',
-      payment_iban: 'CZ00', payment_bank_name: 'Bank' },
-    completedSales: 100,
-    unresolvedDisputes: null,
-    destinations: [{ purchase_route: 'escrow', beneficiary_name: 'Kariv', iban: 'CZ00', bank_name: 'Bank', verified_at: '2026-01-01' }],
-  });
-  const policy = await f.getProductPurchasePolicy(dealerProduct);
-  assert.equal(policy.purchaseRoute, purchasePolicy.PURCHASE_ROUTES.ESCROW);
-  assert.deepEqual(policy.reasonCodes, ['dealer_approved']);
-  assert.equal(f.reads.some(({ table }) => ['dealer_commerce_profiles', 'orders', 'disputes'].includes(table)), false);
+test('holds, disputes and failed lookups block requests', async () => {
+  const application = { status: 'approved', company_name: 'New Dealer Ltd', created_at: '2025-01-01' };
+  const clear = { compliance_status: 'clear', refund_status: 'clear' };
+  for (const option of [{profileError: {}}, {ordersError: {}}, {completedSales: 1, incompleteOrders: true},
+    {completedSales: 1, disputesError: {}}, {completedSales: 1, unresolvedDisputes: 1},
+    {profile: {...clear, escrow_enabled:false}}, {profile: {...clear, compliance_status:'hold'}},
+    {profile: {...clear, refund_status:'hold'}}]) {
+    const policy = await fixture({application,...option}).getProductPurchasePolicy(dealerProduct);
+    assert.equal(policy.purchaseRoute,'manual_review');
+  }
+  assert.equal((await fixture({application,profile: clear}).getProductPurchasePolicy(dealerProduct)).purchaseRoute,'availability_request');
+});
+
+test('dealer disputes are checked in bounded batches including orders beyond the server page limit', async () => {
+  const application = { status: 'approved', company_name: 'New Dealer Ltd', created_at: '2025-01-01' };
+  for (const disputedId of [null, 'order-203']) {
+    const f = fixture({ application, completedSales: 203, orderPageCap: 75, disputedId });
+    const result = await f.getProductPurchasePolicy({ dealerId: 'dealer-new', currency: 'EUR', price: 4500, salePrice: 3100 });
+    assert.equal(result.purchaseRoute, disputedId ? 'manual_review' : 'availability_request');
+    assert.equal(result.sourceValueEur, 3100);
+    const orders = f.reads.filter(read => read.table === 'orders');
+    assert.equal(orders.length, 3);
+    for (const read of orders) {
+      assert.deepEqual(read.filters, [['store_id', 'kariv'], ['dealer_user_id', 'dealer-new']]);
+    }
+    const disputes = f.reads.filter(read => read.table === 'disputes');
+    assert.deepEqual(disputes.map(read => read.filters[0][1].length), [75, 75, 53]);
+    for (const read of disputes) assert.deepEqual(read.filters[1], ['status', ['open', 'under_review']]);
+  }
 });
 
 test('a store owner and dealers with conflicting latest approvals cannot sell through checkout', async () => {

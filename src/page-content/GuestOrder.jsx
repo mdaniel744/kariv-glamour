@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { confirmBuyerInspection, confirmPaymentSent, flagOrder, getGuestReceipt, restoreGuestOrderAccess } from '@/actions/orders';
+import DealerInvoicePanel from '@/components/orders/DealerInvoicePanel';
+import AvailabilityRequest from '@/components/orders/AvailabilityRequest';
+import { cancelMyUnpaidOrder, confirmBuyerInspection, confirmPaymentSent, flagOrder, getGuestReceipt, restoreGuestOrderAccess } from '@/actions/orders';
 import { uploadPaymentProof } from '@/actions/storage';
 import { useCheckoutQuoteTime } from '@/hooks/useCheckoutQuoteTime';
 import { currentPaymentDeadline } from '@/lib/checkoutTerms';
@@ -68,10 +70,12 @@ export default function GuestOrder({ id }) {
   const withinReview = !o?.deliveryConfirmedAt || Date.now() < Date.parse(o.deliveryConfirmedAt) + 14 * 86400000;
   return <main className="mx-auto max-w-2xl space-y-6 px-5 py-10">
     <a href="/" className="font-medium underline">24Kariv</a>
-    <h1 className="font-display text-3xl">Ihre Gastbestellung</h1>
+    <h1 className="font-display text-3xl">{o?.availabilityRequest && !o.invoiceIssued ? 'Ihre Bestellanfrage' : 'Ihre Gastbestellung'}</h1>
     {loading ? <p>Bestellung wird geladen …</p> : !o && <p>Öffnen Sie den persönlichen Link aus Ihrer Bestellbestätigung und erlauben Sie für 24Kariv notwendige Cookies. Der Kundenservice hilft Ihnen mit Ihrer Bestellreferenz weiter.</p>}
     {error && <p role="alert">{error}</p>}
-    {o && <>
+    {o?.availabilityRequest && !o.invoiceIssued ? (
+      <AvailabilityRequest order={o} busy={busy} onCancel={() => run(() => cancelMyUnpaidOrder(id))} />
+    ) : o && <>
       <section aria-label="Bestelldetails" className="space-y-2 border-y py-4">
         <strong className="break-all">{o.orderReference}</strong><p>{o.paymentProofUrl && awaitingPayment ? 'Zahlungsbeleg zur Prüfung eingegangen' : states[o.escrowStatus] || 'Bestellung in Bearbeitung'}</p>
         {o.products.map((item, index) => <p key={item.productId || index}>{item.productTitle}</p>)}
@@ -80,9 +84,10 @@ export default function GuestOrder({ id }) {
         <p>Zahlung an Kariv Glamour s.r.o. · Käuferschutz und versicherter Versand enthalten</p>
         {o.trackingNumber && <p>Sendungsnummer: {o.trackingNumber}</p>}
       </section>
+      {o.invoiceIssued && <DealerInvoicePanel order={o} buyerView />}
       {awaitingPayment && !o.paymentProofUrl && <section className="space-y-3">
         <h2 className="text-xl">Zahlung per Banküberweisung</h2>
-        {deadline ? <>
+        {o.invoiceIssued ? null : deadline ? <>
           <p>Reserviert bis {deadline} Uhr (Berliner Zeit). Bitte überweisen Sie nach Fristablauf nicht mehr. Falls der Betrag bereits unterwegs ist, reichen Sie Ihren Zahlungsbeleg ein.</p>
           <p className="break-all">Verwendungszweck: {o.orderReference}</p>
           <p className="whitespace-pre-line">{o.sellerPaymentInstructions}</p>

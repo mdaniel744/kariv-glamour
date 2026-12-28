@@ -223,7 +223,9 @@ test('visible product and card prices use the same helpers as structured data an
     assert.doesNotMatch(source, /formatPrice\(product\.(salePrice|price)\)/);
   }
   assert.match(detail, /canPurchase = canOrderWatch\(product, purchasePolicy\)/);
-  assert.match(detail, /if \(!canPurchase\) return/);
+  assert.match(detail, /canRequest = locale === 'de' && canRequestWatch\(product, purchasePolicy\)/);
+  assert.match(detail, /canProceed = canPurchase \|\| canRequest/);
+  assert.match(detail, /if \(!canProceed\) return/);
   const route = readFileSync(new URL('../app/[locale]/product/[slug]/page.jsx', import.meta.url), 'utf8');
   assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy \}\)/);
   assert.doesNotMatch(route, /PreOrder|referenceNumber \|\| undefined|salePrice \|\| product\.price/);

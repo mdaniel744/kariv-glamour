@@ -9,7 +9,7 @@ import { productSlug } from '@/lib/slug';
 import { listingAttribute, listingConditionLabel } from '@/lib/productCondition';
 import MediaImage from '@/components/shared/MediaImage';
 import { getMediaVariant } from '@/lib/media';
-import { canOrderWatch } from '@/lib/productMerchant';
+import { canOrderWatch, canRequestWatch } from '@/lib/productMerchant';
 
 export default function ProductCard({ product, enableGallery = true }) {
   const { t } = useTranslation();
@@ -26,8 +26,9 @@ export default function ProductCard({ product, enableGallery = true }) {
   const pricing = getPricing(product);
   // Catalogue projections can omit checkout policy. Never infer that an
   // item is purchasable from those projections or the stock count alone.
+  const canRequest = locale === 'de' && canRequestWatch(product);
   const unavailable = product.purchasePolicy
-    ? !canOrderWatch(product)
+    ? !canOrderWatch(product) && !canRequest
     : product.isPublished === false || (product.stockQuantity != null && !(Number(product.stockQuantity) > 0))
       || (product.availability && String(product.availability).trim().toLowerCase() !== 'in stock')
       || (pricing.currency && pricing.currency !== 'EUR');
@@ -234,6 +235,7 @@ export default function ProductCard({ product, enableGallery = true }) {
         {locale === 'de' && pricing.price != null && pricing.currency === 'EUR' && (
           <p className="text-[11px] text-muted-foreground">{t('common:priceWithVat')}</p>
         )}
+        {canRequest && <p className="text-xs font-medium">{t('pages.checkout.request.badge')}</p>}
         {unavailable && <p className="text-xs font-medium">{t('common:currentlyUnavailable')}</p>}
         {facts.length > 0 && (
           <p className="text-[10px] tracking-wide text-muted-foreground">{facts.join(' · ')}</p>

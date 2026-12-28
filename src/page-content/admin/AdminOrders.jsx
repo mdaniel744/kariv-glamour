@@ -30,6 +30,9 @@ export default function AdminOrders() {
   const { locale } = useLanguage();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pendingAvailability, setPendingAvailability] = useState(false);
+  const [page, setPage] = useState(0);
+  const [loadError, setLoadError] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [justSubject, setJustSubject] = useState('');
   const [justMessage, setJustMessage] = useState('');
@@ -39,8 +42,16 @@ export default function AdminOrders() {
   const [sendingMsg, setSendingMsg] = useState(false);
 
   useEffect(() => {
-    getAdminOrders({ limit: 50 }).then(setOrders).catch(console.error).finally(() => setLoading(false));
-  }, []);
+    let current = true;
+    setLoading(true);
+    setLoadError(false);
+    setExpanded(null);
+    getAdminOrders({ limit: 51, offset: page * 50, pendingAvailability })
+      .then(result => { if (current) setOrders(result); })
+      .catch(() => { if (current) setLoadError(true); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [page, pendingAvailability]);
 
   const statusCopyFor = (order) => isProtectedOrder(order) ? getEscrowCopy(locale) : getDirectOrderCopy(locale);
 
@@ -107,14 +118,25 @@ export default function AdminOrders() {
 
   return (
     <div>
-      <h1 className="text-xl font-display text-[#E5E5E5] font-light mb-6">Orders</h1>
-      {loading ? (
+      <h1 className="text-xl font-display text-[#E5E5E5] font-light mb-4">Bestellungen</h1>
+      <div className="mb-5 flex flex-wrap items-center gap-4 text-xs text-[#E5E5E5]">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={pendingAvailability} onChange={event => {
+            setPage(0);
+            setPendingAvailability(event.target.checked);
+          }} />
+          Nur offene Bestellanfragen
+        </label>
+        {page > 0 && <button type="button" disabled={loading} className="text-[#C5A367]" onClick={() => setPage(page - 1)}>Zurück</button>}
+        {orders.length > 50 && !loadError && <button type="button" disabled={loading} className="text-[#C5A367]" onClick={() => setPage(page + 1)}>Weitere Bestellungen</button>}
+      </div>
+      {loadError ? <p role="alert" className="text-sm text-red-300">Bestellungen konnten nicht geladen werden. Bitte laden Sie die Seite neu.</p> : loading ? (
         <div className="space-y-2">{[...Array(3)].map((_, i) => <div key={i} className="h-20 bg-[#111] animate-pulse" />)}</div>
       ) : orders.length === 0 ? (
-        <div className="text-center py-16 border border-white/5"><p className="text-[#8E8E93] text-sm">No orders yet.</p></div>
+        <div className="text-center py-16 border border-white/5"><p className="text-[#8E8E93] text-sm">{pendingAvailability ? 'Keine offenen Bestellanfragen.' : 'Keine Bestellungen.'}</p></div>
       ) : (
         <div className="space-y-3">
-          {orders.map(o => (
+          {orders.slice(0, 50).map(o => (
             <div key={o.id} className="bg-[#111] border border-white/5">
               <div className="p-4">
                 <div className="flex items-start justify-between mb-2">
@@ -127,7 +149,7 @@ export default function AdminOrders() {
                       </p>
                       <p className="text-[10px] text-[#8E8E93]">{o.customerEmail}</p>
                       <p className="text-[10px] text-[#8E8E93] font-mono">{o.orderReference || o.escrowReference}</p>
-                      <p className="mt-1 text-[9px] uppercase tracking-[0.1em] text-[#C5A367]">{getPurchaseRouteLabel(o, locale)}</p>
+                      <p className="mt-1 text-[9px] uppercase tracking-[0.1em] text-[#C5A367]">{o.availabilityRequest ? 'Bestellanfrage' : getPurchaseRouteLabel(o, locale)}</p>
                     </div>
                   </LocalizedLink>
                   <div className="text-right">
@@ -135,12 +157,16 @@ export default function AdminOrders() {
                     <OrderStatusBadge order={o} status={o.escrowStatus} locale={locale} />
                   </div>
                 </div>
-                <button onClick={() => setExpanded(expanded === o.id ? null : o.id)} className="flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase text-[#8E8E93] hover:text-[#E5E5E5]">
+                {o.availabilityRequest ? (
+                  <LocalizedLink className="block text-xs text-[#C5A367] hover:underline" to={`/admin/orders/${o.id}`}>
+                    {o.products?.[0]?.productTitle_de || o.products?.[0]?.productTitle} · {o.dealerName} · Anfrage öffnen
+                  </LocalizedLink>
+                ) : <button onClick={() => setExpanded(expanded === o.id ? null : o.id)} className="flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase text-[#8E8E93] hover:text-[#E5E5E5]">
                   Manage <ChevronDown size={10} className={`transition-transform ${expanded === o.id ? 'rotate-180' : ''}`} />
-                </button>
+                </button>}
               </div>
 
-              {expanded === o.id && (
+              {!o.availabilityRequest && expanded === o.id && (
                 <div className="border-t border-white/5 p-4 space-y-3">
                   {/* Status controls */}
                   <div>

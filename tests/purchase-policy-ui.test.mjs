@@ -67,11 +67,11 @@ test('authentication redirect preserves an optional protection route', () => {
   assert.ok(middleware.includes("login.searchParams.set('returnTo', pathname + search)"));
 });
 
-test('only orderable dealer watches have guest access to cart and checkout', () => {
+test('only orderable or requestable dealer watches have guest access to cart and checkout', () => {
   const detail = readFileSync(new URL('../src/page-content/ProductDetail.jsx', import.meta.url), 'utf8');
   assert.match(detail, /if \(!inCart\) addToCart\(product\)/);
   assert.match(detail, /router\.push\(localePath\('\/cart'\)\)/);
-  assert.match(detail, /canPurchase && <div[^>]*>[\s\S]+?<LocalizedLink\s+to=\{checkoutPath\}/);
+  assert.match(detail, /canProceed && <div[^>]*>[\s\S]+?<LocalizedLink\s+to=\{checkoutPath\}/);
   assert.match(detail, /paymentAvailable=\{canPurchase\}/);
   assert.doesNotMatch(detail, /BuyNowAuthModal|setShowAuthModal|!isAuthenticated/);
 });

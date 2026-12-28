@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import LocalizedLink from '@/components/LocalizedLink';
 import { GERMAN_VAT_RATE, getCheckoutQuote } from '@/lib/checkoutTerms';
 import { formatPrice } from '@/lib/constants';
@@ -56,11 +57,29 @@ export function ProductBuyerProtection({ locale = 'de', paymentAvailable = false
   );
 }
 
-export default function PurchaseDisclosures({ amount, currency, country, orderedAt, locale = 'de', paymentAvailable = false }) {
+export default function PurchaseDisclosures({ amount, currency, country, orderedAt, locale = 'de', paymentAvailable = false, availabilityRequest = false }) {
+  const { t: translate } = useTranslation();
   const t = copy[locale] || copy.de;
   const quote = getCheckoutQuote({ amount, currency, country, orderedAt });
   const euros = value => formatPrice(value, 'EUR', locale);
   const { shipping } = quote;
+  if (availabilityRequest && quote.total != null) {
+    return (
+      <section className="space-y-3 text-sm">
+        <dl className="space-y-2">
+          <div className="flex justify-between gap-2"><dt>{t.net}</dt><dd>{euros(quote.netAmount)}</dd></div>
+          <div className="flex justify-between gap-2"><dt>{t.tax} ({GERMAN_VAT_RATE} %)</dt><dd>{euros(quote.vatAmount)}</dd></div>
+          <div className="flex justify-between gap-2"><dt>{t.shipping}</dt><dd>{euros(quote.shippingCost)}</dd></div>
+          <div className="flex justify-between gap-2 border-t border-border pt-2 font-semibold">
+            <dt>{translate('pages.checkout.request.total')}</dt><dd>{euros(quote.total)}</dd>
+          </div>
+        </dl>
+        <p className="text-xs text-muted-foreground">{translate('common:priceWithVat')}</p>
+        <p>{translate('pages.checkout.request.intro')}</p>
+        <p className="text-xs leading-relaxed">{translate('pages.checkout.request.terms')}</p>
+      </section>
+    );
+  }
   if (!paymentAvailable || quote.total == null) return <p role="status">{t.unavailable}</p>;
   const rows = [
     [t.net, quote.netAmount == null ? t.unknownPrice : euros(quote.netAmount)],

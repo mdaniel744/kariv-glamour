@@ -186,10 +186,18 @@ export function getProductAvailability(product = {}) {
 
 // A positive inventory count alone does not mean a customer can place an
 // order. Use the same seller, payment and stock checks for the UI and JSON-LD.
-// The server re-evaluates the policy and reserves the unit on submission.
+// Only an immediately orderable watch belongs in an Offer.
 export function canOrderWatch(product, policy = product?.purchasePolicy) {
+  return policy?.purchaseRoute === 'escrow' && eligibleListing(product, policy);
+}
+
+export function canRequestWatch(product, policy = product?.purchasePolicy) {
+  return policy?.purchaseRoute === 'availability_request' && eligibleListing(product, policy);
+}
+
+function eligibleListing(product, policy) {
   if (!product?.dealerId || policy?.dealerId !== product.dealerId ||
-      policy.sellerApproved !== true || policy.purchaseRoute !== 'escrow') return false;
+      policy.sellerApproved !== true) return false;
   const source = getProductPricing(product);
   return getProductAvailability(product).inStock && source.currency === 'EUR' &&
     source.price != null && Math.round(source.price * 100) > 0;

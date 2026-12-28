@@ -54,9 +54,19 @@ export function mapOrderRow(row, { justificationMessage = null, identities = new
     ? 'KG-' + String(row.id).replace(/-/g, '').toUpperCase()
     : formatEscrowReference(row.id);
 
+  const requested = policySnapshot?.origin === 'availability_request' && row.purchase_policy_version === 4;
+  const invoice = requested && purchaseRoute === 'escrow' ? policySnapshot.invoice : null;
   const shaped = {
     id: row.id,
     orderReference,
+    availabilityRequest: requested && purchaseRoute === 'manual_review',
+    availabilityConfirmed: Boolean(requested && policySnapshot.confirmed_at),
+    invoiceIssued: Boolean(invoice?.issued_at),
+    invoiceNumber: invoice?.number || '',
+    invoiceDetails: invoice?.issued_at ? {
+      number: invoice.number, issued_at: invoice.issued_at, delivery: invoice.delivery,
+      address: invoice.address, tax_id: invoice.tax_id, seller: invoice.seller,
+    } : null,
     escrowReference: orderReference,
     escrowStatus: row.escrow_status,
     purchaseRoute,
@@ -103,6 +113,7 @@ export function mapOrderRow(row, { justificationMessage = null, identities = new
   if (includePolicyAudit) {
     shaped.purchasePolicyVersion = row.purchase_policy_version ?? policySnapshot?.version ?? 0;
     shaped.policySnapshot = policySnapshot;
+    shaped.confirmationReference = policySnapshot?.confirmation_reference || '';
     shaped.routeDecision = {
       purchaseRoute,
       reasonCodes: policySnapshot?.reason_codes || [],

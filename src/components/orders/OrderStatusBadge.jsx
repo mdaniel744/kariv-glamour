@@ -20,7 +20,10 @@ export default function OrderStatusBadge({ order, status = null, size = 'sm', lo
   const labels = isProtectedOrder(order)
     ? getEscrowCopy(effectiveLocale, order?.hasBuyerInspection).labels
     : getDirectOrderCopy(effectiveLocale).labels;
-  const label = labels[effectiveStatus] || effectiveStatus;
+  const label = order?.availabilityRequest && !order.invoiceIssued
+    ? effectiveStatus === 'cancelled' ? 'Anfrage storniert'
+      : order.availabilityConfirmed ? 'Verfügbar' : 'Anfrage offen'
+    : labels[effectiveStatus] || effectiveStatus;
   const style = STATUS_STYLES[effectiveStatus] || 'bg-muted text-muted-foreground';
   const sizeClass = size === 'sm' ? 'text-[9px] px-2 py-0.5' : 'text-[10px] px-3 py-1';
 

@@ -1,8 +1,38 @@
 import nodemailer from 'nodemailer';
 import { DEFAULT_CONTACT_FROM } from './contactEmail.js';
 
-// The secret stays in the URL fragment and is sent only in the private order email.
-export async function sendGuestOrderEmail(email, path, reference) {
+import { COMPANY_DETAILS } from './companyDetails.js';
+
+const origin = 'https://24kariv.com';
+const signature = '\n\nIhr 24Kariv-Team';
+
+export async function sendGuestOrderEmail(email, path, reference, request = false) {
+  const subject = request ? 'Ihre unverbindliche Bestellanfrage' : 'Ihre Bestellung bei 24Kariv';
+  const message = request
+    ? 'Ihre Anfrage ist eingegangen. Kariv prüft die Verfügbarkeit beim Händler. Sie haben noch keinen Kaufvertrag geschlossen. Bitte überweisen Sie kein Geld. Der Händler bleibt Verkäufer. Eine eventuelle Vorausrechnung von Kariv im Namen des Händlers finden Sie in Ihrer Bestellübersicht.'
+    : 'Die aktuellen Zahlungsinformationen finden Sie in Ihrer Bestellübersicht.';
+  const privacy = path.includes('#') ? '\n\nBewahren Sie diesen persönlichen Link sicher auf. Wer ihn besitzt, kann Ihre Bestellung einsehen und verwalten.' : '';
+  return send(email, subject + ' · ' + reference, message + '\n\n' + reference + '\n' + origin + path + privacy + signature);
+}
+
+export async function sendRequestAlert(id) {
+  return send(COMPANY_DETAILS.email, 'Neue Bestellanfrage · 24Kariv',
+    'Bitte prüfen Sie Preis und Verfügbarkeit beim Händler. Die Anfrage ist unbezahlt.\n' + origin + '/admin/orders/' + id);
+}
+
+export async function sendInvoiceNotice(order) {
+  const link = order.buyerId?.startsWith('guest_')
+    ? 'Öffnen Sie dazu den persönlichen Link aus der Eingangsbestätigung Ihrer Bestellanfrage.'
+    : origin + '/portal/orders/' + order.id;
+  return send(order.customerEmail, 'Vorausrechnung ' + order.invoiceNumber + ' · 24Kariv',
+    'Der Händler hat die Verfügbarkeit bestätigt. Kariv hat im Namen von ' + order.dealerName +
+    ' eine Vorausrechnung zu Ihrer Anfrage ' + order.orderReference + ' ausgestellt.\n\n' +
+    'Die Vorausrechnung begründet keine Zahlungspflicht. Sie können das Angebot durch fristgerechte Zahlung annehmen. ' +
+    'Prüfen Sie Betrag, Bankverbindung und Frist ausschließlich in Ihrer privaten Bestellübersicht. ' +
+    'Überweisen Sie nicht nach Ablauf der Frist oder wenn dort keine Bankverbindung mehr angezeigt wird.\n\n' + link + signature);
+}
+
+async function send(email, subject, text) {
   const { SMTP_HOST: host, SMTP_PORT: port, SMTP_USER: user, SMTP_PASSWORD: pass } = process.env;
   if (!host || !port || !user || !pass) return false;
   const transport = nodemailer.createTransport({
@@ -12,8 +42,7 @@ export async function sendGuestOrderEmail(email, path, reference) {
   try {
     const result = await transport.sendMail({
       from: process.env.CONTACT_FROM_EMAIL || DEFAULT_CONTACT_FROM, to: email,
-      subject: `Ihre Bestellung bei 24Kariv · ${reference}`,
-      text: `Ihre Bestellreferenz: ${reference}\n\nÜber diesen privaten Link sehen Sie den Bestellstatus und die verifizierten Zahlungsdaten von Kariv Glamour s.r.o.:\nhttps://24kariv.com${path}\n\nBewahren Sie diesen persönlichen Link sicher auf. Wer ihn besitzt, kann Ihre Bestellung einsehen und verwalten.\n\nIhr 24Kariv-Team`,
+      subject, text,
       disableFileAccess: true, disableUrlAccess: true,
     });
     return Boolean(result?.accepted?.length);

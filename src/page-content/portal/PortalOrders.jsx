@@ -49,7 +49,7 @@ export default function PortalOrders() {
                     <p className="text-xs font-medium text-foreground truncate">{localize(order.products?.[0], 'productTitle') || t('pages.portal.order')}</p>
                     <p className="text-[10px] text-muted-foreground">{order.products?.[0]?.brand}</p>
                     <p className="text-[10px] text-muted-foreground font-mono mt-0.5">{order.orderReference || order.escrowReference}</p>
-                    <p className="mt-1 text-[9px] uppercase tracking-[0.08em] text-primary">{getPurchaseRouteLabel(order, locale)}</p>
+                    <p className="mt-1 text-[9px] uppercase tracking-[0.08em] text-primary">{order.availabilityRequest && !order.invoiceIssued ? 'Bestellanfrage' : getPurchaseRouteLabel(order, locale)}</p>
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0">

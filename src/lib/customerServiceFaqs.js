@@ -1,4 +1,4 @@
-// Archived FAQ answers can still describe the former retail and private-seller model.
+// Archived FAQ answers can still describe former sellers or immediate checkout.
 // Match affirmative legacy claims in the displayed answer, preserving other CMS content.
 const oldSellerClaims = [
   /\b(?:we|kariv(?: glamour)?) (?:also )?(?:sells?|offers?) (?:watches from )?(?:our|its) own (?:stock|inventory|watches)\b/i,
@@ -9,6 +9,8 @@ const oldSellerClaims = [
   /(?:kariv prodává|prodáváme) (?:také )?(?:vlastní (?:hodinky|zásoby)|hodinky z vlastních zásob)/i,
   /soukromí (?:prodejci|vlastníci) (?:mohou|můžou) (?:na kariv |u nás )?(?:prodávat|nabízet) (?:své )?hodinky/i,
   /hodinkami od soukromých vlastníků, podnikatelů i samotné společnosti kariv/i,
+  /nach der bestellung ist die uhr 24 stunden reserviert/i,
+  /überweisen sie (?:den kaufpreis )?innerhalb der 24-stündigen reservierung/i,
 ];
 
 export function customerServiceFaqs(marketplaceAnswers, localizedCmsAnswers) {

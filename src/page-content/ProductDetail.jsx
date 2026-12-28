@@ -18,7 +18,7 @@ import SafeHtml from '@/components/shared/SafeHtml';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductDealerCard from '@/components/product/ProductDealerCard';
 import RelatedProducts from '@/components/product/RelatedProducts';
-import { canOrderWatch, getProductAvailability, productLocalizedText } from '@/lib/productMerchant';
+import { canOrderWatch, canRequestWatch, getProductAvailability, productLocalizedText } from '@/lib/productMerchant';
 import { getShippingTerms } from '@/lib/shipping';
 import { checkoutPath as buildCheckoutPath, readPurchasePolicy } from '@/lib/purchasePolicyUi';
 import { listingAttribute, listingConditionLabel } from '@/lib/productCondition';
@@ -115,14 +115,16 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const availability = getProductAvailability(product);
   const purchasePolicy = readPurchasePolicy(product);
   const canPurchase = canOrderWatch(product, purchasePolicy);
-  const availabilityKey = availability.inStock && !canPurchase ? 'currentlyUnavailable' : availability.labelKey;
+  const canRequest = locale === 'de' && canRequestWatch(product, purchasePolicy);
+  const canProceed = canPurchase || canRequest;
+  const availabilityKey = availability.inStock && !canProceed ? 'currentlyUnavailable' : availability.labelKey;
   const deliveryTerms = locale === 'de' && canPurchase ? getShippingTerms('DE') : null;
   const conditionLabel = listingConditionLabel(product, locale);
   const inCart = isInCart(product.id);
 
   const checkoutPath = buildCheckoutPath(product.id);
   const handleCartAction = () => {
-    if (!canPurchase) return;
+    if (!canProceed) return;
     if (!inCart) addToCart(product);
     router.push(localePath('/cart'));
   };
@@ -238,7 +240,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               )}
               <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
                 <span className={`text-[10px] tracking-[0.1em] uppercase px-2 py-1 ${canPurchase ? 'bg-emerald-600/15 text-emerald-600 dark:text-emerald-400' : 'bg-muted text-muted-foreground'}`}>
-                  {t(`common:${availabilityKey}`)}
+                  {canRequest ? t('pages.checkout.request.badge') : t(`common:${availabilityKey}`)}
                 </span>
                 {conditionLabel &&
                 <span className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground">{conditionLabel}</span>
@@ -263,7 +265,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
 
             {/* Actions */}
             <div className="space-y-3">
-              {canPurchase && <div className="grid gap-3 sm:grid-cols-2">
+              {canProceed && <div className="grid gap-3 sm:grid-cols-2">
                 <button
                   onClick={handleCartAction}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">
@@ -274,7 +276,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                   to={checkoutPath}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-primary transition-colors hover:bg-primary/5">
                   <Lock size={16} />
-                  {t('pages.productDetail.buyNowDirect')}
+                  {t(canRequest ? 'pages.checkout.request.start' : 'pages.productDetail.buyNowDirect')}
                 </LocalizedLink>
               </div>}
               {purchasePolicy.dealerId && purchasePolicy.sellerName && (
@@ -284,6 +286,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                   </LocalizedLink>
                 </p>
               )}
+              {canRequest && <p className="text-sm leading-relaxed">{t('pages.checkout.request.intro')}</p>}
               {canPurchase && <ProductBuyerProtection locale={locale} paymentAvailable={canPurchase} />}
               {canPurchase && (
                 <div id="dealer-contact" className="scroll-mt-32 space-y-3">

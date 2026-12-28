@@ -4,19 +4,8 @@ import { STORE_ID } from './supabaseData.js';
 import { isOfferUnderReview, loadVerifiedMarketplaceDealers, resolveListingDealerId } from './marketplaceDealers.js';
 import { evaluatePurchasePolicy } from './purchasePolicy.js';
 
-// A storefront notice only. A positive result never authorizes an individual order.
 export async function catalogOrderNotice() {
-  const unknown = 'Ob Sie eine Uhr online bestellen können, sehen Sie im jeweiligen Angebot.';
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return unknown;
-  try {
-    const { data, error } = await supabaseAdmin.rpc('kariv_escrow_checkout_ready_dealers', { p_store_id: STORE_ID })
-      .select('policy_revision').limit(1);
-    if (error || !Array.isArray(data)) return unknown;
-    if (!data.length) return 'Onlinebestellungen sind derzeit pausiert. Sie können Uhren vergleichen und Fragen an den Kundenservice senden.';
-    return data[0]?.policy_revision > 0 ? '' : unknown;
-  } catch {
-    return unknown;
-  }
+  return 'Bestellanfragen sind unverbindlich. Kariv prüft die Verfügbarkeit beim Händler. Jetzt ist keine Zahlung fällig.';
 }
 
 function currentSourcePrice(product = {}) {
@@ -24,6 +13,29 @@ function currentSourcePrice(product = {}) {
   const proposedSale = Number(product.sale_price ?? product.salePrice);
   if (!(regular > 0) || !Number.isFinite(regular)) return null;
   return Number.isFinite(proposedSale) && proposedSale > 0 && proposedSale < regular ? proposedSale : regular;
+}
+
+// Some installations have no PostgREST relationship between disputes and orders.
+// Keep each URL bounded and never request buyer or payment details.
+async function dealerHasNoOpenDisputes(dealerId) {
+  const batchSize = 100;
+  let after = null;
+  while (true) {
+    let query = supabaseAdmin.from('orders').select('id', { count: 'exact' })
+      .eq('store_id', STORE_ID).eq('dealer_user_id', dealerId)
+      .order('id').limit(batchSize);
+    if (after) query = query.gt('id', after);
+    const { data, count, error } = await query;
+    if (error || !Array.isArray(data) || !Number.isSafeInteger(count) || count < data.length) return false;
+    if (!data.length) return count === 0;
+    const ids = data.map(row => row.id);
+    if (ids.some(id => !id) || ids.at(-1) === after) return false;
+    const disputes = await supabaseAdmin.from('disputes').select('order_id', { count: 'exact', head: true })
+      .in('order_id', ids).in('status', ['open', 'under_review']).limit(1);
+    if (disputes.error || disputes.count !== 0) return false;
+    if (data.length === count) return true;
+    after = ids.at(-1);
+  }
 }
 
 export async function loadDealerCommerceAssessment(dealerId) {
@@ -43,7 +55,7 @@ export async function loadDealerCommerceAssessment(dealerId) {
 }
 
 // Accepts a product id or an already-loaded product. Current catalog, dealer
-// approval and platform payment readiness determine the route for every buyer.
+// approval and any outstanding dealer holds determine the route for every buyer.
 export async function getProductPurchasePolicy(productOrId) {
   let product = productOrId;
   if (typeof productOrId === 'string') {
@@ -85,26 +97,25 @@ export async function getProductPurchasePolicy(productOrId) {
   }
 
   const assessment = await loadDealerCommerceAssessment(dealerId);
-  // The RPC checks the platform's verified escrow destination without returning bank details.
-  let payoutRevision = null;
-  if (assessment?.sellerApproved && sourceValueEur != null) {
-    try {
-      const { data, error } = await supabaseAdmin.rpc('kariv_escrow_checkout_ready_dealers', { p_store_id: STORE_ID })
-        .eq('dealer_user_id', dealerId).maybeSingle();
-      if (!error && data?.policy_revision > 0) payoutRevision = data.policy_revision;
-    } catch {
-      // The listing remains visible when payment readiness cannot be checked.
+  const policy = evaluatePurchasePolicy({ ...assessment, dealerId, sourceValueEur, platformEscrowPaymentReady: false });
+  if (!assessment?.sellerApproved) return policy;
+  if (sourceValueEur == null) return { ...policy, reasonCodes: ['eur_price_required'] };
+
+  // An unpaid request can never become an immediate sale when a bank is added.
+  // Keep the dealer holds used by kariv_escrow_checkout_ready_dealers.
+  try {
+    const [profile, noOpenDisputes] = await Promise.all([
+      supabaseAdmin.from('dealer_commerce_profiles').select('compliance_status,refund_status,escrow_enabled')
+        .eq('store_id', STORE_ID).eq('dealer_user_id', dealerId).maybeSingle(),
+      dealerHasNoOpenDisputes(dealerId),
+    ]);
+    const row = profile.data;
+    if (!profile.error && noOpenDisputes &&
+      (!row || (row.escrow_enabled !== false && row.compliance_status === 'clear' && row.refund_status === 'clear'))) {
+      return { ...policy, purchaseRoute: 'availability_request', escrowRequired: false, reasonCodes: ['availability_required'] };
     }
+  } catch {
+    // Do not accept a request if the dealer's standing cannot be checked.
   }
-  const policy = evaluatePurchasePolicy({
-    ...assessment,
-    dealerId,
-    sourceValueEur,
-    platformEscrowPaymentReady: payoutRevision != null,
-  });
-  return {
-    ...policy,
-    reasonCodes: assessment?.sellerApproved && sourceValueEur == null ? ['eur_price_required'] : policy.reasonCodes,
-    policyRevision: payoutRevision,
-  };
+  return { ...policy, reasonCodes: ['dealer_review_required'] };
 }
