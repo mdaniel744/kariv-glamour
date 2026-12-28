@@ -39,9 +39,9 @@ export default function PopularModels() {
                   <ArrowUpRight size={14} />
                 </span>
               </div>
-              <div className="border-t border-border px-4 py-4 sm:px-5 sm:py-5">
+              <div className="border-t border-border px-2.5 py-3 min-[370px]:px-3 min-[370px]:py-4 sm:px-5 sm:py-5">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-primary">{item.brand}</p>
-                <h3 className="font-display text-lg font-semibold text-foreground transition-colors group-hover:text-primary sm:text-xl">{item.model}</h3>
+                <h3 className="font-display text-[15px] min-[370px]:text-lg font-semibold text-foreground transition-colors group-hover:text-primary sm:text-xl">{item.model}</h3>
                 <p className="mt-2 hidden text-xs font-medium text-muted-foreground sm:block">{t('components.popularModels.discover')}</p>
               </div>
             </LocalizedLink>

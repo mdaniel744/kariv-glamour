@@ -227,7 +227,7 @@
         "subtitle": "Zustand und Zubehör prüfen"
       },
       "automatic": {
-        "title": "Automatikuhren",
+        "title": "Automatik",
         "subtitle": "Aufzug durch Bewegung"
       },
       "gold": {
@@ -306,14 +306,14 @@
       "viewAll": "Alle ansehen"
     },
     "trustBar": {
-      "authenticated": "Angebotsprüfung & Echtheit",
-      "authenticatedDesc": "Ablauf und Status des jeweiligen Angebots prüfen",
+      "authenticated": "Echtheit",
+      "authenticatedDesc": "Was Kariv und der Händler prüfen",
       "securePayment": "Käuferschutz",
-      "securePaymentDesc": "Von der unverbindlichen Anfrage bis zum geschützten Kauf",
-      "insuredShipping": "Lieferinformationen",
+      "securePaymentDesc": "Welche Regeln beim Kauf über Kariv gelten",
+      "insuredShipping": "Versand",
       "insuredShippingDesc": "Lieferländer, Kosten und Lieferzeiten prüfen",
       "conditionReport": "Zustand der Uhr",
-      "conditionReportDesc": "Zustandsangaben und Fotos des Händlers prüfen"
+      "conditionReportDesc": "Fotos mit der Beschreibung vergleichen"
     },
     "dealerProfile": {
       "businessRole": "{{dealer}} ist der Verkäufer. Kariv klärt die Verfügbarkeit für Sie. Ihre Anfrage ist unverbindlich und kostenfrei.",

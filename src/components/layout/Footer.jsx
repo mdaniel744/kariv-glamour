@@ -44,8 +44,8 @@ export default function Footer() {
   return (
     <footer className="border-t border-[#dce5df] bg-[#fbfcfa] dark:border-[#263747] dark:bg-[#060B14]">
       <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-5">
-          <div className="col-span-2 md:col-span-4 lg:col-span-1">
+        <div className="grid grid-cols-1 gap-y-8 gap-x-5 [overflow-wrap:anywhere] min-[400px]:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:gap-10">
+          <div className="col-span-full lg:col-span-1">
             <LocalizedLink to="/" aria-label={`Kariv Glamour — ${t('common:home')}`} className="mb-5 inline-flex max-w-full items-center">
               <KarivLogo className="h-28 w-28 md:h-32 md:w-32" sizes="(min-width: 768px) 128px, 112px" />
             </LocalizedLink>
