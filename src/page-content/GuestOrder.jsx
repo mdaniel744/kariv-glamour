@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import InvoiceOrderPending from '@/components/orders/InvoiceOrderPending';
 import DealerInvoicePanel from '@/components/orders/DealerInvoicePanel';
 import AvailabilityRequest from '@/components/orders/AvailabilityRequest';
 import { cancelMyUnpaidOrder, confirmBuyerInspection, confirmPaymentSent, flagOrder, getGuestReceipt, restoreGuestOrderAccess } from '@/actions/orders';
@@ -73,7 +74,9 @@ export default function GuestOrder({ id }) {
     <h1 className="font-display text-3xl">{o?.availabilityRequest && !o.invoiceIssued ? 'Ihre Bestellanfrage' : 'Ihre Gastbestellung'}</h1>
     {loading ? <p>Bestellung wird geladen …</p> : !o && <p>Öffnen Sie den persönlichen Link aus Ihrer Bestellbestätigung und erlauben Sie für 24Kariv notwendige Cookies. Der Kundenservice hilft Ihnen mit Ihrer Bestellreferenz weiter.</p>}
     {error && <p role="alert">{error}</p>}
-    {o?.availabilityRequest && !o.invoiceIssued ? (
+    {o?.invoiceOrder && !o.invoiceIssued ? (
+      <InvoiceOrderPending order={o} busy={busy} onCancel={() => run(() => cancelMyUnpaidOrder(id))} />
+    ) : o?.availabilityRequest && !o.invoiceIssued ? (
       <AvailabilityRequest order={o} busy={busy} onCancel={() => run(() => cancelMyUnpaidOrder(id))} />
     ) : o && <>
       <section aria-label="Bestelldetails" className="space-y-2 border-y py-4">

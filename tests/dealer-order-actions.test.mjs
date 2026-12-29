@@ -76,6 +76,9 @@ function createFixture({
     })),
     order_purchase_policy_audits: structuredClone(auditRows),
     order_messages: structuredClone(messages),
+    kariv_checkout_contacts: orders.filter(row => row.purchase_policy_version === 4).map(row => ({
+      order_id: row.id, store_id: STORE_ID, email: 'private@example.test', billing_address: {fullName: 'Private Buyer'},
+    })),
   };
   const reads = [];
   const writes = [];
@@ -155,6 +158,14 @@ function createFixture({
     },
     async rpc(name, args) {
       rpcs.push({ name, args });
+      if (name === 'cancel_kariv_invoice_order') {
+        const row = tables.orders.find(order => order.id === args.p_order_id && order.store_id === args.p_store_id &&
+          order.dealer_user_id === args.p_actor_id && args.p_role === 'dealer' && order.inventory_reserved &&
+          order.purchase_route === 'manual_review' && order.purchase_policy_snapshot.origin === 'invoice_order');
+        if (!row) return { data: false, error: null };
+        Object.assign(row, {inventory_reserved:false, purchase_status:'cancelled', escrow_status:'cancelled'});
+        return { data: true, error: null };
+      }
       if (name === 'kariv_order_direct_payment_eligible') {
         return { data: directEligibility, error: directEligibilityError };
       }
@@ -238,6 +249,35 @@ function createFixture({
 
   return { actions: module.exports, tables, reads, writes, rpcs, policyCalls };
 }
+
+test('invoice orders expose no contact details and can only be declined through the assigned dealer cancellation RPC', async () => {
+  const invoice = orderFixture({ purchase_policy_version: 4, purchase_route: 'manual_review', inventory_reserved: true,
+    purchase_policy_snapshot: { origin: 'invoice_order', seller_name: 'Dealer GmbH', payment_due: false } });
+  const other = createFixture({orders:[invoice], dealerId:'other'});
+  assert.equal((await other.actions.declineDealerOrder(invoice.id)).ok, false);
+  assert.equal(other.rpcs.length, 0);
+  const f = createFixture({orders:[invoice]});
+  const [sale] = await f.actions.getMySales();
+  assert.equal(sale.invoiceOrder, true);
+  assert.equal(sale.availabilityRequest, false);
+  assert.equal(sale.inventoryReserved, true);
+  assert.equal(sale.customerEmail, '');
+  assert.equal(sale.billingDetails, null);
+  assert.equal(sale.shippingDetails, null);
+  assert.equal(sale.sellerPaymentInstructions, '');
+  for (const fn of [f.actions.acceptDirectDealerOrder, f.actions.acceptProtectedDealerOrder]) {
+    assert.equal((await fn(invoice.id)).ok, false);
+  }
+  const result = await f.actions.declineDealerOrder(invoice.id);
+  assert.equal(result.ok, true);
+  assert.equal(result.order.inventoryReserved, false);
+  assert.equal(result.order.purchaseStatus, 'cancelled');
+  assert.equal(result.order.customerEmail, '');
+  assert.equal((await f.actions.declineDealerOrder(invoice.id)).ok, false);
+  assert.deepEqual(f.rpcs, [{name:'cancel_kariv_invoice_order', args:{
+    p_store_id:STORE_ID, p_order_id:invoice.id, p_actor_id:'dealer-1', p_role:'dealer',
+  }}]);
+});
 
 test('dealer order projection reveals fulfillment data only when operationally required', async () => {
   const pendingProtected = orderFixture({

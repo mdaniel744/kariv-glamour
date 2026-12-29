@@ -10,6 +10,7 @@ import * as shipping from '../src/lib/shipping.js';
 import * as checkoutTerms from '../src/lib/checkoutTerms.js';
 import * as purchasePolicyUi from '../src/lib/purchasePolicyUi.js';
 import * as productMerchant from '../src/lib/productMerchant.js';
+import * as productCondition from '../src/lib/productCondition.js';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const dictionary = JSON.parse(read('src/locales/de/common.json'));
@@ -41,7 +42,7 @@ function checkoutFixture() {
     '@/hooks/useCheckoutQuoteTime': { useCheckoutQuoteTime: () => null },
     '@/lib/cartContext': { useCart: () => ({}) },
     '@/lib/currencyContext': { useStorefrontPricing: () => ({ locale: 'de', getPricing: productMerchant.getProductPricing, formatMoney }) },
-    '@/lib/productMerchant': productMerchant, '@/lib/purchasePolicyUi': purchasePolicyUi,
+    '@/lib/productMerchant': productMerchant, '@/lib/purchasePolicyUi': purchasePolicyUi, '@/lib/productCondition': productCondition,
     '@/lib/slug': { productSlug: () => 'testuhr' }, '@/lib/googleAdsTag': {}, '@/lib/checkoutAttempt': {},
     '@/lib/shipping': shipping, '@/lib/checkoutTerms': checkoutTerms, '@/lib/constants': { formatPrice: formatMoney },
     '@/actions/orders': {}, '@/actions/customers': {},
@@ -88,31 +89,40 @@ test('signed-out checkout renders the watch, address fields, country, and escrow
   }
 });
 
-test('availability checkout describes an unpaid request and rejects ineligible listings', () => {
-  const { Checkout, props } = checkoutFixture();
-  props.initialProduct.purchasePolicy.purchaseRoute = 'availability_request';
+test('invoice checkout makes the obligation clear, shows final terms and rejects stale or ineligible offers', () => {
+  const { Checkout, props, imports } = checkoutFixture();
+  props.initialProduct.purchasePolicy.purchaseRoute = 'invoice_order';
+  Object.assign(props.initialProduct, { referenceNumber: 'SLGB003', condition: 'Used', yearOfProduction: '2023' });
   const html = renderToStaticMarkup(React.createElement(Checkout, props));
-  for (const copy of ['als Gast', 'name="email"', 'name="shipping-postalCode"', '1.390,00', 'Uhrenhaus',
-    'Unverbindliche Bestellanfrage', 'Angebotspreis inkl. Versand',
-    '1.168,07', '221,93', 'MwSt. (19 %)', 'Unverbindlich anfragen']) {
-    assert.ok(html.includes(copy), copy);
-  }
-  assert.doesNotMatch(html, /24 Stunden|Käuferschutz|sofortigem Zahlungseingang|Banküberweisung|Zahlungspflichtig bestellen/);
-  assert.doesNotMatch(html, /Kariv prüft die Verfügbarkeit|reserviert die Uhr nicht|keine Zahlung fällig|Der Händler bleibt Ihr Verkäufer|Zahlungen derzeit deaktiviert|Vorausrechnung|request\.(intro|terms)/);
-  for (const change of [{ stockQuantity: 0 }, { dealerId: 'different' }, { currency: 'USD' }, { isPublished: false }]) {
+  for (const copy of ['als Gast bestellen', 'name="email"', 'name="shipping-postalCode"', '1.390,00', 'Uhrenhaus',
+    'SLGB003', 'Gebraucht', '2023', 'Bestellübersicht', 'Lieferung nur nach Deutschland', 'Banküberweisung',
+    '1.168,07', '221,93', 'MwSt. (19 %)', 'vor dem Versand', 'freigegebenen Rechnung', '2–6 Werktage',
+    'Sie kaufen die Uhr verbindlich bei Uhrenhaus', 'Gesamtpreis inkl. MwSt. und Versand']) assert.ok(html.includes(copy), copy);
+  assert.match(html, /<button type="submit"[^>]*>Zahlungspflichtig bestellen<\/button>/);
+  assert.ok(html.indexOf('Gesamtpreis inkl.') < html.indexOf('Zahlungspflichtig bestellen'));
+  assert.doesNotMatch(html, /Unverbindlich|Anfrage|ab Bestellung 24 Stunden|sofortigem Zahlungseingang|reserviert die Uhr|pages.checkout.invoice/);
+  assert.match(html, /24 Stunden ab Rechnungsfreigabe/);
+  for (const change of [{ stockQuantity: 0 }, { dealerId: 'different' }, { currency: 'USD' }, { isPublished: false },
+    ...[{ sellerApproved: false }, { sellerName: '  ' }, { purchaseRoute: 'availability_request' }, { purchaseRoute: 'manual_review' }]
+      .map(fields => ({ purchasePolicy: { ...props.initialProduct.purchasePolicy, ...fields } })),
+  ]) {
     const blocked = renderToStaticMarkup(React.createElement(Checkout, { ...props, initialProduct: { ...props.initialProduct, ...change } }));
     assert.match(blocked, /Derzeit nicht verfügbar/);
-    assert.doesNotMatch(blocked, /<form|Unverbindlich anfragen/);
+    assert.doesNotMatch(blocked, /<form|Unverbindlich anfragen|Zahlungspflichtig bestellen/);
   }
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Checkout, { ...props, destination: 'AT' })), /<form/);
+  const pricing = imports['@/lib/currencyContext'].useStorefrontPricing();
+  imports['@/lib/currencyContext'].useStorefrontPricing = () => ({ ...pricing, locale: 'en' });
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Checkout, props)), /<form/);
 });
 
-test('guest and account requests retry safely, suppress purchase events and show a private receipt', async () => {
+test('guest and account orders retry once with the same keys and show an invoice confirmation without bank details', async () => {
   for (const user of [null, { id: 'buyer', email: 'test@example.org' }]) {
     const { props, imports, empty } = checkoutFixture();
-    props.initialProduct.purchasePolicy.purchaseRoute = 'availability_request';
+    props.initialProduct.purchasePolicy.purchaseRoute = 'invoice_order';
     const submissions = [];
     const state = [];
-    let index = 0, purchases = 0;
+    let index = 0, purchases = 0, removed = '';
     const Checkout = component('src/page-content/Checkout.jsx', {
       ...imports,
       react: {
@@ -130,7 +140,7 @@ test('guest and account requests retry safely, suppress purchase events and show
         useEffect(effect, deps) { if (deps[0]?.order) effect(); },
       },
       '@/lib/AuthContext': { useAuth: () => ({ user }) },
-      '@/lib/cartContext': { useCart: () => ({ removeFromCart: empty }) },
+      '@/lib/cartContext': { useCart: () => ({ removeFromCart: id => { removed = id; } }) },
       '@/lib/checkoutAttempt': { getCheckoutAttempt, forgetCheckoutAttempt },
       '@/lib/googleAdsTag': { trackCheckoutOrderCreated: () => { purchases++; } },
       '@/actions/customers': { saveMyProfile: async () => {} },
@@ -140,7 +150,8 @@ test('guest and account requests retry safely, suppress purchase events and show
         return {
           ok: true, guestOrderPath: user ? null : '/guest-order/123#private-key',
           order: {
-            availabilityRequest: true, id: '123', orderReference: 'REQ123', totalAmount: 1390, currency: 'EUR',
+            invoiceOrder: true, id: '123', dealerName: 'Uhrenhaus', orderReference: 'KG-123', totalAmount: 1390, currency: 'EUR',
+            shippingDetails: { deliveryEstimate: shipping.getShippingEstimate('DE', new Date('2026-12-29T09:00:00Z')) },
             sellerPaymentInstructions: 'STALE DETAILS', purchaseStatus: 'awaiting_payment', reservationExpiresAt: '2099-01-01',
           },
         };
@@ -152,23 +163,34 @@ test('guest and account requests retry safely, suppress purchase events and show
     const terms = form.props.children[1].props.children.find(child => child?.type === 'label');
     terms.props.children[0].props.onChange({ target: { checked: true } });
     const submit = () => render().props.children.find(child => child?.type === 'form').props.onSubmit({ preventDefault: empty });
+    props.initialProduct.purchasePolicy.sellerName = 'New seller';
     await submit();
-    assert.match(renderToStaticMarkup(render()), /Bitte versuchen Sie es hier erneut/);
+    assert.equal(submissions.length, 0);
+    props.initialProduct.purchasePolicy.sellerName = 'Uhrenhaus';
+    await submit();
+    assert.equal(removed, '');
+    assert.match(renderToStaticMarkup(render()), /Bitte versuchen Sie es erneut/);
     await submit();
     assert.equal(submissions.length, 2);
     assert.deepEqual(submissions[0], submissions[1]);
-    assert.equal(submissions[1].expectedPurchaseRoute, 'availability_request');
+    assert.equal(submissions[1].expectedPurchaseRoute, 'invoice_order');
+    assert.equal(submissions[1].expectedSellerName, 'Uhrenhaus');
     assert.equal(submissions[1].expectedSellerKey, 'dealer:verified');
     assert.equal(submissions[1].expectedPrice, 1390);
     assert.equal(Boolean(submissions[1].guestAccessKey), !user);
     const html = renderToStaticMarkup(render());
-    assert.match(html, /Ihre Anfrage ist eingegangen/);
-    assert.doesNotMatch(html, /Kariv prüft die Verfügbarkeit|Die Uhr ist nicht reserviert|Zahlungen derzeit deaktiviert|Vorausrechnung|request\.(intro|terms)/);
-    assert.match(html, /REQ123/);
+    assert.match(html, /Bestellung erfolgreich aufgegeben/);
+    assert.match(html, /verbindlich bei Uhrenhaus bestellt/);
+    assert.match(html, /freigegebenen Rechnung/);
+    assert.match(html, /24 Stunden beginnt mit der Rechnungsfreigabe/);
+    assert.match(html, /zeitnahem Zahlungseingang/);
+    assert.match(html, /2027/);
+    assert.match(html, /KG-123/);
     assert.match(html, user ? /href="\/portal\/orders\/123"/ : /href="\/guest-order\/123"/);
-    if (!user) assert.match(html, /E-Mail-Versand konnte nicht bestätigt werden/);
-    assert.doesNotMatch(html, /STALE DETAILS|#private-key|Zahlungsdaten|Reserviert bis|Bestellung erfolgreich/);
-    assert.equal(purchases, 0);
+    assert.match(html, /E-Mail-Versand konnte nicht bestätigt werden/);
+    assert.doesNotMatch(html, /STALE DETAILS|#private-key|Zahlungsdaten|Reserviert bis|Anfrage/);
+    assert.equal(purchases, 1);
+    assert.equal(removed, 'watch');
   }
 });
 
@@ -192,14 +214,14 @@ test('refreshed carts exclude paused watches from checkout and subtotals', () =>
   };
   const paused = { ...props.initialProduct, id: 'paused', productTitle: 'Pausiert', price: 990,
     purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'manual_review' } };
-  const request = renderCart([paused, { ...props.initialProduct,
-    purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute: 'availability_request' } }]);
-  for (const label of ['Zur Kasse', 'Bestellübersicht', 'Gesamtpreis', 'Warenwert netto', 'MwSt. (19 %)', 'Versicherter Versand', '1.390,00']) {
-    assert.ok(request.includes(label), label);
-  }
-  assert.doesNotMatch(request, /Uhr anfragen|Ihre Anfrage|Verfügbarkeit auf Anfrage|Kariv prüft die Verfügbarkeit|reserviert die Uhr nicht|keine Zahlung fällig|Zahlungen derzeit deaktiviert|Vorausrechnung/);
-  assert.match(request, /href="\/checkout\/watch\?destination=DE"/);
-  assert.doesNotMatch(request, /Banküberweisung|24 Stunden|2\.380,00/);
+  const withRoute = purchaseRoute => ({ ...props.initialProduct,
+    purchasePolicy: { ...props.initialProduct.purchasePolicy, purchaseRoute } });
+  const invoice = renderCart([paused, withRoute('invoice_order')]);
+  for (const label of ['Zur Kasse', 'Bestellübersicht', 'Gesamtpreis', 'Warenwert netto', 'MwSt. (19 %)', 'Versicherter Versand',
+    '1.390,00', 'Banküberweisung', 'Rechnung', '2–6 Werktage']) assert.ok(invoice.includes(label), label);
+  assert.doesNotMatch(invoice, /Anfrage|24 Stunden|2\.380,00/);
+  assert.match(invoice, /href="\/checkout\/watch\?destination=DE"/);
+  assert.doesNotMatch(renderCart([withRoute('availability_request')]), /href="\/checkout\/|Anfrage/);
   const none = renderCart([paused]);
   assert.match(none, /Derzeit nicht verfügbar/);
   assert.doesNotMatch(none, /href="\/checkout\/|Banküberweisung|Bestellübersicht/);

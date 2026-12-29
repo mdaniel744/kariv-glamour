@@ -10,6 +10,8 @@ const oldSellerClaims = [
   /soukromí (?:prodejci|vlastníci) (?:mohou|můžou) (?:na kariv |u nás )?(?:prodávat|nabízet) (?:své )?hodinky/i,
   /hodinkami od soukromých vlastníků, podnikatelů i samotné společnosti kariv/i,
   /nach der bestellung ist die uhr 24 stunden reserviert/i,
+  /für neue anfragen (?:ist die zahlung|sind zahlungen) derzeit deaktiviert/i,
+  /im checkout senden sie kariv eine unverbindliche anfrage/i,
   /überweisen sie (?:den kaufpreis )?innerhalb der 24-stündigen reservierung/i,
 ];
 

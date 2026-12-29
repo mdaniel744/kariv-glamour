@@ -256,7 +256,7 @@ export async function restoreGuestOrderAccess(orderId, accessKey) {
 export async function getGuestReceipt(orderId) {
   if (!(await getGuestOrderBuyer(orderId))) return null;
   const order = await getMyOrder(orderId);
-  if (!order || (!order.availabilityRequest && order.purchaseRoute !== PURCHASE_ROUTES.ESCROW)) return null;
+  if (!order || (!order.availabilityRequest && !order.invoiceOrder && order.purchaseRoute !== PURCHASE_ROUTES.ESCROW)) return null;
   return { order, dispute: await getMyOrderDispute(orderId) };
 }
 
@@ -269,18 +269,19 @@ function cleanBillingAddress(value) {
 
 async function checkoutResult(row, accessKey) {
   const order = await shapeOrderDetail(row);
-  if (!accessKey && !order.availabilityRequest) return { ok: true, order };
+  if (!accessKey && !order.availabilityRequest && !order.invoiceOrder) return { ok: true, order };
   if (accessKey) await setGuestAccess(row.id, accessKey);
   const guestOrderPath = accessKey ? '/guest-order/' + row.id + '#' + accessKey : undefined;
   const result = { ok: true, order, guestOrderPath };
-  if (order.availabilityRequest && row.purchase_status !== 'awaiting_seller_confirmation') return result;
+  if ((order.availabilityRequest || order.invoiceOrder) && row.purchase_status !== 'awaiting_seller_confirmation') return result;
   // Never put a guest capability into a staff alert or a dealer projection.
   const { data: contact } = await supabaseAdmin.from('kariv_checkout_contacts')
     .update({ confirmation_claimed_at: new Date().toISOString() }).eq('store_id', STORE_ID).eq('order_id', row.id)
     .is('confirmation_claimed_at', null).select('email').maybeSingle();
   if (contact) {
+    if (order.invoiceOrder) await sendRequestAlert(row.id, true).catch(() => false);
     const sent = await sendGuestOrderEmail(contact.email, guestOrderPath || '/portal/orders/' + row.id,
-      order.orderReference, order.availabilityRequest).catch(() => false);
+      order.orderReference, order.availabilityRequest, order.invoiceOrder ? order : null).catch(() => false);
     if (!sent) {
       await supabaseAdmin.from('kariv_checkout_contacts').update({ confirmation_claimed_at: null })
         .eq('store_id', STORE_ID).eq('order_id', row.id);
@@ -299,15 +300,9 @@ function staged(row) {
   return isRequest(row) && row.purchase_status === 'pending';
 }
 
-// Enforce a unique checkout attempt with the existing orders primary key, even
-// on installations without a unique buyer/idempotency index. The ID is public,
-// never a guest access credential.
-async function requestId(buyer, key) {
-  const bytes = new TextEncoder().encode(JSON.stringify(['kariv-request-v1', STORE_ID, buyer, key]));
-  const hash = Buffer.from(await crypto.subtle.digest('SHA-256', bytes));
-  hash[6] = (hash[6] & 15) | 80;
-  hash[8] = (hash[8] & 63) | 128;
-  return hash.subarray(0, 16).toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+function pendingInvoice(row) {
+  return row?.purchase_policy_version === 4 && row.purchase_route === 'manual_review' &&
+    row.purchase_policy_snapshot?.origin === 'invoice_order';
 }
 
 async function requestLimit(email, network, buyerId) {
@@ -324,7 +319,7 @@ async function requestLimit(email, network, buyerId) {
   return results.some((r, i) => (i !== 1 || network) && (r.error || !Number.isInteger(r.count) || r.count >= [3, 8, 8][i]));
 }
 
-const saveFailure = { ok: false, error: 'Die Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es mit derselben Anfrage erneut.' };
+const saveFailure = { ok: false, error: 'Die Bestellung konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Bestellübersicht und versuchen Sie es mit derselben Bestellreferenz erneut.' };
 
 export async function createOrder({
   productId,
@@ -338,6 +333,7 @@ export async function createOrder({
   expectedCurrency,
   expectedPurchaseRoute,
   expectedSellerKey,
+  expectedSellerName,
   buyerRequestsProtection = false,
 }) {
   const account = await getCurrentUser();
@@ -355,7 +351,11 @@ export async function createOrder({
     .maybeSingle();
   const { data: existing, error: priorError } = await readPriorOrder();
   if (priorError) return saveFailure;
-  if (existing && !staged(existing)) return checkoutResult(existing, guestId ? guestAccessKey : null);
+  const sameOrder = row => row?.products?.[0]?.product_id === productId &&
+    row.purchase_policy_snapshot?.origin === 'invoice_order' && row.purchase_policy_version === 4 &&
+    expectedPurchaseRoute === PURCHASE_ROUTES.INVOICE_ORDER && expectedSellerKey === 'dealer:' + row.dealer_user_id &&
+    Boolean(expectedSellerName) && expectedSellerName === row.purchase_policy_snapshot.seller_name;
+  if (existing) return sameOrder(existing) ? checkoutResult(existing, guestId ? guestAccessKey : null) : saveFailure;
   if (locale !== 'de') return { ok: false, error: 'Bitte öffnen Sie die deutsche Kasse und prüfen Sie die Bestelldaten erneut.' };
   const addressError = getShippingAddressError(shippingDetails);
   if (addressError === 'unsupportedCountry') return { ok: false, code: 'UNSUPPORTED_SHIPPING_DESTINATION', error: 'Die Lieferung an dieses Ziel ist nicht verfügbar.' };
@@ -377,7 +377,7 @@ export async function createOrder({
   // tenant-scoped records. Check them after an idempotent replay so a retry of
   // an already-created order remains safe across client upgrades.
   if (
-    expectedPurchaseRoute !== 'availability_request' ||
+    expectedPurchaseRoute !== PURCHASE_ROUTES.INVOICE_ORDER ||
     !/^dealer:[^:\s]{1,200}$/.test(expectedSellerKey || '')
   ) {
     return { ok: false, error: 'Bitte laden Sie die Kasse erneut, damit die Kaufbedingungen geprüft werden können.' };
@@ -394,7 +394,7 @@ export async function createOrder({
   if ((product.stock_quantity ?? 0) < 1) {
     // A concurrent retry may have reserved the last unit since the first read.
     const { data: prior } = await readPriorOrder();
-    return prior && !staged(prior) ? checkoutResult(prior, guestId ? guestAccessKey : null) : { ok: false, error: 'Diese Uhr wurde bereits verkauft.' };
+    return sameOrder(prior) ? checkoutResult(prior, guestId ? guestAccessKey : null) : { ok: false, error: 'Diese Uhr wurde bereits verkauft.' };
   }
 
   const attrs = product.attributes || {};
@@ -402,7 +402,7 @@ export async function createOrder({
   const pricing = getProductPricing({ price: product.price, salePrice: product.sale_price, currency: product.currency });
   if (pricing.price == null || !pricing.currency) return { ok: false, error: 'Für diese Uhr liegt derzeit kein gültiger Kaufpreis vor. Bitte kontaktieren Sie uns.' };
   if (pricing.currency !== 'EUR') return { ok: false, code: 'UNSUPPORTED_CURRENCY',
-    error: 'Die Bestellanfrage ist nur für Angebote mit einem in EUR ausgewiesenen Kaufpreis verfügbar.' };
+    error: 'Die Bestellung ist nur für Angebote mit einem in EUR ausgewiesenen Kaufpreis verfügbar.' };
   if (!matchesCheckoutPrice(pricing, expectedPrice, expectedCurrency)) return {
     ok: false, code: 'PRICE_CHANGED', pricing,
     error: 'Der Preis wurde aktualisiert. Bitte prüfen und bestätigen Sie den neuen Gesamtbetrag.',
@@ -424,7 +424,7 @@ export async function createOrder({
   const evaluatedSellerKey = `dealer:${purchasePolicy.dealerId}`;
   if (
     purchasePolicy.sellerApproved !== true || purchasePolicy.purchaseRoute !== expectedPurchaseRoute ||
-    evaluatedSellerKey !== expectedSellerKey
+    evaluatedSellerKey !== expectedSellerKey || !expectedSellerName || expectedSellerName !== purchasePolicy.sellerName
   ) {
     return {
       ok: false,
@@ -456,51 +456,30 @@ export async function createOrder({
     quantity: 1,
   };
 
-  // No inventory reservation, payment instruction, or sale at request time.
-  // Only promote a request into the work queue after its private contact is
-  // durable. A retry can finish a staged write without replacing contact data.
+  // The database rechecks the seller, price, stock and buyer in one
+  // transaction. An invoice order never creates payment instructions here.
   const network = guestId ? await guestNetworkKey() : null;
-  let pending = existing;
-  if (!pending) {
-    if (await requestLimit(contactEmail, network, user.id)) {
-      return { ok: false, error: 'Das Anfragelimit ist erreicht. Bitte wenden Sie sich an den Kundenservice.' };
-    }
-    const { data, error } = await supabaseAdmin.from('orders').insert({
-      id: await requestId(user.id, idempotencyKey), store_id: STORE_ID, buyer_user_id: user.id,
-      dealer_user_id: purchasePolicy.dealerId, products: [lineItem], total_amount: pricing.price, currency: 'EUR',
-      payment_method: 'bank_transfer', escrow_status: 'pending_review', purchase_route: 'manual_review',
-      purchase_status: 'pending', buyer_selected_protection: false, purchase_policy_version: 4,
-      purchase_policy_snapshot: { ...purchasePolicySnapshot(purchasePolicy), origin: 'availability_request',
-        purchase_route: 'manual_review', payment_due: false },
-      shipping_status: 'not_shipped', shipping_address: address, idempotency_key: idempotencyKey,
-      inventory_reserved: false, reservation_expires_at: null,
-    }).select('*').single();
-    if (error && error.code !== '23505') return saveFailure;
-    pending = data || (await readPriorOrder()).data;
+  if (await requestLimit(contactEmail, network, user.id)) {
+    return { ok: false, error: 'Das Bestelllimit ist erreicht. Bitte wenden Sie sich an den Kundenservice.' };
   }
-  if (!pending || pending.products?.[0]?.product_id !== product.id ||
-      pending.dealer_user_id !== purchasePolicy.dealerId || Number(pending.total_amount) !== pricing.price ||
-      pending.purchase_policy_snapshot?.seller_name !== purchasePolicy.sellerName ||
-      Object.entries(address).some(([k, v]) => pending.shipping_address?.[k] !== v)) return saveFailure;
-  if (!staged(pending)) return checkoutResult(pending, guestId ? guestAccessKey : null);
-  const write = await supabaseAdmin.from('kariv_checkout_contacts').upsert({
-    store_id: STORE_ID, order_id: pending.id, email: contactEmail, billing_address: billing,
-    is_guest: Boolean(guestId), guest_network: network,
-  }, { onConflict: 'order_id', ignoreDuplicates: true });
-  if (write.error) return saveFailure;
-  const { data: saved } = await supabaseAdmin.from('kariv_checkout_contacts').select('email,billing_address')
-    .eq('order_id', pending.id).eq('store_id', STORE_ID).maybeSingle();
-  if (saved?.email !== contactEmail ||
-      Object.entries(billing).some(([k, v]) => saved.billing_address?.[k] !== v)) return saveFailure;
-  const { data: submitted, error } = await supabaseAdmin.from('orders')
-    .update({ purchase_status: 'awaiting_seller_confirmation', updated_at: new Date().toISOString() })
-    .eq('store_id', STORE_ID).eq('id', pending.id).eq('buyer_user_id', user.id)
-    .eq('purchase_route', 'manual_review').eq('purchase_status', 'pending').eq('escrow_status', 'pending_review')
-    .select('*').maybeSingle();
-  if (error) return saveFailure;
-  const created = submitted || (await readPriorOrder()).data;
-  if (!created || staged(created)) return saveFailure;
-  if (submitted) await sendRequestAlert(created.id).catch(() => false);
+  const { data: orderId, error } = await supabaseAdmin.rpc('reserve_kariv_invoice_order', {
+    p_store_id: STORE_ID, p_product_id: product.id, p_buyer_user_id: user.id,
+    p_dealer_user_id: purchasePolicy.dealerId, p_idempotency_key: idempotencyKey,
+    p_line_item: lineItem, p_policy: purchasePolicySnapshot(purchasePolicy),
+    p_source_value_eur: pricing.price, p_shipping_address: { ...address, deliveryEstimate },
+    p_product_updated_at: product.updated_at, p_billing_address: billing,
+    p_email: contactEmail, p_guest_network: network,
+  });
+  if (error || !orderId) {
+    if (error?.code === 'K0003') return { ok: false, error: 'Das Bestelllimit ist erreicht. Bitte wenden Sie sich an den Kundenservice.' };
+    if (['K0001', 'K0002'].includes(error?.code)) return {
+      ok: false, code: 'PURCHASE_ROUTE_CHANGED',
+      error: 'Das Angebot hat sich geändert. Bitte prüfen Sie die Verfügbarkeit und den Preis erneut.',
+    };
+    return saveFailure;
+  }
+  const { data: created } = await readPriorOrder();
+  if (created?.id !== orderId || !sameOrder(created)) return saveFailure;
 
   // Save this as the buyer's default shipping profile for next time.
   if (account) await supabaseAdmin.from('customers').upsert(
@@ -640,6 +619,7 @@ export async function cancelMyUnpaidOrder(orderId) {
     .maybeSingle();
   if (error || !orderRow) return { ok: false, error: 'Order not found.' };
   if (orderRow.payment_reference) return { ok: false, error: 'Contact Kariv support to cancel after submitting payment proof.' };
+  if (pendingInvoice(orderRow)) return cancelInvoice(orderId, 'buyer', user.id);
   if (isRequest(orderRow)) return closeRequest(orderRow, 'buyer', user.id);
   if (orderRow.purchase_policy_version === 4) return { ok: false, error: 'Bitte wenden Sie sich zur Stornierung an Kariv. Zuerst prüfen wir, ob Ihre Überweisung bereits unterwegs ist.' };
   return cancelReservedOrder(orderId, { audience: 'buyer' });
@@ -755,6 +735,21 @@ async function getOwnedDealerOrder(orderId, dealerUserId) {
   return error ? null : data;
 }
 
+async function cancelInvoice(orderId, audience, actor) {
+  const { data, error } = await supabaseAdmin.rpc('cancel_kariv_invoice_order', {
+    p_store_id: STORE_ID, p_order_id: orderId, p_actor_id: actor, p_role: audience,
+  });
+  if (error || data !== true) return { ok: false, error: 'Die Bestellung konnte nicht storniert werden. Bitte prüfen Sie den Rechnungsstatus.' };
+  const { data: row } = await supabaseAdmin.from('orders').select('*').eq('store_id', STORE_ID).eq('id', orderId).maybeSingle();
+  return row ? { ok: true, order: await shapeOrderDetail(row, { audience, includePolicyAudit: audience === 'admin' }) }
+    : { ok: false, error: 'Bitte laden Sie die Bestellübersicht neu.' };
+}
+
+export async function cancelInvoiceOrder(orderId) {
+  const admin = await requireAdmin();
+  return cancelInvoice(orderId, 'admin', admin.id);
+}
+
 async function cancelReservedOrder(orderId, { audience = 'buyer' } = {}) {
   const { data: cancelled, error } = await supabaseAdmin.rpc('cancel_kariv_order_before_payment', {
     p_store_id: STORE_ID,
@@ -774,6 +769,7 @@ export async function declineDealerOrder(orderId) {
   if (orderRow.escrow_status !== 'pending_review' || orderRow.purchase_status !== 'awaiting_seller_confirmation') {
     return { ok: false, error: 'Only an order awaiting seller confirmation can be declined.' };
   }
+  if (pendingInvoice(orderRow)) return cancelInvoice(orderId, 'dealer', user.id);
   if (isRequest(orderRow)) return closeRequest(orderRow, 'dealer', user.id);
   return cancelReservedOrder(orderId, { audience: 'dealer' });
 }
@@ -1083,6 +1079,7 @@ export async function getAdminDashboardStats() {
 // ---- Escrow transitions — single enforcement choke point ----
 
 async function transitionEscrow(orderRow, nextStatus, extraFields = {}) {
+  if (pendingInvoice(orderRow)) return { ok: false, error: 'Die Rechnung steht noch aus.' };
   if (isRequest(orderRow)) return { ok: false, error: 'Bitte verwenden Sie die Aktionen für Bestellanfragen.' };
   if (orderRow.purchase_route === PURCHASE_ROUTES.ESCROW && nextStatus === 'funds_released') {
     return { ok: false, error: 'Use the completed protected payout action with its bank reference.' };

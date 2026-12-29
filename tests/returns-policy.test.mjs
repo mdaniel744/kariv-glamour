@@ -55,36 +55,34 @@ test('German deliveries disclose who pays postage for withdrawal and defects bef
   assert.match(buyerProtection, /trägt der Händler die angemessenen Rücksendekosten/);
 });
 
-test('German storefront separates unpaid requests from protected purchases and statutory returns', () => {
+test('German storefront separates binding orders from historical requests while retaining statutory returns', () => {
   const { pages } = JSON.parse(readFileSync(new URL('../src/locales/de/common.json', import.meta.url), 'utf8'));
   const terms = getLegalPageFallback('terms-and-conditions').content_de;
   const shipping = getLegalPageFallback('shipping-policy').content_de;
   const returns = getLegalPageFallback('returns-refund-policy').content_de;
   const protection = pages.buyerProtection;
   for (const text of [terms, JSON.stringify(protection), pages.authentication.purchaseDesc, JSON.stringify(pages.customerService.marketplaceFaqs)]) {
-    assert.match(text, /unverbindlich/i);
-    assert.match(text, /reservier.*nicht|weder eine Reservierung/i);
-    assert.doesNotMatch(text, /24 Stunden|24-stündig|sofortigen Zahlungseingang/i);
+    assert.match(text, /verbindlich/);
+    assert.match(text, /Rechnung/);
+    assert.doesNotMatch(text, /Anfragen (?:ist die Zahlung|sind Zahlungen) derzeit deaktiviert|ab Bestellung 24 Stunden|sofortigen Zahlungseingang/i);
   }
   for (const text of [terms, protection.faq.items.find(item => item.q.includes('Rechnung')).a]) {
-    assert.match(text, /Verfügbarkeit bestätigt/);
-    assert.match(text, /bevollmächtigt/);
-    assert.match(text, /geschützte Zahlung.*freigeschaltet/);
     assert.match(text, /im Namen .*Händlers/);
-    assert.match(text, /Zahlungsdaten dieser Rechnung/);
+    assert.match(text, /Zahlungsdaten .*Rechnung/);
+    assert.match(text, /vor dem Versand/i);
   }
-  assert.match(terms, /weder ein Kaufvertrag noch eine Zahlungspflicht/);
-  assert.match(terms, /Für neue Anfragen ist die Zahlung derzeit deaktiviert/);
+  assert.match(terms, /Zahlungspflichtig bestellen/);
+  assert.match(terms, /Zahlungsfrist von .*24 Stunden.* beginnt mit der Rechnungsfreigabe/);
+  assert.match(terms, /Kaufvertrag kommt .* mit diesem Händler zustande/);
+  assert.match(terms, /Bereits gestellte unverbindliche Verfügbarkeitsanfragen bleiben unverbindlich/);
   assert.match(terms, /Der Händler bleibt Verkäufer/);
-  assert.match(terms, /Die Vorausrechnung begründet keine Zahlungspflicht/);
-  assert.match(terms, /Ohne Zahlung kommt kein Kaufvertrag zustande/);
   assert.match(terms, /Kariv Glamour s\.r\.o\. nimmt .* als Vermittlerin/);
   assert.match(terms, /Für bestehende Bestellungen gelten .* Zahlungsbedingungen und Fristen/);
   for (const text of [terms, pages.authentication.purchaseDesc, protection.hero.description]) {
     assert.match(text, /bestätigter Zustellung .*?bis zu 14 Tage/i);
   }
   assert.match(shipping, /Zahlungseingang bestätigt .*1–3 Werktage für die Bearbeitung/);
-  assert.match(shipping, /unverbindlichen Anfrage beginnt noch keine Lieferfrist/);
+  assert.match(shipping, /früheren unverbindlichen Anfragen beginnt allein durch die Anfrage keine Lieferfrist/);
   assert.doesNotMatch(shipping, /sofortigen Zahlungseingang/);
   assert.doesNotMatch(shipping, /Bei Bestellungen ab/);
   assert.match(shipping, /Für frühere Bestellungen/);
@@ -105,7 +103,15 @@ test('retired CMS policies and FAQs do not restore automatic reservation or tran
     const current = getLegalPageFallback(slug).content_de;
     assert.equal(resolveLegalPage({ slug, content_de }).content_de, current);
   }
-  const defaults = [{ q: 'Wann zahlen?', a: 'Für Anfragen ist die Zahlung deaktiviert.' }];
+  const defaults = [{ q: 'Wann zahlen?', a: 'Nach Erhalt der Rechnung.' }];
+  assert.equal(customerServiceFaqs(defaults, [{ q: 'Wann zahlen?', a: 'Für neue Anfragen ist die Zahlung derzeit deaktiviert.' }])[0].a, defaults[0].a);
+  for (const [slug, content_de] of [
+    ['shipping-policy', 'Mit Ihrer unverbindlichen Anfrage beginnt noch keine Lieferfrist.'],
+    ['terms-and-conditions', 'Im Checkout senden Sie Kariv eine <strong>unverbindliche Anfrage</strong>.'],
+    ['terms-and-conditions', 'Für neue Anfragen ist die Zahlung derzeit deaktiviert.'],
+  ]) {
+    assert.equal(resolveLegalPage({ slug, content_de }).content_de, getLegalPageFallback(slug).content_de);
+  }
   const cms = [{ q: 'Wann zahlen?', a: 'Nach der Bestellung ist die Uhr 24 Stunden reserviert.' }];
   assert.equal(customerServiceFaqs(defaults, cms)[0].a, defaults[0].a);
 });

@@ -157,7 +157,11 @@ export default function AdminOrders() {
                     <OrderStatusBadge order={o} status={o.escrowStatus} locale={locale} />
                   </div>
                 </div>
-                {o.availabilityRequest ? (
+                {o.invoiceOrder && !o.invoiceIssued ? (
+                  <LocalizedLink className="block text-xs text-[#C5A367] hover:underline" to={'/admin/orders/' + o.id}>
+                    {o.products?.[0]?.productTitle} · {o.dealerName} · Bestellung öffnen
+                  </LocalizedLink>
+                ) : o.availabilityRequest ? (
                   <LocalizedLink className="block text-xs text-[#C5A367] hover:underline" to={`/admin/orders/${o.id}`}>
                     {o.products?.[0]?.productTitle_de || o.products?.[0]?.productTitle} · {o.dealerName} · Anfrage öffnen
                   </LocalizedLink>

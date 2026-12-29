@@ -40,9 +40,16 @@ const copy = {
   },
 };
 
-export function ProductBuyerProtection({ locale = 'de', paymentAvailable = false }) {
+export function ProductBuyerProtection({ locale = 'de', paymentAvailable = false, invoiceOrder = false }) {
+  const { t: translate } = useTranslation();
   const t = copy[locale] || copy.de;
   if (!paymentAvailable) return null;
+  if (invoiceOrder) return (
+    <div className="space-y-2 text-sm">
+      <p>{translate('pages.checkout.invoice.method')}</p>
+      <LocalizedLink to="/buyer-protection" className="text-xs underline underline-offset-2">{t.more}</LocalizedLink>
+    </div>
+  );
   return (
     <div className="space-y-2 text-sm">
       <p>{t.method} · {t.euroBank}</p>
@@ -57,13 +64,14 @@ export function ProductBuyerProtection({ locale = 'de', paymentAvailable = false
   );
 }
 
-export default function PurchaseDisclosures({ amount, currency, country, orderedAt, locale = 'de', paymentAvailable = false, availabilityRequest = false, summaryOnly = false }) {
+export default function PurchaseDisclosures({ amount, currency, country, orderedAt, locale = 'de', paymentAvailable = false, invoiceOrder = false, summaryOnly = false }) {
   const { t: translate } = useTranslation();
   const t = copy[locale] || copy.de;
   const quote = getCheckoutQuote({ amount, currency, country, orderedAt });
   const euros = value => formatPrice(value, 'EUR', locale);
   const { shipping } = quote;
-  if ((availabilityRequest || (summaryOnly && paymentAvailable)) && quote.total != null) {
+  if (!paymentAvailable || quote.total == null) return <p role="status">{t.unavailable}</p>;
+  if (invoiceOrder || summaryOnly) {
     return (
       <section className="space-y-3 text-sm">
         <dl className="space-y-2">
@@ -71,14 +79,19 @@ export default function PurchaseDisclosures({ amount, currency, country, ordered
           <div className="flex justify-between gap-2"><dt>{t.tax} ({GERMAN_VAT_RATE} %)</dt><dd>{euros(quote.vatAmount)}</dd></div>
           <div className="flex justify-between gap-2"><dt>{t.shipping}</dt><dd>{euros(quote.shippingCost)}</dd></div>
           <div className="flex justify-between gap-2 border-t border-border pt-2 font-semibold">
-            <dt>{summaryOnly ? t.total : translate('pages.checkout.request.total')}</dt><dd>{euros(quote.total)}</dd>
+            <dt>{t.total}</dt><dd>{euros(quote.total)}</dd>
           </div>
         </dl>
-        <p className="text-xs text-muted-foreground">{translate('common:priceWithVat')}</p>
+        {invoiceOrder && <div className="space-y-1.5 text-xs leading-relaxed">
+          <p>{translate(summaryOnly ? 'pages.checkout.invoice.method' : 'pages.checkout.invoice.payment')}</p>
+          <p>{translate('pages.checkout.invoice.delivery')}{' '}
+            <LocalizedLink className="underline" to="/legal/shipping-policy">{translate('pages.checkout.shippingPolicyLink')}</LocalizedLink>
+          </p>
+          {!summaryOnly && <LocalizedLink className="inline-block underline" to="/buyer-protection">{t.more}</LocalizedLink>}
+        </div>}
       </section>
     );
   }
-  if (!paymentAvailable || quote.total == null) return <p role="status">{t.unavailable}</p>;
   const rows = [
     [t.net, quote.netAmount == null ? t.unknownPrice : euros(quote.netAmount)],
     [t.tax + ' (' + GERMAN_VAT_RATE + ' %)', quote.vatAmount == null ? t.unknownPrice : euros(quote.vatAmount)],

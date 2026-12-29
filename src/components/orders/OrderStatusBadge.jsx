@@ -20,7 +20,9 @@ export default function OrderStatusBadge({ order, status = null, size = 'sm', lo
   const labels = isProtectedOrder(order)
     ? getEscrowCopy(effectiveLocale, order?.hasBuyerInspection).labels
     : getDirectOrderCopy(effectiveLocale).labels;
-  const label = order?.availabilityRequest && !order.invoiceIssued
+  const label = order?.invoiceOrder && effectiveStatus === 'pending_review'
+    ? 'Rechnung ausstehend'
+    : order?.availabilityRequest && !order.invoiceIssued
     ? effectiveStatus === 'cancelled' ? 'Anfrage storniert'
       : order.availabilityConfirmed ? 'Verfügbar' : 'Anfrage offen'
     : labels[effectiveStatus] || effectiveStatus;

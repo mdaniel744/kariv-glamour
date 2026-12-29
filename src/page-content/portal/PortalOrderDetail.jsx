@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import LocalizedLink from '@/components/LocalizedLink';
 import { formatPrice } from '@/lib/constants';
 import { ArrowLeft, ShieldCheck, Truck, Package, Flag, AlertTriangle, X, Star } from 'lucide-react';
+import InvoiceOrderPending from '@/components/orders/InvoiceOrderPending';
 import DealerInvoicePanel from '@/components/orders/DealerInvoicePanel';
 import AvailabilityRequest from '@/components/orders/AvailabilityRequest';
 import OrderTimeline from '@/components/orders/OrderTimeline';
@@ -136,7 +137,7 @@ export default function PortalOrderDetail({ id: providedId }) {
   };
 
   const handleCancelOrder = async () => {
-    if (!order.availabilityRequest && !window.confirm(t('pages.portal.cancelUnpaidConfirm'))) return;
+    if (!order.availabilityRequest && !order.invoiceOrder && !window.confirm(t('pages.portal.cancelUnpaidConfirm'))) return;
     setCancelling(true);
     try {
       const res = await cancelMyUnpaidOrder(id);
@@ -149,6 +150,13 @@ export default function PortalOrderDetail({ id: providedId }) {
 
   if (loading) return <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-16 bg-card animate-pulse" />)}</div>;
   if (!order) return <div className="text-center py-12"><p className="text-sm text-muted-foreground">{t('pages.portal.orderNotFound', { defaultValue: 'Order not found.' })}</p></div>;
+
+  if (order.invoiceOrder && !order.invoiceIssued) {
+    return <div className="space-y-5">
+      <LocalizedLink to="/portal/orders" className="text-sm underline">Alle Bestellungen</LocalizedLink>
+      <InvoiceOrderPending order={order} busy={cancelling} onCancel={handleCancelOrder} />
+    </div>;
+  }
 
   if (order.availabilityRequest && !order.invoiceIssued) {
     return <div className="space-y-5">

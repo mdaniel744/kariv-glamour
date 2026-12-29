@@ -5,7 +5,7 @@ import { isOfferUnderReview, loadVerifiedMarketplaceDealers, resolveListingDeale
 import { evaluatePurchasePolicy } from './purchasePolicy.js';
 
 export async function catalogOrderNotice() {
-  return 'Bestellanfragen sind unverbindlich. Kariv prüft die Verfügbarkeit beim Händler. Jetzt ist keine Zahlung fällig.';
+  return 'Sie bestellen verbindlich beim angegebenen Händler. Sie zahlen per Überweisung nach Erhalt der Rechnung und vor dem Versand.';
 }
 
 function currentSourcePrice(product = {}) {
@@ -101,21 +101,24 @@ export async function getProductPurchasePolicy(productOrId) {
   if (!assessment?.sellerApproved) return policy;
   if (sourceValueEur == null) return { ...policy, reasonCodes: ['eur_price_required'] };
 
-  // An unpaid request can never become an immediate sale when a bank is added.
-  // Keep the dealer holds used by kariv_escrow_checkout_ready_dealers.
+  // Check the same dealer holds at display time and inside the reservation
+  // transaction. Issuing payment instructions is a separate, later decision.
   try {
-    const [profile, noOpenDisputes] = await Promise.all([
+    const [profile, noOpenDisputes, readiness] = await Promise.all([
       supabaseAdmin.from('dealer_commerce_profiles').select('compliance_status,refund_status,escrow_enabled')
         .eq('store_id', STORE_ID).eq('dealer_user_id', dealerId).maybeSingle(),
       dealerHasNoOpenDisputes(dealerId),
+      supabaseAdmin.rpc('kariv_invoice_checkout_ready_dealers', { p_store_id: STORE_ID })
+        .eq('dealer_user_id', dealerId).maybeSingle(),
     ]);
     const row = profile.data;
-    if (!profile.error && noOpenDisputes &&
+    if (!readiness.error && Number.isSafeInteger(readiness.data?.policy_revision) &&
+      readiness.data.policy_revision > 0 && !profile.error && noOpenDisputes &&
       (!row || (row.escrow_enabled !== false && row.compliance_status === 'clear' && row.refund_status === 'clear'))) {
-      return { ...policy, purchaseRoute: 'availability_request', escrowRequired: false, reasonCodes: ['availability_required'] };
+      return { ...policy, purchaseRoute: 'invoice_order', escrowRequired: false, reasonCodes: ['invoice_before_dispatch'] };
     }
   } catch {
-    // Do not accept a request if the dealer's standing cannot be checked.
+    // Do not accept an order if the dealer's standing cannot be checked.
   }
   return { ...policy, reasonCodes: ['dealer_review_required'] };
 }

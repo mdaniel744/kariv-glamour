@@ -8,33 +8,34 @@ import { sendInvoiceNotice } from '@/lib/guestOrderEmail';
 import { readPublicProducts } from './publicProducts.js';
 import { getAdminOrder } from './orders.js';
 
-const locked = { ok: false, error: 'Der Zahlungseinzug durch Kariv ist noch nicht freigegeben. Die Anfrage bleibt unverbindlich und unbezahlt.' };
-const changed = { ok: false, error: 'Bitte prüfen Sie Anfrage, Händlerbestätigung, Verfügbarkeit, Preis und Zahlungsfreigabe erneut.' };
+const locked = { ok: false, error: 'Der Zahlungseinzug durch Kariv ist noch nicht freigegeben. Es wurden keine Zahlungsdaten freigegeben.' };
+const changed = { ok: false, error: 'Bitte prüfen Sie den Vorgang, den Händler, den Preis und die Zahlungsfreigabe erneut.' };
 
 async function assess(id) {
   const admin = await requireAdmin();
   // A verified bank alone does not establish a right to collect dealer funds.
   if (process.env.KARIV_INVOICE_COLLECTION_APPROVED !== 'true') return locked;
   const order = await getAdminOrder(id);
-  if (!order?.availabilityRequest || !order.availabilityConfirmed || order.invoiceIssued ||
+  const reserved = order?.invoiceOrder === true && order.inventoryReserved === true;
+  if (!order || (!reserved && !(order.availabilityRequest && order.availabilityConfirmed && !order.inventoryReserved)) || order.invoiceIssued ||
     order.escrowStatus !== 'pending_review' || order.purchaseStatus !== 'awaiting_seller_confirmation' ||
-    order.inventoryReserved || order.paymentProofUrl || order.products.length !== 1 ||
+    order.paymentProofUrl || order.products.length !== 1 ||
     !order.billingDetails || !order.customerEmail || order.currency !== 'EUR' ||
     order.shippingDetails?.country !== 'DE') return changed;
   const productId = order.products[0].productId;
   const [{ data: product, error }, [listing], ready] = await Promise.all([
     supabaseAdmin.from('products').select('*').eq('store_id', STORE_ID).eq('id', productId).maybeSingle(),
-    readPublicProducts({ id: productId }),
+    reserved ? [] : readPublicProducts({ id: productId }),
     supabaseAdmin.rpc('kariv_escrow_checkout_ready_dealers', { p_store_id: STORE_ID })
       .eq('dealer_user_id', order.dealerId).maybeSingle(),
   ]);
   if (ready.error || !ready.data?.policy_revision) {
     return { ok: false, error: 'Für diesen Händler ist keine verifizierte Zahlungsabwicklung verfügbar.' };
   }
-  if (error || !product || product.status !== 'active' || !(product.stock_quantity > 0) ||
-    listing?.dealerId !== order.dealerId) return changed;
+  if (error || !product || product.status !== 'active' ||
+    (!reserved && (!(product.stock_quantity > 0) || listing?.dealerId !== order.dealerId))) return changed;
   const policy = await getProductPurchasePolicy(product);
-  if (policy?.purchaseRoute !== 'availability_request' || policy.dealerId !== order.dealerId ||
+  if (policy?.purchaseRoute !== 'invoice_order' || policy.dealerId !== order.dealerId ||
     policy.sellerName !== order.dealerName || policy.sourceValueEur !== Number(order.totalAmount)) return changed;
   return { ok: true, seller: policy.sellerName, admin: admin.id, updatedAt: product.updated_at ?? null };
 }

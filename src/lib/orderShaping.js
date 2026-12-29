@@ -55,10 +55,12 @@ export function mapOrderRow(row, { justificationMessage = null, identities = new
     : formatEscrowReference(row.id);
 
   const requested = policySnapshot?.origin === 'availability_request' && row.purchase_policy_version === 4;
-  const invoice = requested && purchaseRoute === 'escrow' ? policySnapshot.invoice : null;
+  const invoiceOrder = policySnapshot?.origin === 'invoice_order' && row.purchase_policy_version === 4;
+  const invoice = (invoiceOrder || requested) && purchaseRoute === 'escrow' ? policySnapshot.invoice : null;
   const shaped = {
     id: row.id,
     orderReference,
+    invoiceOrder,
     availabilityRequest: requested && purchaseRoute === 'manual_review',
     availabilityConfirmed: Boolean(requested && policySnapshot.confirmed_at),
     invoiceIssued: Boolean(invoice?.issued_at),

@@ -6,6 +6,7 @@ export const PURCHASE_POLICY_VERSION = 4;
 export const PURCHASE_ROUTES = Object.freeze({
   KARIV_DIRECT: 'kariv_direct',
   DEALER_DIRECT: 'dealer_direct',
+  INVOICE_ORDER: 'invoice_order',
   AVAILABILITY_REQUEST: 'availability_request',
   ESCROW: 'escrow',
   MANUAL_REVIEW: 'manual_review',

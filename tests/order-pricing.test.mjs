@@ -18,19 +18,20 @@ const { outputText } = ts.transpileModule(readFileSync(new URL('../src/actions/o
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 });
 const baseProduct = {
-  id: 'watch', store_id: 'kariv', dealer_id: 'dealer-1', status: 'active', stock_quantity: 1,
+  id: 'watch', store_id: 'kariv', updated_at: '2026-12-27T10:00:00Z', dealer_id: 'dealer-1', status: 'active', stock_quantity: 1,
   name: 'Watch', price: 3000, sale_price: 2500, currency: 'EUR', brands: { name: 'Example' },
 };
 
-function requestPolicy(options) {
+function invoicePolicy(options) {
   const base = purchasePolicy.evaluatePurchasePolicy(options);
   return base.sellerApproved ? {
-    ...base, purchaseRoute: 'availability_request', escrowRequired: false, reasonCodes: ['availability_required'],
+    ...base, purchaseRoute: 'invoice_order', escrowRequired: false, reasonCodes: ['invoice_before_dispatch'],
   } : base;
 }
 
 function fixture({ product = baseProduct, existing = null, signedIn = true, emailVerified = true, policyResolver = null,
-  published = true, contactWriteFailures = 0, contactCount = 0 } = {}) {
+  published = true, reserveErrors = [], contactCount = 0 } = {}) {
+  product = { ...product };
   const writes = [], reads = [], rpcCalls = [], policyCalls = [], alerts = [], confirmations = [];
   const orders = existing ? [{ ...existing }] : [];
   const contacts = [];
@@ -38,11 +39,26 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
   const database = {
     async rpc(name, args) {
       rpcCalls.push({ name, args });
-      throw new Error('Unpaid requests must never call a stock reservation or payment RPC.');
+      assert.equal(name, 'reserve_kariv_invoice_order');
+      if (reserveErrors.length) return { data:null, error:{ code:reserveErrors.shift(), message:'internal SQL failure' } };
+      const row = {
+        id: 'order-' + (orders.length + 1), store_id:args.p_store_id, dealer_user_id:args.p_dealer_user_id,
+        buyer_user_id:args.p_buyer_user_id, idempotency_key:args.p_idempotency_key, products:[args.p_line_item],
+        total_amount:args.p_source_value_eur, currency:'EUR', payment_method:'bank_transfer',
+        escrow_status:'pending_review', purchase_route:'manual_review', purchase_status:'awaiting_seller_confirmation',
+        purchase_policy_version:args.p_policy.version, buyer_selected_protection:false,
+        purchase_policy_snapshot:{...args.p_policy, origin:'invoice_order', purchase_route:'manual_review', payment_due:false},
+        shipping_address:args.p_shipping_address, inventory_reserved:true, reservation_expires_at:null,
+      };
+      orders.push(row);
+      product.stock_quantity--;
+      contacts.push({ order_id:row.id, store_id:row.store_id, email:args.p_email,
+        billing_address:args.p_billing_address, confirmation_claimed_at:null });
+      return { data:row.id, error:null };
     },
     from(table) {
       const filters = [];
-      let pendingUpdate, inserted, head = false;
+      let pendingUpdate, head = false;
       const query = {
         select(_columns, options) { head = options?.head === true; return query; },
         eq(key, value) { filters.push([key, value]); return query; },
@@ -63,22 +79,8 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
           }
           return { data: row ? { ...row } : null, error: null };
         },
-        insert(row) { inserted = row; return query; },
-        async single() {
-          assert.equal(table, 'orders');
-          if (orders.some(order => order.id === inserted.id)) return { data: null, error: { code: '23505' } };
-          orders.push({ ...inserted });
-          writes.push({ table, row: inserted });
-          return { data: inserted, error: null };
-        },
-        async upsert(row, options) {
-          if (table === 'kariv_checkout_contacts') {
-            if (contactWriteFailures > 0) { contactWriteFailures--; return { error: { code: 'offline' } }; }
-            assert.equal(options.ignoreDuplicates, true);
-            if (!contacts.some(contact => contact.order_id === row.order_id)) {
-              contacts.push({ ...row, confirmation_claimed_at: null });
-            }
-          }
+        async upsert(row) {
+          assert.equal(table, 'customers');
           writes.push({ table, row });
           return { error: null };
         },
@@ -125,7 +127,7 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
           : regularPrice;
         return policyResolver
           ? policyResolver(watch, options)
-          : requestPolicy({
+          : invoicePolicy({
             dealerId: resolveListingDealerId(watch),
             sellerName: 'Example Dealer', sellerApproved: Boolean(resolveListingDealerId(watch)),
             sourceValueEur: currentSourcePrice,
@@ -142,14 +144,14 @@ function fixture({ product = baseProduct, existing = null, signedIn = true, emai
   return { createOrder: module.exports.createOrder, reads, writes, rpcCalls, policyCalls, orders, contacts, alerts, confirmations, authCalls: () => authCalls };
 }
 
-const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Berlin', postalCode: '10115', country: 'DE' }, email: 'buyer@example.test', billingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Zurich', postalCode: '8001', country: 'CH' }, idempotencyKey: 'test-key', locale: 'de', expectedPrice: 2500, expectedCurrency: 'EUR', expectedPurchaseRoute: 'availability_request', expectedSellerKey: 'dealer:dealer-1' };
+const input = { productId: 'watch', shippingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Berlin', postalCode: '10115', country: 'DE' }, email: 'buyer@example.test', billingDetails: { fullName: 'Test buyer', street: 'Example 1', city: 'Zurich', postalCode: '8001', country: 'CH' }, idempotencyKey: 'test-key', locale: 'de', expectedPrice: 2500, expectedCurrency: 'EUR', expectedPurchaseRoute: 'invoice_order', expectedSellerKey: 'dealer:dealer-1', expectedSellerName:'Example Dealer' };
 
 test('real order action snapshots the shared validated current price and recorded currency', async () => {
   for (const [sale_price, expected] of [[2500, 2500], [null, 3000], [0, 3000], [-20, 3000], [4000, 3000], [3000, 3000]]) {
     const f = fixture({ product: { ...baseProduct, sale_price } });
     const result = await f.createOrder({ ...input, expectedPrice: expected, total: 1, price: 1, currency: 'USD' });
     assert.equal(result.ok, true);
-    const row = f.writes.find(({ table }) => table === 'orders').row;
+    const row = f.orders[0];
     assert.equal(row.total_amount, expected);
     assert.equal(row.products[0].price, expected);
     assert.equal(row.currency, 'EUR');
@@ -159,11 +161,11 @@ test('real order action snapshots the shared validated current price and recorde
     assert.equal(row.payment_method, 'bank_transfer');
     assert.equal(row.escrow_status, 'pending_review');
     assert.equal(row.purchase_route, 'manual_review');
-    assert.equal(row.purchase_status, 'pending');
-    assert.equal(row.purchase_policy_snapshot.origin, 'availability_request');
+    assert.equal(row.purchase_status, 'awaiting_seller_confirmation');
+    assert.equal(row.purchase_policy_snapshot.origin, 'invoice_order');
     assert.equal(row.purchase_policy_snapshot.payment_due, false);
-    assert.equal(f.orders[0].purchase_status, 'awaiting_seller_confirmation');
-    assert.equal(result.order.availabilityRequest, true);
+    assert.equal(result.order.availabilityRequest, false);
+    assert.equal(result.order.invoiceOrder, true);
     assert.equal(result.order.invoiceIssued, false);
     assert.equal(result.order.isProtected, false);
     assert.equal(result.order.sellerPaymentInstructions, '');
@@ -172,13 +174,23 @@ test('real order action snapshots the shared validated current price and recorde
     assert.equal(row.products[0].vat_rate, 19);
     assert.equal(Math.round(row.products[0].net_amount * 100) + Math.round(row.products[0].vat_amount * 100), expected * 100);
     assert.equal(row.shipping_address.country, 'DE');
-    assert.equal(row.shipping_address.deliveryEstimate, undefined);
-    assert.equal(row.inventory_reserved, false);
+    assert.equal(row.shipping_address.deliveryEstimate.countryCode, 'DE');
+    assert.equal(row.inventory_reserved, true);
     assert.equal(row.reservation_expires_at, null);
     assert.equal(f.writes.some(({ table }) => table === 'products' || table === 'order_payment_instructions'), false);
-    assert.equal(f.rpcCalls.length, 0);
+    assert.equal(f.rpcCalls.length, 1);
+    const {args} = f.rpcCalls[0];
+    assert.equal(args.p_store_id, 'kariv');
+    assert.equal(args.p_product_id, 'watch');
+    assert.equal(args.p_product_updated_at, baseProduct.updated_at);
+    assert.equal(args.p_buyer_user_id, 'buyer');
+    assert.equal(args.p_source_value_eur, expected);
+    assert.equal(args.p_policy.purchase_route, 'invoice_order');
+    assert.equal(args.p_policy.seller_name, input.expectedSellerName);
+    assert.equal(args.p_billing_address.country, 'CH');
+    assert.equal(args.p_guest_network, null);
     assert.deepEqual(f.alerts, [row.id]);
-    assert.deepEqual(f.confirmations, [[input.email, '/portal/orders/' + row.id, result.order.orderReference, true]]);
+    assert.deepEqual(f.confirmations, [[input.email, '/portal/orders/' + row.id, result.order.orderReference, false, result.order]]);
     assert.equal(result.order.totalAmount, expected);
     assert.equal(result.order.currency, 'EUR');
     assert.equal(f.authCalls(), 1);
@@ -208,58 +220,77 @@ test('active status, stock, tenant scope and guest capability boundaries still p
   assert.equal(f.writes.length, 0);
 });
 
-test('an unpaid request leaves stock unchanged and retrying cannot send duplicate confirmations', async () => {
+test('same-key retry preserves the committed order while a second attempt cannot reserve the sold-out watch', async () => {
   const f = fixture();
   const first = await f.createOrder(input);
-  const retry = await f.createOrder(input);
   assert.equal(first.ok, true);
+  const retry = await f.createOrder(input);
   assert.equal(retry.order.id, first.order.id);
+  assert.equal((await f.createOrder({...input, idempotencyKey:'different-attempt'})).ok, false);
+  for (const override of [{productId:'other'}, {expectedPurchaseRoute:'availability_request'}, {expectedSellerKey:'dealer:other'},
+    {expectedSellerName:undefined}, {expectedSellerName:'Renamed GmbH'}]) {
+    assert.equal((await f.createOrder({...input,...override})).ok,false);
+  }
   assert.equal(f.orders.length, 1);
-  assert.equal(f.alerts.length, 1);
-  assert.equal(f.confirmations.length, 1);
-  assert.equal(f.writes.some(write => write.table === 'products'), false);
-  const other = await f.createOrder({ ...input, idempotencyKey: 'different-attempt' });
-  assert.equal(other.ok, true);
-  assert.notEqual(other.order.id, first.order.id);
-});
-
-test('a failed contact write stays staged until a validated retry succeeds', async () => {
-  const f = fixture({ contactWriteFailures: 1 });
-  assert.equal((await f.createOrder(input)).ok, false);
-  assert.equal(f.orders[0].purchase_status, 'pending');
-  assert.equal(f.alerts.length, 0);
-  assert.equal(f.confirmations.length, 0);
-  assert.equal((await f.createOrder(input)).ok, true);
-  assert.equal(f.orders.length, 1);
-  assert.equal(f.contacts[0].email, input.email);
+  assert.equal(f.rpcCalls.length, 1);
   assert.equal(f.alerts.length, 1);
   assert.equal(f.confirmations.length, 1);
 });
 
-test('a signed-in buyer can submit an unpaid request without an extra email-verification gate', async () => {
-  const f = fixture({ emailVerified: false });
+test('a failed reservation never creates a partial order or exposes a database message, and can be retried', async () => {
+  for (const code of ['K0001','K0002','K0003','offline']) {
+    const f = fixture({ reserveErrors:[code] });
+    const failure = await f.createOrder(input);
+    assert.equal(failure.ok,false);
+    assert.doesNotMatch(failure.error,/internal SQL/);
+    if (['K0001','K0002'].includes(code)) assert.equal(failure.code,'PURCHASE_ROUTE_CHANGED');
+    if (code==='K0003') assert.match(failure.error,/Bestelllimit/);
+    assert.deepEqual([f.orders.length,f.contacts.length,f.writes.length,f.alerts.length,f.confirmations.length],[0,0,0,0,0]);
+    const result = await f.createOrder(input);
+    assert.equal(result.ok,true);
+    assert.equal(f.orders.length,1);
+    assert.equal(f.contacts[0].email,input.email);
+    assert.equal(f.confirmations.length,1);
+    assert.equal(f.alerts.length,1);
+  }
+});
+
+test('signed-in buyer checkout keeps the supplied contact without requiring an extra account verification', async () => {
+  const f = fixture({ emailVerified:false });
   const result = await f.createOrder(input);
-  assert.equal(result.ok, true);
-  assert.equal(f.reads.some(({ table }) => table === 'products'), true);
-  assert.equal(f.rpcCalls.length, 0);
-  assert.ok(f.writes.some(({ table }) => table === 'orders'));
+  assert.equal(result.ok,true);
+  assert.equal(f.rpcCalls[0].args.p_email,input.email);
+  assert.equal(f.orders[0].inventory_reserved,true);
 });
 
-test('replaying an existing order returns its historical amount without repricing or new writes', async () => {
+test('a previous invoice order replays at its original amount without repricing or another reservation', async () => {
   const existing = {
-    id: 'existing-order', store_id: 'kariv', buyer_user_id: 'buyer', idempotency_key: 'test-key',
-    total_amount: 2750, currency: 'GBP', products: [{ product_id: 'watch', title: 'Original watch', price: 2750, currency: 'GBP', quantity: 1 }],
+    id:'existing-order', store_id:'kariv', buyer_user_id:'buyer', dealer_user_id:'dealer-1', idempotency_key:'test-key',
+    purchase_route:'manual_review', purchase_policy_version:4, purchase_status:'awaiting_seller_confirmation',
+    purchase_policy_snapshot:{ origin:'invoice_order', seller_name:input.expectedSellerName },
+    total_amount:2750, currency:'EUR', products:[{product_id:'watch', title:'Original watch', price:2750, currency:'EUR', quantity:1}],
   };
-  const f = fixture({ existing, product: { ...baseProduct, price: 9000 } });
-  const result = await f.createOrder(input);
-  assert.equal(result.order.totalAmount, 2750);
-  assert.equal(result.order.currency, 'GBP');
-  assert.equal(result.order.products[0].price, 2750);
-  assert.equal(f.reads.some(({ table }) => table === 'products'), false);
-  assert.equal(f.writes.length, 0);
+  const f = fixture({ existing, product:{...baseProduct,price:9000} });
+  const result = await f.createOrder({...input,expectedPrice:2750});
+  assert.equal(result.order.totalAmount,2750);
+  assert.equal(result.order.products[0].price,2750);
+  assert.equal(f.reads.some(({table})=>table==='products'),false);
+  assert.equal(f.rpcCalls.length,0);
+  assert.equal(f.writes.length,0);
 });
 
-test('server approval selects the request route despite forged client payment settings', async () => {
+test('seller name is mandatory and must match exactly, even if the dealer ID is unchanged', async () => {
+  for (const expectedSellerName of [undefined,'','Other Seller']) {
+    const f = fixture();
+    const result = await f.createOrder({...input,expectedSellerName});
+    assert.equal(result.ok,false);
+    assert.equal(result.code,'PURCHASE_ROUTE_CHANGED');
+    assert.equal(f.rpcCalls.length,0);
+    assert.equal(f.writes.length,0);
+  }
+});
+
+test('server approval selects the invoice route despite forged client payment settings', async () => {
   const dealerProduct = { ...baseProduct, dealer_id: 'dealer-1', currency: 'EUR' };
   const healthyDealer = {
     dealerId: 'dealer-1', sellerName: 'Prague Timepieces s.r.o.', configuredTier: 'standard',
@@ -269,7 +300,7 @@ test('server approval selects the request route despite forged client payment se
   };
   const f = fixture({
     product: dealerProduct,
-    policyResolver: (_watch, options) => requestPolicy({
+    policyResolver: (_watch, options) => invoicePolicy({
       ...healthyDealer,
       buyerRequestsProtection: options.buyerRequestsProtection,
     }),
@@ -277,24 +308,28 @@ test('server approval selects the request route despite forged client payment se
   const result = await f.createOrder({
     ...input,
     expectedCurrency: 'EUR',
-    expectedPurchaseRoute: 'availability_request',
+    expectedPurchaseRoute: 'invoice_order',
     expectedSellerKey: 'dealer:dealer-1',
+    expectedSellerName: healthyDealer.sellerName,
     purchaseRoute: 'kariv_direct',
     buyerRequestsProtection: false,
   });
   assert.equal(result.ok, true);
-  const row = f.writes.find(({ table }) => table === 'orders').row;
+  const row = f.orders[0];
   assert.equal(row.purchase_route, 'manual_review');
   assert.equal(row.purchase_policy_snapshot.purchase_route, 'manual_review');
   assert.equal(row.purchase_policy_snapshot.seller_name, 'Prague Timepieces s.r.o.');
   assert.equal(row.buyer_selected_protection, false);
-  assert.equal(f.rpcCalls.length, 0);
+  assert.equal(f.rpcCalls[0].args.p_policy.purchase_route, 'invoice_order');
   assert.equal(f.policyCalls[0].options.buyerRequestsProtection, false);
 });
 
 test('new orders cannot use legacy Kariv terms or buy an unassigned watch', async () => {
   const oldCheckout = fixture();
-  assert.equal((await oldCheckout.createOrder({ ...input, expectedPurchaseRoute: 'escrow' })).ok, false);
+  for (const expectedPurchaseRoute of ['availability_request','escrow','manual_review',undefined]) {
+    assert.equal((await oldCheckout.createOrder({ ...input, expectedPurchaseRoute })).ok, false);
+  }
+  assert.equal(oldCheckout.rpcCalls.length,0);
   assert.equal(oldCheckout.writes.length, 0);
   for (const terms of [input, { ...input, expectedPurchaseRoute: 'kariv_direct', expectedSellerKey: 'kariv' }]) {
     const f = fixture({ product: { ...baseProduct, dealer_id: null } });
@@ -303,11 +338,11 @@ test('new orders cannot use legacy Kariv terms or buy an unassigned watch', asyn
   }
 });
 
-test('legacy assignments preserve the seller of record; conflicting assignments block requests', async () => {
+test('legacy assignments preserve the seller of record; conflicting assignments block orders', async () => {
   const legacy = fixture({ product: { ...baseProduct, dealer_id: null, dealer_user_id: 'dealer-1' } });
   assert.equal((await legacy.createOrder(input)).ok, true);
-  assert.equal(legacy.writes.find(({ table }) => table === 'orders').row.dealer_user_id, 'dealer-1');
-  assert.equal(legacy.rpcCalls.length, 0);
+  assert.equal(legacy.orders[0].dealer_user_id, 'dealer-1');
+  assert.equal(legacy.rpcCalls[0].args.p_dealer_user_id, 'dealer-1');
 
   const conflict = fixture({ product: { ...baseProduct, dealer_user_id: 'other-dealer' } });
   assert.equal((await conflict.createOrder(input)).ok, false);
@@ -317,17 +352,17 @@ test('legacy assignments preserve the seller of record; conflicting assignments 
 test('approved dealers use one marketplace route, while an unapproved dealer cannot create an order', async () => {
   const dealerProduct = { ...baseProduct, dealer_id: 'dealer-1', currency: 'EUR' };
   const dealer = {
-    dealerId: 'dealer-1', configuredTier: 'standard', activeDays: 100, completedSales: 12,
+    dealerId: 'dealer-1', sellerName: input.expectedSellerName, configuredTier: 'standard', activeDays: 100, completedSales: 12,
     directSalesEnabled: true, platformEscrowPaymentReady: true, sellerApproved: true, sellerVerified: true, paymentDetailsVerified: true, escrowEnabled: true,
     complianceStatus: 'clear', refundStatus: 'clear', sourceValueEur: 2500,
   };
   const approvedFixture = fixture({
     product: dealerProduct,
-    policyResolver: (_watch, options) => requestPolicy({ ...dealer, buyerRequestsProtection: options.buyerRequestsProtection }),
+    policyResolver: (_watch, options) => invoicePolicy({ ...dealer, buyerRequestsProtection: options.buyerRequestsProtection }),
   });
-  const approvedResult = await approvedFixture.createOrder({ ...input, expectedCurrency: 'EUR', expectedPurchaseRoute: 'availability_request', expectedSellerKey: 'dealer:dealer-1', buyerRequestsProtection: true });
+  const approvedResult = await approvedFixture.createOrder({ ...input, expectedCurrency: 'EUR', expectedPurchaseRoute: 'invoice_order', expectedSellerKey: 'dealer:dealer-1', buyerRequestsProtection: true });
   assert.equal(approvedResult.ok, true);
-  const approvedRow = approvedFixture.writes.find(({ table }) => table === 'orders').row;
+  const approvedRow = approvedFixture.orders[0];
   assert.equal(approvedRow.purchase_route, 'manual_review');
   assert.equal(approvedRow.buyer_selected_protection, false);
   assert.equal(approvedRow.purchase_policy_snapshot.buyer_selected_protection, false);
@@ -337,7 +372,7 @@ test('approved dealers use one marketplace route, while an unapproved dealer can
     product: dealerProduct,
     policyResolver: () => purchasePolicy.evaluatePurchasePolicy({ ...dealer, sellerApproved: false }),
   });
-  const heldResult = await heldFixture.createOrder({ ...input, expectedCurrency: 'EUR', expectedPurchaseRoute: 'availability_request', expectedSellerKey: 'dealer:dealer-1' });
+  const heldResult = await heldFixture.createOrder({ ...input, expectedCurrency: 'EUR', expectedPurchaseRoute: 'invoice_order', expectedSellerKey: 'dealer:dealer-1' });
   assert.equal(heldResult.ok, false);
   assert.equal(heldResult.code, 'MANUAL_REVIEW_REQUIRED');
   assert.equal(heldResult.policy, undefined);
@@ -360,7 +395,7 @@ test('a live route change requires the buyer to review terms again', async () =>
   const result = await f.createOrder({
     ...input,
     expectedCurrency: 'EUR',
-    expectedPurchaseRoute: 'availability_request',
+    expectedPurchaseRoute: 'invoice_order',
     expectedSellerKey: 'dealer:dealer-1',
   });
   assert.equal(result.ok, false);
@@ -374,8 +409,8 @@ test('a seller reassignment with the same route requires the buyer to review ter
   const dealerProduct = { ...baseProduct, dealer_id: 'dealer-2', currency: 'EUR' };
   const f = fixture({
     product: dealerProduct,
-    policyResolver: () => requestPolicy({
-      dealerId: 'dealer-2', configuredTier: 'standard', activeDays: 100, completedSales: 12,
+    policyResolver: () => invoicePolicy({
+      dealerId: 'dealer-2', sellerName: input.expectedSellerName, configuredTier: 'standard', activeDays: 100, completedSales: 12,
       directSalesEnabled: true, platformEscrowPaymentReady: true, sellerApproved: true, sellerVerified: true, paymentDetailsVerified: true, escrowEnabled: true,
       complianceStatus: 'clear', refundStatus: 'clear', sourceValueEur: 2500,
     }),
@@ -383,7 +418,7 @@ test('a seller reassignment with the same route requires the buyer to review ter
   const result = await f.createOrder({
     ...input,
     expectedCurrency: 'EUR',
-    expectedPurchaseRoute: 'availability_request',
+    expectedPurchaseRoute: 'invoice_order',
     expectedSellerKey: 'dealer:dealer-1',
   });
   assert.equal(result.ok, false);
@@ -425,7 +460,7 @@ test('a listing excluded from German publication cannot be reserved or purchased
   assert.equal(state.writes.length, 0);
 });
 
-test('a rejected delivery address or a rate limit prevents a request', async () => {
+test('a rejected delivery address or a rate limit prevents an order', async () => {
   for (const [country, postalCode, code] of [['AT', '1010', 'UNSUPPORTED_SHIPPING_DESTINATION'], ['CZ', '11000', 'UNSUPPORTED_SHIPPING_DESTINATION'], ['US', '10001', 'UNSUPPORTED_SHIPPING_DESTINATION'], ['DE', '', 'INVALID_SHIPPING_ADDRESS'], ['DE', '1234', 'INVALID_SHIPPING_ADDRESS']]) {
     const f = fixture();
     const result = await f.createOrder({ ...input, shippingDetails: { ...input.shippingDetails, country, postalCode } });
@@ -434,15 +469,16 @@ test('a rejected delivery address or a rate limit prevents a request', async () 
     assert.equal(f.writes.length, 0);
   }
   const f = fixture({ contactCount: 3 });
-  assert.match((await f.createOrder(input)).error, /Anfragelimit/);
+  assert.match((await f.createOrder(input)).error, /Bestelllimit/);
   assert.equal(f.writes.length, 0);
 });
 
-test('an unpaid German request records the validated destination without promising delivery dates', async () => {
+test('the server recalculates the German delivery estimate and ignores client-supplied dates', async () => {
   const f = fixture();
   const result = await f.createOrder({ ...input, shippingDetails: { ...input.shippingDetails, country: 'Deutschland', postalCode: '01219', deliveryEstimate: { latestDeliveryDate: '1900-01-01' } } });
   assert.equal(result.ok, true);
   assert.equal(result.order.shippingDetails.country, 'DE');
   assert.equal(result.order.shippingDetails.postalCode, '01219');
-  assert.equal(result.order.shippingDetails.deliveryEstimate, undefined);
+  assert.equal(result.order.shippingDetails.deliveryEstimate.countryCode, 'DE');
+  assert.notEqual(result.order.shippingDetails.deliveryEstimate.latestDeliveryDate, '1900-01-01');
 });

@@ -188,7 +188,7 @@ export function getProductAvailability(product = {}) {
 // order. Use the same seller, payment and stock checks for the UI and JSON-LD.
 // Only an immediately orderable watch belongs in an Offer.
 export function canOrderWatch(product, policy = product?.purchasePolicy) {
-  return policy?.purchaseRoute === 'escrow' && eligibleListing(product, policy);
+  return ['escrow', 'invoice_order'].includes(policy?.purchaseRoute) && eligibleListing(product, policy);
 }
 
 export function canRequestWatch(product, policy = product?.purchasePolicy) {

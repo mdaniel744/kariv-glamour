@@ -123,7 +123,7 @@
     },
     "buyerProtection": {
       "title": "Käuferschutz",
-      "description": "So fragen Sie eine Uhr unverbindlich an. Erfahren Sie, wann Sie eine Rechnung erhalten können und wie der Käuferschutz bei geschützten Bestellungen funktioniert."
+      "description": "So bestellen Sie Ihre Uhr beim Händler, zahlen nach Erhalt der Rechnung und nutzen den Kariv Käuferschutz."
     },
     "customerService": {
       "title": "Kundenservice",
@@ -283,7 +283,7 @@
       "conditionReportDesc": "Fotos mit der Beschreibung vergleichen"
     },
     "dealerProfile": {
-      "businessRole": "{{dealer}} ist der Verkäufer. Kariv klärt die Verfügbarkeit für Sie. Ihre Anfrage ist unverbindlich und kostenfrei.",
+      "businessRole": "{{dealer}} ist Ihr Verkäufer und Vertragspartner für den Uhrenkauf. Kariv vermittelt die Bestellung und stellt die Rechnung im Auftrag des Händlers aus.",
       "about": "Über {{dealer}}",
       "watches": "Uhren von {{dealer}}",
       "active": "Aktive Angebote",
@@ -365,7 +365,7 @@
       "storyTitle2": "und der Händler",
       "storyP1": "Zwei Uhren mit derselben Referenz können eine ganz unterschiedliche Geschichte haben. Sehen Sie sich die Fotos und Zustandsangaben des Händlers an. Prüfen Sie die Bandlänge, vorhandene Servicebelege und den Lieferumfang.",
       "storyP2": "Der Händler beschreibt die Uhr, legt den Preis fest und kümmert sich um die Lieferung. Fehlt ein Wartungsdatum oder wirkt ein Teil ausgetauscht, fragen Sie vor der Bestellung direkt beim Händler nach.",
-      "storyP3": "Kariv prüft Händlerkonten und vermittelt zwischen Ihnen und dem Verkäufer. Wenn Sie im Checkout eine Uhr anfragen, klären wir mit dem Händler, ob sie verfügbar ist. Sie gehen damit keine Kaufverpflichtung ein.",
+      "storyP3": "Kariv prüft die Händlerkonten und vermittelt zwischen Ihnen und dem Verkäufer. Im Checkout bestellen Sie verbindlich beim Händler. Sie bezahlen per Überweisung, sobald die Rechnung in Ihrer Bestellung vorliegt.",
       "storyAlt": "Luxusuhren Handwerkskunst",
       "valuesEyebrow": "Unsere Prinzipien",
       "valuesTitle": "Was uns leitet",
@@ -404,8 +404,8 @@
       "noFakesDesc": "Wenden Sie sich mit der Angebots- oder Bestellnummer und vorhandenen Fotos oder Unterlagen an den Händler und den Kariv-Support. Bewahren Sie eine bereits zugestellte Uhr samt Verpackung für die Prüfung auf. Für Ansprüche zur Uhr ist der Händler zuständig. Kariv kann das Angebot prüfen und bei der Bestellung helfen.",
       "independenceTitle": "Unabhängig von Uhrenherstellern",
       "independenceDesc": "Kariv Glamour ist mit den auf dieser Website gezeigten Uhrenmarken weder verbunden noch wird es von ihnen unterstützt oder gesponsert. Kariv ist kein autorisierter Händler dieser Hersteller. Markennamen, Logos und Modellbezeichnungen gehören ihren jeweiligen Inhabern und dienen der Identifikation angebotener Uhren.",
-      "purchaseTitle": "Verfügbarkeit und Käuferschutz",
-      "purchaseDesc": "Der im Angebot genannte Händler ist Ihr Verkäufer. Die unverbindliche Anfrage reserviert die Uhr nicht. Bitte überweisen Sie dafür kein Geld. Bei Käufen mit Kariv Käuferschutz gilt die vereinbarte Prüffrist. Ab bestätigter Zustellung haben Sie bis zu 14 Tage Zeit, die Uhr zu prüfen. Ein offener Fall stoppt die Auszahlung bis zur Klärung.",
+      "purchaseTitle": "Bestellung und Käuferschutz",
+      "purchaseDesc": "Sie bestellen verbindlich beim genannten Händler. Überweisen Sie den Kaufpreis nach Erhalt der Rechnung und vor dem Versand. Bei Käufen mit Kariv Käuferschutz haben Sie ab bestätigter Zustellung bis zu 14 Tage Zeit, die Uhr zu prüfen. Ein offener Fall stoppt die Auszahlung bis zur Klärung.",
       "operatorTitle": "Wer 24kariv.com betreibt",
       "operatorIntro": "24kariv.com wird betrieben von",
       "companyDetailsLink": "Vollständige Unternehmensangaben im Impressum",
@@ -420,7 +420,7 @@
       "breadcrumb": "Kundenservice",
       "eyebrow": "Support",
       "title": "Kundenservice",
-      "subtitle": "Kariv klärt Ihre Anfrage mit dem Händler und hilft bei Fragen zum Konto oder zu einer Bestellung. Der Händler beantwortet Fragen zu Zustand und Zubehör. Nennen Sie uns möglichst den Angebotslink oder die zugehörige Referenz.",
+      "subtitle": "Kariv hilft bei Fragen zum Konto, zur Bestellung oder zur Rechnung. Der Händler beantwortet Fragen zu Zustand und Zubehör. Halten Sie möglichst den Angebotslink oder Ihre Bestellreferenz bereit.",
       "emailTitle": "E-Mail",
       "emailSub": "Antwort innerhalb von 24 Stunden",
       "phoneTitle": "Telefon",
@@ -448,8 +448,8 @@
           "a": "Informieren Sie den verkaufenden Händler und lassen Sie sich vor dem Versand die Rücksendeadresse für Ihre Bestellung geben. Probleme mit einer geschützten Bestellung können Sie auf der Bestellseite melden. Wenn Sie den Händler nicht erreichen, hilft Ihnen der Kariv-Support."
         },
         {
-          "q": "Muss ich nach meiner Anfrage bezahlen?",
-          "a": "Nein. Kariv fragt den Händler nach der Verfügbarkeit. Ihre Anfrage ist unverbindlich und reserviert die Uhr nicht. Für neue Anfragen sind Zahlungen derzeit deaktiviert. Bei einer Zahlungsaufforderung zu einer Anfrage kontaktieren Sie bitte unseren Kundenservice."
+          "q": "Wann ist meine Bestellung verbindlich und wann bezahle ich?",
+          "a": "Mit „Zahlungspflichtig bestellen“ kaufen Sie die Uhr verbindlich beim angegebenen Händler. Überweisen Sie den Gesamtpreis erst nach Erhalt der Rechnung und vor dem Versand. Eine frühere unverbindliche Anfrage bleibt eine Anfrage und wird nicht automatisch zu einer Bestellung."
         }
       ]
     },
@@ -613,26 +613,17 @@
       }
     },
     "checkout": {
-      "request": {
-        "badge": "Verfügbarkeit auf Anfrage",
-        "start": "Uhr anfragen",
-        "title": "Unverbindliche Bestellanfrage",
-        "guest": "Sie können Ihre Anfrage als Gast senden. Ein Kundenkonto ist freiwillig.",
-        "contact": "E-Mail-Adresse für die Rückmeldung",
-        "summary": "Ihre Anfrage",
-        "total": "Angebotspreis inkl. Versand",
-        "submit": "Unverbindlich anfragen",
-        "failed": "Wir konnten den Eingang Ihrer Anfrage nicht bestätigen. Bitte versuchen Sie es hier erneut oder wenden Sie sich an den Kundenservice.",
-        "unavailable": "Diese Uhr kann derzeit nicht angefragt werden. Bitte prüfen Sie das aktuelle Angebot oder kontaktieren Sie den Kundenservice.",
-        "received": "Ihre Anfrage ist eingegangen",
-        "next": "Wir melden uns per E-Mail zu Ihrer Anfrage.",
-        "sent": "Wir haben die Eingangsbestätigung an {{email}} gesendet.",
-        "unsent": "Der E-Mail-Versand konnte nicht bestätigt werden. Bitte speichern Sie Ihre Anfragenummer und senden Sie die Anfrage nicht erneut.",
-        "reference": "Anfragenummer",
-        "privateHint": "Speichern Sie Ihren privaten Link, um die Anfrage ohne Konto aufzurufen. Geben Sie den Link nicht weiter.",
-        "open": "Anfrage ansehen",
-        "copy": "Privaten Link kopieren",
-        "saved": "Der private Link wird als Textdatei heruntergeladen."
+      "invoice": {
+        "title": "Bestellung abschließen",
+        "method": "Lieferung nur nach Deutschland. Sie zahlen vor dem Versand per Banküberweisung in Euro, sobald Sie die Rechnung erhalten haben.",
+        "payment": "Kariv stellt die Rechnung im Namen des Händlers aus. Überweisen Sie innerhalb von 24 Stunden ab Rechnungsfreigabe an Kariv Glamour s.r.o. Verwenden Sie nur die Zahlungsdaten der freigegebenen Rechnung in Ihren Bestelldetails.",
+        "delivery": "Die versicherte Lieferung innerhalb Deutschlands dauert nach bestätigtem Zahlungseingang in der Regel 2–6 Werktage.",
+        "estimate": "Voraussichtliche Lieferung bei zeitnahem Zahlungseingang",
+        "binding": "Sie kaufen die Uhr verbindlich bei {{seller}}. Sie bezahlen nach Erhalt der Rechnung.",
+        "due": "Gesamtpreis inkl. MwSt. und Versand",
+        "confirmation": "Sie haben die Uhr verbindlich bei {{seller}} bestellt. Überweisen Sie den Kaufpreis erst nach Erhalt der freigegebenen Rechnung und vor dem Versand. Die Zahlungsfrist von 24 Stunden beginnt mit der Rechnungsfreigabe. Die Rechnung finden Sie in Ihren Bestelldetails.",
+        "unsent": "Der E-Mail-Versand konnte nicht bestätigt werden. Speichern Sie Ihre Bestellreferenz und den Zugang zu Ihrer Bestellung. Bitte bestellen Sie die Uhr nicht erneut.",
+        "open": "Bestelldetails öffnen"
       },
       "optionalPhone": "Telefonnummer (optional)",
       "orderFailed": "Die Bestellung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.",
@@ -728,10 +719,10 @@
       "placeProtectedOrder": "Mit Schutz fortfahren",
       "accountOrderTracking": "Bestell- und Verkäuferdaten werden in Ihrem Kariv-Konto gespeichert",
       "sellerTermsApply": "Es gelten die für diesen Verkäufer angezeigten Rückgabe- und Garantiebedingungen",
-      "termsAgree": "Mit dem Klick auf die Schaltfläche bestätigen Sie, dass Sie die",
+      "termsAgree": "Ich habe die",
       "termsLink": "Nutzungsbedingungen des Marktplatzes",
       "directTermsLink": "Nutzungsbedingungen des Marktplatzes",
-      "termsAgreeEnd": "gelesen und verstanden haben.",
+      "termsAgreeEnd": "gelesen und verstanden.",
       "productNotFound": "Produkt nicht gefunden.",
       "orderPlacedTitle": "Bestellung bestätigt — Kariv Glamour",
       "orderTitle": "Ihre Bestellung — Kariv Glamour",
@@ -752,13 +743,13 @@
       "hero": {
         "eyebrow": "Käuferschutz",
         "title": "Kariv Käuferschutz",
-        "description": "Sie fragen die Uhr unverbindlich an. Der Händler bleibt Verkäufer. Ihre Anfrage löst weder eine Reservierung noch eine Zahlung aus. Bei einem Kauf mit Kariv Käuferschutz haben Sie ab bestätigter Zustellung bis zu 14 Tage Zeit, die Uhr zu prüfen.",
+        "description": "Sie bestellen verbindlich beim angegebenen Händler und zahlen nach Erhalt der Rechnung per Banküberweisung. Bei einem Kauf mit Kariv Käuferschutz haben Sie ab bestätigter Zustellung bis zu 14 Tage Zeit, die Uhr zu prüfen.",
         "primaryCta": "Angebote ansehen",
         "secondaryCta": "So funktioniert der Käuferschutz",
         "imageAlt": "Unterstützung beim Uhrenkauf",
         "protectedPurchase": "Unterstützung beim Kauf",
         "badges": [
-          "Unverbindliche Anfrage",
+          "Verbindliche Bestellung",
           "Angaben zur Echtheit",
           "Anwendbare Rückgaberechte",
           "Versandbedingungen",
@@ -770,8 +761,8 @@
         "title": "Wichtige Informationen zu Ihrem Kauf",
         "items": [
           {
-            "title": "Verfügbarkeit anfragen",
-            "text": "Kariv klärt mit dem Händler, ob die Uhr verfügbar ist. Sie können auch als Gast anfragen. Für neue Anfragen ist die Zahlung derzeit deaktiviert."
+            "title": "Beim Händler bestellen",
+            "text": "Sie können auch als Gast verbindlich bestellen. Prüfen Sie vor dem Kauf, wer die Uhr verkauft, und bewahren Sie Ihre Bestellbestätigung auf."
           },
           {
             "title": "Verpflichtung zur Authentizität",
@@ -796,19 +787,19 @@
         ]
       },
       "howItWorks": {
-        "title": "Von der Anfrage zum geschützten Kauf",
+        "title": "So läuft Ihr Kauf ab",
         "steps": [
           {
-            "title": "Uhr anfragen",
-            "text": "Prüfen Sie Händler, Zustand, Zubehör und Preis. Fragen Sie die Uhr unverbindlich an. Damit schließen Sie keinen Kaufvertrag ab und reservieren die Uhr nicht."
+            "title": "Uhr auswählen",
+            "text": "Prüfen Sie Händler, Zustand, Zubehör, Preis und Lieferbedingungen. Wählen Sie „Jetzt kaufen“ oder legen Sie die Uhr in den Warenkorb."
           },
           {
-            "title": "Antwort abwarten",
-            "text": "Kariv prüft die Verfügbarkeit mit dem Händler. Auch bei einer Zusage entscheiden Sie selbst, ob Sie kaufen möchten. Bitte überweisen Sie noch kein Geld."
+            "title": "Verbindlich bestellen",
+            "text": "Kontrollieren Sie Ihre Angaben und den Gesamtpreis. Mit „Zahlungspflichtig bestellen“ kaufen Sie die Uhr beim genannten Händler. Sie erhalten eine Bestellbestätigung."
           },
           {
-            "title": "Rechnung prüfen",
-            "text": "Nach Bestätigung der Verfügbarkeit kann Kariv mit Vollmacht des Händlers und freigeschalteter geschützter Zahlung eine Vorausrechnung ausstellen. Sie entscheiden, ob Sie das Angebot durch Zahlung annehmen."
+            "title": "Rechnung prüfen und bezahlen",
+            "text": "Kariv stellt die Rechnung im Auftrag des Händlers aus. Überweisen Sie den Kaufpreis vor dem Versand in Euro. Verwenden Sie nur die Zahlungsdaten der freigegebenen Rechnung in Ihren Bestelldetails."
           },
           {
             "title": "Versicherter Versand",
@@ -958,7 +949,7 @@
         "appliesTitle": "Bedingungen Ihrer Bestellung prüfen",
         "applies": [
           "Prüfen Sie, wer die Uhr verkauft und wie Sie den Händler erreichen.",
-          "Überweisen Sie für eine Anfrage kein Geld. Für bestehende Bestellungen gelten die dort vereinbarten Zahlungsbedingungen.",
+          "Überweisen Sie den Kaufpreis erst nach Erhalt der Rechnung. Beachten Sie die Zahlungsfrist in Ihrer Bestellung.",
           "Bewahren Sie den geschützten Link oder Zugang zu Ihrer Bestellung auf, auch beim Gastkauf.",
           "Lesen Sie die geltenden Informationen zu Widerruf, Rückgabe und Beschwerden.",
           "Prüfen Sie die Uhr mit angemessener Sorgfalt und bewahren Sie enthaltenes Zubehör auf.",
@@ -991,7 +982,7 @@
           "Identität, Kontaktdaten und vorhandene Bewertungen des anbietenden Händlers prüfen",
           "Lieferziel, Lieferzeit und Kosten für diese Bestellung prüfen",
           "Rückgabebedingungen lesen",
-          "Bei einer Zahlungsaufforderung zu einer unverbindlichen Anfrage Kariv kontaktieren"
+          "Abweichende Zahlungsaufforderungen vor einer Überweisung mit Kariv klären"
         ],
         "afterTitle": "Was nach der Lieferung zu tun ist",
         "after": [
@@ -1011,11 +1002,11 @@
         "items": [
           {
             "q": "Wann erhalte ich eine Rechnung?",
-            "a": "Für neue Anfragen ist die Zahlung derzeit deaktiviert. Erst wenn der Händler die Verfügbarkeit bestätigt und Kariv bevollmächtigt hat und die geschützte Zahlung freigeschaltet ist, kann Kariv im Namen des Händlers eine Vorausrechnung ausstellen. Diese verpflichtet Sie zu nichts. Wenn Sie das Angebot durch Zahlung annehmen möchten, verwenden Sie innerhalb der angegebenen Frist nur die Zahlungsdaten dieser Rechnung."
+            "a": "Nach Ihrer verbindlichen Bestellung stellt Kariv die Rechnung im Namen des Händlers aus. Sobald die Rechnung freigegeben ist, finden Sie sie in Ihren Bestelldetails. Überweisen Sie vor dem Versand innerhalb der angegebenen Frist und verwenden Sie nur die Zahlungsdaten dieser Rechnung."
           },
           {
             "q": "Was ist der Kariv Käuferschutz?",
-            "a": "Bei einem geschützten Kauf hält Kariv den Kaufpreis während der Prüffrist nach Zustellung zurück. Ein offener Fall stoppt die Händlerauszahlung. Der Schutz kostet Käufer nichts. Eine Verfügbarkeitsanfrage allein begründet keinen Käuferschutz."
+            "a": "Bei einem geschützten Kauf hält Kariv den Kaufpreis während der Prüffrist nach Zustellung zurück. Ein offener Fall stoppt die Händlerauszahlung. Der Schutz kostet Käufer nichts."
           },
           {
             "q": "Wie funktioniert die Auszahlung an den Händler?",

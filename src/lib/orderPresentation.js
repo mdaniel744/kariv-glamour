@@ -121,6 +121,7 @@ export function getDirectOrderCopy(locale = 'en') {
 }
 
 export function getPurchaseRouteLabel(order, locale = 'en') {
+  if (order?.invoiceOrder && !order.invoiceIssued) return 'Bestellung mit Vorausrechnung';
   const route = order?.purchaseRoute || (order?.dealerId ? 'escrow' : 'kariv_direct');
   return getDirectOrderCopy(locale).routeLabels[route] || route;
 }

@@ -1,4 +1,4 @@
-const PURCHASE_ROUTES = new Set(['escrow', 'manual_review', 'availability_request']);
+const PURCHASE_ROUTES = new Set(['escrow', 'manual_review', 'invoice_order']);
 const PUBLIC_POLICY_FIELDS = [
   'sellerType',
   'dealerId',
@@ -18,13 +18,16 @@ export function publicPurchasePolicy(policy) {
  *
  * A current dealer assignment and a server-evaluated route are required.
  */
-export function readPurchasePolicy(product) {
+export function readPurchasePolicy(product, locale = 'de') {
   const source = product?.purchasePolicy || {};
   // Ownership is determined only by the explicit dealer assignment. The
   // record creator may be a Kariv admin and must never be treated as seller.
   const dealerId = Object.hasOwn(product || {}, 'dealerId') ? product.dealerId : source.dealerId || null;
   const sellerType = dealerId ? 'dealer' : null;
-  const purchaseRoute = dealerId && source.dealerId === dealerId && PURCHASE_ROUTES.has(source.purchaseRoute)
+  // Invoice checkout has German terms only. An old request must never become a purchase.
+  const supported = source.purchaseRoute !== 'invoice_order' ||
+    (locale === 'de' && source.sellerApproved === true && typeof source.sellerName === 'string' && source.sellerName.trim());
+  const purchaseRoute = supported && dealerId && source.dealerId === dealerId && PURCHASE_ROUTES.has(source.purchaseRoute)
     ? source.purchaseRoute
     : 'manual_review';
 

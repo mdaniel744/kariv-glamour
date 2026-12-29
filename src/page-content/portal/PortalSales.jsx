@@ -150,7 +150,15 @@ export default function PortalSales() {
                 </div>
               </div>
 
-              {sale.availabilityRequest && !sale.invoiceIssued ? (
+              {sale.invoiceOrder && !sale.invoiceIssued ? (
+                <section className="space-y-2 border-t border-border pt-3 text-xs leading-relaxed">
+                  <p>{sale.escrowStatus === 'cancelled' ? 'Bestellung storniert.' :
+                    'Verbindliche Bestellung. Die Uhr ist reserviert. Kariv erstellt die Rechnung in Ihrem Namen. Bitte erst nach bestätigtem Zahlungseingang versenden.'}</p>
+                  {sale.escrowStatus === 'pending_review' && <button type="button" className="underline"
+                    disabled={acceptingOrderId === sale.id} onClick={() => declineOrder(sale)}>Bestellung stornieren</button>}
+                  {acceptError[sale.id] && <p role="alert">{acceptError[sale.id]}</p>}
+                </section>
+              ) : sale.availabilityRequest && !sale.invoiceIssued ? (
                 <section className="space-y-3 border-t border-border pt-3 text-xs leading-relaxed">
                   {sale.escrowStatus === 'pending_review' && <>
                     <p>{sale.availabilityConfirmed

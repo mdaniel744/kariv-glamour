@@ -38,6 +38,16 @@ test('new checkout always includes protection and drops cached direct-payment ro
   assert.equal(checkoutPath('watch'), '/checkout/watch');
 });
 
+test('invoice checkout requires current dealer approval, name and German terms', () => {
+  const purchasePolicy = { dealerId: 'seller', sellerApproved: true, sellerName: 'Uhrenhaus', purchaseRoute: 'invoice_order' };
+  const product = { dealerId: 'seller', purchasePolicy };
+  assert.equal(readPurchasePolicy(product, 'de').purchaseRoute, 'invoice_order');
+  assert.equal(readPurchasePolicy(product, 'en').purchaseRoute, 'manual_review');
+  for (const change of [{ sellerApproved: false }, { sellerName: '' }, { purchaseRoute: 'availability_request' }, { dealerId: 'old' }]) {
+    assert.equal(readPurchasePolicy({ ...product, purchasePolicy: { ...purchasePolicy, ...change } }).purchaseRoute, 'manual_review');
+  }
+});
+
 test('public policy projection excludes internal assessment metrics', () => {
   const result = publicPurchasePolicy({
     sellerType: 'dealer',
@@ -67,11 +77,11 @@ test('authentication redirect preserves an optional protection route', () => {
   assert.ok(middleware.includes("login.searchParams.set('returnTo', pathname + search)"));
 });
 
-test('only orderable or requestable dealer watches have guest access to cart and checkout', () => {
+test('only orderable dealer watches have guest access to cart and checkout', () => {
   const detail = readFileSync(new URL('../src/page-content/ProductDetail.jsx', import.meta.url), 'utf8');
   assert.match(detail, /if \(!inCart\) addToCart\(product\)/);
   assert.match(detail, /router\.push\(localePath\('\/cart'\)\)/);
-  assert.match(detail, /canProceed && <div[^>]*>[\s\S]+?<LocalizedLink\s+to=\{checkoutPath\}/);
+  assert.match(detail, /canPurchase && <div[^>]*>[\s\S]+?<LocalizedLink\s+to=\{checkoutPath\}/);
   assert.match(detail, /paymentAvailable=\{canPurchase\}/);
   assert.doesNotMatch(detail, /BuyNowAuthModal|setShowAuthModal|!isAuthenticated/);
 });

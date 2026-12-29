@@ -10,6 +10,7 @@ import {
 import { formatPrice } from '@/lib/constants';
 import { useToast } from '@/components/ui/use-toast';
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
+import InvoiceOrderPending from '@/components/orders/InvoiceOrderPending';
 import DealerInvoicePanel from '@/components/orders/DealerInvoicePanel';
 import AdminAvailabilityRequest from '@/components/orders/AdminAvailabilityRequest';
 import OrderTimeline from '@/components/orders/OrderTimeline';
@@ -260,6 +261,13 @@ export default function AdminOrderDetail({ id: providedId }) {
 
   if (loading) return <div className="space-y-3">{[...Array(6)].map((_, i) => <div key={i} className="h-16 bg-[#111] animate-pulse" />)}</div>;
   if (!order) return <div className="text-center py-16"><p className="text-[#8E8E93] text-sm">Order not found.</p></div>;
+
+  if (order.invoiceOrder && !order.invoiceIssued) {
+    return <div className="space-y-5">
+      <LocalizedLink to="/admin/orders" className="text-sm underline">Alle Bestellungen</LocalizedLink>
+      <InvoiceOrderPending order={order} onUpdated={setOrder} />
+    </div>;
+  }
 
   if (order.availabilityRequest && !order.invoiceIssued) {
     return <div className="space-y-5">

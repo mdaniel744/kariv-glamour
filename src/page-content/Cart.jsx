@@ -7,7 +7,7 @@ import ShippingCountrySelect from '@/components/checkout/ShippingCountrySelect';
 import { useCart } from '@/lib/cartContext';
 import { useLocalizedField } from '@/lib/localize';
 import { useStorefrontPricing } from '@/lib/currencyContext';
-import { canOrderWatch, canRequestWatch } from '@/lib/productMerchant';
+import { canOrderWatch } from '@/lib/productMerchant';
 import { readPurchasePolicy } from '@/lib/purchasePolicyUi';
 import { getCheckoutQuote } from '@/lib/checkoutTerms';
 import { readCartListings } from '@/actions/cart';
@@ -49,11 +49,10 @@ export default function Cart() {
 
   const list = listings.map(item => {
     const pricing = getPricing(item);
-    const policy = readPurchasePolicy(item);
+    const policy = readPurchasePolicy(item, locale);
     const quote = getCheckoutQuote({ amount: pricing.price, currency: pricing.currency, country, orderedAt });
-    const payable = canOrderWatch(item, policy) && quote.total != null;
-    const canRequest = locale === 'de' && canRequestWatch(item, policy) && quote.total != null;
-    return { item, pricing, policy, payable, canRequest, selectable: payable || canRequest };
+    const selectable = canOrderWatch(item, policy) && quote.total != null;
+    return { item, pricing, policy, selectable };
   });
   const orderable = list.filter(row => row.selectable);
   const selected = orderable.find(({ item }) => item.id === selectedId) || orderable[0];
@@ -116,7 +115,7 @@ export default function Cart() {
           {list.length > 1 && <p className="text-sm">{localize(selected.item, 'productTitle') || t('common:currentlyUnavailable')}</p>}
           <ShippingCountrySelect value={country} onChange={setCountry} locale={locale} />
           <PurchaseDisclosures amount={selected.pricing.price} currency={selected.pricing.currency} country={country} orderedAt={orderedAt}
-            locale={locale} paymentAvailable={selected.payable} availabilityRequest={selected.canRequest} summaryOnly />
+            locale={locale} paymentAvailable={selected.selectable} invoiceOrder={selected.policy.purchaseRoute === 'invoice_order'} summaryOnly />
           <LocalizedLink to={`/checkout/${selected.item.id}?destination=${country}`}
             className="block w-full bg-primary text-primary-foreground p-4 text-center text-sm font-medium">
             {t('pages.cart.checkout')}

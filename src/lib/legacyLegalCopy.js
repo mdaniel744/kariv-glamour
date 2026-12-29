@@ -92,6 +92,7 @@ const RETIRED_CHECKOUT_COPY = {
     /delivery (?:to other eu countries|within the czech republic): shipping is free/,
     /lieferung in andere eu-länder: der versand ist .*kostenlos/,
     /die lieferprognose im checkout setzt einen sofortigen zahlungseingang voraus/,
+    /mit ihrer unverbindlichen anfrage beginnt noch keine lieferfrist/,
     /doručení do ostatních zemí eu: doprava je .*zdarma/,
   ],
   'returns-refund-policy': [
@@ -106,6 +107,8 @@ const RETIRED_CHECKOUT_COPY = {
     /für berechtigte transaktionen kann ein geschützter zahlungs- oder treuhandprozess angeboten werden/,
     /bei einer neuen bestellung über kariv wird die uhr ab bestellung 24 stunden für sie reserviert/,
     /überweisen sie den kaufpreis in euro innerhalb der 24-stündigen reservierung/,
+    /im checkout senden sie kariv eine unverbindliche anfrage/,
+    /für neue anfragen ist die zahlung derzeit deaktiviert/,
     /způsobilé transakce mohou využívat chráněnou platbu nebo postup obdobný úschově/,
   ],
 };

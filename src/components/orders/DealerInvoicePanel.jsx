@@ -70,7 +70,7 @@ function IssuedInvoice({ order }) {
       <Totals order={order} />
       <p>Kariv Glamour s.r.o. stellt diese Rechnung im Namen und für Rechnung des genannten Händlers aus und nimmt die Zahlung für ihn entgegen.</p>
       {deadline ? <section>
-        <p>Die Vorausrechnung begründet keine Zahlungspflicht. Sie können das Angebot durch fristgerechte Überweisung annehmen.</p>
+        <p>{order.invoiceOrder ? 'Bitte überweisen Sie den Rechnungsbetrag innerhalb der angegebenen Frist vor dem Versand.' : 'Die Vorausrechnung begründet keine Zahlungspflicht. Sie können das Angebot durch fristgerechte Überweisung annehmen.'}</p>
         <h3 className="font-medium">Banküberweisung bis {deadline} Uhr (Berliner Zeit)</h3>
         <p className="whitespace-pre-line">{order.sellerPaymentInstructions}</p>
         <p>Verwendungszweck · {order.orderReference}</p>
@@ -146,7 +146,7 @@ function InvoiceForm({ order, onUpdated }) {
 
 export default function DealerInvoicePanel({ order, buyerView = false, onUpdated }) {
   if (order.invoiceIssued) return <IssuedInvoice order={order} />;
-  if (buyerView || !order.availabilityRequest || !order.availabilityConfirmed ||
+  if (buyerView || (!(order.invoiceOrder && order.inventoryReserved) && !(order.availabilityRequest && order.availabilityConfirmed)) ||
       order.escrowStatus !== 'pending_review' || order.paymentProofUrl || !onUpdated) return null;
   return <InvoiceForm key={order.id} order={order} onUpdated={onUpdated} />;
 }
