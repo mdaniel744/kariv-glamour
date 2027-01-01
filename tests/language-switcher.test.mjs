@@ -16,7 +16,7 @@ function switcherMarkup(locale, pathname, search = '') {
   const source = readFileSync(new URL('../src/components/LanguageSwitcher.jsx', import.meta.url), 'utf8');
   const modules = {
     react: React,
-    'lucide-react': { Check: () => null, ChevronDown: () => null, Globe2: () => null },
+    'lucide-react': { Check: () => null, ChevronDown: () => null },
     'next/navigation': { usePathname: () => pathname, useSearchParams: () => new URLSearchParams(search) },
     '@/lib/languageContext': { useLanguage: () => ({ locale }) },
     '@/lib/localizedHref': { localizedHref },
@@ -44,6 +44,23 @@ test('language menu has five direct server-rendered links to the equivalent page
     }
     for (const name of ['Deutsch', 'English', 'Čeština', 'Français', 'Español']) assert.ok(html.includes(name));
     assert.ok(!html.includes('href="/cz/') && !html.includes('href="/de/'));
+  }
+});
+
+test('the active language and every option show their own accessible flag design', () => {
+  const colors = { de: '#FFCE00', en: '#012169', cs: '#11457E', fr: '#002654', es: '#F1BF00' };
+  for (const locale of SUPPORTED_LOCALES) {
+    const html = switcherMarkup(locale, '/shop');
+    const trigger = html.match(/<summary.*?<\/summary>/)[0];
+    assert.ok(trigger.includes('data-flag="' + locale + '"'));
+    assert.ok(trigger.includes('aria-label='));
+    assert.equal(html.match(/data-flag=/g)?.length, 6);
+    for (const lang of SUPPORTED_LOCALES) {
+      const option = html.match(/<a .*?<\/a>/g).find(row => row.includes('lang="' + lang + '"'));
+      assert.ok(option.includes('data-flag="' + lang + '"') && option.includes(colors[lang]));
+      assert.ok(option.includes('aria-hidden="true"'));
+      assert.equal(option.includes('aria-current="page"'), lang === locale);
+    }
   }
 });
 
