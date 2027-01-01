@@ -25,8 +25,10 @@ const nextConfig = {
       has: [publicHost, { type: 'header', key: 'x-forwarded-proto', value: 'http' }],
     };
     return [upgrade, {
-      source: '/:locale(de|en|cs|cz)/guest-order/:path*', destination: '/guest-order/:path*', permanent: true,
-    }, ...Array.from(staticStorefrontAliases()).flatMap(([slug, destination]) => [
+      source: '/:locale(de|en|cs|cz|fr|es)/guest-order/:path*', destination: '/guest-order/:path*', permanent: true,
+    }, ...Array.from(staticStorefrontAliases(), ([slug, destination]) => ({
+      source: '/:locale(en|cs|fr|es)/' + slug, destination: '/:locale' + destination, permanent: true,
+    })), ...Array.from(staticStorefrontAliases()).flatMap(([slug, destination]) => [
       { source: '/' + slug, has: [publicHost],
         destination: 'https://24kariv.com' + destination, statusCode: 301 },
       { source: '/' + slug, destination, permanent: true },

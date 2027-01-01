@@ -61,9 +61,9 @@ def probe(path):
         base = urljoin(SITE + path, page.base or "")
         if [qa.absolute_canonical(base, href) for href in page.canonicals] != [SITE + path]:
             flags.append('canonical')
-        if not page.language.lower().startswith('de'):
+        if not page.language.lower().startswith(qa.language_of(path)):
             flags.append('language')
-        if path.startswith('/product/'):
+        if re.match(r'^/(?:(?:en|cs|es|fr)/)?product/', path):
             schema = JsonLd()
             schema.feed(content)
             entries = [i for i in schema.items if isinstance(i, dict) and i.get('@type') == 'Product']
@@ -99,7 +99,7 @@ def main(wait):
     if issues or not {'/', '/shop'} <= paths or not any(p.startswith('/product/') for p in paths):
         print("Sitemap issues", issues[:10])
         raise SystemExit('Invalid or incomplete sitemap')
-    if len(paths) > 1800:
+    if len(paths) > 1800 * len(qa.LOCALES):
         raise SystemExit('Review crawl size before running')
     counts, offers = Counter(), Counter()
     errors = retries = 0

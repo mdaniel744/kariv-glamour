@@ -14,13 +14,13 @@ const Toaster = dynamic(
   { ssr: false }
 );
 
-export default function Providers({ children, initialLocale = 'de', initialExchangeRates = null }) {
+export default function Providers({ children, initialLocale = 'de', dictionary, initialExchangeRates = null }) {
   return (
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <ThemeProvider>
           <CartProvider>
-            <LanguageProvider initialLocale={initialLocale}>
+            <LanguageProvider initialLocale={initialLocale} dictionary={dictionary}>
               <CurrencyProvider exchangeRates={initialExchangeRates}>{children}</CurrencyProvider>
             </LanguageProvider>
             <Toaster />

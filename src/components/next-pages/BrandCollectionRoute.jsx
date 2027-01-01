@@ -1,3 +1,6 @@
+import { browseMetadata } from '@/lib/browseCopy';
+import LocalizedCatalog from '@/components/seo/LocalizedCatalog';
+import { languagePath } from '@/lib/locales';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import BrandCollectionPageClient from '@/components/next-pages/BrandCollectionPageClient';
@@ -33,6 +36,10 @@ export async function buildBrandCollectionMetadata({ params }, routeKey) {
   const name = route.collection.name;
   const description = collectionDescription(route.collection, locale);
   const guideOnly = inventory.cards?.length === 0 && !inventory.links?.length;
+  if (locale !== 'de') return localizedMetadata({
+    locale, path: route.pathPrefix + '/' + slug, ...browseMetadata(locale, route.brandName + ' ' + name, guideOnly, description),
+    index: inventory.cards === null || inventory.cards.length > 0, image: route.collection.image,
+  });
   const title = guideOnly ? `${route.brandName} ${name} – Modellführer` : locale === 'cs' ? `Hodinky ${route.brandName} ${name}` : locale === 'de'
     ? `${route.brandName} ${name} kaufen`
     : `Buy ${route.brandName} ${name} Watches`;
@@ -57,7 +64,7 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
     if (!seoRoute) notFound();
 
     // One researched article per intent, also when an old nested URL is used.
-    permanentRedirect(`/${canonicalSeoSlug(seoRoute, SEO_LANDING_ROUTES)}`);
+    permanentRedirect(languagePath(canonicalSeoSlug(seoRoute, SEO_LANDING_ROUTES), locale));
   }
 
   const siteUrl = getSiteUrl();
@@ -69,6 +76,8 @@ export default async function BrandCollectionRoute({ params, routeKey }) {
   const navigationTitle = { en: `Explore ${name}`, de: `${name} entdecken`, cs: `Více o kolekci ${name}` }[locale];
   const inventory = await loadCollectionPageProducts(route, locale);
   const guideOnly = inventory.cards?.length === 0 && !inventory.links?.length;
+  if (locale !== 'de') return <LocalizedCatalog locale={locale} slug={route.brandSlug} name={name}
+    collection={route.collection} products={inventory.cards} links={inventory.links} description={description} />;
   const jsonLd = [
     {
       '@context': 'https://schema.org',

@@ -1,3 +1,4 @@
+import { localizedHref } from '@/lib/localizedHref';
 import { permanentRedirect, notFound } from 'next/navigation';
 import { getPublishedGuide } from '@/lib/publishedGuides';
 import { resolveGuideDestination } from '@/lib/legacyStorefront';
@@ -8,5 +9,5 @@ export default async function LegacyWatchGuideAlias({ params }) {
   if (!SUPPORTED_LOCALES.includes(locale)) notFound();
   const destination = await resolveGuideDestination(slug, true, getPublishedGuide);
   if (!destination) notFound();
-  permanentRedirect(destination);
+  permanentRedirect(localizedHref(destination, locale));
 }

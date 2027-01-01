@@ -21,6 +21,27 @@ import { trackCheckoutOrderCreated } from '@/lib/googleAdsTag';
 import { getCheckoutAttempt, forgetCheckoutAttempt } from '@/lib/checkoutAttempt';
 import { formatShippingEstimate, getShippingAddressError, getShippingCountryCode } from '@/lib/shipping';
 
+// Older checkout failures have no machine-readable code. Keep their original
+// German feedback and use the same localized guidance for every other language.
+function checkoutMessage(response, locale, t) {
+  if (locale === 'de' && response.error) return response.error;
+  const key = ({
+    PRICE_CHANGED: 'feedback.price', MANUAL_REVIEW_REQUIRED: 'feedback.review',
+    PURCHASE_ROUTE_CHANGED: 'feedback.changed', SELLER_CHANGED: 'feedback.changed',
+    UNSUPPORTED_SHIPPING_DESTINATION: 'unsupportedDestination', INVALID_SHIPPING_ADDRESS: 'feedback.address',
+    UNSUPPORTED_CURRENCY: 'askEuroPrice',
+  })[response.code];
+  if (key) return t('pages.checkout.' + key);
+  const message = response.error || '';
+  if (/Bestelllimit/.test(message)) return t('pages.checkout.feedback.limit');
+  if (/Rechnungsanschrift/.test(message)) return t('pages.checkout.feedback.billing');
+  if (/Bestellübersicht/.test(message)) return t('pages.checkout.feedback.retry');
+  if (/Kasse|Gastkasse|Bestellreferenz/.test(message)) return t('pages.checkout.feedback.reopen');
+  if (/kein gültiger Kaufpreis/.test(message)) return t('pages.checkout.askEuroPrice');
+  if (/verfügbar|verkauft|Verkauf/.test(message) || ['ORDER_UNAVAILABLE', 'OUT_OF_STOCK', 'REQUEST_UNAVAILABLE'].includes(response.code)) return t('common:currentlyUnavailable');
+  return t('pages.checkout.orderFailed');
+}
+
 const emptyAddress = { fullName: '', street: '', city: '', postalCode: '', country: '', phone: '' };
 const inputStyle = 'mt-1 block w-full rounded-sm border border-border bg-card px-3 py-3 text-sm text-foreground focus:border-primary';
 
@@ -154,7 +175,7 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
           setAcceptedTerms(null);
           router.refresh();
         }
-        setCheckoutError(response.error || failureMessage);
+        setCheckoutError(checkoutMessage(response, locale, t));
       }
     } catch {
       setCheckoutError(failureMessage);
@@ -166,8 +187,9 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
 
   if (result) {
     const { order, guestOrderPath, confirmationEmailSent } = result;
+    const guestLink = locale === 'de' ? guestOrderPath : guestOrderPath?.replace('#', '?lang=' + locale + '#');
     const onInvoice = order.invoiceOrder === true;
-    const deadline = !onInvoice && currentPaymentDeadline(order, orderedAt ?? Date.now());
+    const deadline = !onInvoice && currentPaymentDeadline(order, orderedAt ?? Date.now(), locale);
     const confirmedDelivery = formatShippingEstimate(order.shippingDetails?.deliveryEstimate, locale);
     return <section className="mx-auto max-w-2xl space-y-6 px-6 py-16">
       <Check className="text-primary" size={30} />
@@ -179,7 +201,7 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
         {!confirmationEmailSent && <p role="status" className="text-sm">{t('pages.checkout.invoice.unsent')}</p>}
       </>}
       {deadline && <p>{t('pages.checkout.orderReceived')}</p>}
-      {!onInvoice && !deadline && order.purchaseStatus === 'awaiting_payment' && locale === 'de' && <p>Bitte überweisen Sie vorerst keinen Betrag. Prüfen Sie den Zahlungsstatus in Ihren Bestelldetails oder wenden Sie sich an den Kundenservice.</p>}
+      {!onInvoice && !deadline && order.purchaseStatus === 'awaiting_payment' && <p>{t('pages.checkout.feedback.hold')}</p>}
       {confirmationEmailSent && <p className="text-sm">{t('pages.checkout.emailSent', { email: order.customerEmail || contactEmail })}</p>}
       <dl className="space-y-3 border border-border p-5 text-sm">
         <div className="flex flex-wrap justify-between gap-2"><dt>{t('pages.checkout.orderRef')}</dt><dd className="break-all">{order.orderReference || order.escrowReference}</dd></div>
@@ -188,16 +210,16 @@ export default function Checkout({ id, initialProduct: product, destination = 'D
       </dl>
       {deadline && <section className="space-y-3 border border-primary/40 bg-card p-5">
         <h2 className="font-display text-xl">{t('pages.checkout.transferDetails')}</h2>
-        {locale === 'de' && <p>{t('pages.checkout.reservedUntil', { deadline })}</p>}
+        <p>{t('pages.checkout.reservedUntil', { deadline })}</p>
         <p className="whitespace-pre-line break-words text-sm">{order.sellerPaymentInstructions}</p>
         <p className="text-sm font-medium">{t('pages.checkout.total')} · {formatPrice(order.totalAmount, order.currency)}</p>
         <p className="break-all text-sm"><strong>{t('pages.checkout.transferReference')}</strong> · {order.orderReference || order.escrowReference}</p>
       </section>}
       {guestOrderPath ? <div className="space-y-3">
         <p className="text-sm">{t('pages.checkout.privateReceiptHint')}</p>
-        <a className="inline-block bg-primary px-5 py-3 text-primary-foreground" href={guestOrderPath.split('#')[0]} rel="noreferrer">{t('pages.checkout.openReceipt')}</a>
+        <a className="inline-block bg-primary px-5 py-3 text-primary-foreground" href={guestLink.split('#')[0]} rel="noreferrer">{t('pages.checkout.openReceipt')}</a>
         <button className="block text-sm underline" onClick={async () => {
-          const url = new URL(guestOrderPath, window.location.origin).href;
+          const url = new URL(guestLink, window.location.origin).href;
           try {
             await navigator.clipboard.writeText(url);
             setLinkStatus('copied');

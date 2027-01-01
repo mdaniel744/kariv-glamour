@@ -67,8 +67,9 @@ function localizeProductCards(products, locale) {
   // Project unshaped legacy records before trimming the display fields.
   return products.map((product) => {
     const card = product.reviewedCardTitle?.[locale] ? product : withReviewedCardTitle(product, locale);
-    // Keep the canonical segment when the source row has no neutral slug.
-    const canonical = !product.slug && locale ? { ...card, slug: productSlug(product) } : card;
+    // A neutral slug may be a historical alias. Cards must link directly
+    // to the same saved canonical segment used by the detail page.
+    const canonical = locale ? { ...card, slug: productSlug(product) } : card;
     return resolveProductLocale(canonical, locale);
   });
 }
@@ -187,7 +188,7 @@ export async function getLegalPages(limit) {
 export async function getLegalPageBySlug(slug) {
   if (!slug) return null;
   try {
-    if (isCatalogDatabaseConfigured === false) throw new Error('Legal catalog is not configured');
+    if (isCatalogDatabaseConfigured === false) return getLegalPageFallback(slug);
     const records = await LegalPages.filter({ slug }, '-created_date', 1, 0);
     return records[0] ? resolveLegalPage(records[0]) : getLegalPageFallback(slug);
   } catch (error) {

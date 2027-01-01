@@ -24,6 +24,6 @@ export function validateContactForm(input) {
     email,
     subject,
     message,
-    locale: ['en', 'de', 'cs'].includes(input.locale) ? input.locale : 'en',
+    locale: ['en', 'de', 'cs', 'fr', 'es'].includes(input.locale) ? input.locale : 'en',
   };
 }

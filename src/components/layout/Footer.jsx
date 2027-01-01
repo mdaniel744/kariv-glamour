@@ -7,6 +7,14 @@ import { COMPANY_DETAILS, getCompanyDetailsCopy, getSupportPhone } from '@/lib/c
 import { useLanguage } from '@/lib/languageContext';
 import { Facebook, Instagram } from 'lucide-react';
 
+const FOOTER_COPY = {
+  de: { cookies: 'Cookie-Einstellungen', withdraw: 'Vertrag widerrufen' },
+  en: { cookies: 'Cookie settings', withdraw: 'Withdraw from the contract' },
+  cs: { cookies: 'Nastavení cookies', withdraw: 'Odstoupit od smlouvy' },
+  fr: { cookies: 'Paramètres des cookies', withdraw: 'Exercer mon droit de rétractation' },
+  es: { cookies: 'Configuración de cookies', withdraw: 'Desistir del contrato' },
+};
+
 const socialLinks = [
   { label: 'Instagram', href: 'https://www.instagram.com/karivglamour/', icon: Instagram },
   { label: 'Facebook', href: 'https://www.facebook.com/people/Kariv-Glamour/100063754812707/', icon: Facebook },
@@ -16,7 +24,7 @@ export default function Footer() {
   const { t } = useTranslation('navigation');
   const { locale } = useLanguage();
   const phone = getSupportPhone();
-  const cookieSettingsLabel = locale === 'cs' ? 'Nastavení cookies' : locale === 'de' ? 'Cookie-Einstellungen' : 'Cookie settings';
+  const copy = FOOTER_COPY[locale] || FOOTER_COPY.de;
 
   const footerLinks = {
     company: [
@@ -69,7 +77,7 @@ export default function Footer() {
               )}
             </address>
             <LocalizedLink to="/legal/widerruf" className="mt-5 inline-flex items-center rounded border border-current px-4 py-3 text-sm font-semibold text-[#213d34] hover:underline dark:text-white">
-              Vertrag widerrufen
+              {copy.withdraw}
             </LocalizedLink>
             <div className="mt-8">
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary dark:text-white">
@@ -136,7 +144,7 @@ export default function Footer() {
             <LocalizedLink to="/legal/terms-and-conditions" className="text-[11px] text-[#496057] hover:text-primary dark:text-white/60 dark:hover:text-[#C5A367] transition-colors">{t('footer.termsConditions')}</LocalizedLink>
             <LocalizedLink to="/legal/cookie-policy" className="text-[11px] text-[#496057] hover:text-primary dark:text-white/60 dark:hover:text-[#C5A367] transition-colors">{t('footer.cookies')}</LocalizedLink>
             <button type="button" onClick={() => window.dispatchEvent(new Event('kariv:open-ads-consent'))} className="text-[11px] text-[#496057] hover:text-primary dark:text-white/60 dark:hover:text-[#C5A367] transition-colors">
-              {cookieSettingsLabel}
+              {copy.cookies}
             </button>
           </div>
         </div>

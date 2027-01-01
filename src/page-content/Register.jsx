@@ -106,7 +106,7 @@ export default function Register() {
       <AuthLayout
         icon={Mail}
         title={text("Verify your email")}
-        subtitle={locale === 'de' ? `Wir haben einen Code an ${email} gesendet.` : locale === 'cs' ? `Kód jsme odeslali na ${email}` : `We sent a code to ${email}`}
+        subtitle={locale === 'fr' ? `Nous avons envoyé un code à ${email}.` : locale === 'es' ? `Hemos enviado un código a ${email}.` : locale === 'de' ? `Wir haben einen Code an ${email} gesendet.` : locale === 'cs' ? `Kód jsme odeslali na ${email}` : `We sent a code to ${email}`}
       >
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">

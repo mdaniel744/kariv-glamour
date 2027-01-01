@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { migrationLocation, resolveLegacyDestination } from '../src/lib/legacyStorefront.js';
+import { localizedHref } from '../src/lib/localizedHref.js';
 import { splitStorefrontPath } from '../src/lib/publicRoutes.js';
 
 const nginx = readFileSync(new URL('../deploy/nginx/karivglamour-redirect.conf', import.meta.url), 'utf8');
@@ -17,9 +18,9 @@ const data = {
 async function destination(path) {
   const url = new URL(matcher.test(path) ? path : '/de' + path, host);
   const parts = splitStorefrontPath(url.pathname);
-  assert.ok(parts.legacy);
+  assert.ok(parts.legacy || ['en', 'cs'].includes(parts.locale));
   const result = await resolveLegacyDestination(parts.path, data);
-  return result && migrationLocation(result, url.searchParams, host);
+  return result && migrationLocation(localizedHref(result, parts.locale), url.searchParams, host);
 }
 
 test('the legacy vhost has fixed destinations, TLS for both hosts, and protected service paths', () => {
@@ -44,18 +45,19 @@ test('the legacy vhost has fixed destinations, TLS for both hosts, and protected
 
 test('old-domain paths preserve page identity, canonical slugs and repeated parameters', async () => {
   for (const prefix of ['', '/en', '/de', '/cs', '/cz']) {
-    assert.equal(await destination(prefix + '/shop?a=1&a=2'), host + '/shop?a=1&a=2');
-    assert.equal(await destination(prefix + '/brands/rolex'), host + '/brands/rolex');
-    assert.equal(await destination(prefix + '/contact'), host + '/customer-service');
-    assert.equal(await destination(prefix + '/product/omega-old'), host + '/product/omega-123');
+    const base = host + ({ '/cs': '/cs', '/cz': '/cs', '/en': '/en' }[prefix] || '');
+    assert.equal(await destination(prefix + '/shop?a=1&a=2'), base + '/shop?a=1&a=2');
+    assert.equal(await destination(prefix + '/brands/rolex'), base + '/brands/rolex');
+    assert.equal(await destination(prefix + '/contact'), base + '/customer-service');
+    assert.equal(await destination(prefix + '/product/omega-old'), base + '/product/omega-123');
     assert.equal(await destination(prefix + '/product/retired'), null);
     assert.equal(await destination(prefix + '/product/draft'), null);
     assert.equal(await destination(prefix + '/bad-old-path'), null);
   }
-  assert.equal(await destination('/en/mens-watches?gender=other&a=1'), host + '/shop?gender=Men&a=1');
+  assert.equal(await destination('/en/mens-watches?gender=other&a=1'), host + '/en/shop?gender=Men&a=1');
   assert.equal(await destination('/de/gebrauchte-rolex-uhren'), host + '/rolex-gebraucht-kaufen');
   assert.equal(await destination('/cs/watch-guides/service-history'),
-    host + '/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service');
+    host + '/cs/guides/how-to-safely-buy-a-pre-owned-luxury-watch#condition-service');
 });
 
 test('installer refuses unsafe vhost layouts and rolls back only its own file', t => {

@@ -12,7 +12,7 @@ function countryKey(value) {
 
 // Existing billing profiles stored country names as free text.
 const countryCodes = new Map(SHIPPING_COUNTRIES.map(code => [countryKey(code), code]));
-for (const locale of ['de', 'en', 'cs']) {
+for (const locale of ['de', 'en', 'cs', 'fr', 'es']) {
   const names = new Intl.DisplayNames([locale], { type: 'region' });
   for (const code of SHIPPING_COUNTRIES) countryCodes.set(countryKey(names.of(code)), code);
 }
@@ -109,6 +109,8 @@ export function formatShippingEstimate(estimate, locale = 'de') {
     const { transitMinDays, transitMaxDays } = estimate || {};
     if (!Number.isInteger(transitMinDays) || !Number.isInteger(transitMaxDays) || transitMinDays < 1 || transitMaxDays < transitMinDays) return '';
     const range = `${transitMinDays}–${transitMaxDays}`;
+    if (locale === 'fr') return range + ' jours ouvrables après expédition';
+    if (locale === 'es') return range + ' días laborables tras el envío';
     if (locale === 'en') return `${range} working days after dispatch`;
     if (locale === 'cs') return `${range} pracovních dnů po odeslání`;
     return `${range} Werktage nach Versand`;

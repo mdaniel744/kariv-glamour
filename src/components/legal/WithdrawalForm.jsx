@@ -6,7 +6,7 @@ import { COMPANY_DETAILS } from '@/lib/companyDetails';
 const button = 'rounded bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-60';
 const input = 'mt-1 block w-full rounded border border-border bg-background px-3 py-3 text-base text-foreground';
 
-export default function WithdrawalForm() {
+export default function WithdrawalForm({ copy }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
@@ -38,7 +38,7 @@ export default function WithdrawalForm() {
         body: JSON.stringify({ ...details, confirmed: true }),
       });
       if (response.status === 400) {
-        setError('Bitte prüfen Sie Ihre Angaben. Verwenden Sie im Namens- und Vertragsfeld keine Links oder E-Mail-Adressen.');
+        setError(copy.invalid);
         return;
       }
       if (!response.ok) throw new Error();
@@ -47,7 +47,7 @@ export default function WithdrawalForm() {
       setConfirmation(result);
       focusStep();
     } catch {
-      setError('Der Eingang konnte nicht bestätigt werden. Bitte erklären Sie Ihren Widerruf rechtzeitig direkt beim Händler oder per E-Mail an ' + COMPANY_DETAILS.email + '.');
+      setError(copy.failed + COMPANY_DETAILS.email + '.');
     } finally {
       setSending(false);
       lock.current = false;
@@ -55,41 +55,41 @@ export default function WithdrawalForm() {
   }
   if (confirmation) return (
     <section className="space-y-4 rounded border border-border p-5" aria-live="polite">
-      <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">Ihr Widerruf ist eingegangen</h2>
-      <p>{confirmation.emailed ? 'Die Bestätigung wurde zum Versand an Ihre E-Mail-Adresse übergeben.' : 'Der E-Mail-Versand der Bestätigung ist fehlgeschlagen. Speichern Sie bitte diesen Beleg. Ihr Widerruf ist bereits eingegangen.'}</p>
-      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{confirmation.receipt}</p>
+      <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">{copy.received}</h2>
+      <p>{confirmation.emailed ? copy.sent : copy.unsent}</p>
+      <p lang="de" className="whitespace-pre-wrap break-words text-sm leading-relaxed">{confirmation.receipt}</p>
       <a href={'data:text/plain;charset=utf-8,' + encodeURIComponent(confirmation.receipt)}
-        download={confirmation.id + '.txt'} className="inline-block font-semibold underline">Eingangsbestätigung speichern</a>
+        download={confirmation.id + '.txt'} className="inline-block font-semibold underline">{copy.save}</a>
     </section>
   );
   return (
     <div className="rounded border border-border bg-card p-5 sm:p-7">
-      <h2 ref={heading} tabIndex={-1} className="mb-4 text-lg font-semibold">{details ? '2. Erklärung prüfen' : '1. Angaben zum Widerruf'}</h2>
+      <h2 ref={heading} tabIndex={-1} className="mb-4 text-lg font-semibold">{details ? copy.stepTwo : copy.stepOne}</h2>
       <form hidden={Boolean(details)} onSubmit={review} method="post" action="/api/withdrawal">
-        <label className="mb-4 block">Vor- und Nachname
+        <label className="mb-4 block">{copy.fullName}
           <input className={input} required name="name" autoComplete="name" maxLength={130} />
         </label>
-        <label className="mb-4 block">Bestellnummer oder andere Angaben zum Vertrag
+        <label className="mb-4 block">{copy.order}
           <input className={input} required name="contract" maxLength={320} aria-describedby="scope-help" />
-          <span id="scope-help" className="mt-2 block text-sm text-muted-foreground">Bei einem Teilwiderruf geben Sie bitte auch die betroffene Uhr an. Keine Bankdaten eingeben.</span>
+          <span id="scope-help" className="mt-2 block text-sm text-muted-foreground">{copy.scope}</span>
         </label>
-        <label className="mb-5 block">E-Mail-Adresse für die Eingangsbestätigung
+        <label className="mb-5 block">{copy.email}
           <input className={input} required name="email" type="email" autoComplete="email" maxLength={254} />
         </label>
         <input type="hidden" name="website" value="" />
-        <button type="submit" className={button}>Angaben prüfen</button>
+        <button type="submit" className={button}>{copy.review}</button>
       </form>
       {details && (
         <div className="space-y-4">
-          <p>Hiermit widerrufe ich den Kaufvertrag im nachfolgend angegebenen Umfang.</p>
+          <p>{copy.declaration}</p>
           <dl className="space-y-2 break-words">
-            <div><dt className="text-sm text-muted-foreground">Name</dt><dd>{details.name}</dd></div>
-            <div><dt className="text-sm text-muted-foreground">Vertrag oder Teil des Vertrags</dt><dd>{details.contract}</dd></div>
-            <div><dt className="text-sm text-muted-foreground">Bestätigung an</dt><dd>{details.email}</dd></div>
+            <div><dt className="text-sm text-muted-foreground">{copy.name}</dt><dd>{details.name}</dd></div>
+            <div><dt className="text-sm text-muted-foreground">{copy.contract}</dt><dd>{details.contract}</dd></div>
+            <div><dt className="text-sm text-muted-foreground">{copy.recipient}</dt><dd>{details.email}</dd></div>
           </dl>
           <div className="flex flex-wrap items-center gap-5">
-            <button type="button" disabled={sending} onClick={submit} className={button}>{sending ? 'Wird übermittelt …' : 'Widerruf bestätigen'}</button>
-            <button type="button" disabled={sending} className="underline" onClick={() => { setDetails(null); setError(''); focusStep(); }}>Angaben ändern</button>
+            <button type="button" disabled={sending} onClick={submit} className={button}>{sending ? copy.sending : copy.confirm}</button>
+            <button type="button" disabled={sending} className="underline" onClick={() => { setDetails(null); setError(''); focusStep(); }}>{copy.edit}</button>
           </div>
         </div>
       )}

@@ -14,6 +14,8 @@ export async function readCartListings(ids) {
   return Promise.all(products.map(async product => ({
     id: product.id, slug: product.slug, slug_de: product.slug_de,
     productTitle: product.productTitle, productTitle_de: product.productTitle_de,
+    productTitle_en: product.productTitle_en, productTitle_cs: product.productTitle_cs,
+    productTitle_fr: product.productTitle_fr, productTitle_es: product.productTitle_es,
     featuredImage: product.featuredImage, brand: product.brand, referenceNumber: product.referenceNumber,
     price: product.price, salePrice: product.salePrice, currency: product.currency,
     priceCurrency: product.priceCurrency, stockQuantity: product.stockQuantity,

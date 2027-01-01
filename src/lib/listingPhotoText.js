@@ -21,13 +21,14 @@ export function listingPhotoText({ productId, src, locale, alt, title, descripti
 export function projectListingPhotoFields(product, locale) {
   if (!product.productImages?.length) return {};
   const sourceNames = new Set([product.productTitle, product.productTitle_en, product.productTitle_de,
-    product.productTitle_cs].map(plainText).filter(Boolean).map((name) => name.toLowerCase()));
+    product.productTitle_cs, product.productTitle_fr, product.productTitle_es].map(plainText).filter(Boolean).map((name) => name.toLowerCase()));
   const isListingName = (alt) => sourceNames.has(plainText(alt).toLowerCase());
   if (!reviewedListingPhotos[product.id] && !product.imageAlts?.some(isListingName)) return {};
   const photos = product.productImages.map((src, index) => listingPhotoText({
     productId: product.id,
     src,
     locale,
+    allowUntranslated: !product.reviewedCardTitle?.de || locale === 'de',
     alt: product.imageAlts?.[index],
     title: product.imageTitles?.[index],
     description: product.imageDescriptions?.[index],

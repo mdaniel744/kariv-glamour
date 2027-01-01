@@ -1,9 +1,11 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
-import { localizedHref } from '@/lib/localizedHref';
+import { useLanguage } from '@/lib/languageContext';
 
 export default function LocalizedLink({ to, children, ...props }) {
-  const href = localizedHref(to);
+  const { localePath } = useLanguage();
+  const href = localePath(to);
 
   if (typeof href === 'string' && (href.startsWith('//') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:'))) {
     return (

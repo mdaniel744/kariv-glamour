@@ -15,6 +15,7 @@ import * as sanitize from '../src/lib/sanitize.js';
 import * as slugs from '../src/lib/slug.js';
 import * as productMerchant from '../src/lib/productMerchant.js';
 import * as shipping from '../src/lib/shipping.js';
+import * as productEdition from '../src/lib/productEdition.js';
 import * as productIndexing from '../src/lib/productIndexing.js';
 import * as editorial from '../src/lib/listingEditorial.js';
 import { laterListingTranslations } from '../src/data/laterListingTranslations.js';
@@ -43,7 +44,7 @@ function loadSource(path, imports) {
 }
 
 const watch = {
-  id: 'watch-1', slug: 'rolex-daytona', productTitle: 'Rolex Daytona Steel', brand: 'Rolex', brandSlug: 'catalogue-rolex',
+  id: 'watch-1', slug: 'rolex-daytona', sourceLocale: 'en', productTitle: 'Rolex Daytona Steel', brand: 'Rolex', brandSlug: 'catalogue-rolex',
   price: 12000, currency: 'EUR', stockQuantity: 1, availability: 'In Stock', isPublished: true, dealerId: 'dealer-1',
   productImages: ['/watch.webp'], productDescription: 'Watch description',
 };
@@ -67,18 +68,19 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     '@/lib/base44Data': { asArray: (rows) => rows || [] },
     '@/lib/cartContext': { useCart: () => ({ addToCart() {}, toggleWishlist() {}, isInCart: () => false, isInWishlist: () => false }) },
     '@/lib/AuthContext': { useAuth: () => ({ isAuthenticated: false }) },
-    '@/lib/languageContext': { useLanguage: () => ({ locale, localePath: localizedHref }) },
+    '@/lib/languageContext': { useLanguage: () => ({ locale, localePath: (href) => localizedHref(href, locale) }) },
     '@/lib/constants': { formatPrice: (price) => `EUR ${price}` },
     '@/lib/locales': locales,
     '@/hooks/useAttributeLabel': { useAttributeLabel: () => (value) => attributeLabel(value, locale) },
     '@/lib/exchangeRatesServer': { getCzkExchangeRates: async () => exchangeRates },
     '@/lib/currencyContext': {
       CurrencyProvider: ({ children }) => children,
-      useStorefrontPricing: () => ({ locale, getPricing: (product) => productMerchant.getProductPricing(product, { locale, exchangeRates }), formatMoney: (price, currency = 'EUR') => `${currency} ${price}` }),
+      useStorefrontPricing: () => ({ locale, getPricing: (product) => productMerchant.getProductPricing(product), formatMoney: (price, currency = 'EUR') => `${currency} ${price}` }),
     },
     '@/lib/productMerchant': productMerchant,
     '@/lib/shopCardProduct': shopCardProduct,
     '@/lib/shipping': shipping,
+    '@/lib/productEdition': productEdition,
     '@/lib/productIndexing': productIndexing,
     '@/lib/listingEditorial': editorial,
     '@/lib/listingPhotoText': { projectListingPhotoFields },
@@ -151,6 +153,7 @@ function fixture({ related = async () => [], dealer = async () => null, dealerPr
     route, effects, Detail: imports['@/page-content/ProductDetail'].default,
     Card: imports['@/components/shared/ProductCard'].default,
     setLocale: (value) => { locale = value; },
+    setProduct: (value) => { selectedProduct = value; },
   };
 }
 
@@ -211,10 +214,11 @@ test('reviewed public routes render the localized heading, seller description, m
 }, async () => {
   const products = JSON.parse(readFileSync(process.env.KARIV_EDITORIAL_QA_RECORDS, 'utf8'));
   assert.ok(products.length);
+  const { route, setLocale, setProduct } = fixture({ productionSeo: true });
   for (const raw of products) {
     const product = { ...raw, dealerName: raw.dealerId ? 'Verified fixture business' : '' };
     if (!productIndexing.isProductIndexable(product, 'de')) continue;
-    const { route, setLocale } = fixture({ selectedProduct: product, productionSeo: true });
+    setProduct(product);
     for (const locale of ['de']) {
       setLocale(locale);
       const params = { locale, slug: slugs.productSlug(product) };
@@ -238,7 +242,7 @@ test('reviewed public routes render the localized heading, seller description, m
         assert.match(expectedBody, locale === 'cs' ? /záruční karta chybí/ : /Garantiekarte fehlt/);
         assert.equal(display['productDescription_' + locale], product['productDescription_' + locale]);
         assert.equal(meta.robots.index, true);
-        assert.equal(meta.alternates.languages, undefined);
+        assert.equal(meta.alternates.languages.de, canonical);
         if (locale === 'cs') {
           assert.equal(productIndexing.isProductIndexable(product, 'cs'), true);
           assert.equal(productIndexing.isProductIndexable({ ...product, dealerId: 'different seller' }, 'cs'), false);
@@ -278,17 +282,15 @@ test('reviewed public routes render the localized heading, seller description, m
       const script = React.Children.toArray(tree.props.children).find((element) => element.type === 'script');
       const schema = JSON.parse(script.props.dangerouslySetInnerHTML.__html);
       const watchSchema = schema.find((node) => node['@type'] === 'Product');
-      assert.equal(watchSchema.name, h1);
-      assert.equal(watchSchema.description, summary);
-      if (translation && locale === 'cs') {
-        if (product.dealerId) {
-          assert.equal(watchSchema.offers?.availability, productMerchant.getProductAvailability(product).schema);
-          assert.equal(watchSchema.offers?.seller.url, publicSeo.dealerProfileUrl(product.dealerId, locale));
-        } else {
-          assert.equal(watchSchema.offers, undefined);
-        }
+      if (productMerchant.canOrderWatch(product, display.purchasePolicy)) {
+        assert.equal(watchSchema.name, h1);
+        assert.equal(watchSchema.description, summary);
+        assert.equal(watchSchema.offers.availability, productMerchant.getProductAvailability(product).schema);
+        assert.equal(watchSchema.offers.seller.url, publicSeo.dealerProfileUrl(product.dealerId, locale));
+        assert.equal(watchSchema['@id'], publicSeo.getSiteUrl() + canonical + '#product');
+      } else {
+        assert.equal(watchSchema, undefined, 'unorderable watches cannot claim a purchasable offer');
       }
-      assert.equal(watchSchema['@id'], publicSeo.getSiteUrl() + canonical + '#product');
       const breadcrumb = schema.find((node) => node['@type'] === 'BreadcrumbList').itemListElement.at(-1);
       assert.equal(breadcrumb.name, h1);
       assert.equal(breadcrumb.item, publicSeo.getSiteUrl() + canonical);
@@ -328,8 +330,8 @@ test('product route returns the selected watch before unresolved dealer and rela
   const script = React.Children.toArray(tree.props.children).find((element) => element.type === 'script');
   const breadcrumb = JSON.parse(script.props.dangerouslySetInnerHTML.__html).find((entry) => entry['@type'] === 'BreadcrumbList');
   assert.deepEqual(breadcrumb.itemListElement.map(({ position, item }) => [position, item]), [
-    [1, 'https://example.test/'], [2, 'https://example.test/shop'],
-    [3, 'https://example.test/brands/catalogue-rolex'], [4, 'https://example.test/product/rolex-daytona'],
+    [1, 'https://example.test/en'], [2, 'https://example.test/en/shop'],
+    [3, 'https://example.test/en/brands/catalogue-rolex'], [4, 'https://example.test/en/product/rolex-daytona'],
   ]);
   assert.equal(client.props.product.id, watch.id);
   assert.equal(client.props.dealerSlot.type, React.Suspense);
@@ -515,11 +517,75 @@ test('storefront cards, detail headings, descriptions and metadata follow the se
     assert.ok(detailHtml.includes(summaries[locale]));
     assert.equal(productMerchant.productMetaTitle(product, locale), `SEO ${title}`);
     assert.equal(productMerchant.productMetaDescription(product, locale), `SEO ${summaries[locale]}`);
-    assert.ok(cardHtml.includes(locale === 'cs' ? 'CZK 291120' : 'EUR 12000'));
-    assert.ok(detailHtml.includes(locale === 'cs' ? 'CZK 291120' : 'EUR 12000'));
+    assert.ok(cardHtml.includes('EUR 12000'));
+    assert.ok(detailHtml.includes('EUR 12000'));
     assert.ok(!cardHtml.includes(otherTitle));
     assert.ok(!detailHtml.includes(otherTitle));
     assert.equal(publicSeo.localizedField(product, 'productTitle', locale), title);
     assert.equal(publicSeo.localizedField(product, 'productDescription', locale), `<p>${description}</p>`);
   }
+});
+
+test('all five product editions agree on the watch, SEO, structured data, order link and shipping destination', async () => {
+  const row = {
+    ...watch, sourceLocale: 'de', dealerName: 'Chronos Berlin', referenceNumber: '116500LN',
+    productTitle: 'Rolex Daytona aus Stahl', productTitle_de: 'Rolex Daytona aus Stahl',
+    productDescription_de: 'Diese Uhr hat ein schwarzes Zifferblatt und ein Armband aus Edelstahl.',
+    caseMaterial: 'Stainless Steel', movementType: 'Automatic', dialColor: 'Black',
+    caseDiameter: '40 mm', condition: 'Good', yearOfProduction: 2021, boxIncluded: true, papersIncluded: false,
+    productImages: ['https://catalog.test/photo.jpg'], imageAlts: ['Schwarzes Zifferblatt'],
+  };
+  const product = productEdition.projectProductLanguages(row, { ...row, reviewedCardTitle: { de: row.productTitle_de } }, true);
+  const { route, setLocale } = fixture({ selectedProduct: product, productionSeo: true, localizedLinks: true });
+  for (const [locale, expected] of Object.entries({
+    de: /schwarzes Zifferblatt/, en: /there are no papers/, cs: /doklady chybí/,
+    fr: /pas les papiers/, es: /sin documentación/,
+  })) {
+    setLocale(locale);
+    const params = { locale, slug: product.slug };
+    const [tree, meta] = await Promise.all([route.default({ params }), route.generateMetadata({ params })]);
+    const client = clientElement(tree);
+    const html = renderToStaticMarkup(React.cloneElement(client, { relatedSlot: null, dealerSlot: null, dealerReviewSlot: null }));
+    const script = React.Children.toArray(tree.props.children).find(element => element.type === 'script');
+    const graph = JSON.parse(script.props.dangerouslySetInnerHTML.__html);
+    const listing = graph.find(entry => entry['@type'] === 'Product');
+    const breadcrumbs = graph.find(entry => entry['@type'] === 'BreadcrumbList').itemListElement;
+    const canonical = localizedHref('/product/' + row.slug, locale);
+    assert.equal(meta.alternates.canonical, canonical);
+    assert.equal(meta.alternates.languages[locale], canonical);
+    assert.equal(meta.robots.index, true);
+    assert.match(html, expected);
+    assert.match(listing.description, expected);
+    assert.equal(listing.name, client.props.product.productTitle);
+    assert.equal(listing.offers.priceCurrency, 'EUR');
+    assert.equal(listing.offers.shippingDetails.shippingDestination.addressCountry, 'DE');
+    assert.equal(listing.url, publicSeo.getSiteUrl() + canonical);
+    assert.equal(listing.offers.url, listing.url);
+    assert.equal(listing.offers.seller.url, publicSeo.dealerProfileUrl(row.dealerId, locale));
+    assert.equal(breadcrumbs.at(-1).item, listing.url);
+    assert.equal(breadcrumbs[1].item, publicSeo.getSiteUrl() + localizedHref('/shop', locale));
+    assert.ok(html.includes('href="' + localizedHref('/checkout/' + row.id, locale) + '"'));
+    if (locale !== 'de') {
+      assert.doesNotMatch(html, /Schwarzes Zifferblatt|aus Edelstahl/i);
+      assert.doesNotMatch(meta.description, /Schwarzes Zifferblatt|aus Edelstahl/i);
+      assert.equal(client.props.product.productDescription_de, undefined);
+    }
+  }
+  assert.equal(row.productTitle_fr, undefined);
+});
+
+test('stale copy and discontinued payment terms stay out of translated listings', () => {
+  const row = {
+    ...watch, id: '93a147b6-3226-4203-9b0b-97b69a337265', sourceLocale: 'de', model: 'Daytona',
+    productTitle_cs: 'Cizí hodinky', productDescription_cs: 'Hodinky od jiného prodejce.',
+    productDescription_fr: '<p>Cette montre est payable via PayPal.</p>',
+    productDescription_es: '<p>El reloj tiene una esfera azul.</p>', dialColor: 'Blue',
+  };
+  const product = productEdition.projectProductLanguages(row, { reviewedCardTitle: {} }, true);
+  assert.doesNotMatch(product.productTitle_cs, /Cizí/);
+  assert.doesNotMatch(product.productDescription_cs, /jiného/);
+  assert.doesNotMatch(product.productDescription_fr, /PayPal/);
+  assert.match(product.productTitle_fr, /cadran bleu/);
+  assert.equal(product.productDescription_es, row.productDescription_es);
+  assert.doesNotMatch(product.productDescription_es, /estuche|documentación/);
 });

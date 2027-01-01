@@ -18,7 +18,23 @@ export default function CustomerService() {
   const { locale } = useLanguage();
   const companyCopy = getCompanyDetailsCopy(locale);
   const phone = getSupportPhone();
-  const contactCopy = locale === 'cs' ? {
+  const contactCopy = locale === 'fr' ? {
+    emailHint: 'Questions sur les montres et service client',
+    officeHint: 'Le siège social n’est pas une adresse de retour. Consultez les instructions du vendeur.',
+    formExplanation: 'Envoyez votre message directement au service client.',
+    sendMessage: 'Envoyer le message', sendingMessage: 'Envoi…',
+    sentStatus: 'Votre message a été transmis au service client Kariv.',
+    errorStatus: 'Envoi impossible. Réessayez ou écrivez-nous à l’adresse ci-dessous.',
+    returnsPolicy: 'Conditions de retour', emailFallback: 'Vous pouvez aussi nous écrire à',
+  } : locale === 'es' ? {
+    emailHint: 'Consultas sobre relojes y atención al cliente',
+    officeHint: 'La sede social no es una dirección de devolución. Consulta las instrucciones del vendedor.',
+    formExplanation: 'Envía tu mensaje directamente al equipo de atención al cliente.',
+    sendMessage: 'Enviar mensaje', sendingMessage: 'Enviando…',
+    sentStatus: 'Tu mensaje se ha enviado al equipo de atención al cliente de Kariv.',
+    errorStatus: 'No se ha podido enviar. Inténtalo de nuevo o escribe al correo indicado.',
+    returnsPolicy: 'Política de devoluciones', emailFallback: 'También puedes escribirnos a',
+  } : locale === 'cs' ? {
     emailHint: 'Dotazy k produktům a zákaznická podpora',
     officeHint: 'Sídlo společnosti není adresou pro vrácení zboží. Pokyny pro vaši objednávku najdete v zásadách vrácení.',
     formExplanation: 'Zprávu odešlete přímo našemu týmu podpory pomocí tohoto formuláře.',
@@ -55,7 +71,7 @@ export default function CustomerService() {
   const [formStatus, setFormStatus] = useState('idle');
   const displayedFaqs = customerServiceFaqs(
     t('pages.customerService.marketplaceFaqs', { returnObjects: true }),
-    faqs.map(faq => ({ id: faq.id, q: localize(faq, 'question'), a: localize(faq, 'answer') })),
+    faqs.filter(faq => locale === 'de' || (faq['question_' + locale] && faq['answer_' + locale])).map(faq => ({ id: faq.id, q: localize(faq, 'question'), a: localize(faq, 'answer') })),
   );
 
   useEffect(() => {

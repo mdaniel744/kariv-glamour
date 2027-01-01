@@ -1,4 +1,9 @@
 import { getProductPricing } from './productMerchant.js';
+import { SUPPORTED_LOCALES } from './locales.js';
+
+function localizedFields(product, field) {
+  return [product[field], ...SUPPORTED_LOCALES.map(locale => product[field + '_' + locale])];
+}
 
 function toArray(value) {
   if (Array.isArray(value)) return value;
@@ -29,8 +34,8 @@ function matchesSelectedValues(candidates, selectedValues, { contains = false } 
 export function canonicalizeGender(value) {
   const normalized = normalizeFilterValue(value);
   const aliases = {
-    women: ['women', 'woman', 'womens', 'women s', 'female', 'lady', 'ladies', 'damen', 'damenuhr', 'damenuhren'],
-    men: ['men', 'man', 'mens', 'men s', 'male', 'gentleman', 'gentlemen', 'herren', 'herrenuhr', 'herrenuhren'],
+    women: ['women', 'woman', 'womens', 'women s', 'female', 'lady', 'ladies', 'damen', 'damenuhr', 'damenuhren', 'damske', 'femme', 'mujer'],
+    men: ['men', 'man', 'mens', 'men s', 'male', 'gentleman', 'gentlemen', 'herren', 'herrenuhr', 'herrenuhren', 'panske', 'homme', 'hombre'],
     unisex: ['unisex'],
   };
 
@@ -71,10 +76,7 @@ function matchesModelFamilies(product, selectedModels) {
   const candidates = [
     product.collection,
     product.model,
-    product.productTitle,
-    product.productTitle_en,
-    product.productTitle_de,
-    product.productTitle_cs,
+    ...localizedFields(product, 'productTitle'),
   ].map(normalizeFilterValue).filter(Boolean);
 
   return selected.some((requested) => {
@@ -114,12 +116,7 @@ export function productSearchScore(product, query, requiredBrand = '') {
   const requested = normalizeFilterValue(query);
   if (!requested) return 0;
 
-  const titles = [
-    product.productTitle,
-    product.productTitle_en,
-    product.productTitle_de,
-    product.productTitle_cs,
-  ].map((value) => searchWords(value));
+  const titles = localizedFields(product, 'productTitle').map(searchWords);
   const titlePhrases = titles.map((words) => words.join(' '));
   if (requiredBrand && normalizeFilterValue(product.brand) !== requiredBrand) {
     // A few legacy watches have no brand relation, but clearly name their
@@ -130,12 +127,7 @@ export function productSearchScore(product, query, requiredBrand = '') {
   const brandWords = searchWords(product.brand);
   const detailWords = [product.collection, product.model, product.referenceNumber]
     .flatMap((value) => searchWords(value));
-  const descriptionWords = [
-    product.productDescription,
-    product.productDescription_en,
-    product.productDescription_de,
-    product.productDescription_cs,
-  ].flatMap((value) => searchWords(value));
+  const descriptionWords = localizedFields(product, 'productDescription').flatMap(searchWords);
   const brandTerms = new Set(requiredBrand.split(' '));
   const terms = requested.split(' ');
   let score = 0;
@@ -169,10 +161,7 @@ export function productMatchesSearchPayload(product, payload) {
   if (!matchesSelectedValues([
     product.collection,
     product.model,
-    product.productTitle,
-    product.productTitle_en,
-    product.productTitle_de,
-    product.productTitle_cs,
+    ...localizedFields(product, 'productTitle'),
   ], payload.collections, { contains: true })) return false;
 
   if (!matchesSelectedValues(product.condition, payload.conditions)) return false;

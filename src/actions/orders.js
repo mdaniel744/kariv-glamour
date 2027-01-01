@@ -356,7 +356,7 @@ export async function createOrder({
     expectedPurchaseRoute === PURCHASE_ROUTES.INVOICE_ORDER && expectedSellerKey === 'dealer:' + row.dealer_user_id &&
     Boolean(expectedSellerName) && expectedSellerName === row.purchase_policy_snapshot.seller_name;
   if (existing) return sameOrder(existing) ? checkoutResult(existing, guestId ? guestAccessKey : null) : saveFailure;
-  if (locale !== 'de') return { ok: false, error: 'Bitte öffnen Sie die deutsche Kasse und prüfen Sie die Bestelldaten erneut.' };
+  if (!['de', 'en', 'cs', 'fr', 'es'].includes(locale)) return { ok: false, error: 'Bitte öffnen Sie die deutsche Kasse und prüfen Sie die Bestelldaten erneut.' };
   const addressError = getShippingAddressError(shippingDetails);
   if (addressError === 'unsupportedCountry') return { ok: false, code: 'UNSUPPORTED_SHIPPING_DESTINATION', error: 'Die Lieferung an dieses Ziel ist nicht verfügbar.' };
   if (addressError) return { ok: false, code: 'INVALID_SHIPPING_ADDRESS', error: 'Bitte prüfen Sie die vollständige Lieferanschrift und Postleitzahl.' };

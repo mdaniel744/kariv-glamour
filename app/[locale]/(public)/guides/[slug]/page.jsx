@@ -1,3 +1,5 @@
+import { languagePath } from '@/lib/locales';
+import { browseCopy } from '@/lib/browseCopy';
 import { notFound, permanentRedirect } from 'next/navigation';
 import GuideArticle from '@/components/guides/GuideArticle';
 import PublishedGuideArticle from '@/components/guides/PublishedGuideArticle';
@@ -25,8 +27,9 @@ export async function generateMetadata({ params }) {
     if (indexableGuideLocales(published).includes(locale)) {
       return localizedMetadata({
         locale, path: `guides/${published.slug || published.id}`,
-        title: germanEditorialField(published, 'title'),
-        description: germanEditorialField(published, 'excerpt'), type: 'article',
+        availableLocales: indexableGuideLocales(published),
+        title: published['title_' + locale] || germanEditorialField(published, 'title'),
+        description: published['excerpt_' + locale] || (locale === 'de' ? germanEditorialField(published, 'excerpt') : published['title_' + locale]), type: 'article',
       });
     }
   }
@@ -60,14 +63,14 @@ export default async function EditorialGuidePage({ params }) {
   if (!guide) {
     const published = await getPublishedGuide(slug);
     if (!indexableGuideLocales(published).includes(locale)) notFound();
-    if (published.slug && published.slug !== slug) permanentRedirect(`/guides/${encodeURIComponent(published.slug)}`);
+    if (published.slug && published.slug !== slug) permanentRedirect(languagePath('guides/' + encodeURIComponent(published.slug), locale));
     return <PublishedGuideArticle guide={published} locale={locale} />;
   }
 
   const article = localizeEditorialGuide(guide, locale);
-  const siteUrl = getSiteUrl();
+  const siteUrl = getSiteUrl() + (locale === 'de' ? '' : '/' + locale);
   const url = `${siteUrl}/guides/${guide.slug}`;
-  const image = guide.image.startsWith('http') ? guide.image : `${siteUrl}${guide.image}`;
+  const image = guide.image.startsWith('http') ? guide.image : `${getSiteUrl()}${guide.image}`;
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -86,8 +89,8 @@ export default async function EditorialGuidePage({ params }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/` },
-        { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Průvodce hodinkami' : locale === 'de' ? 'Uhren-Guides' : 'Watch Guides', item: `${siteUrl}/guides` },
+        { '@type': 'ListItem', position: 1, name: browseCopy[locale].home, item: getSiteUrl() + languagePath('/', locale) },
+        { '@type': 'ListItem', position: 2, name: browseCopy[locale].guides, item: `${siteUrl}/guides` },
         { '@type': 'ListItem', position: 3, name: article.title, item: url },
       ],
     },

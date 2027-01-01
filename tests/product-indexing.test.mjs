@@ -6,6 +6,8 @@ import ts from 'typescript';
 import * as seo from '../src/lib/seo.js';
 import * as merchant from '../src/lib/productMerchant.js';
 import * as indexing from '../src/lib/productIndexing.js';
+import { localizedHref } from '../src/lib/localizedHref.js';
+import * as productEdition from '../src/lib/productEdition.js';
 import * as editorial from '../src/lib/listingEditorial.js';
 import { projectListingPhotoFields } from '../src/lib/listingPhotoText.js';
 import * as slug from '../src/lib/slug.js';
@@ -31,7 +33,7 @@ function productRoute(getProductBySlug) {
     },
     '@/lib/base44Server': { getProductBySlug },
     '@/lib/listingNavigation': { listingNavigation: () => ({ links: [] }) },
-    '@/lib/listingEditorial': editorial,
+    '@/lib/listingEditorial': editorial, '@/lib/productEdition': productEdition, '@/lib/localizedHref': { localizedHref },
     '@/lib/listingPhotoText': { projectListingPhotoFields },
     '@/lib/seo': seo, '@/lib/productMerchant': merchant, '@/lib/productIndexing': indexing, '@/lib/slug': slug,
     '@/lib/exchangeRatesServer': {}, '@/lib/currencyContext': {},
@@ -64,10 +66,21 @@ test('eligible German metadata self-canonicalizes at the root product URL', asyn
   const route = productRoute(async () => watch);
   const meta = await route.generateMetadata(params());
   assert.equal(meta.robots.index, true);
-  assert.deepEqual(meta.alternates, { canonical: '/product/test-watch' });
-  assert.deepEqual(await route.generateMetadata(params('en')), {});
-  assert.deepEqual(await route.generateMetadata(params('cs')), {});
-  await assert.rejects(route.layout(params('en')), /HTTP_404/);
+  assert.equal(meta.alternates.canonical, '/product/test-watch');
+  assert.equal(meta.alternates.languages['x-default'], '/product/test-watch');
+  for (const language of ['en', 'cs', 'fr', 'es']) {
+    const localized = await route.generateMetadata(params(language));
+    assert.equal(localized.robots.index, true);
+    assert.equal(localized.alternates.canonical, '/' + language + '/product/test-watch');
+    assert.equal(localized.alternates.languages[language], localized.alternates.canonical);
+    assert.deepEqual(localized.alternates.languages, meta.alternates.languages);
+    assert.equal(localized.openGraph.url, localized.alternates.canonical);
+    assert.match(localized.description, /126200/);
+    assert.doesNotMatch(localized.description, /silbernes Zifferblatt/);
+    await assert.rejects(route.layout(params(language, 'historical-title')), new Error('HTTP_308 ' + localized.alternates.canonical));
+  }
+  assert.deepEqual(await route.generateMetadata(params('xx')), {});
+  await assert.rejects(route.layout(params('xx')), /HTTP_404/);
 });
 
 test('German publication requires real copy, photos, essential facts and a verified seller', () => {
@@ -81,7 +94,12 @@ test('German publication requires real copy, photos, essential facts and a verif
     { productDescription_de: watch.productTitle_de },
     { productDescription_de: 'This example is fitted with a blue dial and a steel bracelet.' },
   ]) assert.equal(indexing.isProductIndexable({ ...watch, ...change }, 'de'), false, JSON.stringify(change));
-  assert.equal(indexing.isProductIndexable(watch, 'en'), false);
+  for (const locale of ['en', 'de', 'cs', 'fr', 'es']) {
+    assert.equal(indexing.isProductIndexable(watch, locale), true);
+    assert.equal(indexing.isProductIndexable({ ...watch, productDescription_de: '' }, locale), false);
+    assert.equal(indexing.isProductIndexable({ ...watch, dealerName: '' }, locale), false);
+  }
+  assert.equal(indexing.isProductIndexable(watch, 'ru'), false);
   const { productTitle_de: productTitle, productDescription_de: productDescription, ...facts } = watch;
   assert.equal(indexing.isProductIndexable({ ...facts, sourceLocale: 'de', productTitle, productDescription }), true);
   assert.equal(indexing.isProductIndexable({ ...facts, productTitle, productDescription }), false);

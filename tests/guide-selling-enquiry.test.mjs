@@ -7,7 +7,7 @@ import { buildSellTradeEnquiry } from '../src/lib/sellTradeEnquiry.js';
 import { validateContactForm } from '../src/lib/contactForm.js';
 import { localizedMetadata } from '../src/lib/seo.js';
 
-const locales = ['de', 'en', 'cs'];
+const locales = ['de', 'en', 'cs', 'fr', 'es'];
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('CMS guides need an actual German title and body', () => {
@@ -18,7 +18,7 @@ test('CMS guides need an actual German title and body', () => {
   for (const locale of locales) {
     const metadata = localizedMetadata({ locale, path: 'guides/legacy', title: record.title,
       availableLocales, index: availableLocales.includes(locale) });
-    assert.deepEqual(metadata.alternates, { canonical: '/guides/legacy' });
+    assert.deepEqual(metadata.alternates, { canonical: (locale === 'de' ? '' : '/' + locale) + '/guides/legacy' });
     assert.equal(metadata.robots.index, false);
   }
   assert.deepEqual(indexableGuideLocales({ ...record, content_cs: 'Český obsah' }), []);

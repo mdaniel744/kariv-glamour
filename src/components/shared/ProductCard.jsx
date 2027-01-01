@@ -27,7 +27,7 @@ export default function ProductCard({ product, enableGallery = true }) {
   // Catalogue projections can omit checkout policy. Never infer that an
   // item is purchasable from those projections or the stock count alone.
   const unavailable = product.purchasePolicy
-    ? !canOrderWatch(product) || (product.purchasePolicy.purchaseRoute === 'invoice_order' && locale !== 'de')
+    ? !canOrderWatch(product)
     : product.isPublished === false || (product.stockQuantity != null && !(Number(product.stockQuantity) > 0))
       || (product.availability && String(product.availability).trim().toLowerCase() !== 'in stock')
       || (pricing.currency && pricing.currency !== 'EUR');
@@ -231,7 +231,7 @@ export default function ProductCard({ product, enableGallery = true }) {
             <span className="text-sm font-medium text-foreground">{pricing.price != null && pricing.currency ? formatPrice(pricing.price, pricing.currency) : t('common:priceUnavailable')}</span>
           )}
         </div>
-        {locale === 'de' && pricing.price != null && pricing.currency === 'EUR' && (
+        {pricing.price != null && pricing.currency === 'EUR' && (
           <p className="text-[11px] text-muted-foreground">{t('common:priceWithVat')}</p>
         )}
         {unavailable && <p className="text-xs font-medium">{t('common:currentlyUnavailable')}</p>}

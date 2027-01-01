@@ -6,19 +6,21 @@ const page = (title, description, content) => ({ title, description, content });
 export const CZECH_LEGAL_PAGES = {
   'shipping-policy': page('Informace o dopravě', 'Jak prodejci na tržišti zajišťují dopravu hodinek, lhůty doručení, sledování zásilek, pojištění a clo.', `## 1. Kam lze hodinky doručit
 
-Hodinky k přepravě připravuje a odesílá prodejce uvedený v nabídce. V současnosti doručujeme pouze na adresy v Německu. Pojištěná doprava je zdarma. Pokud nelze objednávku doručit na zadanou adresu, před odesláním vás kontaktujeme a dohodneme vhodné řešení nebo vrácení peněz.
+Hodinky k přepravě připravuje a odesílá prodejce uvedený v nabídce. Nové objednávky přes Kariv lze nyní doručit pouze na adresy v Německu. Pro starší objednávky platí podmínky doručení sjednané při uzavření smlouvy. Pojištěná doprava je zdarma. Pokud nelze objednávku doručit na zadanou adresu, před odesláním vás kontaktujeme a dohodneme vhodné řešení nebo vrácení peněz.
 
 ## 2. Cena dopravy a předpokládané doručení
 
 - **Doručení v Německu:** Doprava je u každé objednávky zdarma. Po odeslání trvá doručení obvykle **1–3 pracovní dny**.
 
-U zásilek v rámci Německa počítejte před odesláním s **1–3 pracovními dny na zpracování**. Do doby zpracování a přepravy se počítají dny od pondělí do soboty kromě celoněmeckých státních svátků. U objednávek přijatých od **14 hodin berlínského času**, v neděli nebo ve svátek začíná lhůta následující pracovní den.
+Od potvrzení přijetí bankovního převodu společností Kariv počítejte s **1–3 pracovními dny na zpracování**. Připočtěte dobu pro vystavení faktury a provedení převodu. U dřívějších nezávazných poptávek nezačíná samotnou poptávkou běžet dodací lhůta.
+
+Do doby zpracování a přepravy se počítají dny od pondělí do soboty kromě celoněmeckých státních svátků. U plateb potvrzených od **14 hodin berlínského času**, v neděli nebo o celostátním svátku začíná lhůta následující pracovní den. Odhad doručení v pokladně předpokládá včasné přijetí platby.
 
 Jde o odhady, nikoli zaručené termíny. Příprava u prodejce a případná samostatně dohodnutá prohlídka probíhají před odesláním; fyzické ověření pravosti není automatickou součástí každé objednávky. Doručení mohou zpozdit výpadky dopravce, svátky nebo události mimo přiměřenou kontrolu. Příslušné daně a jiné povinné částky placené prostřednictvím Kariv Glamour jsou zobrazeny před objednáním.
 
 ## 3. Pojištění a sledování zásilky
 
-Hodinky, na něž se tyto podmínky vztahují, musí být odeslány sledovatelnou a přiměřeně pojištěnou službou. Při doručení může být vyžadován podpis nebo ověření totožnosti. Jakmile je k dispozici sledování, přidáme údaje k objednávce. U cenné zásilky nepovolujte odložení bez převzetí, pokud nepřijímáte související riziko a dopravce to neumožňuje.
+U nových objednávek přes Kariv musí prodejce odeslat hodinky sledovatelnou a přiměřeně pojištěnou službou. Při doručení může být vyžadován podpis nebo ověření totožnosti. Jakmile je k dispozici sledování, přidáme údaje k objednávce. U cenné zásilky nepovolujte odložení bez převzetí, pokud nepřijímáte související riziko a dopravce to neumožňuje.
 
 Pokud si sami nezvolíte dopravce, který nebyl v rámci transakce nabízen, odpovědnost za hodinky zůstává na podnikajícím prodejci, dokud je nepřevezmete vy nebo vámi určená osoba.
 
@@ -33,13 +35,13 @@ Zboží odeslané a doručené uvnitř celního území EU nepodléhá clu jen p
 ## 6. Při převzetí
 
 Před převzetím zkontrolujte vnější obal. Viditelné poškození podle možností zaznamenejte s dopravcem, balík před otevřením vyfotografujte, uchovejte veškerý obal a bez odkladu kontaktujte [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Při ztrátě, krádeži, poškození nebo nesrovnalosti přiložte číslo objednávky, fotografie a případný záznam dopravce. Tento požadavek na oznámení neomezuje zákonná práva spotřebitele.`),
-  'returns-refund-policy': page('Vrácení zboží a peněz', 'Jak odstoupit od nákupu na tržišti, vrátit hodinky prodejci a požádat o vrácení peněz.', `Hodinky na 24kariv.com prodává nezávislý podnikající prodejce uvedený v nabídce. Vyřizuje vrácení a odpovídá za vrácení peněz. Kariv poskytuje podporu k objednávkám a u příslušných transakcí koordinuje chráněné platby. U dřívějšího nákupu se řiďte prodejcem a podmínkami v potvrzení objednávky.
+  'returns-refund-policy': page('Vrácení zboží a peněz', 'Jak odstoupit od nákupu na tržišti, vrátit hodinky prodejci a požádat o vrácení peněz.', `Hodinky na 24kariv.com prodává nezávislý podnikající prodejce uvedený v nabídce. Vyřizuje vrácení a odpovídá za vrácení peněz. Ani po zavedení závazných objednávek nevzniká z dřívější nezávazné poptávky dostupnosti povinnost koupit nebo zaplatit. U objednávek s ochranou kupujícího Kariv drží Kariv Glamour s.r.o. zaplacenou částku až do vyplacení prodejci. U dřívějšího nákupu se řiďte prodejcem a podmínkami v potvrzení objednávky.
 
 ## 1. Zákonné právo odstoupit od smlouvy
 
 Jste-li spotřebitelem v EU/EHP a nakupujete online od podnikatele, zpravidla můžete bez udání důvodu odstoupit do 14 dnů ode dne, kdy hodinky převezmete vy nebo vámi určená osoba. Povinná pravidla vaší země mohou poskytovat další ochranu.
 
-Pro uplatnění práva zašlete před koncem lhůty jednoznačné prohlášení prodejci nebo e-mailem společnosti Kariv na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Uveďte jméno, číslo objednávky, hodinky a spolehlivý kontakt; důvod uvádět nemusíte. Oznámení potvrdíme, předáme je vašemu prodejci a zkoordinujeme pokyny pro vrácení. Uplatnění zákonného práva na odstoupení nevyžaduje předchozí souhlas prodejce.
+Před koncem lhůty použijte [online formulář pro odstoupení](/legal/widerruf) nebo zašlete jednoznačné prohlášení prodejci nebo e-mailem společnosti Kariv na [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Pokud můžete, uveďte jméno, číslo objednávky, hodinky a spolehlivý kontakt; důvod uvádět nemusíte. Oznámení potvrdíme, předáme je vašemu prodejci a zkoordinujeme pokyny pro vrácení. Uplatnění zákonného práva na odstoupení nevyžaduje předchozí souhlas prodejce.
 
 ## 2. Odeslání hodinek zpět
 
@@ -55,13 +57,13 @@ Hodinky můžete prohlédnout v rozsahu, který by byl přiměřeně umožněn v
 
 ### Objednávky s ochranou platby
 
-U nových objednávek přes pokladnu Kariv začíná 14denní lhůta ke kontrole potvrzeným doručením. Pokud výslovně potvrdíte převzetí, shodu s popisem a pravost, může Kariv prodejce vyplatit dříve. Při potížích otevřete případ na stránce objednávky pro hosty nebo ve svém účtu. Otevřený případ pozastaví výplatu až do vyřešení. Nemáte-li k objednávce přístup, obraťte se na Kariv s číslem objednávky. Pro zákonné odstoupení postačí i e-mail prodejci nebo společnosti Kariv. Po uplynutí lhůty bez otevřeného případu může Kariv po potřebných kontrolách prodejce vyplatit. Pro starší nákupy platí původní platební podmínky. Vaše zákonná práva zůstávají zachována.
+U objednávek s ochranou kupujícího Kariv začíná 14denní lhůta ke kontrole potvrzeným doručením. Pokud výslovně potvrdíte převzetí, shodu s popisem a pravost, může Kariv prodejce vyplatit dříve. Při potížích otevřete případ na stránce objednávky pro hosty nebo ve svém účtu. Otevřený případ pozastaví výplatu až do vyřešení. Nemáte-li k objednávce přístup, obraťte se na Kariv s číslem objednávky. Pro zákonné odstoupení postačí i e-mail prodejci nebo společnosti Kariv. Po uplynutí lhůty bez otevřeného případu může Kariv po potřebných kontrolách prodejce vyplatit. Pro starší nákupy platí původní platební podmínky. Vaše zákonná práva zůstávají zachována.
 
 ## 3. Termín a způsob vrácení peněz
 
 Při platném odstoupení musí být zákonem požadované částky včetně ceny nejlevnější nabízené standardní dopravy původní objednávky vráceny bez zbytečného odkladu, nejpozději do 14 dnů od oznámení odstoupení. Prodejce může refundaci pozdržet do převzetí hodinek nebo předložení dokladu o jejich odeslání, podle toho, co nastane dříve. Plná částka se vrací, pokud není dán zákonný důvod ke srážce; nadměrné zacházení s hodinkami může vést k přípustné srážce za snížení hodnoty.
 
-U dřívější objednávky s přímou platbou dealerovi odpovídá za refundaci dealer; Kariv případ koordinuje a sleduje. U objednávky s úschovou Kariv koordinuje oprávněnou refundaci ze zadržených prostředků před vyplacením dealerovi. Peníze se bez dalších poplatků za refundaci vracejí původní platební cestou, není-li výslovně dohodnuto jinak. Dodatečné náklady dražšího způsobu dopravy se nevracejí, pokud to nevyžaduje zákon. Připsání již odeslané refundace může u banky nebo poskytovatele plateb trvat déle.
+U dřívější objednávky s přímou platbou dealerovi odpovídá za refundaci dealer; Kariv případ koordinuje a sleduje. Dokud Kariv drží zaplacenou částku, koordinuje oprávněnou refundaci z těchto prostředků. Dřívější vyplacení peněz prodejci nemá vliv na vaše zákonná práva vůči němu. Peníze se bez dalších poplatků za refundaci vracejí původní platební cestou, není-li výslovně dohodnuto jinak. Dodatečné náklady dražšího způsobu dopravy se nevracejí, pokud to nevyžaduje zákon. Připsání již odeslané refundace může u banky nebo poskytovatele plateb trvat déle.
 
 ## 4. Vadné, poškozené nebo nesprávně popsané hodinky
 
@@ -105,7 +107,7 @@ Tyto podmínky upravují používání webu Kariv Glamour, zákaznických účt�
 
 Kariv Glamour s.r.o. provozuje tržiště. U každých hodinek je v nabídce uveden nezávislý podnikající prodejce, s nímž uzavíráte kupní smlouvu. Prodejce odpovídá za popis a stav hodinek, doručení, vrácení zboží a peněz a vyřízení zákonných práv z vad. Kariv poskytuje níže popsané služby tržiště. U dřívějších objednávek se nadále uplatní původní smlouva a prodejce uvedený v potvrzení objednávky.
 
-Kariv provozuje tržiště, poskytuje podporu kupujícím a prodejcům a zajišťuje platbu nových objednávek podle níže uvedených podmínek ochrany kupujícího. Schválení účtu prodejce je oprávněním používat tržiště, nikoli autorizací výrobce ani potvrzením pravosti všech jeho hodinek. Kariv není propojeno s uvedenými výrobci hodinek, není jimi podporováno ani sponzorováno a není jejich autorizovaným prodejcem.
+Kariv zprostředkovává nákup mezi kupujícím a prodejcem. Předává objednávku prodejci a pomáhá vám s dotazy ohledně nákupu. Schválení účtu prodejce je oprávněním používat tržiště, nikoli autorizací výrobce ani potvrzením pravosti všech jeho hodinek. Kariv není propojeno s uvedenými výrobci hodinek, není jimi podporováno ani sponzorováno a není jejich autorizovaným prodejcem.
 
 ## 3. Účty a způsobilost
 
@@ -115,13 +117,19 @@ Nakupovat a objednávat můžete i jako host. Založení účtu je dobrovolné. 
 
 Hodinky mohou být nové, použité nebo historické. Přečtěte celou nabídku včetně stavu, rozměrů, roku, servisní historie, rozsahu dodávky, krabičky a dokladů, záruky, totožnosti prodejce, možností dopravy a fotografií. Obrazovka se může mírně lišit barvou či měřítkem od skutečného produktu. Odhad roku výroby či servisní historie není zárukou, není-li to výslovně uvedeno.
 
-Dokončením nákupu se hodinky rezervují pro vaši objednávku u uvedeného prodejce. V potvrzení najdete splatnou částku, příjemce a bankovní údaje. Prodejce odešle hodinky po potvrzení přijetí platby společností Kariv. Pokud objednávku nelze splnit, Kariv a prodejce vás vyrozumějí a zajistí vrácení případné splatné částky.
+Před odesláním objednávky můžete své údaje zkontrolovat a upravit. Tlačítkem **„Objednávka zavazující k platbě“** závazně kupujete vybrané hodinky od uvedeného prodejce. Kupní smlouva s tímto prodejcem vzniká úspěšným zadáním objednávky. Kariv zobrazí potvrzení s číslem objednávky a odešle je na zadaný e-mail. Potvrzení a při nákupu bez účtu také soukromý odkaz na objednávku si uschovejte.
 
 ## 5. Ceny, daně a platby
 
-Před objednáním uvidíte konečnou cenu včetně 19 % DPH, pojištěné dopravy do Německa a ochrany kupujícího Kariv. Doprava i ochrana kupujícího stojí 0 €. Případné clo a dovozní poplatky vysvětlují Informace o dopravě. Ihned po dokončení objednávky najdete jako host i jako registrovaný zákazník bankovní údaje v zabezpečeném přístupu k objednávce. Příjemcem je Kariv Glamour s.r.o. Uveďte platební referenci z objednávky.
+Před objednáním uvidíte celkovou cenu v eurech včetně DPH a všech sjednaných služeb. Pojištěná doprava do Německa je zdarma. Možné dovozní poplatky vysvětlují [informace o dopravě](/legal/shipping-policy).
 
-Každý nový nákup přes pokladnu Kariv automaticky zahrnuje 14denní úschovu. Kariv Glamour s.r.o. drží kupní cenu do uvolnění platby prodejci. Od potvrzeného doručení máte až 14 dnů na kontrolu hodinek, jejich pravosti a shody s popisem. Výslovné potvrzení vám umožní povolit dřívější výplatu. Jinak může Kariv prostředky uvolnit po uplynutí lhůty a provedení kontrol. Případ včas otevřený v objednávce pozastaví výplatu do vyřešení. Přímé platby dohodnuté mimo platformu nespadají pod ochranu Kariv.
+Kariv vystavuje fakturu jménem a na účet prodejce. Platíte **bankovním převodem v eurech po obdržení faktury a před odesláním hodinek**. Při objednávce se žádná částka nestrhává. Po kontrole a uvolnění najdete fakturu v detailu objednávky. Lhůta pro zaplacení **24 hodin** začíná uvolněním faktury. Přesný termín najdete v objednávce.
+
+Prodávajícím zůstává prodejce. Kariv Glamour s.r.o. přijímá platbu jako zprostředkovatel prodejce. Použijte pouze platební údaje z uvolněné faktury ve své objednávce. Při odlišných pokynech nebo po uplynutí lhůty pro zaplacení se před převodem obraťte na [zákaznický servis](/customer-service).
+
+**Dřívější poptávky a objednávky.** Dřívější nezávazné dotazy na dostupnost zůstávají nezávazné. Nevedou k automatické objednávce ani k povinnosti zaplatit. Nabídku na základě takového dotazu můžete i nadále přijmout úhradou za podmínek v nabídce. U stávajících objednávek platí platební podmínky a lhůty sjednané při uzavření smlouvy.
+
+Kupující za nákup s [ochranou kupujícího Kariv](/buyer-protection) neplatí poplatek za ochranu. Kariv Glamour s.r.o. drží kupní cenu do uvolnění platby prodejci. Od potvrzeného doručení máte až 14 dnů na kontrolu hodinek, jejich pravosti a shody s popisem. Po kontrole můžete potvrdit převzetí a shodu s nabídkou a výslovně souhlasit s dřívější výplatou. Jinak může Kariv prostředky uvolnit po uplynutí lhůty a provedení kontrol. Případ včas otevřený v objednávce pozastaví výplatu do vyřešení. Přímé platby dohodnuté mimo platformu nespadají pod ochranu Kariv.
 
 ## 6. Doručení, prohlídka, vrácení a vady
 

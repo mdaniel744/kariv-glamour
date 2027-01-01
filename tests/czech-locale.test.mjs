@@ -10,21 +10,21 @@ import { selectShopResults } from '../src/lib/shopSearch.js';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('Czech language tags remain distinct from the country and existing defaults', () => {
-  assert.deepEqual(SUPPORTED_LOCALES, ['de', 'en', 'cs']);
+  assert.deepEqual(SUPPORTED_LOCALES, ['de', 'en', 'cs', 'fr', 'es']);
   assert.equal(DEFAULT_LOCALE, 'de');
   assert.equal(PRODUCT_SOURCE_LOCALE, 'en');
   assert.equal(normalizeLocale('cs-CZ'), 'cs');
   assert.equal(normalizeLocale('cs_CZ'), 'cs');
   assert.equal(normalizeLocale('cz', null), null);
-  assert.equal(normalizeLocale('fr'), 'de');
+  assert.equal(normalizeLocale('fr'), 'fr');
 });
 
-test('only German metadata and German sitemap entries are published', () => {
+test('German canonical stays unprefixed and links to all translated versions', () => {
   const metadata = localizedMetadata({ locale: 'de', path: 'shop', title: 'Uhren', description: 'Luxusuhren' });
-  assert.deepEqual(metadata.alternates, { canonical: '/shop' });
+  assert.deepEqual(metadata.alternates, { canonical: '/shop', languages: {de:'/shop', en:'/en/shop', cs:'/cs/shop', fr:'/fr/shop', es:'/es/shop', 'x-default':'/shop'} });
   assert.equal(metadata.openGraph.locale, 'de_DE');
   assert.equal(metadata.openGraph.url, '/shop');
-  assert.equal(metadata.openGraph.alternateLocale, undefined);
+  assert.deepEqual(metadata.openGraph.alternateLocale, ['en_US', 'cs_CZ', 'fr_FR', 'es_ES']);
   const fontCss = read('src/fonts/poppins.css');
   for (const weight of [400, 500, 600, 700]) {
     const face = fontCss.split('@font-face').find((block) => block.includes(`/latin-ext-${weight}.`));

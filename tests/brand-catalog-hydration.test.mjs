@@ -1,4 +1,6 @@
 import test from 'node:test';
+import * as browse from '../src/lib/browseCopy.js';
+import { languagePath } from '../src/lib/locales.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compileFunction } from 'node:vm';
@@ -132,6 +134,7 @@ test('brand search previews preserve editorial metadata for the matching storefr
   };
   const route = loadSource('app/[locale]/brands/[slug]/page.jsx', {
     'next/navigation': {}, '@/components/next-pages/BrandRouteClient': () => null, '@/components/seo/BrandDirectory': () => null,
+    '@/lib/browseCopy': browse, '@/components/seo/LocalizedCatalog': () => null,
     '@/lib/base44Server': { getBrandPageData: async () => ({ brand, products: brand.products }) },
     '@/lib/constants': { BRAND_DATA: [{ slug: 'rolex', name: 'Rolex' }] },
     '@/lib/brandCatalogProduct': {}, '@/lib/contentIndexing': content, '@/lib/seo': seo,
@@ -145,8 +148,21 @@ test('brand search previews preserve editorial metadata for the matching storefr
   assert.equal((await metadata('de')).robots.index, true);
   assert.equal((await metadata('de')).title, 'Deutscher Titel');
   assert.equal((await metadata('de')).description, 'German editorial copy');
-  assert.deepEqual(await metadata('en'), {});
-  assert.deepEqual(await metadata('cs'), {});
+  for (const locale of ['en', 'cs', 'fr', 'es']) {
+    const canonical = languagePath('/brands/rolex', locale);
+    const meta = await metadata(locale);
+    assert.equal(meta.robots.index, true);
+    assert.equal(meta.alternates.canonical, canonical);
+    assert.equal(meta.alternates.languages.de, '/brands/rolex');
+    assert.equal(meta.alternates.languages[locale], canonical);
+    assert.equal(meta.title, browse.browseMetadata(locale, 'Rolex', false).title);
+    assert.doesNotMatch(meta.description, /German editorial copy/);
+    brand['seoDescription_' + locale] = 'Editorial ' + locale;
+    assert.equal((await metadata(locale)).description, 'Editorial ' + locale);
+    brand.products = [];
+    assert.equal((await metadata(locale)).robots.index, false);
+    brand.products = [{ isPublished: true, availability: 'In Stock', stockQuantity: 1, currency: 'EUR', price: 3400 }];
+  }
   brand.seoDescription_de = '';
   brand.language = 'en';
   assert.match((await metadata('de')).description, /Unabhängiger Marktplatz/);

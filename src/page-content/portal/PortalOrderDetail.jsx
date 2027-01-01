@@ -3,6 +3,7 @@ import { useLocalizedField } from '@/lib/localize';
 import { cancelMyUnpaidOrder, getMyOrder, getMyOrderDispute, selectPaymentMethod, flagOrder, confirmPaymentSent, confirmBuyerInspection } from '@/actions/orders';
 import { useTranslation } from 'react-i18next';
 import LocalizedLink from '@/components/LocalizedLink';
+import { customerOrderCopy } from '@/lib/customerOrderCopy';
 import { formatPrice } from '@/lib/constants';
 import { ArrowLeft, ShieldCheck, Truck, Package, Flag, AlertTriangle, X, Star } from 'lucide-react';
 import InvoiceOrderPending from '@/components/orders/InvoiceOrderPending';
@@ -82,7 +83,7 @@ export default function PortalOrderDetail({ id: providedId }) {
     try {
       const res = await selectPaymentMethod(id, paymentMethod);
       if (res.ok) setOrder(res.order);
-      else alert(res.error);
+      else alert(customerOrderCopy[locale].error);
     } finally {
       setSavingPayment(false);
     }
@@ -106,7 +107,7 @@ export default function PortalOrderDetail({ id: providedId }) {
         setFlagReason('');
         setFlagDescription('');
       } else {
-        alert(res.error);
+        alert(customerOrderCopy[locale].error);
       }
     } finally {
       setFlagging(false);
@@ -118,7 +119,7 @@ export default function PortalOrderDetail({ id: providedId }) {
     try {
       const res = await confirmPaymentSent(id, paymentProofUrl);
       if (res.ok) setOrder(res.order);
-      else alert(res.error);
+      else alert(customerOrderCopy[locale].error);
     } finally {
       setConfirmingPayment(false);
     }
@@ -130,7 +131,7 @@ export default function PortalOrderDetail({ id: providedId }) {
     try {
       const res = await confirmBuyerInspection(id);
       if (res.ok) setOrder(res.order);
-      else alert(res.error);
+      else alert(customerOrderCopy[locale].error);
     } finally {
       setAccepting(false);
     }
@@ -142,7 +143,7 @@ export default function PortalOrderDetail({ id: providedId }) {
     try {
       const res = await cancelMyUnpaidOrder(id);
       if (res.ok) setOrder(res.order);
-      else alert(res.error);
+      else alert(customerOrderCopy[locale].error);
     } finally {
       setCancelling(false);
     }
@@ -153,17 +154,17 @@ export default function PortalOrderDetail({ id: providedId }) {
 
   if (order.invoiceOrder && !order.invoiceIssued) {
     return <div className="space-y-5">
-      <LocalizedLink to="/portal/orders" className="text-sm underline">Alle Bestellungen</LocalizedLink>
-      <InvoiceOrderPending order={order} busy={cancelling} onCancel={handleCancelOrder} />
+      <LocalizedLink to="/portal/orders" className="text-sm underline">{t('pages.portal.backToOrders')}</LocalizedLink>
+      <InvoiceOrderPending locale={locale} order={order} busy={cancelling} onCancel={handleCancelOrder} />
     </div>;
   }
 
   if (order.availabilityRequest && !order.invoiceIssued) {
     return <div className="space-y-5">
       <LocalizedLink to="/portal/orders" className="text-sm text-primary underline">{t('pages.portal.backToOrders')}</LocalizedLink>
-      <h1 className="font-display text-xl">Ihre Bestellanfrage</h1>
-      <AvailabilityRequest order={order} busy={cancelling} onCancel={handleCancelOrder} />
-      <LocalizedLink to="/customer-service" className="block text-sm text-primary underline">Kundenservice kontaktieren</LocalizedLink>
+      <h1 className="font-display text-xl">{customerOrderCopy[locale].request}</h1>
+      <AvailabilityRequest locale={locale} copy={customerOrderCopy[locale]} order={order} busy={cancelling} onCancel={handleCancelOrder} />
+      <LocalizedLink to="/customer-service" className="block text-sm text-primary underline">{customerOrderCopy[locale].contact}</LocalizedLink>
     </div>;
   }
 
@@ -269,7 +270,7 @@ export default function PortalOrderDetail({ id: providedId }) {
                 <p className="my-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 text-[11px] text-amber-700 dark:text-amber-300">{t('pages.portal.paymentDetailsUnavailable')}</p>
               )}
               <div className="flex justify-between pt-1"><span className="text-muted-foreground">{t('pages.portal.paymentReference')}:</span><span className="text-primary font-mono font-bold">{orderReference}</span></div>
-              <div className="flex justify-between pt-1"><span className="text-muted-foreground">{t('pages.portal.total')}</span><span className="text-primary font-bold">{formatPrice(order.totalAmount, order.currency || 'EUR')} ({order.currency || 'EUR'})</span></div>
+              <div className="flex justify-between pt-1"><span className="text-muted-foreground">{t('pages.portal.total')}</span><span className="text-primary font-bold">{formatPrice(order.totalAmount, order.currency || 'EUR', locale)} ({order.currency || 'EUR'})</span></div>
             </div>
           )}
 
@@ -334,14 +335,14 @@ export default function PortalOrderDetail({ id: providedId }) {
                 <p className="text-[10px] tracking-[0.1em] uppercase text-primary">{p.brand}</p>
                 <p className="text-xs text-foreground">{localize(p, 'productTitle')}</p>
                 <p className="text-[10px] text-muted-foreground">{p.condition ? t(`products:conditions.${p.condition}`, { defaultValue: p.condition }) : ''}</p>
-                <p className="text-sm text-foreground mt-1">{formatPrice(p.price, p.currency || order.currency || 'EUR')}</p>
+                <p className="text-sm text-foreground mt-1">{formatPrice(p.price, p.currency || order.currency || 'EUR', locale)}</p>
               </div>
             </div>
           ))}
           <div className="border-t border-border mt-4 pt-3 space-y-1">
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">{t('pages.portal.subtotal')}</span><span className="text-foreground">{formatPrice(order.totalAmount, order.currency || 'EUR')}</span></div>
+            <div className="flex justify-between text-xs"><span className="text-muted-foreground">{t('pages.portal.subtotal')}</span><span className="text-foreground">{formatPrice(order.totalAmount, order.currency || 'EUR', locale)}</span></div>
             <div className="flex justify-between text-xs"><span className="text-muted-foreground">{t('pages.portal.insuredShipping')}</span><span className="text-foreground">{t('pages.cart.free')}</span></div>
-            <div className="flex justify-between text-sm font-medium pt-2 border-t border-border"><span className="text-foreground">{t('pages.portal.total')}</span><span className="text-primary">{formatPrice(order.totalAmount, order.currency || 'EUR')}</span></div>
+            <div className="flex justify-between text-sm font-medium pt-2 border-t border-border"><span className="text-foreground">{t('pages.portal.total')}</span><span className="text-primary">{formatPrice(order.totalAmount, order.currency || 'EUR', locale)}</span></div>
           </div>
         </div>
 

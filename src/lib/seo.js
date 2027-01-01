@@ -1,7 +1,5 @@
-import { DEFAULT_LOCALE, OPEN_GRAPH_LOCALES, localizedValue } from './locales.js';
-export { DEFAULT_LOCALE } from './locales.js';
-// Public route generation is independent of the languages retained in the catalogue.
-export const SUPPORTED_LOCALES = [DEFAULT_LOCALE];
+import { DEFAULT_LOCALE, OPEN_GRAPH_LOCALES, localizedValue, languagePath, languageUrls, SUPPORTED_LOCALES } from './locales.js';
+export { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locales.js';
 export const SITE_NAME = 'Kariv Glamour';
 // Public identity is deliberately independent of preview hosts and obsolete
 // deployment environment values. The owner selected 24kariv.com.
@@ -11,8 +9,8 @@ export function getSiteUrl() {
   return CANONICAL_SITE_URL;
 }
 
-export function dealerProfileUrl(dealerId) {
-  return `${getSiteUrl()}/dealer-profile/${encodeURIComponent(dealerId)}`;
+export function dealerProfileUrl(dealerId, locale = DEFAULT_LOCALE) {
+  return getSiteUrl() + languagePath('/dealer-profile/' + encodeURIComponent(dealerId), locale);
 }
 
 export function localizedField(record, fieldName, locale = DEFAULT_LOCALE) {
@@ -42,8 +40,9 @@ export function localizedMetadata({
   index = true,
   availableLocales = SUPPORTED_LOCALES,
 }) {
-  const canonical = `/${String(path || '').replace(/^\/+/, '')}`;
-  const indexable = index && locale === DEFAULT_LOCALE && availableLocales.includes(DEFAULT_LOCALE) && isSearchIndexingEnabled();
+  const canonical = languagePath(path, locale);
+  const indexable = Boolean(index && SUPPORTED_LOCALES.includes(locale) && availableLocales.includes(locale) && isSearchIndexingEnabled());
+  const languages = indexable && availableLocales.length > 1 ? languageUrls(path, availableLocales) : undefined;
   const images = image ? [{ url: image, ...(imageAlt && { alt: imageAlt }) }] : undefined;
   const documentTitle = typeof title === 'string' && title.toLowerCase().includes(SITE_NAME.toLowerCase())
     ? { absolute: title }
@@ -52,7 +51,7 @@ export function localizedMetadata({
   return {
     title: documentTitle,
     description,
-    alternates: { canonical },
+    alternates: { canonical, ...(languages && { languages }) },
     robots: {
       index: indexable,
       follow: true,
@@ -69,7 +68,8 @@ export function localizedMetadata({
       description,
       type,
       siteName: SITE_NAME,
-      locale: OPEN_GRAPH_LOCALES[DEFAULT_LOCALE],
+      locale: OPEN_GRAPH_LOCALES[locale] || OPEN_GRAPH_LOCALES.de,
+      ...(languages && { alternateLocale: availableLocales.filter(tag => tag !== locale).map(tag => OPEN_GRAPH_LOCALES[tag]) }),
       url: canonical,
       images,
     },

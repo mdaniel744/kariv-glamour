@@ -17,7 +17,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 from xml.etree import ElementTree
 
 
-LOCALES = ("cs", "de", "en")
+LOCALES = ("cs", "de", "en", "fr", "es")
 UTILITY = set("""
     account admin api auth callback cart checkout dashboard forgot-password
     login logout orders portal profile register reset-password search settings sign-in
@@ -45,6 +45,16 @@ def has_locale(path):
     return unquote(path).strip("/").split("/", 1)[0].lower() in (*LOCALES, "cz")
 
 
+def language_of(path):
+    prefix = urlsplit(path).path.strip("/").split("/", 1)[0]
+    return prefix if prefix in LOCALES else "de"
+
+
+def legacy_prefix(path):
+    first = unquote(path).strip("/").split("/", 1)[0]
+    return has_locale(path) and (first != first.lower() or first in ("de", "cz"))
+
+
 def absolute_canonical(base, href):
     if not href:
         return ""
@@ -67,9 +77,11 @@ def public_path(value, base, site, legacy=False):
         segments = decoded.strip("/").split("/")
         if any(s in ("", ".", "..") for s in segments):
             return None
-        if has_locale(decoded) != legacy:
+        if has_locale(decoded) and parts.path.split('/')[1] != segments[0]:
             return None
-        parts_to_check = segments[1:] if legacy else segments
+        if (legacy and not has_locale(decoded)) or (not legacy and legacy_prefix(decoded)):
+            return None
+        parts_to_check = segments[1:] if has_locale(decoded) else segments
         if any(s.startswith("_") or s.lower() in UTILITY for s in parts_to_check):
             return None
         if re.search(r"\.(?:js|css|json|xml|map|pdf|png|jpe?g|webp|avif|gif|svg|ico|woff2?|zip|mp4)$", decoded, re.I):
@@ -180,21 +192,23 @@ def crawl_page(site, published, path, timeout, legacy=False, staging=False):
         noindex = bool(directives & {"noindex", "none"})
         row.update(canonicals=canonicals, noindex=noindex)
         if not legacy:
-            if page.language.lower().split("-")[0] != "de":
+            if page.language.lower().split("-")[0] != language_of(path):
                 row["issues"].append("wrong-html-language")
-            if page.hreflang:
-                row["issues"].append("hreflang-present")
+            if page.hreflang and (len(set(page.hreflang)) != len(page.hreflang)
+                    or language_of(path) not in page.hreflang or "x-default" not in page.hreflang
+                    or not set(page.hreflang) <= {*LOCALES, "x-default"}):
+                row["issues"].append("invalid-hreflang")
             stale = set()
             for href in page.links:
                 try:
                     target = urljoin(base, href)
-                    if urlsplit(target).scheme in ("http", "https") and origin(target) in {site, published} and has_locale(urlsplit(target).path):
+                    if urlsplit(target).scheme in ("http", "https") and origin(target) in {site, published} and legacy_prefix(urlsplit(target).path):
                         stale.add(href)
                 except ValueError:
                     row["issues"].append("invalid-anchor")
             if stale:
                 row.update(legacyLinks=sorted(stale))
-                row["issues"].append("locale-prefixed-anchor")
+                row["issues"].append("legacy-language-anchor")
         if not canonicals and not noindex:
             row["issues"].append("missing-canonical")
         if len(canonicals) > 1:
@@ -218,8 +232,8 @@ def sitemap(site, published, timeout, legacy=False):
             kind = root.tag.rsplit("}", 1)[-1]
             if kind not in ("urlset", "sitemapindex"):
                 raise ValueError("Unexpected XML root")
-            if not legacy and any("hreflang" in e.attrib for e in root.iter()):
-                issues.append({"file": path, "issue": "hreflang-present"})
+            if not legacy and any(e.attrib.get("hreflang") not in (None, *LOCALES, "x-default") for e in root.iter()):
+                issues.append({"file": path, "issue": "invalid-hreflang"})
             for child in root.findall("{*}" + ("url" if kind == "urlset" else "sitemap")):
                 loc = (child.findtext("{*}loc") or "").strip()
                 try:
@@ -371,7 +385,7 @@ def check_redirect_map(mapping, site, published, timeout, concurrency):
             if not path.startswith("/") or path.startswith("//") or urlsplit(path).fragment or "\\" in path:
                 raise ValueError("Redirect CSV paths must be site-relative without fragments")
         if not source or (target and public_path(target, site, site) != target):
-            raise ValueError("Supply a source path and a canonical German target or empty target")
+            raise ValueError("Supply a source path and a canonical target or empty target")
 
     def check(pair):
         source, target = pair

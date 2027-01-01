@@ -69,6 +69,6 @@ test('a localized page identifies the same original EUR escrow charge', () => {
   const schema = buildProductMerchantSchema(product, options);
   assert.equal(schema.offers.priceCurrency, 'EUR');
   assert.equal(schema.offers.price, 1000);
-  assert.equal(schema.offers.seller.url, 'https://24kariv.com/dealer-profile/dealer-cz');
+  assert.equal(schema.offers.seller.url, 'https://24kariv.com/cs/dealer-profile/dealer-cz');
   assert.equal(buildProductMerchantSchema({ ...product, productDescription_cs: '' }, options).offers, undefined);
 });

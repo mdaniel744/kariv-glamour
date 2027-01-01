@@ -5,11 +5,11 @@ export const GERMAN_VAT_RATE = 19;
 
 // The database supplies the exact reservation end. Do not infer a fresh
 // 24-hour period when the guest reopens an existing order.
-export function currentPaymentDeadline(order, now = Date.now()) {
+export function currentPaymentDeadline(order, now = Date.now(), locale = 'de-DE') {
   const deadline = Date.parse(order?.reservationExpiresAt);
   if (!order?.sellerPaymentInstructions || order.purchaseStatus !== 'awaiting_payment' ||
     !Number.isFinite(deadline) || deadline <= now) return '';
-  return new Intl.DateTimeFormat('de-DE', {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin',
   }).format(deadline);
 }

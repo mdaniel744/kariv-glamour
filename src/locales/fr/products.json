@@ -1,0 +1,62 @@
+{
+  "referenceNumber": "Numéro de référence",
+  "caseDiameter": "Diamètre du boîtier",
+  "caseMaterial": "Matériau du boîtier",
+  "braceletMaterial": "Matériau du bracelet",
+  "dialColor": "Couleur du cadran",
+  "movementType": "Mouvement",
+  "waterResistance": "Étanchéité",
+  "crystalType": "Verre",
+  "powerReserve": "Réserve de marche",
+  "condition": "État",
+  "yearOfProduction": "Année de fabrication",
+  "gender": "Public",
+  "watchShape": "Forme du boîtier",
+  "functions": "Fonctions",
+  "boxIncluded": "Écrin d’origine",
+  "papersIncluded": "Papiers",
+  "serviceHistory": "Historique des révisions",
+  "polishedStatus": "Polissage",
+  "originalPartsStatus": "Pièces d’origine",
+  "warrantyType": "Type de garantie",
+  "warrantyDuration": "Durée de la garantie",
+  "authenticationStatus": "Vérification d’authenticité",
+  "availability": "Disponibilité",
+  "stockQuantity": "Quantité en stock",
+  "sku": "Code article",
+  "shippingInfo": "Livraison",
+  "returnEligibility": "Droit de retour",
+  "scopeOfDelivery": "Contenu de la livraison",
+  "productDescription": "Description",
+  "shortDescription": "Résumé",
+  "featuredImage": "Photo principale",
+  "productImages": "Galerie",
+  "conditions": {
+    "New": "Neuve",
+    "Unworn": "Jamais portée",
+    "Excellent": "Excellent",
+    "Very Good": "Très bon",
+    "Good": "Bon",
+    "Vintage": "Vintage"
+  },
+  "genders": {
+    "Men": "Homme",
+    "Women": "Femme",
+    "Unisex": "Unisexe"
+  },
+  "availabilityStatus": {
+    "In Stock": "En stock",
+    "Sold": "Vendue",
+    "Reserved": "Réservée",
+    "Coming Soon": "Bientôt disponible"
+  },
+  "authStatus": {
+    "Authenticated": "Authentifiée",
+    "Pending": "Vérification en attente",
+    "Not Verified": "Non vérifiée"
+  },
+  "boolean": {
+    "yes": "Oui",
+    "no": "Non"
+  }
+}

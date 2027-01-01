@@ -1,3 +1,4 @@
+import { DICTIONARIES } from '@/lib/storefrontDictionaries';
 import '@/index.css';
 import { notFound } from 'next/navigation';
 import { ClerkProvider } from '@clerk/nextjs';
@@ -7,7 +8,7 @@ import Providers from '../providers';
 import '@/fonts/poppins.css';
 import { getSiteUrl, isSearchIndexingEnabled, SITE_NAME } from '@/lib/seo';
 import { publicSeoCopy } from '@/lib/publicPageMetadata';
-import { OPEN_GRAPH_LOCALES, DEFAULT_LOCALE } from '@/lib/locales';
+import { OPEN_GRAPH_LOCALES, SUPPORTED_LOCALES } from '@/lib/locales';
 import { googleAdsBootstrap } from '@/lib/googleAdsTag';
 
 const themeInitializationScript = `
@@ -64,13 +65,13 @@ export async function generateMetadata({ params }) {
 }
 
 export function generateStaticParams() {
-  return [{ locale: DEFAULT_LOCALE }];
+  return SUPPORTED_LOCALES.map(locale => ({ locale }));
 }
 
 export default async function LocaleLayout({ children, params }) {
   const { locale } = await params;
 
-  if (locale !== DEFAULT_LOCALE) {
+  if (!SUPPORTED_LOCALES.includes(locale)) {
     notFound();
   }
 
@@ -83,7 +84,7 @@ export default async function LocaleLayout({ children, params }) {
       </head>
       <body data-next-native="true">
         <ClerkProvider>
-          <Providers initialLocale={locale}>
+          <Providers initialLocale={locale} dictionary={DICTIONARIES[locale]}>
             <SiteChrome>{children}</SiteChrome>
             <GoogleAdsConsent />
           </Providers>

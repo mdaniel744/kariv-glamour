@@ -19,6 +19,10 @@ const grades = [
   ['Refurbished', 'Generalüberholt', 'Repasované', 'RefurbishedCondition'],
   ['Vintage', 'Vintage', 'Vintage'],
 ];
+const translated = {
+  fr: ['Neuf', 'Jamais porté', 'Comme neuf', 'Excellent', 'Très bon', 'Bon', 'Acceptable', 'Occasion', 'Reconditionné', 'Vintage'],
+  es: ['Nuevo', 'Sin estrenar', 'Como nuevo', 'Excelente', 'Muy bueno', 'Bueno', 'Aceptable', 'De segunda mano', 'Reacondicionado', 'Vintage'],
+};
 const byLabel = new Map(grades.flatMap(entry => entry.slice(0, 3).map(label => [label.toLowerCase(), entry])));
 byLabel.set('pre-owned', byLabel.get('used'));
 byLabel.set('preowned', byLabel.get('used'));
@@ -36,6 +40,7 @@ function conditionEvidence(product) {
 
 export function listingConditionLabel(product = {}, locale = 'de') {
   const { grade, detail } = conditionEvidence(product);
+  if (grade && translated[locale]) return translated[locale][grades.indexOf(grade)];
   return grade?.[{ en: 0, de: 1, cs: 2 }[locale] ?? 0] || detail || '';
 }
 

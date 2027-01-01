@@ -3,6 +3,7 @@
 import { loadVerifiedProductRows, STORE_ID } from '../lib/supabaseData.js';
 import { supabaseAdmin } from '../lib/supabaseAdmin.js';
 import { germanPublicationDecision } from '../lib/germanPublication.js';
+import { projectProductLanguages } from '../lib/productEdition.js';
 import { applyListingEditorial } from '../lib/listingEditorial.js';
 import { listingPhotoText } from '../lib/listingPhotoText.js';
 import { isRouteSegment, productSlug } from '../lib/slug.js';
@@ -11,7 +12,7 @@ import archivedAliases from '../data/product-url-aliases.json' with { type: 'jso
 
 // Keep the review registry and the dealer's archived source prose server-side.
 // Evaluate revision-bound editorial and photo corrections against original fields.
-function projectEditions(rows) {
+function projectEditions(rows, detail = false) {
   return rows.flatMap(product => {
     const edition = germanPublicationDecision(product);
     if (edition.reason) return [];
@@ -34,18 +35,16 @@ function projectEditions(rows) {
     for (const [field, value] of Object.entries(german)) {
       result[field] = value || (germanSource ? product[field] : '') || '';
       result[field + '_de'] = result[field];
-      delete result[field + '_en'];
-      delete result[field + '_cs'];
     }
     for (const key of Object.keys(result)) {
-      if (key.endsWith('_en') || key.endsWith('_cs')) delete result[key];
+      if (/_(en|cs|fr|es)$/.test(key)) delete result[key];
     }
     if (germanPublicationDecision(result).reason) return [];
     result.reviewedCardTitle = { de: german.productTitle };
     result.productImages = edition.images;
     result.featuredImage = edition.images[0];
     Object.assign(result, galleryFields(product, edition.images, germanSource));
-    return [result];
+    return [projectProductLanguages(product, result, detail)];
   });
 }
 
@@ -111,7 +110,7 @@ export async function findPublicProductBySlug(slug) {
   if (!isRouteSegment(slug)) return null;
   const exact = await exactRouteCandidates([slug]);
   const originals = exact.size ? await loadVerifiedProductRows({ id: [...exact] }, supabaseAdmin) : [];
-  const editions = projectEditions(originals);
+  const editions = projectEditions(originals, true);
   // A canonical URL belongs to its eligible watch. Never use a retired alias
   // to redirect traffic away from another watch's current canonical address.
   const current = editions.filter(product => productSlug(product) === slug);

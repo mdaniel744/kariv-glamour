@@ -1,4 +1,4 @@
-import { normalizeLocale } from './locales.js';
+import { normalizeLocale, SUPPORTED_LOCALES } from './locales.js';
 import { getProductAvailability, getProductPricing, merchantPlainText } from './productMerchant.js';
 
 export function germanEditorialField(record, field) {
@@ -12,7 +12,11 @@ export function germanEditorialField(record, field) {
 }
 
 export function indexableLegalLocales(page) {
-  return germanEditorialField(page, 'content') && germanEditorialField(page, 'title') ? ['de'] : [];
+  if (!germanEditorialField(page, 'content') || !germanEditorialField(page, 'title')) return [];
+  return SUPPORTED_LOCALES.filter(lang => lang === 'de' || (
+    merchantPlainText(page['title_' + lang]) && merchantPlainText(page['content_' + lang]) &&
+    page['content_' + lang] !== germanEditorialField(page, 'content')
+  ));
 }
 
 export function germanBrandFaqs(brand) {
@@ -21,7 +25,7 @@ export function germanBrandFaqs(brand) {
 }
 
 export function indexableBrandLocales(brand, hasInventory) {
-  if (hasInventory) return ['de'];
+  if (hasInventory) return [...SUPPORTED_LOCALES];
   const name = merchantPlainText(brand?.brandName_de || brand?.brandName).toLowerCase();
   const descriptions = ['longDescription', 'shortDescription'].map((field) => merchantPlainText(germanEditorialField(brand, field)));
   if (descriptions.some((description) => description && description.toLowerCase() !== name)) return ['de'];

@@ -1,11 +1,14 @@
-const LEGACY_LOCALE = /^\/(?:de|en|cs|cz)(?=\/|$)/i;
+const LANGUAGE = /^\/(de|en|cs|cz|fr|es)(?=\/|$)/i;
 const PRIVATE_SECTION = /^\/(?:portal|admin|wishlist)(?:\/|$)/;
 const SERVICE = /^\/(?:_next|__clerk|api|guest-order|\.well-known|brand-assets|editorial|fonts|logos|media)(?:\/|$)|^\/(?:sw\.js|favicon\.ico|robots\.txt|sitemap(?:-pages|-products|-content)?\.xml)$/;
 
 export function splitStorefrontPath(pathname) {
-  const legacy = LEGACY_LOCALE.test(pathname);
-  const path = pathname.replace(LEGACY_LOCALE, '').replace(/\/+$/, '') || '/';
-  return { path, legacy };
+  const raw = pathname.match(LANGUAGE)?.[1];
+  const language = raw?.toLowerCase();
+  const locale = language === 'cz' ? 'cs' : language || 'de';
+  const path = pathname.replace(LANGUAGE, '').replace(/\/+$/, '') || '/';
+  const canonical = locale === 'de' ? path : '/' + locale + (path === '/' ? '' : path);
+  return { path, locale, legacy: pathname !== canonical };
 }
 
 export function storefrontAccess(pathname) {
@@ -48,8 +51,9 @@ const BRAND_LANDING = new RegExp('^/(?:(?:gebrauchte|welche|was-kostet-eine|vint
 export function isPublicStorefrontRead(request) {
   const { method, headers, nextUrl: { pathname, searchParams }, cookies } = request;
   if ((method !== 'GET' && method !== 'HEAD') || headers.has('next-action')) return false;
-  if (!(PUBLIC_PAGE.test(pathname) || PUBLIC_DETAIL.test(pathname)
-    || BRAND_DETAIL.test(pathname) || BRAND_LANDING.test(pathname))) return false;
+  const { path } = splitStorefrontPath(pathname);
+  if (!(PUBLIC_PAGE.test(path) || PUBLIC_DETAIL.test(path)
+    || BRAND_DETAIL.test(path) || BRAND_LANDING.test(path))) return false;
   const access = storefrontAccess(pathname);
   if (access.invalid || access.signedIn) return false;
   // A real return from Clerk must still be verified and set its session

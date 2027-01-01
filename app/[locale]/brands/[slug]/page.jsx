@@ -1,3 +1,5 @@
+import { browseMetadata } from '@/lib/browseCopy';
+import LocalizedCatalog from '@/components/seo/LocalizedCatalog';
 import { notFound } from 'next/navigation';
 import BrandDirectory from '@/components/seo/BrandDirectory';
 import BrandRouteClient from '@/components/next-pages/BrandRouteClient';
@@ -34,6 +36,11 @@ export async function generateMetadata({ params }) {
   const availableLocales = products === null || products.some(hasCurrentOffer) ? SUPPORTED_LOCALES : [];
   const name = localizedField(brand, 'brandName', locale) || staticBrand?.name || slug;
   const guideOnly = availableLocales.length === 0;
+  if (locale !== 'de') return localizedMetadata({
+    locale, path: 'brands/' + slug, availableLocales, index: availableLocales.includes(locale),
+    ...browseMetadata(locale, name, guideOnly, brand?.['seoDescription_' + locale]),
+    image: brand?.heroImage || staticBrand?.heroImage,
+  });
   const title = guideOnly ? `${name} Uhren – Markenführer` : germanEditorialField(brand, 'seoTitle')
     || (locale === 'cs' ? `Hodinky ${name}` : locale === 'de' ? `${name} Uhren kaufen` : `Buy ${name} Watches`);
   const description = brandDescription(brand, name, guideOnly);
@@ -61,6 +68,8 @@ export default async function BrandPage({ params }) {
   }
 
   const name = localizedField(data.brand, 'brandName', locale) || staticBrand?.name || slug;
+  if (locale !== 'de') return <LocalizedCatalog locale={locale} name={name} slug={slug}
+    products={data.products?.map(brandCatalogProduct)} description={data.brand?.['seoDescription_' + locale]} />;
   const siteUrl = getSiteUrl();
   const brandUrl = `${siteUrl}/brands/${slug}`;
   // A failed inventory read still uses the client recovery path. Only a

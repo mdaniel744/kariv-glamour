@@ -1,6 +1,9 @@
+import { languagePath } from '@/lib/locales';
 import Link from 'next/link';
 
 const HEADINGS = {
+  fr: 'Montres de cette collection',
+  es: 'Relojes de esta colección',
   en: 'Watches in this collection',
   de: 'Uhren in dieser Kollektion',
   cs: 'Hodinky v této kolekci',
@@ -15,7 +18,7 @@ export default function RelatedProductLinks({ locale, products }) {
         {products.map((product) => (
           <li key={product.slug}>
             <Link
-              href={`/product/${product.slug}`}
+              href={languagePath('/product/' + product.slug, locale)}
               className="inline-flex rounded-full border border-border px-3 py-2 text-sm text-primary hover:border-primary"
             >
               {product.title}

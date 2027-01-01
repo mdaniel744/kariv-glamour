@@ -15,7 +15,7 @@ import * as productMerchant from '../src/lib/productMerchant.js';
 import * as shipping from '../src/lib/shipping.js';
 
 const localeFiles = Object.fromEntries(
-  ['en', 'de', 'cs'].map((locale) => [
+  ['en', 'de', 'cs', 'fr', 'es'].map((locale) => [
     locale,
     JSON.parse(readFileSync(new URL(`../src/locales/${locale}/common.json`, import.meta.url), 'utf8')),
   ]),
@@ -239,7 +239,12 @@ test('a German invoice order shows purchase actions, dealer, shipping and paymen
     const old = renderProduct({ ...product, purchasePolicy: { ...product.purchasePolicy, purchaseRoute: route } }, 'de');
     assert.doesNotMatch(old, /href="\/checkout\/|Auf Lager|In den Warenkorb|Jetzt kaufen/);
   }
-  assert.doesNotMatch(renderProduct(product, 'en'), /href="\/checkout\//);
+  for (const locale of ['en', 'cs', 'fr', 'es']) {
+    const translated = renderProduct(product, locale);
+    assert.match(translated, /href="\/checkout\/watch-1"/);
+    const unavailable = renderProduct({ ...product, purchasePolicy: { ...product.purchasePolicy, purchaseRoute: 'manual_review' } }, locale);
+    assert.doesNotMatch(unavailable, /href="\/checkout\//);
+  }
 });
 
 test('all storefront languages define the seller contact action labels', () => {
@@ -254,7 +259,7 @@ test('all storefront languages define the seller contact action labels', () => {
     'submit',
   ];
 
-  for (const locale of ['en', 'de', 'cs']) {
+  for (const locale of ['en', 'de', 'cs', 'fr', 'es']) {
     const contact = localeFiles[locale].pages?.productDetail?.sellerContact;
     for (const key of requiredKeys) {
       assert.equal(typeof contact?.[key], 'string', `${locale} sellerContact.${key} must exist`);

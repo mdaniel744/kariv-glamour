@@ -1,28 +1,21 @@
+import { languagePath } from '@/lib/locales';
+import { DICTIONARIES } from '@/lib/storefrontDictionaries';
 import { catalogOrderNotice } from '@/lib/purchasePolicyServer';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import ShopPageClient from '@/components/next-pages/ShopPageClient';
-import enCommon from '@/locales/en/common.json';
-import deCommon from '@/locales/de/common.json';
-import csCommon from '@/locales/cs/common.json';
 import { localizedMetadata, SUPPORTED_LOCALES } from '@/lib/seo';
 import { searchShopProductsAction } from '@/actions/shopSearch';
 import { buildSearchPayload, parseShopRequest, shopPath } from '@/lib/shopQuery';
-import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { shopCardProduct } from '@/lib/shopCardProduct';
 
 export const dynamic = 'force-dynamic';
 
-const DICTIONARIES = {
-  de: deCommon,
-  en: enCommon,
-  cs: csCommon,
-};
 
 // Share one catalogue read between the document head and product cards.
 const readPage = cache(async (locale, search) => {
   const { filters, page, sort } = parseShopRequest(new URLSearchParams(search));
-  const exchangeRates = locale === 'cs' ? await getCzkExchangeRates() : null;
+  const exchangeRates = null;
   const results = await searchShopProductsAction(buildSearchPayload(filters, page, sort, locale, exchangeRates));
   if (results.page < page) notFound();
   return { ...results, items: results.items.map(shopCardProduct) };
@@ -37,7 +30,7 @@ async function shopRequest({ params, searchParams }) {
 
 export async function generateMetadata(props) {
   const { locale, request } = await shopRequest(props);
-  const dictionary = DICTIONARIES[locale];
+  const dictionary = DICTIONARIES[locale].common;
   const seo = dictionary.seo.shop;
   if (request.page > 1) await readPage(locale, request.search);
 
@@ -53,7 +46,7 @@ export async function generateMetadata(props) {
 
 export default async function LocaleShopPage(props) {
   const { locale, request } = await shopRequest(props);
-  const notice = catalogOrderNotice();
+  const notice = catalogOrderNotice(locale);
   let initialResults;
   if (request.page > 1) {
     initialResults = await readPage(locale, request.search);
@@ -72,7 +65,7 @@ export default async function LocaleShopPage(props) {
     <>
       {orderNotice && (
         <p className="mx-auto max-w-7xl border-b border-border px-5 py-4 text-sm leading-relaxed">
-          {orderNotice} <a href="/customer-service" className="font-medium underline underline-offset-4">Kontakt</a>
+          {orderNotice} <a href={languagePath('customer-service', locale)} className="font-medium underline underline-offset-4">{{ de: 'Kontakt', cs: 'Kontakt', en: 'Contact', fr: 'Contact', es: 'Contacto' }[locale]}</a>
         </p>
       )}
       <ShopPageClient key={request.search} initialSearch={request.search} initialResults={initialResults} />

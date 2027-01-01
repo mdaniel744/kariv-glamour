@@ -1,5 +1,6 @@
 import { normalizeFilterValue, productMatchesSearchPayload, productSearchScore } from './productFilters.js';
 import { getProductPricing } from './productMerchant.js';
+import { normalizeLocale } from './locales.js';
 
 export const SHOP_PAGE_SIZE = 24;
 
@@ -35,7 +36,7 @@ function requestedBrand(products, query) {
 // Filter the full public catalogue before sorting or taking a display page.
 // A display limit must never become the source of the catalogue total.
 export function selectShopResults(products, payload = {}) {
-  const locale = ['de', 'en', 'cs'].includes(payload.locale) ? payload.locale : 'en';
+  const locale = normalizeLocale(payload.locale, 'en');
   const search = normalizeFilterValue(payload.search);
   const sort = payload.sort || (search ? 'relevance' : 'newest');
   const [field, direction] = SORT_FIELDS[sort] || SORT_FIELDS.newest;

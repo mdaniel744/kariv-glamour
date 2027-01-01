@@ -102,7 +102,113 @@ const CZECH_AUTH_COPY = {
   "Send reset link": "Odeslat kód pro obnovení"
 };
 
+const AUTH_COPY = {
+  "fr": {
+    "Welcome back": "Bon retour",
+    "Log in to your account": "Connectez-vous à votre compte",
+    "Don't have an account?": "Pas encore de compte ?",
+    "Create one": "Créer un compte",
+    "Continue with Google": "Continuer avec Google",
+    "or": "ou",
+    "Email": "Adresse e-mail",
+    "Password": "Mot de passe",
+    "Forgot password?": "Mot de passe oublié ?",
+    "Logging in...": "Connexion…",
+    "Log in": "Se connecter",
+    "Additional verification is required for this account.": "Une vérification supplémentaire est nécessaire pour ce compte.",
+    "Invalid email or password": "Adresse e-mail ou mot de passe incorrect.",
+    "Passwords do not match": "Les mots de passe ne correspondent pas.",
+    "Registration failed": "Inscription impossible. Vérifiez les informations saisies.",
+    "Verification incomplete — please try again.": "Vérification incomplète. Réessayez.",
+    "Invalid verification code": "Code de vérification incorrect.",
+    "Code sent": "Code envoyé",
+    "Check your email for the new code.": "Le nouveau code est dans votre boîte de réception.",
+    "Failed to resend code": "Impossible de renvoyer le code.",
+    "Verify your email": "Vérifiez votre adresse e-mail",
+    "Verifying...": "Vérification…",
+    "Verify": "Vérifier",
+    "Didn't receive the code?": "Vous n’avez pas reçu le code ?",
+    "Resend": "Renvoyer",
+    "Create your account": "Créer votre compte",
+    "Sign up to get started": "Inscrivez-vous pour commencer",
+    "Already have an account?": "Vous avez déjà un compte ?",
+    "Confirm Password": "Confirmer le mot de passe",
+    "Creating account...": "Création du compte…",
+    "Create account": "Créer un compte",
+    "Verification incomplete — please check the code and try again.": "Vérification incomplète. Vérifiez le code et réessayez.",
+    "Failed to reset password": "Impossible de réinitialiser le mot de passe.",
+    "Missing email": "Adresse e-mail manquante",
+    "Request a reset code first": "Demandez d’abord un code de réinitialisation",
+    "Request a new code": "Demander un nouveau code",
+    "Please request a password reset code first.": "Demandez d’abord un code pour réinitialiser votre mot de passe.",
+    "New password": "Nouveau mot de passe",
+    "Reset code": "Code de réinitialisation",
+    "New Password": "Nouveau mot de passe",
+    "Resetting...": "Réinitialisation…",
+    "Reset password": "Réinitialiser le mot de passe",
+    "We'll send you a link to reset it": "Nous vous enverrons un code de réinitialisation",
+    "Back to log in": "Retour à la connexion",
+    "If an account exists with that email, you'll receive a code shortly.": "Si cette adresse est associée à un compte, vous recevrez bientôt un code.",
+    "Enter code": "Saisir le code",
+    "Email address": "Adresse e-mail",
+    "Sending...": "Envoi…",
+    "Send reset link": "Envoyer le code"
+  },
+  "es": {
+    "Welcome back": "Te damos la bienvenida",
+    "Log in to your account": "Inicia sesión en tu cuenta",
+    "Don't have an account?": "¿Aún no tienes cuenta?",
+    "Create one": "Crear una cuenta",
+    "Continue with Google": "Continuar con Google",
+    "or": "o",
+    "Email": "Correo electrónico",
+    "Password": "Contraseña",
+    "Forgot password?": "¿Has olvidado tu contraseña?",
+    "Logging in...": "Iniciando sesión…",
+    "Log in": "Iniciar sesión",
+    "Additional verification is required for this account.": "Esta cuenta requiere una verificación adicional.",
+    "Invalid email or password": "Correo o contraseña incorrectos.",
+    "Passwords do not match": "Las contraseñas no coinciden.",
+    "Registration failed": "No se ha podido crear la cuenta. Comprueba tus datos.",
+    "Verification incomplete — please try again.": "Verificación incompleta. Inténtalo de nuevo.",
+    "Invalid verification code": "Código de verificación incorrecto.",
+    "Code sent": "Código enviado",
+    "Check your email for the new code.": "Busca el nuevo código en tu correo.",
+    "Failed to resend code": "No se ha podido reenviar el código.",
+    "Verify your email": "Verifica tu correo electrónico",
+    "Verifying...": "Verificando…",
+    "Verify": "Verificar",
+    "Didn't receive the code?": "¿No has recibido el código?",
+    "Resend": "Reenviar",
+    "Create your account": "Crea tu cuenta",
+    "Sign up to get started": "Regístrate para empezar",
+    "Already have an account?": "¿Ya tienes cuenta?",
+    "Confirm Password": "Confirmar contraseña",
+    "Creating account...": "Creando cuenta…",
+    "Create account": "Crear cuenta",
+    "Verification incomplete — please check the code and try again.": "Verificación incompleta. Comprueba el código e inténtalo de nuevo.",
+    "Failed to reset password": "No se ha podido restablecer la contraseña.",
+    "Missing email": "Falta el correo electrónico",
+    "Request a reset code first": "Primero solicita un código de recuperación",
+    "Request a new code": "Solicitar otro código",
+    "Please request a password reset code first.": "Primero solicita un código para restablecer tu contraseña.",
+    "New password": "Nueva contraseña",
+    "Reset code": "Código de recuperación",
+    "New Password": "Nueva contraseña",
+    "Resetting...": "Restableciendo…",
+    "Reset password": "Restablecer la contraseña",
+    "We'll send you a link to reset it": "Te enviaremos un código para restablecerla",
+    "Back to log in": "Volver al inicio de sesión",
+    "If an account exists with that email, you'll receive a code shortly.": "Si esta dirección está asociada a una cuenta, recibirás un código en breve.",
+    "Enter code": "Introducir código",
+    "Email address": "Correo electrónico",
+    "Sending...": "Enviando…",
+    "Send reset link": "Enviar código"
+  }
+};
+
 export function getAuthText(locale, text) {
+  if (AUTH_COPY[locale]?.[text]) return AUTH_COPY[locale][text];
   if (locale === 'de') return GERMAN_AUTH_COPY[text] || text;
   return locale === 'cs' ? CZECH_AUTH_COPY[text] || text : text;
 }
@@ -119,6 +225,7 @@ const GERMAN_AUTH_ERRORS = {
 
 export function getAuthError(locale, error, fallback) {
   const detail = error?.errors?.[0];
+  if (locale === 'fr' || locale === 'es') return getAuthText(locale, fallback);
   if (locale !== 'de') return detail?.message || getAuthText(locale, fallback);
   return Object.hasOwn(GERMAN_AUTH_ERRORS, detail?.code) ? GERMAN_AUTH_ERRORS[detail.code] : getAuthText(locale, fallback);
 }

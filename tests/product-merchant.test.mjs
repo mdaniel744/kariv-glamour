@@ -189,7 +189,7 @@ test('structured offers identify the approved assigned dealer across languages',
     const { seller } = buildProductMerchantSchema(product, { ...options, locale }).offers;
     assert.deepEqual(seller, {
       '@type': 'Organization', '@id': 'https://24kariv.com/dealer-profile/dealer-alpha#dealer',
-      name: 'Atelier Alpha', url: 'https://24kariv.com/dealer-profile/dealer-alpha',
+      name: 'Atelier Alpha', url: 'https://24kariv.com' + (locale === 'de' ? '' : '/' + locale) + '/dealer-profile/dealer-alpha',
     });
   }
   assert.equal(buildProductMerchantSchema({ ...product, dealerId: null }, options).offers, undefined);
@@ -210,7 +210,7 @@ test('German EUR offers disclose free German delivery and separate handling and 
   for (const interval of [german.deliveryTime.handlingTime, german.deliveryTime.transitTime]) {
     assert.deepEqual(interval, { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' });
   }
-  assert.equal(buildProductMerchantSchema(product, options).offers.shippingDetails, undefined);
+  assert.deepEqual(buildProductMerchantSchema(product, options).offers.shippingDetails, german);
 });
 
 test('visible product and card prices use the same helpers as structured data and unavailable purchases are disabled', () => {
@@ -226,6 +226,6 @@ test('visible product and card prices use the same helpers as structured data an
   assert.doesNotMatch(detail, /canRequestWatch|availability_request/);
   assert.match(detail, /if \(!canPurchase\) return/);
   const route = readFileSync(new URL('../app/[locale]/product/[slug]/page.jsx', import.meta.url), 'utf8');
-  assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy \}\)/);
+  assert.match(route, /buildProductMerchantSchema\(displayProduct, \{ locale, url: productUrl, purchasePolicy: rawPurchasePolicy \}\)/);
   assert.doesNotMatch(route, /PreOrder|referenceNumber \|\| undefined|salePrice \|\| product\.price/);
 });

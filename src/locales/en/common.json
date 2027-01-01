@@ -6,6 +6,7 @@
   "next": "Next",
   "page": "Page",
   "error": "Something went wrong",
+  "retry": "Try again",
   "addToCart": "Add to Cart",
   "addToWishlist": "Add to Wishlist",
   "removeFromWishlist": "Remove from Wishlist",
@@ -26,6 +27,7 @@
   "price": "Price",
   "priceUnavailable": "Price unavailable",
   "currentlyUnavailable": "Currently unavailable",
+  "priceWithVat": "Includes 19% VAT",
   "brand": "Brand",
   "allBrands": "All Brands",
   "newsletter": "Newsletter",
@@ -63,6 +65,7 @@
     "mensWatches": "Mens Watches",
     "womensWatches": "Womens Watches",
     "searchResults": "Search results for \"{{query}}\"",
+    "loadError": "Could not load watch listings.",
     "noWatchesFound": "No watches found matching your criteria.",
     "showResults": "Show {{count}} Results",
     "filters": "Filters",
@@ -120,7 +123,7 @@
     },
     "buyerProtection": {
       "title": "Buyer Protection",
-      "description": "Buying from a dealer on 24kariv.com? Check who sells and ships the watch, which payment terms apply and how to request a return or report a problem."
+      "description": "Place a binding order with a dealer, pay after receiving your invoice and learn how Kariv Buyer Protection works."
     },
     "customerService": {
       "title": "Customer Service",
@@ -147,50 +150,17 @@
     "hero": {
       "slide1": {
         "eyebrow": "Independent Watch Marketplace",
-        "title1": "Find",
-        "title2": "your",
-        "title3": "next",
-        "title4": "watch.",
+        "opening": "Santos, Nautilus",
+        "or": "or",
+        "highlight": "Submariner?",
         "description": "Browse new, pre-owned and vintage watches from verified independent dealers. Open a listing to see who is offering the watch and what comes with it.",
         "cta": "Explore Watches"
       },
-      "slide2": {
-        "eyebrow": "Watch Collections",
-        "title1": "World-class",
-        "title2": "brands —",
-        "title3": "each with its",
-        "title4": "own story.",
-        "description": "Explore watch collections, model histories and reference guides to help you choose your next watch.",
-        "cta": "Explore Brands"
-      },
-      "slide3": {
-        "eyebrow": "Kariv Security",
-        "title1": "Every listing",
-        "title2": "deserves",
-        "title3": "clear details",
-        "title4": "and accountability.",
-        "description": "We require genuine watches and review submitted listing information. Physical authentication is identified separately when documented for a specific watch.",
-        "cta": "Our Process"
-      },
-      "slide4": {
-        "eyebrow": "Sell & Trade",
-        "title1": "Sell or trade",
-        "title2": "your watch —",
-        "title3": "fair and",
-        "title4": "transparent.",
-        "description": "Ask marketplace support how to approach a dealer about a sale or trade-in. Each dealer decides which watches to consider.",
-        "cta": "Enquire about your watch"
-      },
-      "prevSlide": "Previous slide",
-      "nextSlide": "Next slide",
-      "slideN": "Slide {{n}}",
       "searchLabel": "Search watches",
       "searchPlaceholder": "Search watches, models or references...",
       "searchCta": "Search watches",
       "popularSearches": "Popular",
-      "certified": "Selected pre-owned",
-      "underTen": "Under €10,000",
-      "imageAlt": "Watch displayed on Kariv's independent marketplace"
+      "imageAlt": "Rolex Submariner with a blue dial and steel and gold bracelet"
     },
     "brandMarquee": {
       "title": "Browse Watches by Brand",
@@ -313,7 +283,7 @@
       "conditionReportDesc": "Check the dealer’s condition notes and photos"
     },
     "dealerProfile": {
-      "businessRole": "When you buy a watch listed here, your seller is {{dealer}}. Check the listing and checkout for the payment and protection options for that watch.",
+      "businessRole": "{{dealer}} sells you the watch and is your contractual partner. Kariv handles the order and issues the invoice on the dealer’s behalf.",
       "about": "About {{dealer}}",
       "watches": "Watches offered by {{dealer}}",
       "active": "Active listings",
@@ -379,6 +349,7 @@
       "free": "Free",
       "total": "Total",
       "checkout": "Checkout",
+      "checkoutFirstItemNote": "Watches are ordered individually. Start with the first watch in your basket.",
       "trustSecure": "Secure encrypted checkout",
       "trustShipping": "The listing dealer arranges insured delivery to Germany.",
       "trustAuth": "Review each watch’s authenticity information"
@@ -394,7 +365,7 @@
       "storyTitle2": "and the dealer",
       "storyP1": "Two watches with the same reference can have very different histories. Start with the dealer’s photographs and condition notes. Check the bracelet length, service records and which box or papers are included.",
       "storyP2": "The dealer describes the watch, sets the price and handles fulfilment. If a service date is missing or a part appears to have been replaced, ask the dealer about that particular watch before placing your order.",
-      "storyP3": "Kariv verifies dealer accounts and provides the marketplace search, messaging and order tools. Contact marketplace support if you need help using your account or following up on an order.",
+      "storyP3": "Kariv verifies dealer accounts and acts as the intermediary. Your order with the dealer is binding. Pay by bank transfer once you receive the invoice in your order details.",
       "storyAlt": "Luxury watch craftsmanship",
       "valuesEyebrow": "Our Principles",
       "valuesTitle": "What Guides Us",
@@ -434,7 +405,7 @@
       "independenceTitle": "Independent from watch manufacturers",
       "independenceDesc": "Kariv Glamour is not affiliated with, endorsed by or sponsored by the watch brands displayed on this site, and is not their authorised dealer. Brand names, logos and model names belong to their respective owners and are used to identify the watches offered.",
       "purchaseTitle": "Checkout and buyer protection",
-      "purchaseDesc": "The order identifies the selling dealer and the payment instructions. Standard dealer checkout and an order expressly marked as protected have different payout terms. Read the buyer protection guide before you pay.",
+      "purchaseDesc": "You place a binding order with the named dealer. Pay by bank transfer after receiving the invoice and before dispatch. With Kariv Buyer Protection, you have up to 14 days from confirmed delivery to inspect the watch. An open case pauses payout to the dealer.",
       "operatorTitle": "Who operates 24kariv.com",
       "operatorIntro": "24kariv.com is operated by",
       "companyDetailsLink": "Full company details in the Impressum",
@@ -475,6 +446,10 @@
         {
           "q": "Where should I send a return?",
           "a": "Notify the selling dealer and obtain the return address for that order before sending the watch. Use the order page to report a problem with a protected order. Kariv support can help if you cannot reach the dealer."
+        },
+        {
+          "q": "When does my order become binding and when do I pay?",
+          "a": "By selecting “Place order with obligation to pay”, you commit to buying the watch from the named dealer. Transfer the total only after receiving the invoice and before dispatch. Previous non-binding enquiries remain enquiries and do not automatically become orders."
         }
       ]
     },
@@ -601,6 +576,8 @@
       "guarantee1Reviewed": "Listing information reviewed; physical authentication not documented",
       "guarantee1Pending": "Physical authentication not documented; ask the seller for details",
       "guarantee2": "See delivery destinations and shipping terms",
+      "germanDelivery": "Free insured delivery within Germany only. After payment is confirmed, the dealer prepares your order in {{handlingMinDays}}–{{handlingMaxDays}} working days. Transit takes another {{transitMinDays}}–{{transitMaxDays}} working days.",
+      "germanReturns": "For deliveries within Germany, consumers generally have 14 days from receipt to withdraw. If you change your mind, you pay for return shipping. The dealer pays for a valid defect claim.",
       "guarantee3": "14-day withdrawal for eligible consumer purchases",
       "guarantee3Final": "See return terms — statutory rights remain unaffected",
       "guarantee4": "Transparent condition grading",
@@ -636,9 +613,33 @@
       }
     },
     "checkout": {
+      "invoice": {
+        "title": "Complete your order",
+        "method": "Delivery within Germany only. Pay in euros by bank transfer after receiving the invoice and before dispatch.",
+        "payment": "Kariv issues the invoice on the dealer’s behalf. Transfer the total to Kariv Glamour s.r.o. within 24 hours of invoice approval. Use only the payment details on the approved invoice in your order details.",
+        "delivery": "Insured delivery within Germany usually takes 2–6 working days after receipt of payment is confirmed.",
+        "estimate": "Estimated delivery if payment arrives promptly",
+        "binding": "You are placing a binding order with {{seller}}. Pay after receiving the invoice.",
+        "due": "Total including VAT and shipping",
+        "confirmation": "You have placed a binding order with {{seller}}. Pay by bank transfer only after receiving the approved invoice and before dispatch. The 24-hour payment period starts when the invoice is approved. You will find it in your order details.",
+        "unsent": "We could not confirm that the email was sent. Save your order reference and access link. Please do not order this watch again.",
+        "open": "View order details"
+      },
       "optionalPhone": "Phone number (optional)",
+      "feedback": {
+        "hold": "Please wait before paying. Check the payment status in your order details or contact customer service.",
+        "price": "The price has changed. Review and confirm the new total.",
+        "changed": "The offer has changed. Review and confirm the updated offer and purchase terms.",
+        "address": "Check the full delivery address and postcode.",
+        "billing": "Check your email address and full billing address.",
+        "review": "Kariv needs to review this order first. Contact customer service.",
+        "limit": "You have reached the order limit. Contact customer service.",
+        "retry": "We couldn’t confirm the order. Check your orders and try again with the same order reference.",
+        "reopen": "Reopen checkout and review your details."
+      },
       "orderFailed": "Your order could not be confirmed. Please try again.",
       "orderReceived": "Your order has been received. Use the payment details and transfer reference for this order when making your bank transfer.",
+      "reservedUntil": "Reserved until {{deadline}} (Berlin time). Do not transfer funds after the deadline. If you have already sent payment, upload proof or contact customer service.",
       "transferDetails": "Bank transfer to Kariv Glamour s.r.o.",
       "transferReference": "Transfer reference",
       "askEuroPrice": "Ask the dealer for a listing price in euros",
@@ -661,6 +662,18 @@
       "deliveryAddress": "Delivery Address",
       "deliveryDesc": "Where should we deliver your watch?",
       "useBillingAsDelivery": "Use billing address as delivery address",
+      "billingCountry": "Billing country",
+      "deliveryCountry": "Delivery country",
+      "chooseDeliveryCountry": "Select delivery country",
+      "unsupportedDestination": "We do not deliver to this address. Enter a delivery address in Germany.",
+      "germanPostalCodeHint": "Enter a valid five-digit German postcode.",
+      "deliveryCountryHint": "Select your delivery country to see the delivery estimate.",
+      "estimatedDelivery": "Estimated delivery if payment arrives immediately",
+      "freeDeliveryEstimate": "Estimated delivery (free shipping) · {{range}}",
+      "deliveryCalculation": "For deliveries within Germany, allow {{handlingMin}}–{{handlingMax}} working days for processing and {{min}}–{{max}} working days for transit. Working days are Monday to Saturday, excluding national holidays. Orders placed from {{cutoff}} (Berlin time) or on a non-working day are counted from the next working day.",
+      "shippingPolicyLink": "Shipping information",
+      "returnPostage": "You can withdraw within 14 days of receipt. If you change your mind, you pay for return shipping. For a valid defect claim, the dealer covers the return cost.",
+      "returnsPolicyLink": "Returns and refunds",
       "differentDelivery": "Different delivery address",
       "fullName": "Full Name",
       "street": "Street Address",
@@ -741,13 +754,13 @@
       "hero": {
         "eyebrow": "Buyer Protection",
         "title": "Kariv Buyer Protection",
-        "description": "You buy from the independent dealer named in the listing. When you order through Kariv, you pay Kariv Glamour s.r.o. The 14-day Buyer Protection is included automatically at no extra charge.",
+        "description": "You place a binding order with the named dealer and pay by bank transfer after receiving the invoice. For purchases with Kariv Buyer Protection you have up to 14 days from confirmed delivery to inspect the watch.",
         "primaryCta": "Shop Watches",
         "secondaryCta": "How Buyer Protection Works",
         "imageAlt": "Support with a watch purchase",
         "protectedPurchase": "Purchase support",
         "badges": [
-          "Order-specific payment terms",
+          "Binding order",
           "Authenticity information",
           "Applicable return rights",
           "Delivery terms",
@@ -759,8 +772,8 @@
         "title": "Understand Your Purchase",
         "items": [
           {
-            "title": "Payment Terms for Your Order",
-            "text": "Kariv Glamour s.r.o. receives your payment and holds the purchase price in escrow until release to the dealer. The buyer fee is €0. You can order as a guest."
+            "title": "Ordering from a dealer",
+            "text": "You can also place a binding order as a guest. Check the seller’s identity before you buy and keep your order confirmation."
           },
           {
             "title": "Commitment to Authenticity",
@@ -776,7 +789,7 @@
           },
           {
             "title": "Delivery by the Dealer",
-            "text": "The listing dealer dispatches the watch. Check the delivery destination, tracking and applicable insurance before ordering."
+            "text": "The dealer ships after receipt of payment is confirmed. New orders include free insured delivery within Germany only."
           },
           {
             "title": "Kariv Customer Support",
@@ -785,42 +798,42 @@
         ]
       },
       "howItWorks": {
-        "title": "How Kariv Buyer Protection Works",
+        "title": "How to buy your watch",
         "steps": [
           {
             "title": "Choose Your Watch",
-            "text": "Review the seller and the watch’s reference, condition, photos, included accessories, service records, price and delivery terms before ordering."
+            "text": "Check the seller, condition, accessories, price and delivery terms. Select “Buy now” or add the watch to your basket."
           },
           {
-            "title": "Review the Payment Instructions",
-            "text": "Immediately after checkout, open your secure order page for the bank details of Kariv Glamour s.r.o. and the reference to use for your transfer."
+            "title": "Place a binding order",
+            "text": "Check your details and the total. By selecting “Place order with obligation to pay”, you buy from the named dealer. You will receive an order confirmation."
           },
           {
-            "title": "The Dealer Dispatches the Watch",
-            "text": "The dealer arranges shipment to the address agreed for the order. Follow the tracking details supplied for the shipment and ask the dealer about any delivery restrictions."
+            "title": "Check and pay the invoice",
+            "text": "Kariv issues the invoice on the dealer’s behalf. Transfer the purchase price in euros before dispatch. Use only the bank details on the approved invoice in your order."
           },
           {
-            "title": "Inspect Your Watch",
-            "text": "After delivery, you have time to inspect the watch, compare it with the product listing, and confirm that the condition, documents, and accessories match the description."
+            "title": "Insured shipping",
+            "text": "Once payment is confirmed, the dealer usually needs 1–3 working days to prepare your order and a further 1–3 working days for delivery within Germany."
           },
           {
-            "title": "Confirm acceptance or report a problem",
-            "text": "After delivery, confirm that the watch matches its description and that you are satisfied with its authenticity to authorise earlier release. If you have concerns, open a case within 14 days."
+            "title": "Inspect your watch",
+            "text": "Compare the watch, paperwork and accessories with the listing. You can then explicitly approve payment to the dealer."
           },
           {
-            "title": "Support Is Available",
-            "text": "If something is wrong, Kariv Glamour support helps guide the next steps, including return, refund, or dispute review where applicable."
+            "title": "Report a problem",
+            "text": "Report any issue from your order page within 14 days of confirmed delivery. An open case pauses the payout until resolved."
           }
         ]
       },
       "escrow": {
-        "title": "How the 14-day escrow works",
-        "intro": "Kariv Glamour s.r.o. holds the purchase price in escrow. You have 14 days from confirmed delivery to compare the watch, accessories and papers with the listing and check authenticity.",
+        "title": "Buyer protection and the 14-day inspection period",
+        "intro": "For protected orders, Kariv Glamour s.r.o. holds the purchase price until release. You have 14 days from confirmed delivery to check authenticity, accessories and paperwork.",
         "highlight": "Your express confirmation permits an earlier payout to the dealer. Otherwise, Kariv may release the funds after the inspection period. An open case holds the dealer payout until it is resolved.",
         "points": [
           "The dealer on the listing is the seller of the watch.",
-          "Kariv Glamour s.r.o. is the payment recipient for purchases through Kariv.",
-          "The inspection period begins at delivery, after payment and dispatch.",
+          "For protected purchases, Kariv Glamour s.r.o. accepts payment on the dealer’s behalf.",
+          "The inspection period starts on confirmed delivery.",
           "Guests can also open a case from their secure order page.",
           "Payments arranged outside the platform do not receive Kariv escrow handling."
         ],
@@ -877,14 +890,15 @@
         ],
         "eligibilityNote": "A 14-day withdrawal period or an escrow inspection period does not shorten applicable rights for defects, misdescription or authenticity issues. The Returns and Refunds policy explains the relevant process.",
         "returnsTitle": "How to Request a Return",
+        "withdrawalLink": "Withdraw from the contract",
         "returnSteps": [
           {
             "title": "Notify the Selling Dealer",
-            "text": "To withdraw, notify the seller within the applicable deadline; you do not need a reason. Kariv support can help. Report product concerns promptly with your order number and available details."
+            "text": "Use the online withdrawal option within the deadline or notify the dealer or Kariv by email. No reason is needed."
           },
           {
             "title": "Return the Watch Safely",
-            "text": "Confirm the return address and follow the applicable return deadline. Use secure packaging and return the included accessories and documents. Keep proof of dispatch; request suitable insured shipping instructions."
+            "text": "Return the watch to the dealer within 14 days of withdrawing. Confirm the address and insured shipping method. Pack the watch, accessories and papers securely and keep proof of dispatch."
           },
           {
             "title": "Receive Your Refund",
@@ -916,7 +930,7 @@
       },
       "shipping": {
         "title": "Shipment by the Listing Dealer",
-        "intro": "The dealer arranges delivery. Eligible watches must be sent by a tracked, appropriately insured service under the shipping policy. Confirm the destination, delivery estimate and insurance for your shipment before paying.",
+        "intro": "The dealer delivers within Germany only. After payment is confirmed, allow 1–3 working days for processing and a further 1–3 working days for insured shipping. Working days are Monday to Saturday, excluding national holidays.",
         "points": [
           "Insurance applicable to the shipment",
           "Tracking number required",
@@ -946,7 +960,7 @@
         "appliesTitle": "Check the Terms for Your Order",
         "applies": [
           "Identify the dealer and check how to contact the business.",
-          "Use the payment instructions confirmed by Kariv for your order.",
+          "Pay by bank transfer only after receiving the invoice. Observe the deadline in your order.",
           "Keep access to your secure order page, including when you purchase as a guest.",
           "Read the applicable withdrawal, return and complaint information.",
           "Inspect the watch with reasonable care and keep the included accessories.",
@@ -998,12 +1012,16 @@
         "title": "Frequently Asked Questions",
         "items": [
           {
-            "q": "What is Kariv Buyer Protection?",
-            "a": "Buyer Protection covers payments made through our checkout. Kariv holds the purchase price while you inspect the delivered watch and pauses dealer payout if you open a case. There is no buyer fee."
+            "q": "When will I receive an invoice?",
+            "a": "After you place a binding order, Kariv issues an invoice on the dealer’s behalf. The approved invoice appears in your order details. Transfer the amount before dispatch within the stated deadline, using only the details on that invoice."
           },
           {
-            "q": "How does the Kariv Escrow Service work?",
-            "a": "You transfer the purchase price to Kariv Glamour s.r.o. Confirmed delivery starts the 14-day inspection period. Confirming receipt, conformity and authenticity permits earlier release. An open case pauses payout."
+            "q": "What is Kariv Buyer Protection?",
+            "a": "For protected purchases, Kariv holds the purchase price during the inspection period after delivery. An open case pauses payout to the dealer. This protection is free for buyers."
+          },
+          {
+            "q": "How does the dealer receive payment?",
+            "a": "For protected purchases, Kariv can pay the dealer after the 14-day period from confirmed delivery and the required checks. You may expressly authorise earlier release after inspection. An open case pauses payout."
           },
           {
             "q": "How long do I have to inspect my watch?",
@@ -1019,7 +1037,7 @@
           },
           {
             "q": "Are shipments insured?",
-            "a": "The dealer arranges shipping. For eligible orders the shipping policy requires tracking and appropriate insurance. Ask the dealer to confirm the coverage and delivery arrangements for your watch."
+            "a": "Yes. New orders are delivered within Germany by the dealer with insurance and tracking at no charge. Earlier orders retain the shipping terms agreed at purchase."
           },
           {
             "q": "Who pays for return shipping?",
@@ -1030,8 +1048,8 @@
             "a": "Keep the original packaging, shipping materials, box, papers, warranty card, certificate, links, tags, service documents, and all accessories until you are certain you are keeping the watch."
           },
           {
-            "q": "Does standard checkout include escrow?",
-            "a": "Yes. Every new purchase through Kariv checkout includes 14-day escrow protection at no extra charge, including guest purchases."
+            "q": "Does protection apply to guest orders?",
+            "a": "Yes. Guests with protected orders can report a problem from their secure order page during the inspection period of up to 14 days."
           },
           {
             "q": "Can I return a watch because I changed my mind?",
@@ -1042,8 +1060,8 @@
             "a": "Document the damage immediately with photos and contact Kariv Glamour support. Keep all packaging and do not discard any shipping materials until the case is reviewed."
           },
           {
-            "q": "What if I suspect the watch is counterfeit?",
-            "a": "Contact the seller and Kariv support promptly with the order number and any photos or records. Keep the watch and documents available for review. An escrow or return period does not shorten applicable legal remedies for an authenticity issue."
+            "q": "What should I do if I suspect a counterfeit?",
+            "a": "Contact the seller and Kariv support promptly with your order number and photos or supporting documents. Keep the watch and paperwork available for inspection. The inspection period does not limit statutory rights concerning authenticity."
           }
         ]
       },

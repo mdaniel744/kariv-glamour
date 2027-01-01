@@ -1,4 +1,7 @@
 import test from 'node:test';
+import * as browse from '../src/lib/browseCopy.js';
+import * as locales from '../src/lib/locales.js';
+import * as editions from '../src/lib/watchResearch/editions.js';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { compileFunction } from 'node:vm';
@@ -76,22 +79,22 @@ test('canonical aliases have no chains, preserve brand and cannot cross differen
       assert.equal(String(target.pageData.clientFilter || ''), String(route.pageData.clientFilter || ''));
     }
   }
-  for (const locale of ['en', 'de']) {
-    const titles = routes.filter((route) => canonicalSeoSlug(route, routes) === route.slug).map((route) => getResearchArticle(route, locale).title);
+  for (const locale of locales.SUPPORTED_LOCALES) {
+    const titles = routes.filter((route) => canonicalSeoSlug(route, routes) === route.slug).map((route) => editions.researchEdition(route, locale).title);
     assert.equal(new Set(titles).size, titles.length, locale + ' canonical titles must be unique');
   }
 });
 
-test('canonical identity stays on 24kariv despite old environment values and indexes just the German canonical', () => {
+test('each edition has an independent canonical and reciprocal language URLs on 24kariv despite old environment values', () => {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
   process.env.NEXT_PUBLIC_SITE_URL = 'https://karivglamour.com';
   try {
     assert.equal(getSiteUrl(), 'https://24kariv.com');
-    for (const locale of ['en', 'de']) {
+    for (const locale of locales.SUPPORTED_LOCALES) {
       const metadata = localizedMetadata({ locale, path: 'rolex-maintenance', title: 'Rolex care', description: 'Care guide' });
-      assert.equal(metadata.alternates.canonical, '/rolex-maintenance');
-      assert.equal(metadata.alternates.languages, undefined);
-      assert.equal(metadata.robots.index, locale === 'de');
+      assert.equal(metadata.alternates.canonical, locales.languagePath('/rolex-maintenance', locale));
+      assert.deepEqual(metadata.alternates.languages, locales.languageUrls('/rolex-maintenance'));
+      assert.equal(metadata.robots.index, true);
     }
   } finally {
     if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
@@ -144,6 +147,7 @@ test('every brand guide server-renders one heading, meaningful content and click
   const imports = {
     'react/jsx-runtime': jsxRuntime,
     'next/link': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children),
+    '@/lib/locales': locales,
     '@/lib/brandSeoRegistry': { SEO_LANDING_ROUTES: routes },
     '@/lib/watchResearch/articles': { getResearchArticle, canonicalSeoSlug },
     '@/lib/watchResearch/sources': { SOURCES, REVIEW_DATE },
@@ -178,7 +182,7 @@ test('every brand guide server-renders one heading, meaningful content and click
   ]) for (const locale of ['de', 'en', 'cs']) {
     const route = routes.find((item) => item.slug === slug);
     const html = renderToStaticMarkup(React.createElement(Article, { route, locale, compact: true }));
-    assert.ok(html.includes(`href="${path}"`), `${locale}/${slug} should link to ${path}`);
+    assert.ok(html.includes(`href="${locales.languagePath(path, locale)}"`), `${locale}/${slug} should link to ${path}`);
   }
   const knownPaths = new Set([
     '/', '/guides',
@@ -186,13 +190,16 @@ test('every brand guide server-renders one heading, meaningful content and click
     ...routes.flatMap((route) => ['/' + route.slug, '/brands/' + route.brandSlug]),
     ...EDITORIAL_GUIDES.map((guide) => '/guides/' + guide.slug),
   ]);
+  const localPaths = Object.fromEntries(['de', 'en', 'cs'].map(locale =>
+    [locale, new Set([...knownPaths].map(path => locales.languagePath(path, locale)))],
+  ));
   for (const route of routes.filter((item) => item.pageData.isGuide)) for (const locale of ['en', 'de', 'cs']) {
     const html = renderToStaticMarkup(React.createElement(Article, { route, locale }));
     if (route.slug === 'omega-speedmaster-oder-seamaster') {
-      for (const slug of ['speedmaster', 'seamaster']) assert.ok(html.includes(`href="/omega/${slug}"`));
+      for (const slug of ['speedmaster', 'seamaster']) assert.ok(html.includes(`href="${locales.languagePath("/omega/" + slug, locale)}"`));
     }
     if (route.slug === 'grand-seiko-snowflake-vs-shunbun') {
-      for (const slug of ['grand-seiko-snowflake', 'grand-seiko-shunbun']) assert.ok(html.includes(`href="/${slug}"`));
+      for (const slug of ['grand-seiko-snowflake', 'grand-seiko-shunbun']) assert.ok(html.includes(`href="${locales.languagePath(slug, locale)}"`));
     }
     assert.equal((html.match(/<h1\b/g) || []).length, 1, route.slug);
     assert.doesNotMatch(html, /<time\b|min read|Min\. Lesezeit|Sources checked on/);
@@ -200,7 +207,7 @@ test('every brand guide server-renders one heading, meaningful content and click
     assert.match(html, /<figure/);
     assert.match(html, /loading="eager"/);
     for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-      if (href.startsWith('/')) assert.ok(knownPaths.has(href), href);
+      if (href.startsWith('/')) assert.ok(localPaths[locale].has(href), href);
       if (href.startsWith('#')) assert.ok(html.includes('id="' + href.slice(1) + '"'), href);
       if (href.startsWith('https:')) assert.ok(Object.values(SOURCES).some((source) => source.url === href), href);
     }
@@ -225,6 +232,7 @@ test('each brand directory renders its entire canonical collection, shopping and
     'react/jsx-runtime': jsxRuntime,
     'next/link': ({ href, children }) => React.createElement('a', { href }, children),
     '@/lib/brandCollectionRegistry': { BRAND_COLLECTION_GROUPS, BRAND_DIRECTORY_LINKS },
+    '@/lib/locales': locales,
     '@/lib/brandSeoRegistry': { SEO_LANDING_ROUTES: routes },
     '@/lib/watchResearch/articles': { canonicalSeoSlug, getResearchArticle },
     '@/lib/localizedHref': { localizedHref },
@@ -253,6 +261,7 @@ test('German brand pages have one server-rendered canonical collection and bread
   const BrandPage = loadSource('app/[locale]/brands/[slug]/page.jsx', {
     'react/jsx-runtime': jsxRuntime, 'next/navigation': {},
     '@/components/seo/BrandDirectory': () => null, '@/components/next-pages/BrandRouteClient': () => null,
+    '@/lib/browseCopy': browse, '@/components/seo/LocalizedCatalog': () => null,
     '@/lib/base44Server': { getBrandPageData: async () => ({ brand: summaries, products: [], collections: [] }) },
     '@/lib/constants': { BRAND_DATA }, '@/lib/brandCatalogProduct': { brandCatalogProduct: product => product },
     '@/lib/seo': seo, '@/lib/contentIndexing': contentIndexing,
@@ -281,5 +290,80 @@ test('German brand pages have one server-rendered canonical collection and bread
   assert.equal(clients.length, BRAND_DATA.length);
   for (const [, path] of clients) {
     assert.doesNotMatch(read('src/' + path + '.jsx'), /application\/ld\+json|document\.head\.appendChild/);
+  }
+});
+
+test('French and Spanish guide pages expose localized article pages, source links and navigation', async () => {
+  const imports = {
+    'react/jsx-runtime': jsxRuntime,
+    'next/link': ({ href, children }) => React.createElement('a', { href }, children),
+    'next/navigation': { notFound() { throw new Error('404'); }, permanentRedirect(path) { throw new Error('308 ' + path); } },
+    '@/lib/locales': locales, '@/lib/seo': seo, '@/lib/browseCopy': browse,
+    '@/lib/brandSeoRegistry': { SEO_LANDING_ROUTES: routes, getSeoLandingRoute: slug => routes.find(route => route.slug === slug) },
+    '@/lib/watchResearch/articles': { canonicalSeoSlug },
+    '@/lib/watchResearch/editions': editions,
+    '@/lib/watchResearch/media': { getGuideMedia },
+    '@/lib/watchResearch/sources': { SOURCES },
+    '@/lib/seoProductLinks': { loadCommercialPage: async () => ({ links: [] }) },
+    '@/components/shared/MediaImage': ({ src, alt }) => React.createElement('img', { src, alt }),
+    '@/components/seo/RelatedProductLinks': () => null,
+    '@/components/guides/BrandResearchArticle': () => null,
+    '@/components/next-pages/SeoLandingRouteClient': () => null,
+  };
+  imports['@/components/guides/ResearchSources'] = loadSource('src/components/guides/ResearchSources.jsx', imports);
+  const pages = loadSource('app/[locale]/[slug]/page.jsx', imports);
+  for (const route of routes.filter(item => item.pageData.isGuide && item.slug === canonicalSeoSlug(item, routes))) {
+    for (const locale of ['fr', 'es']) {
+      const params = { locale, slug: route.slug };
+      const expected = editions.researchEdition(route, locale);
+      const html = renderToStaticMarkup(await pages.default({ params }));
+      const meta = await pages.generateMetadata({ params });
+      const [page, crumbs] = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+      assert.equal(meta.alternates.canonical, locales.languagePath(route.slug, locale));
+      assert.equal(page.url, getSiteUrl() + meta.alternates.canonical);
+      assert.equal(page.inLanguage, locale);
+      assert.equal(page.headline, expected.title);
+      assert.equal(page.description, expected.excerpt);
+      assert.equal(crumbs.itemListElement.at(-1).item, page.url);
+      assert.equal((html.match(/<h1\b/g) || []).length, 1);
+      assert.ok(html.includes('href="' + locales.languagePath('guides', locale) + '"'));
+      assert.ok(html.includes('href="' + locales.languagePath('brands/' + route.brandSlug, locale) + '"'));
+      assert.match(html, locale === 'fr' ? /Sources et lectures complémentaires/ : /Fuentes y lecturas recomendadas/);
+      assert.ok(expected.sources.length > 0);
+      for (const source of expected.sources) assert.ok(html.includes(SOURCES[source].url.replaceAll('&', '&amp;')));
+    }
+  }
+});
+
+test('localized brand directories expose the correct collection, guide, shop and breadcrumb URLs without client hydration', () => {
+  const Directory = loadSource('src/components/seo/LocalizedCatalog.jsx', {
+    'react/jsx-runtime': jsxRuntime,
+    'next/link': ({ href, children }) => React.createElement('a', { href }, children),
+    '@/lib/locales': locales, '@/lib/seo': seo, '@/lib/browseCopy': browse,
+    '@/lib/brandCollectionRegistry': { BRAND_COLLECTION_GROUPS }, '@/lib/brandSeoRegistry': { SEO_LANDING_ROUTES: routes },
+    '@/lib/watchResearch/brands': { BRAND_RESEARCH }, '@/lib/watchResearch/czech': { CZECH_BRAND_PROFILES },
+    '@/lib/watchResearch/articles': { canonicalSeoSlug }, '@/lib/watchResearch/editions': editions,
+    '@/components/next-pages/LocalizedWatchGrid': () => null, './RelatedProductLinks': () => null,
+  }).default;
+  for (const brand of Object.values(BRAND_COLLECTION_GROUPS)) {
+    for (const locale of ['en', 'cs', 'fr', 'es']) {
+      const html = renderToStaticMarkup(React.createElement(Directory, {
+        locale, name: brand.brandName, slug: brand.brandSlug, products: [],
+      }));
+      const [page, crumbs] = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+      assert.equal(page.inLanguage, locale);
+      assert.equal(page.url, getSiteUrl() + locales.languagePath('brands/' + brand.brandSlug, locale));
+      assert.equal(crumbs.itemListElement.at(-1).item, page.url);
+      assert.equal((html.match(/<h1\b/g) || []).length, 1);
+      const hrefs = new Set([...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
+      for (const link of hrefs) assert.ok(link === '/' + locale || link.startsWith('/' + locale + '/'), link);
+      for (const collection of brand.collections) {
+        assert.ok(hrefs.has(locales.languagePath(brand.pathPrefix + '/' + collection.slug, locale)));
+      }
+      for (const guide of routes.filter(item => item.brandSlug === brand.brandSlug && item.pageData.isGuide && item.slug === canonicalSeoSlug(item, routes))) {
+        assert.ok(hrefs.has(locales.languagePath(guide.slug, locale)), guide.slug);
+      }
+      assert.ok(hrefs.has(locales.languagePath('shop?brand=' + encodeURIComponent(brand.brandName), locale)));
+    }
   }
 });

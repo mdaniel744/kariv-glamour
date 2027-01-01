@@ -38,11 +38,12 @@ test('new checkout always includes protection and drops cached direct-payment ro
   assert.equal(checkoutPath('watch'), '/checkout/watch');
 });
 
-test('invoice checkout requires current dealer approval, name and German terms', () => {
+test('invoice checkout requires current dealer approval, name and supported language', () => {
   const purchasePolicy = { dealerId: 'seller', sellerApproved: true, sellerName: 'Uhrenhaus', purchaseRoute: 'invoice_order' };
   const product = { dealerId: 'seller', purchasePolicy };
   assert.equal(readPurchasePolicy(product, 'de').purchaseRoute, 'invoice_order');
-  assert.equal(readPurchasePolicy(product, 'en').purchaseRoute, 'manual_review');
+  for (const locale of ['en','cs','fr','es']) assert.equal(readPurchasePolicy(product, locale).purchaseRoute, 'invoice_order');
+  assert.equal(readPurchasePolicy(product, 'it').purchaseRoute, 'manual_review');
   for (const change of [{ sellerApproved: false }, { sellerName: '' }, { purchaseRoute: 'availability_request' }, { dealerId: 'old' }]) {
     assert.equal(readPurchasePolicy({ ...product, purchasePolicy: { ...purchasePolicy, ...change } }).purchaseRoute, 'manual_review');
   }

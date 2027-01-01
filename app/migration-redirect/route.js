@@ -1,3 +1,4 @@
+import { localizedHref } from '@/lib/localizedHref';
 import { getProductBySlug, getLegalPageBySlug, getBrandPageData, getDealerPageData } from '@/lib/base44Server';
 import { getPublishedGuide } from '@/lib/publishedGuides';
 import { resolveLegacyDestination, migrationLocation } from '@/lib/legacyStorefront';
@@ -19,7 +20,7 @@ export async function GET(request) {
   try {
     const destination = await resolveLegacyDestination(path, data);
     if (!destination) return missing();
-    headers.Location = migrationLocation(destination, new URL(request.url).searchParams,
+    headers.Location = migrationLocation(localizedHref(destination, request.headers.get('x-kariv-legacy-locale')), new URL(request.url).searchParams,
       request.headers.get('x-kariv-legacy-origin'));
     return new Response(null, { status: 308, headers });
   } catch (error) {

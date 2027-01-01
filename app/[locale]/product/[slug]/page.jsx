@@ -7,9 +7,9 @@ import { productSlug } from '@/lib/slug';
 import { listingNavigation } from '@/lib/listingNavigation';
 import { buildProductMerchantSchema, productMetaDescription, productMetaTitle } from '@/lib/productMerchant';
 import { isProductIndexable } from '@/lib/productIndexing';
-import { applyListingEditorial, dealerNarrative } from '@/lib/listingEditorial';
+import { localizedHref } from '@/lib/localizedHref';
+import { productEdition, productForClient } from '@/lib/productEdition';
 import { projectListingPhotoFields } from '@/lib/listingPhotoText';
-import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { CurrencyProvider } from '@/lib/currencyContext';
 import { getProductPurchasePolicy } from '@/lib/purchasePolicyServer';
 import { publicPurchasePolicy } from '@/lib/purchasePolicyUi';
@@ -23,6 +23,15 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+function localizedPhotos(product, locale) {
+  const photos = projectListingPhotoFields(product, locale);
+  if (locale === 'de') return photos;
+  // Untranslated image fields in the German projection must not become
+  // captions in another language. The gallery supplies its localized title
+  // and position for every image without an approved translation.
+  return { imageAlts: [], imageTitles: [], imageDescriptions: [], ...photos };
+}
+
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
   if (!SUPPORTED_LOCALES.includes(locale)) return {};
@@ -32,18 +41,18 @@ export async function generateMetadata({ params }) {
     return localizedMetadata({
       locale,
       path: `product/${slug}`,
-      title: 'Uhr nicht gefunden',
+      title: ({ de: 'Uhr nicht gefunden', cs: 'Hodinky nenalezeny', en: 'Watch not found', fr: 'Montre introuvable', es: 'Reloj no encontrado' })[locale],
       description: '',
       index: false,
       availableLocales: [],
     });
   }
 
-  const displayProduct = dealerNarrative(applyListingEditorial(product, locale), locale);
+  const displayProduct = productEdition(product, locale);
   const title = productMetaTitle(displayProduct, locale);
   const image = product.featuredImage || product.productImages?.[0];
   const position = product.productImages?.indexOf(image) ?? -1;
-  const photos = projectListingPhotoFields(product, locale);
+  const photos = localizedPhotos(product, locale);
 
   return localizedMetadata({
     locale,
@@ -60,16 +69,13 @@ export default async function ProductPage({ params }) {
   const { locale, slug } = await params;
   const product = await getPublicProductAtRoute(locale, slug);
   const canonicalSlug = productSlug(product);
-  const [rawPurchasePolicy, exchangeRates] = await Promise.all([
-    getProductPurchasePolicy(product),
-    locale === 'cs' ? getCzkExchangeRates() : Promise.resolve(null),
-  ]);
+  const rawPurchasePolicy = await getProductPurchasePolicy(product);
   const purchasePolicy = publicPurchasePolicy(rawPurchasePolicy);
-  const displayProduct = dealerNarrative(applyListingEditorial(product, locale), locale);
+  const displayProduct = productEdition(product, locale);
   const navigation = listingNavigation(product, locale);
   const productWithPolicy = {
-    ...displayProduct,
-    ...projectListingPhotoFields(product, locale),
+    ...productForClient(displayProduct, locale),
+    ...localizedPhotos(product, locale),
     purchasePolicy,
     brandSlug: navigation.brandSlug,
     discoveryLinks: [...navigation.links, ...(displayProduct.comparisonLinks || []).filter(
@@ -79,19 +85,24 @@ export default async function ProductPage({ params }) {
 
   const name = localizedField(displayProduct, 'productTitle', locale);
   const siteUrl = getSiteUrl();
-  const productUrl = `${siteUrl}/product/${canonicalSlug}`;
+  const absolute = path => siteUrl + localizedHref(path, locale);
+  const productUrl = absolute('/product/' + encodeURIComponent(canonicalSlug));
+  const [home, shop] = ({
+    de: ['Startseite', 'Shop'], en: ['Home', 'Shop'], cs: ['Úvod', 'Obchod'],
+    fr: ['Accueil', 'Boutique'], es: ['Inicio', 'Tienda'],
+  })[locale];
 
-  const schema = buildProductMerchantSchema(displayProduct, { locale, url: productUrl, exchangeRates, purchasePolicy: rawPurchasePolicy });
+  const schema = buildProductMerchantSchema(displayProduct, { locale, url: productUrl, purchasePolicy: rawPurchasePolicy });
   const jsonLd = [
     ...(schema.offers ? [schema] : []),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: locale === 'cs' ? 'Úvod' : locale === 'de' ? 'Startseite' : 'Home', item: `${siteUrl}/` },
-        { '@type': 'ListItem', position: 2, name: locale === 'cs' ? 'Obchod' : 'Shop', item: `${siteUrl}/shop` },
+        { '@type': 'ListItem', position: 1, name: home, item: absolute('/') },
+        { '@type': 'ListItem', position: 2, name: shop, item: absolute('/shop') },
         ...(product.brand && navigation.brandSlug ? [{
-          '@type': 'ListItem', position: 3, name: product.brand, item: `${siteUrl}/brands/${encodeURIComponent(navigation.brandSlug)}`,
+          '@type': 'ListItem', position: 3, name: product.brand, item: absolute('/brands/' + encodeURIComponent(navigation.brandSlug)),
         }] : []),
         { '@type': 'ListItem', position: product.brand && navigation.brandSlug ? 4 : 3, name, item: productUrl },
       ],
@@ -104,8 +115,8 @@ export default async function ProductPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <CurrencyProvider exchangeRates={exchangeRates}><ProductDetailPageClient
-        key={product.id}
+      <CurrencyProvider><ProductDetailPageClient
+        key={locale + ':' + product.id}
         product={productWithPolicy}
         dealerSlot={product.dealerId ? (
           <Suspense fallback={<div aria-busy="true" className="h-20 rounded-xl border border-border bg-card motion-safe:animate-pulse" />}>

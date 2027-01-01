@@ -26,13 +26,15 @@ test('the configured support number renders a dialable international number or i
   }
 });
 
-test('company-detail labels are localized for English and German legal pages', () => {
+test('company-detail labels match each storefront language', () => {
   assert.equal(getCompanyDetailsCopy('en').heading, 'Company details');
   assert.equal(getCompanyDetailsCopy('de').heading, 'Unternehmensangaben');
   assert.equal(getCompanyDetailsCopy('de').manager, 'Geschäftsführer');
   assert.equal(getCompanyDetailsCopy('cs').heading, 'Údaje o společnosti');
   assert.equal(getCompanyDetailsCopy('cs').manager, 'Jednatel');
-  assert.equal(getCompanyDetailsCopy('fr'), getCompanyDetailsCopy('en'));
+  assert.equal(getCompanyDetailsCopy('fr').heading, 'Informations sur la société');
+  assert.equal(getCompanyDetailsCopy('es').heading, 'Datos de la empresa');
+  assert.equal(getCompanyDetailsCopy('unknown'), getCompanyDetailsCopy('en'));
 });
 
 test('the Impressum remains available when remote legal content is unavailable', () => {

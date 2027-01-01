@@ -1,7 +1,7 @@
 const UNUSED_BRAND_PAGE_FIELDS = [
-  'productDescription', 'productDescription_en', 'productDescription_de', 'productDescription_cs',
-  'shortDescription', 'shortDescription_en', 'shortDescription_de', 'shortDescription_cs',
-  'metaDescription', 'metaDescription_en', 'metaDescription_de', 'metaDescription_cs',
+  'productDescription', 'productDescription_en', 'productDescription_de', 'productDescription_cs', 'productDescription_fr', 'productDescription_es',
+  'shortDescription', 'shortDescription_en', 'shortDescription_de', 'shortDescription_cs', 'shortDescription_fr', 'shortDescription_es',
+  'metaDescription', 'metaDescription_en', 'metaDescription_de', 'metaDescription_cs', 'metaDescription_fr', 'metaDescription_es',
   'imageTitles', 'imageAlts', 'imageDescriptions',
 ];
 

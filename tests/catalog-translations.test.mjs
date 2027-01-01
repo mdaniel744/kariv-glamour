@@ -33,11 +33,15 @@ test('blank values do not erase saved translations and regional locale codes nor
     { ...row, locale: 'en-GB' },
     { ...row, locale: 'de_DE', value: 'Deutscher Titel' },
     { ...row, locale: 'DE', value: '  ', updated_at: '2099-01-01' },
-    { ...row, locale: 'fr', value: 'French ignored' },
+    { ...row, locale: 'fr-FR', value: 'Montre' },
+    { ...row, locale: 'es_ES', value: 'Reloj' },
+    { ...row, locale: 'cz', value: 'Hodinky' },
+    { ...row, locale: 'ru', value: 'Unpublished locale' },
     { ...row, field_name: 'description', locale: 'de', value: '<p>Beschreibung mit <strong>Details</strong>.</p>' },
   ]);
   assert.deepEqual(translations.watch, {
     productTitle_en: 'Dashboard English', productTitle_de: 'Deutscher Titel',
+    productTitle_fr: 'Montre', productTitle_es: 'Reloj', productTitle_cs: 'Hodinky',
     productDescription_de: '<p>Beschreibung mit <strong>Details</strong>.</p>',
   });
 });

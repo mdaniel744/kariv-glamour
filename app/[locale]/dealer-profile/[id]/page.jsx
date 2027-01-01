@@ -19,14 +19,16 @@ export async function generateMetadata({ params }) {
     return localizedMetadata({
       locale,
       path: `dealer-profile/${id}`,
-      title: locale === 'cs' ? 'Profil prodejce' : locale === 'de' ? 'Händlerprofil' : 'Dealer profile',
+      title: locale === 'fr' ? 'Profil du vendeur' : locale === 'es' ? 'Perfil del vendedor' : locale === 'cs' ? 'Profil prodejce' : locale === 'de' ? 'Händlerprofil' : 'Dealer profile',
       description: '',
       index: false,
       availableLocales: [],
     });
   }
 
-  const description = data.profile?.bio ||
+  const description = locale === 'fr' ? 'Montres en vente et coordonnées de ' + displayName + ' sur Kariv Glamour.'
+    : locale === 'es' ? 'Relojes disponibles y datos de contacto de ' + displayName + ' en Kariv Glamour.'
+    : (locale === 'de' && data.profile?.bio) ||
     (locale === 'cs' ? `Profil prodejce ${displayName} na Kariv Glamour.` : locale === 'de'
       ? `Händlerprofil von ${displayName} bei Kariv Glamour.`
       : `Dealer profile for ${displayName} at Kariv Glamour.`);

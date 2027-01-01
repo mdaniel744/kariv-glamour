@@ -1,3 +1,5 @@
+import { LOCALE_TAGS } from './locales.js';
+
 export const BRAND_DATA = [
   { name: "Rolex", slug: "rolex" },
   { name: "Patek Philippe", slug: "patek-philippe" },
@@ -165,5 +167,6 @@ export const SORT_OPTIONS = [
 export const BRAND_DISCLAIMER = "Kariv Glamour operates an independent watch marketplace. The verified dealer named in each listing sells the watch and is responsible for its authenticity and description. Brand and model names identify the watches offered. The watch manufacturers shown do not sponsor, endorse or authorise Kariv Glamour.";
 
 export const formatPrice = (price, currency = "EUR", locale) => {
-  return new Intl.NumberFormat(locale === 'cs' || (!locale && currency === 'CZK') ? 'cs-CZ' : locale === 'en' ? 'en-GB' : 'de-DE', { style: 'currency', currency }).format(price);
+  const language = locale || (currency === 'CZK' ? 'cs' : 'de');
+  return new Intl.NumberFormat(LOCALE_TAGS[language] || LOCALE_TAGS.de, { style: 'currency', currency }).format(price);
 };

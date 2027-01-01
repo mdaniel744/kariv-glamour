@@ -77,7 +77,7 @@ export default function ResetPassword() {
     <AuthLayout
       icon={Lock}
       title={text("New password")}
-      subtitle={locale === 'de' ? `Geben Sie den Code aus der E-Mail an ${email} und Ihr neues Passwort ein.` : locale === 'cs' ? `Zadejte kód zaslaný na ${email} a své nové heslo` : `Enter the code sent to ${email} and your new password`}
+      subtitle={locale === 'fr' ? `Saisissez le code envoyé à ${email} et votre nouveau mot de passe.` : locale === 'es' ? `Introduce el código enviado a ${email} y tu nueva contraseña.` : locale === 'de' ? `Geben Sie den Code aus der E-Mail an ${email} und Ihr neues Passwort ein.` : locale === 'cs' ? `Zadejte kód zaslaný na ${email} a své nové heslo` : `Enter the code sent to ${email} and your new password`}
     >
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">

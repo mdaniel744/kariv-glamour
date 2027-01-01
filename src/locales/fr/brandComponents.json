@@ -1,0 +1,199 @@
+{
+  "eyebrow": {
+    "explore": "Découvrir",
+    "discover": "Découvrir",
+    "editorial": "Magazine",
+    "shop": "Boutique",
+    "faq": "FAQ",
+    "trust": "Confiance",
+    "collections": "Collections",
+    "maison": "La Maison",
+    "yourNextTimepiece": "Votre prochaine montre",
+    "readMore": "Lire la suite"
+  },
+  "heading": {
+    "exploreMore": "Découvrir Kariv Glamour",
+    "discoverBrand": "Découvrir les montres {{brand}}",
+    "readMoreAbout": "En savoir plus sur les montres {{brand}}",
+    "shopBrand": "Acheter une montre {{brand}}",
+    "findYourNext": "Trouvez votre prochaine {{brand}}",
+    "brandFAQ": "Questions sur {{brand}}",
+    "discoverCollections": "Découvrir les collections {{brand}}",
+    "buyingWithConfidence": "Acheter une {{brand}} en confiance"
+  },
+  "cta": {
+    "shopBrand": "Acheter une montre {{brand}}",
+    "exploreBuyingGuide": "Consulter le guide d’achat {{brand}}",
+    "exploreCollection": "Découvrir la collection",
+    "readMore": "Lire la suite",
+    "viewDetails": "Voir les détails",
+    "quickView": "Aperçu",
+    "discover": "Découvrir",
+    "readStory": "Lire l’histoire de {{brand}}"
+  },
+  "filters": {
+    "collection": "Collection",
+    "condition": "État",
+    "caseMaterial": "Matériau du boîtier",
+    "dialColor": "Couleur du cadran",
+    "gender": "Public",
+    "bracelet": "Bracelet",
+    "movement": "Mouvement",
+    "boxPapers": "Écrin et papiers",
+    "availability": "Disponibilité",
+    "filter": "Filtres",
+    "any": "Tous",
+    "boxOnly": "Écrin seul",
+    "papersOnly": "Papiers seuls",
+    "inStock": "En stock",
+    "sold": "Vendue",
+    "reserved": "Réservée",
+    "comingSoon": "Bientôt disponible",
+    "newestArrivals": "Dernières arrivées",
+    "priceLowToHigh": "Prix croissant",
+    "priceHighToLow": "Prix décroissant",
+    "yearNewestFirst": "Année la plus récente",
+    "featured": "Notre sélection"
+  },
+  "product": {
+    "new": "Neuve",
+    "vintage": "Vintage",
+    "verified": "Vérifié",
+    "box": "Écrin",
+    "noBox": "Sans écrin",
+    "papers": "Papiers",
+    "noPapers": "Sans papiers",
+    "ref": "Réf.",
+    "watchesCount": "{{count}} montres {{brand}}",
+    "noMatches": "Aucune montre {{brand}} ne correspond à vos filtres. Modifiez-les ou explorez toutes les collections.",
+    "showResults": "Voir les résultats ({{count}})"
+  },
+  "finalCTA": {
+    "findYourNext": "Trouvez votre prochaine {{brand}}",
+    "description": "Comparez les annonces {{brand}} par référence, état, accessoires fournis et prix proposé."
+  },
+  "trust": {
+    "buyingWithConfidence": "Acheter une {{brand}} en confiance"
+  },
+  "story": {
+    "title": "L’histoire de {{brand}}"
+  },
+  "hero": {
+    "boutique": "Montres {{brand}} sur Kariv",
+    "title": "Montres {{brand}}",
+    "independent": "Les montres sont proposées par des professionnels indépendants. Kariv Glamour n’est pas affiliée à {{brand}}.",
+    "description": "Explorez les annonces {{brand}} de professionnels indépendants et comparez les détails de chaque montre.",
+    "shopCTA": "Acheter une montre {{brand}}",
+    "discoverCollections": "Découvrir les collections {{brand}}",
+    "anchorCollections": "Collections",
+    "anchorNewArrivals": "Nouveautés",
+    "anchorPreOwned": "{{brand}} d’occasion",
+    "anchorBuyingGuide": "Guide d’achat {{brand}}",
+    "anchorWatchmaking": "Horlogerie",
+    "anchorMaintenance": "Entretien"
+  },
+  "intro": {
+    "eyebrow": "Présentation",
+    "title": "Une icône de la haute horlogerie"
+  },
+  "collectionCarousel": {
+    "eyebrow": "Collections",
+    "heading": "Découvrir les collections {{brand}}",
+    "description": "Découvrez les grandes familles de montres {{brand}}, des montres habillées intemporelles aux modèles à complications et aux sportives emblématiques.",
+    "exploreCollection": "Découvrir la collection"
+  },
+  "productGrid": {
+    "eyebrow": "Boutique",
+    "heading": "Acheter une montre {{brand}}",
+    "collection": "Collection",
+    "filter": "Filtres",
+    "count": "{{count}} montres {{brand}}",
+    "noMatches": "Aucune montre {{brand}} ne correspond à vos filtres. Modifiez-les ou explorez toutes les collections.",
+    "quickView": "Aperçu",
+    "viewDetails": "Voir les détails",
+    "box": "Écrin",
+    "noBox": "Sans écrin",
+    "papers": "Papiers",
+    "noPapers": "Sans papiers",
+    "new": "Neuve",
+    "verified": "Vérifié",
+    "boxPapers": "Écrin et papiers",
+    "any": "Tous",
+    "boxOnly": "Écrin seul",
+    "papersOnly": "Papiers seuls",
+    "availability": "Disponibilité",
+    "inStock": "En stock",
+    "sold": "Vendue",
+    "reserved": "Réservée",
+    "comingSoon": "Bientôt disponible",
+    "showResults": "Voir les résultats ({{count}})",
+    "condition": "État",
+    "caseMaterial": "Matériau du boîtier",
+    "dialColor": "Couleur du cadran",
+    "gender": "Public",
+    "bracelet": "Bracelet",
+    "movement": "Mouvement",
+    "watchShape": "Forme du boîtier",
+    "complication": "Complication",
+    "sortNewest": "Dernières arrivées",
+    "sortPriceLow": "Prix croissant",
+    "sortPriceHigh": "Prix décroissant",
+    "sortYearNewest": "Année la plus récente",
+    "sortFeatured": "Notre sélection",
+    "sortPopular": "Les plus populaires",
+    "sortLimited": "Éditions limitées en premier",
+    "caseSize": "Taille du boîtier",
+    "priceRange": "Fourchette de prix",
+    "clearFilters": "Effacer tous les filtres",
+    "features": "Caractéristiques",
+    "type": "Type",
+    "timepieces": "{{count}} montres"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "heading": "Questions sur {{brand}}",
+    "contactCS": "Contacter le service client"
+  },
+  "trustSection": {
+    "eyebrow": "Confiance",
+    "heading": "Acheter une {{brand}} en confiance",
+    "description": "Vous achetez votre montre {{brand}} auprès du vendeur indiqué dans l’annonce. Avant de commander, consultez sa description de l’état, ses photos et ses justificatifs."
+  },
+  "internalLinks": {
+    "popularSearches": "Recherches populaires sur {{brand}}",
+    "iconicCollections": "Collections emblématiques de {{brand}}",
+    "complicationsGuides": "Complications et guides pour collectionneurs",
+    "learningGuides": "Comprendre {{brand}}",
+    "relatedBrands": "Autres marques de montres de luxe",
+    "relatedCategories": "Autres catégories de montres"
+  },
+  "seoLanding": {
+    "boutique": "Montres {{brand}} sur Kariv",
+    "availableWatches": "Annonces {{brand}} du moment",
+    "noWatches": "Aucune montre {{brand}} disponible actuellement dans cette catégorie.",
+    "viewAll": "Voir toutes les montres {{brand}}",
+    "exploreFullCollection": "Découvrir toute la collection {{brand}}",
+    "visitBoutique": "Comparer les annonces {{brand}}",
+    "pageNotFound": "Page introuvable",
+    "returnToBrand": "Retour à {{brand}}",
+    "guideText1": "Comparez d’abord la référence et les dimensions du boîtier des montres {{brand}}. Consultez le vendeur pour connaître l’état exact et les accessoires fournis.",
+    "guideText2": "Kariv examine les annonces et exige des montres authentiques. Vérifiez la description de la montre, son état, sa référence et les contrôles documentés. La vérification d’une annonce ne constitue pas un examen physique de la montre.",
+    "guideText3": "Comparez les annonces {{brand}} par gamme ou consultez nos guides sur l’horlogerie, l’entretien et l’histoire de la marque.",
+    "shopWatches": "Acheter une montre {{brand}}",
+    "preOwned": "{{brand}} d’occasion"
+  },
+  "collectionPage": {
+    "collectionLabel": "Collection {{brand}}",
+    "watchesAvailable": "{{count}} montres disponibles",
+    "allBrand": "Toutes les {{brand}}",
+    "noWatches": "Aucune montre {{brand}} {{collection}} disponible pour le moment. Revenez prochainement.",
+    "viewAll": "Voir toutes les montres {{brand}}",
+    "notFound": "Collection introuvable",
+    "returnToBrand": "Retour à {{brand}}",
+    "watchesTitle": "Montres {{brand}} {{collection}}"
+  },
+  "breadcrumb": {
+    "home": "Accueil",
+    "brands": "Marques"
+  }
+}

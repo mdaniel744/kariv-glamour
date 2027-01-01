@@ -1,4 +1,5 @@
-import { DEFAULT_LOCALE, getSiteUrl } from './seo.js';
+import { languageUrls } from './locales.js';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, getSiteUrl } from './seo.js';
 
 const namespace = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 const preamble = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -19,13 +20,19 @@ export function sitemapIndexXml() {
 export function sitemapUrlsetXml(records) {
   const entries = new Map();
   for (const { path, locales, lastModified } of records) {
-    if (locales && !locales.includes(DEFAULT_LOCALE)) continue;
-    const href = escapeXml(new URL('/' + path.replace(/^\/+/, ''), getSiteUrl()).href);
+    const available = locales || SUPPORTED_LOCALES;
+    if (!available.includes(DEFAULT_LOCALE)) continue;
+    const links = Object.entries(languageUrls(path, available)).map(([tag, route]) =>
+      [tag, escapeXml(new URL(route, getSiteUrl()).href)]);
+    const alternates = available.length < 2 ? '' : links.map(([tag, href]) =>
+      '<xhtml:link rel="alternate" hreflang="' + tag + '" href="' + href + '"/>').join('');
     const timestamp = lastModified && Date.parse(lastModified);
-    const lastmod = Number.isFinite(timestamp) ? `<lastmod>${new Date(timestamp).toISOString()}</lastmod>` : '';
-    entries.set(href, `<url><loc>${href}</loc>${lastmod}</url>`);
+    const lastmod = Number.isFinite(timestamp) ? '<lastmod>' + new Date(timestamp).toISOString() + '</lastmod>' : '';
+    for (const [tag, href] of links) {
+      if (tag !== 'x-default') entries.set(href, '<url><loc>' + href + '</loc>' + lastmod + alternates + '</url>');
+    }
   }
-  return `${preamble}<urlset xmlns="${namespace}">\n${[...entries.values()].join('\n')}\n</urlset>`;
+  return `${preamble}<urlset xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns="${namespace}">\n${[...entries.values()].join('\n')}\n</urlset>`;
 }
 
 export function xmlResponse(xml) {

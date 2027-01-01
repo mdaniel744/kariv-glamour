@@ -1,6 +1,18 @@
 import { localizedMetadata } from '@/lib/seo';
 
 const AUTH_COPY = {
+  fr: {
+    login: ['Connexion', 'Connectez-vous à votre compte Kariv Glamour.'],
+    register: ['Créer un compte', 'Créez votre compte Kariv Glamour.'],
+    forgotPassword: ['Mot de passe oublié', 'Demandez un code de réinitialisation.'],
+    resetPassword: ['Nouveau mot de passe', 'Définissez un nouveau mot de passe.'],
+  },
+  es: {
+    login: ['Iniciar sesión', 'Accede a tu cuenta de Kariv Glamour.'],
+    register: ['Crear cuenta', 'Crea tu cuenta en Kariv Glamour.'],
+    forgotPassword: ['Recuperar contraseña', 'Solicita un código de recuperación.'],
+    resetPassword: ['Nueva contraseña', 'Elige una contraseña para tu cuenta.'],
+  },
   cs: {
     login: ['Přihlášení', 'Přihlaste se ke svému účtu Kariv Glamour.'],
     register: ['Vytvořit účet', 'Vytvořte si účet Kariv Glamour.'],

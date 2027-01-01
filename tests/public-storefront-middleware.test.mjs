@@ -142,3 +142,18 @@ test('canonical host and legacy redirects still run before public rendering', as
   }
   assert.equal((await visit('/migration-redirect')).response.status, 404);
 });
+
+test('canonical translated pages skip handshakes, aliases redirect and private actions keep Clerk', async () => {
+  for (const locale of ['en', 'cs', 'fr', 'es']) {
+    for (const suffix of ['', '/shop', '/product/watch', '/brands/rolex', '/guides/test']) {
+      const { response, authenticated, forwarded } = await visit('/' + locale + suffix, { handshake: true });
+      assert.equal(response.status, 200);
+      assert.equal(authenticated, false);
+      assert.equal(forwarded('x-kariv-route'), 'localized');
+    }
+    assert.ok((await visit('/' + locale + '/checkout/watch', { method: 'POST' })).authenticated);
+  }
+  const { forwarded } = await visit('/cz/shop');
+  assert.equal(forwarded('x-kariv-legacy-locale'), 'cs');
+  assert.equal(forwarded('x-kariv-legacy-path'), '/shop');
+});

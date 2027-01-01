@@ -14,6 +14,7 @@ const home = 'src/components/home/';
 const css = read(home + 'Showcase.module.css');
 const icon = () => null;
 const dictionary = JSON.parse(read('src/locales/de/common.json'));
+let language = 'de';
 const modules = {
   'react-i18next': { useTranslation: () => ({
     t: key => key.split('.').reduce((entry, part) => entry[part], dictionary),
@@ -21,7 +22,7 @@ const modules = {
   react: React,
   'lucide-react': { ArrowRight: icon, Search: icon },
   'next/navigation': { useRouter: () => ({}) },
-  '@/lib/languageContext': { useLanguage: () => ({ localePath: path => path }) },
+  '@/lib/languageContext': { useLanguage: () => ({ locale: language, localePath: path => path }) },
   '@/components/LocalizedLink': ({to, children}) => React.createElement('a', {href:to}, children),
   '@/components/shared/MediaImage': ({src, alt}) => React.createElement('img', {src, alt}),
   './Showcase.module.css': {},
@@ -58,6 +59,20 @@ test('home opens on the model search and watch trio with both collection banners
   }
   assert.match(promos, /href="\/brands\/grand-seiko"/);
   assert.match(promos, /href="\/rolex\/daytona"/);
+});
+
+test('the two banners stay linked to the featured collections in all languages', () => {
+  for (const [locale, heading] of Object.entries({
+    de: 'Kollektionen im Fokus', en: 'Featured collections', cs: 'Vybrané kolekce', fr: 'Collections à la une', es: 'Colecciones destacadas',
+  })) {
+    language = locale;
+    const html = render('CollectionBanners');
+    assert.ok(html.includes(heading));
+    assert.match(html, /href="\/brands\/grand-seiko"/);
+    assert.match(html, /href="\/rolex\/daytona"/);
+    if (locale !== 'de') assert.doesNotMatch(html, /Licht auf dem Zifferblatt|Sekunden im Blick/);
+  }
+  language = 'de';
 });
 
 test('the watch entrance is finite, respects reduced motion and uses no cycling timer', () => {

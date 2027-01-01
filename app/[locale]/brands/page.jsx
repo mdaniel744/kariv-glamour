@@ -1,16 +1,14 @@
+import { DICTIONARIES } from '@/lib/storefrontDictionaries';
 import BrandsPageClient from '@/components/next-pages/BrandsPageClient';
 import { getBrands } from '@/lib/base44Server';
 import { localizedMetadata, SUPPORTED_LOCALES } from '@/lib/seo';
-import enCommon from '@/locales/en/common.json';
-import deCommon from '@/locales/de/common.json';
 
-const DICTIONARIES = { de: deCommon, en: enCommon };
 
 export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const dictionary = DICTIONARIES[locale] || DICTIONARIES.de;
+  const dictionary = (DICTIONARIES[locale] || DICTIONARIES.de).common;
   const seo = dictionary.seo?.brands || {};
 
   return localizedMetadata({

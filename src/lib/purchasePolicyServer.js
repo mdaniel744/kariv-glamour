@@ -4,7 +4,11 @@ import { STORE_ID } from './supabaseData.js';
 import { isOfferUnderReview, loadVerifiedMarketplaceDealers, resolveListingDealerId } from './marketplaceDealers.js';
 import { evaluatePurchasePolicy } from './purchasePolicy.js';
 
-export async function catalogOrderNotice() {
+export async function catalogOrderNotice(locale = 'de') {
+  if (locale === 'en') return 'You place a binding order with the named dealer. Pay by bank transfer after receiving the invoice and before dispatch.';
+  if (locale === 'cs') return 'Objednávka u uvedeného prodejce je závazná. Zaplatíte převodem po obdržení faktury a před odesláním hodinek.';
+  if (locale === 'fr') return 'Votre commande vous engage auprès du vendeur indiqué. Réglez par virement après réception de la facture, avant l’expédition.';
+  if (locale === 'es') return 'El pedido es vinculante con el vendedor indicado. Paga por transferencia tras recibir la factura y antes del envío.';
   return 'Sie bestellen verbindlich beim angegebenen Händler. Sie zahlen per Überweisung nach Erhalt der Rechnung und vor dem Versand.';
 }
 

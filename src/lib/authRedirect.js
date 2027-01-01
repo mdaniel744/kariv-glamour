@@ -16,7 +16,9 @@ export function getSafeReturnUrl(returnTo = null, fallback = '/') {
   // Prevent protocol-based redirects (//example.com)
   if (trimmed.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(trimmed)) return fallback;
 
-  return localizedHref(trimmed);
+  const tag = trimmed.match(/^\/(en|cs|cz|fr|es)(?=\/|[?#]|$)/i)?.[1].toLowerCase();
+  const path = localizedHref(trimmed, tag === 'cz' ? 'cs' : tag);
+  return path.startsWith('/') && !path.startsWith('//') ? path : fallback;
 }
 
 export function getReturnUrl() {

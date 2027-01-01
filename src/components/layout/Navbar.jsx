@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useCart } from '@/lib/cartContext';
 import { useAuth } from '@/lib/AuthContext';
 import { BRAND_DATA } from '@/lib/constants';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import KarivLogo from '@/components/shared/KarivLogo';
 
@@ -16,6 +17,8 @@ import KarivLogo from '@/components/shared/KarivLogo';
 const NotificationBell = dynamic(() => import('@/components/shared/NotificationBell'), { ssr: false });
 
 const NAVIGATION_COPY = {
+  fr: { open: 'Ouvrir le menu', close: 'Fermer le menu', home: 'Kariv Glamour — Accueil', account: 'Mon compte', signIn: 'Connexion', signUp: 'Inscription', createAccount: 'Créer un compte', mobile: 'Navigation mobile', clearSearch: 'Effacer la recherche' },
+  es: { open: 'Abrir el menú', close: 'Cerrar el menú', home: 'Kariv Glamour — Inicio', account: 'Mi cuenta', signIn: 'Iniciar sesión', signUp: 'Registrarse', createAccount: 'Crear una cuenta', mobile: 'Navegación móvil', clearSearch: 'Borrar la búsqueda' },
   cs: { open: 'Otevřít navigaci', close: 'Zavřít navigaci', home: 'Kariv Glamour — úvod', account: 'Můj účet', signIn: 'Přihlásit se', signUp: 'Registrovat se', createAccount: 'Vytvořit účet', mobile: 'Mobilní navigace', clearSearch: 'Vymazat hledání' },
   de: { open: 'Navigation öffnen', close: 'Navigation schließen', home: 'Kariv Glamour — Startseite', account: 'Mein Konto', signIn: 'Anmelden', signUp: 'Registrieren', createAccount: 'Konto erstellen', mobile: 'Mobile Navigation', clearSearch: 'Suche löschen' },
   en: { open: 'Open navigation menu', close: 'Close navigation menu', home: 'Kariv Glamour home', account: 'Account', signIn: 'Sign In', signUp: 'Sign Up', createAccount: 'Create Account', mobile: 'Mobile navigation', clearSearch: 'Clear search' },
@@ -127,13 +130,15 @@ export default function Navbar() {
             </div>
 
             {/* Visible search bar (desktop) */}
-            <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md items-center gap-3 border border-border rounded-full px-4 py-2 bg-card">
+            <form action={localePath('/shop')} method="get" onSubmit={handleSearch} className="hidden min-w-0 md:flex flex-1 max-w-md items-center gap-3 border border-border rounded-full px-4 py-2 bg-card">
               <Search size={16} className="text-muted-foreground flex-shrink-0" />
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                name="search"
+                aria-label={t('searchPlaceholder')}
                 placeholder={t('searchPlaceholder')}
-                className="flex-1 w-full bg-transparent text-foreground text-sm placeholder:text-muted-foreground outline-none font-body" />
+                className="min-w-0 flex-1 w-full bg-transparent text-foreground text-sm placeholder:text-muted-foreground outline-none font-body" />
               
               {searchQuery &&
               <button type="button" aria-label={copy.clearSearch} onClick={() => setSearchQuery('')} className="text-muted-foreground hover:text-foreground">
@@ -143,8 +148,9 @@ export default function Navbar() {
             </form>
 
             {/* Actions */}
-            <div className="flex shrink-0 items-center gap-1 md:gap-4">
-              <LocalizedLink to="/wishlist" className="relative flex h-9 w-9 items-center justify-center text-foreground transition-colors hover:text-primary" aria-label={t('common:pages.wishlist.title')}>
+            <div className="flex shrink-0 items-center gap-0 min-[370px]:gap-1 md:gap-2 lg:gap-4">
+              <LanguageSwitcher />
+              <LocalizedLink to="/wishlist" className="relative flex h-9 w-8 min-[370px]:w-9 items-center justify-center text-foreground transition-colors hover:text-primary" aria-label={t('common:pages.wishlist.title')}>
                 <Heart size={18} />
                 {wishlistCount > 0 &&
                 <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
@@ -152,7 +158,7 @@ export default function Navbar() {
                   </span>
                 }
               </LocalizedLink>
-              <LocalizedLink to="/cart" className="relative flex h-9 w-9 items-center justify-center text-foreground transition-colors hover:text-primary" aria-label={t('common:pages.cart.label')}>
+              <LocalizedLink to="/cart" className="relative flex h-9 w-8 min-[370px]:w-9 items-center justify-center text-foreground transition-colors hover:text-primary" aria-label={t('common:pages.cart.label')}>
                 <ShoppingBag size={18} />
                 {cartCount > 0 &&
                 <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
@@ -162,12 +168,12 @@ export default function Navbar() {
               </LocalizedLink>
               {isAuthenticated && <NotificationBell />}
               {isAuthenticated ? (
-                <LocalizedLink to="/portal" className="flex h-9 w-9 items-center justify-center text-foreground transition-colors hover:text-primary" aria-label={copy.account}>
+                <LocalizedLink to="/portal" className="flex h-9 w-8 min-[370px]:w-9 items-center justify-center text-foreground transition-colors hover:text-primary" aria-label={copy.account}>
                   <User size={18} />
                 </LocalizedLink>
               ) : (
                 <>
-                <LocalizedLink to="/login" className="flex h-9 w-9 items-center justify-center text-foreground transition-colors hover:text-primary md:hidden" aria-label={copy.signIn}>
+                <LocalizedLink to="/login" className="flex h-9 w-8 min-[370px]:w-9 items-center justify-center text-foreground transition-colors hover:text-primary md:hidden" aria-label={copy.signIn}>
                   <User size={18} />
                 </LocalizedLink>
                 <div className="hidden items-center gap-3 md:flex">
@@ -184,18 +190,20 @@ export default function Navbar() {
           </div>
 
           {/* Mobile search bar */}
-          <form onSubmit={handleSearch} className="md:hidden flex items-center gap-3 border border-border rounded-full px-3 py-2 mb-2 bg-card">
+          <form action={localePath('/shop')} method="get" onSubmit={handleSearch} className="md:hidden flex items-center gap-3 border border-border rounded-full px-3 py-2 mb-2 bg-card">
             <Search size={16} className="text-muted-foreground flex-shrink-0" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              name="search"
+              aria-label={t('searchPlaceholderMobile')}
               placeholder={t('searchPlaceholderMobile')}
-              className="flex-1 w-full bg-transparent text-foreground text-sm placeholder:text-muted-foreground outline-none font-body" />
+              className="min-w-0 flex-1 w-full bg-transparent text-foreground text-sm placeholder:text-muted-foreground outline-none font-body" />
             
           </form>
 
           {/* Row 2: menu items (desktop) */}
-          <div className="hidden md:flex items-center gap-7 border-t border-border py-3">
+          <div className="hidden md:flex items-center gap-3 lg:gap-7 border-t border-border py-3">
             {/* Buy a watch — mega dropdown */}
             <div ref={buyRef} className="relative">
               <button onClick={toggleBuy} className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.08em] text-primary transition-colors hover:text-primary/70">

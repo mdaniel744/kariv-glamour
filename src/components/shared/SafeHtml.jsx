@@ -1,3 +1,6 @@
+'use client';
+
+import { useLanguage } from '@/lib/languageContext';
 import React from 'react';
 import { sanitizeHtml } from '@/lib/sanitize';
 
@@ -13,5 +16,6 @@ import { sanitizeHtml } from '@/lib/sanitize';
  *  - ...rest: any additional props
  */
 export default function SafeHtml({ html, as: Tag = 'div', className, ...rest }) {
-  return <Tag className={className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} {...rest} />;
+  const { locale } = useLanguage();
+  return <Tag className={className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(html, locale) }} {...rest} />;
 }

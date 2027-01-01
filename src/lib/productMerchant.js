@@ -1,7 +1,7 @@
 import { dealerProfileUrl, localizedField } from './seo.js';
 import { stripHtmlToText } from './sanitize.js';
 import { convertPricing } from './currencyConversion.js';
-import { getProductCondition } from './productCondition.js';
+import { getProductCondition, listingConditionLabel } from './productCondition.js';
 import { getKarivMerchantIdentifiers } from './kariv-watch-identifiers.js';
 import { getShippingTerms } from './shipping.js';
 
@@ -34,6 +34,16 @@ export function productLocalizedText(product, field, locale) {
 }
 
 const LISTING_LABELS = {
+  fr: {
+    reference: 'réf.', sku: 'Référence vendeur', year: year => `Année de fabrication : ${year}`,
+    diameter: size => `Le boîtier mesure ${size} de diamètre`,
+    condition: grade => `État indiqué par le vendeur : ${grade}`,
+  },
+  es: {
+    reference: 'ref.', sku: 'Código del vendedor', year: year => `Año de fabricación: ${year}`,
+    diameter: size => `La caja mide ${size} de diámetro`,
+    condition: grade => `Estado indicado por el vendedor: ${grade}`,
+  },
   en: {
     reference: 'ref.', sku: 'Listing SKU', year: year => `Year of production ${year}`,
     diameter: size => `The case measures ${size} across`,
@@ -52,6 +62,16 @@ const LISTING_LABELS = {
 };
 
 const INCLUDED = {
+  fr: {
+    both: 'Le coffret et les papiers sont inclus', neither: 'La montre est vendue sans coffret ni papiers',
+    box: 'Le coffret est inclus', papers: 'Les papiers sont inclus',
+    noBox: 'La montre est vendue sans coffret', noPapers: 'La montre est vendue sans papiers',
+  },
+  es: {
+    both: 'Incluye estuche y documentación', neither: 'El reloj se vende sin estuche ni documentación',
+    box: 'Incluye estuche', papers: 'Incluye documentación',
+    noBox: 'Se vende sin estuche', noPapers: 'Se vende sin documentación',
+  },
   en: {
     both: 'The listing includes a box and papers', neither: 'The watch is offered without a box or papers',
     box: 'The listing includes a box', papers: 'The listing includes papers',
@@ -102,7 +122,7 @@ function listingDetails(product, locale) {
   const measurement = /^(\d{1,3}(?:[.,]\d{1,2})?)\s*mm$/i.exec(String(product?.caseDiameter ?? '').trim());
   const diameter = measurement && Number(measurement[1].replace(',', '.')) > 0
     ? `${measurement[1].replace(/[.,]/, locale === 'en' ? '.' : ',')} mm` : '';
-  const condition = CONDITIONS[String(product?.condition || '').trim().toLowerCase()]?.[LANGUAGE_POSITION[locale]];
+  const condition = ['fr', 'es'].includes(locale) ? listingConditionLabel(product, locale) : CONDITIONS[String(product?.condition || '').trim().toLowerCase()]?.[LANGUAGE_POSITION[locale]];
   const titleHasReference = containsListingValue(name, reference);
   const title = [name];
   if (reference && !titleHasReference) title.push(`${labels.reference} ${reference}`);
@@ -264,16 +284,16 @@ export function buildProductMerchantSchema(product, { locale, url, purchasePolic
     ...productIdentifiers(product),
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     model: knownIdentifier(product.model),
-    category: locale === 'de' ? 'Luxusuhren' : 'Luxury Watches',
+    category: ({ de: 'Luxusuhren', cs: 'Luxusní hodinky', fr: 'Montres de luxe', es: 'Relojes de lujo' })[locale] || 'Luxury Watches',
     ...(hasOffer && product.isPublished === true && (locale !== 'cs' || hasCzechProductCopy(product)) ? {
       offers: {
         '@type': 'Offer', url, price: source.price, priceCurrency: source.currency,
         availability: availability.schema, itemCondition: getProductCondition(product),
-        ...(locale === 'de' ? { shippingDetails: germanShippingDetails() } : {}),
+        shippingDetails: germanShippingDetails(),
         seller: {
           '@type': 'Organization',
           '@id': `${dealerProfileUrl(dealerId)}#dealer`,
-          url: dealerProfileUrl(dealerId),
+          url: dealerProfileUrl(dealerId, locale),
           ...(sellerName && sellerName !== 'Dealer' ? { name: sellerName } : {}),
         },
       },

@@ -64,11 +64,11 @@ test('www host redirects to the preferred HTTPS host without losing path or quer
   assert.equal(alias.destination, 'https://24kariv.com/rolex-gebraucht-kaufen');
 });
 
-test('historical language, host and slug aliases resolve to a single available German destination', async () => {
+test('historical language, host and slug aliases resolve to the equivalent canonical destination', async () => {
   const active = { id: 'id-qa', slug_de: 'uhr', slug: 'watch', isPublished: true };
   const data = { getProductBySlug: async slug => slug === 'watch' ? active : null };
   for (const prefix of ['/de', '/en', '/cs', '/cz']) {
-    assert.deepEqual(splitStorefrontPath(prefix + '/product/watch/'), { legacy: true, path: '/product/watch' });
+    assert.deepEqual(splitStorefrontPath(prefix + '/product/watch/'), { legacy: true, locale: prefix === '/cz' ? 'cs' : prefix.slice(1), path: '/product/watch' });
     assert.equal(await resolveLegacyDestination(splitStorefrontPath(prefix).path, data), '/');
   }
   assert.equal(await resolveLegacyDestination('/product/watch', data), '/product/uhr');

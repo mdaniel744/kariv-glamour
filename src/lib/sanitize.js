@@ -53,10 +53,8 @@ function escapeAttribute(value) {
     .replaceAll('>', '&gt;');
 }
 
-let hooksRegistered = false;
-function registerDomPurifyHooks(purifier) {
-  if (hooksRegistered) return;
-  hooksRegistered = true;
+const purifiers = new Map();
+function registerDomPurifyHooks(purifier, locale) {
 
   // `style` only ever carries `text-align` on a fixed set of block tags.
   // `src` must be a real http(s) URL — covers both externally-hosted images
@@ -66,7 +64,7 @@ function registerDomPurifyHooks(purifier) {
   // host allowlist only if that's ever actually needed.
   purifier.addHook('uponSanitizeAttribute', (node, data) => {
     if (data.attrName === 'href' && node.tagName?.toLowerCase() === 'a' && isSafeUri(data.attrValue)) {
-      data.attrValue = localizedHref(data.attrValue.trim());
+      data.attrValue = localizedHref(data.attrValue.trim(), locale);
     }
     if (data.attrName === 'style') {
       const tag = node.tagName?.toLowerCase();
@@ -83,7 +81,7 @@ function registerDomPurifyHooks(purifier) {
 // Hand-rolled allowlist parser for the server-render pass (no DOM available
 // in Node). Coarser than DOMPurify but only needs to agree with it well
 // enough that SSR output doesn't visibly differ from the client re-render.
-function sanitizeServerSide(dirty) {
+function sanitizeServerSide(dirty, locale) {
   return dirty
     .replace(/<\s*(script|iframe|object|embed|form|input|style|link|meta|base)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
     .replace(/<\s*(script|iframe|object|embed|form|input|style|link|meta|base)\b[^>]*\/?>/gi, '')
@@ -101,7 +99,7 @@ function sanitizeServerSide(dirty) {
         // separators once before resolving the URL and re-escaping it for SSR.
         const href = (attrs.match(/\bhref\s*=\s*(['"])(.*?)\1/i)?.[2] || '').replace(/&(?:amp|#38|#x26);/gi, '&');
         const title = attrs.match(/\btitle\s*=\s*(['"])(.*?)\1/i)?.[2] || '';
-        if (href && isSafeUri(href)) safeAttrs.push(`href="${escapeAttribute(localizedHref(href.trim()))}"`);
+        if (href && isSafeUri(href)) safeAttrs.push(`href="${escapeAttribute(localizedHref(href.trim(), locale))}"`);
         if (title) safeAttrs.push(`title="${escapeAttribute(title)}"`);
       }
 
@@ -138,18 +136,19 @@ function sanitizeServerSide(dirty) {
  * Sanitize HTML for safe rendering with dangerouslySetInnerHTML.
  * Strips scripts, event handlers, iframes, javascript: URLs, and unsafe styles.
  */
-export function sanitizeHtml(dirty) {
+export function sanitizeHtml(dirty, locale = 'de') {
   if (!dirty || typeof dirty !== 'string') return '';
 
   if (typeof window === 'undefined') {
-    return sanitizeServerSide(dirty);
+    return sanitizeServerSide(dirty, locale);
   }
 
-  const purifier = typeof createDOMPurify.sanitize === 'function'
-    ? createDOMPurify
-    : createDOMPurify(window);
-
-  registerDomPurifyHooks(purifier);
+  let purifier = purifiers.get(locale);
+  if (!purifier) {
+    purifier = createDOMPurify(window);
+    registerDomPurifyHooks(purifier, locale);
+    purifiers.set(locale, purifier);
+  }
   return purifier.sanitize(dirty, SANITIZE_CONFIG);
 }
 

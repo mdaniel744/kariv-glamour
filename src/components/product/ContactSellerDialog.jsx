@@ -93,7 +93,7 @@ export default function ContactSellerDialog({ product, sellerName }) {
             </DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
               {t('pages.productDetail.sellerContact.description', {
-                seller: sellerName || product.dealerName || (locale === 'de' ? 'dem Verkäufer' : 'the seller'),
+                seller: sellerName || product.dealerName || (({ de: 'dem Verkäufer', cs: '', fr: 'ce vendeur', es: 'este vendedor' })[locale] ?? 'the seller'),
               })}
             </DialogDescription>
           </DialogHeader>
@@ -137,7 +137,12 @@ export default function ContactSellerDialog({ product, sellerName }) {
                 {t('pages.productDetail.sellerContact.signInRequired')}
               </p>
               <LocalizedLink to="/customer-service" className="block text-sm text-primary underline underline-offset-4">
-                {locale === 'de' ? 'Ohne Anmeldung eine Händlerfrage an Kariv senden' : 'Ask Kariv about this seller without signing in'}
+                {({
+                  de: 'Ohne Anmeldung eine Händlerfrage an Kariv senden',
+                  cs: 'Zeptat se na prodejce přes Kariv bez přihlášení',
+                  fr: 'Interroger Kariv au sujet de ce vendeur sans se connecter',
+                  es: 'Preguntar a Kariv por este vendedor sin iniciar sesión',
+                })[locale] || 'Ask Kariv about this seller without signing in'}
               </LocalizedLink>
               <LocalizedLink
                 to={`/login?returnTo=${encodeURIComponent(returnTo)}`}

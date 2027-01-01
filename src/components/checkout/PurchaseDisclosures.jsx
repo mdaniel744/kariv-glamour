@@ -6,6 +6,22 @@ import { formatPrice } from '@/lib/constants';
 import { formatShippingEstimate } from '@/lib/shipping';
 
 const copy = {
+  fr: {
+    title: 'Prix et protection de l’acheteur', price: 'Articles', shipping: 'Livraison assurée', protection: 'Protection de l’acheteur Kariv',
+    tax: 'TVA', net: 'Prix hors taxes', total: 'Total TTC', method: 'Paiement', euroBank: 'Virement bancaire en euros', delivery: 'Livraison',
+    deDelivery: 'En Allemagne uniquement. Préparation sous 1 à 3 jours ouvrables puis envoi assuré sous 1 à 3 jours ouvrables.',
+    pending: 'Choisir le pays de livraison', unknownPrice: 'Prix indisponible', unavailable: 'Paiement en ligne indisponible',
+    terms: 'Kariv conserve les fonds pendant la période de contrôle de 14 jours après réception.',
+    release: 'Signalez tout problème dans ce délai pour suspendre le versement au vendeur.', more: 'Comment fonctionne la protection de l’acheteur ?',
+  },
+  es: {
+    title: 'Precio y protección del comprador', price: 'Artículos', shipping: 'Envío asegurado', protection: 'Protección del comprador de Kariv',
+    tax: 'IVA', net: 'Precio sin IVA', total: 'Total con IVA', method: 'Método de pago', euroBank: 'Transferencia bancaria en euros', delivery: 'Entrega',
+    deDelivery: 'Solo en Alemania. Preparación en 1 a 3 días laborables y transporte asegurado en otros 1 a 3 días laborables.',
+    pending: 'Selecciona el país de entrega', unknownPrice: 'Precio no disponible', unavailable: 'Pago en línea no disponible',
+    terms: 'Kariv retiene el importe durante los 14 días de inspección tras la entrega.',
+    release: 'Comunica cualquier incidencia dentro de ese plazo para suspender el pago al vendedor.', more: 'Cómo funciona la protección del comprador',
+  },
   de: {
     title: 'Kaufpreis und Käuferschutz', price: 'Warenwert', shipping: 'Versicherter Versand',
     protection: 'Kariv Käuferschutz', tax: 'MwSt.', net: 'Warenwert netto', total: 'Gesamtpreis',

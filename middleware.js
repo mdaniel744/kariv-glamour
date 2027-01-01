@@ -5,12 +5,13 @@ import { storefrontAccess, preferredHostUrl, splitStorefrontPath, isServicePath,
 const storefront = clerkMiddleware(async (auth, request) => {
   const { pathname, search } = request.nextUrl;
 
+  const { locale } = splitStorefrontPath(pathname);
   const { signedIn, admin, dealer, invalid } = storefrontAccess(pathname);
   if (invalid) return new NextResponse(null, { status: 404 });
   if (signedIn) {
     const { userId } = await auth();
     if (!userId) {
-      const login = new URL('/login', request.url);
+      const login = new URL(locale === 'de' ? '/login' : '/' + locale + '/login', request.url);
       login.searchParams.set('returnTo', pathname + search);
       return NextResponse.redirect(login);
     }
@@ -24,7 +25,7 @@ const storefront = clerkMiddleware(async (auth, request) => {
     }
   }
   const headers = new Headers(request.headers);
-  headers.set('x-kariv-route', isServicePath(pathname) ? 'service' : 'render');
+  headers.set('x-kariv-route', isServicePath(pathname) ? 'service' : locale === 'de' ? 'render' : 'localized');
   return NextResponse.next({ request: { headers } });
 });
 
@@ -41,12 +42,19 @@ export default async function middleware(request, event) {
     headers.set('x-kariv-route', 'service');
     return NextResponse.next({ request: { headers } });
   }
-  const { path, legacy } = splitStorefrontPath(pathname);
-  if (!service && (legacy || path !== pathname)) {
+  const { path, locale, legacy } = splitStorefrontPath(pathname);
+  if (!service && storefrontAccess(pathname).invalid) return new NextResponse(null, { status: 404 });
+  if (!service && locale !== 'de' && /^\/(?:portal|admin)(?:\/|$)/.test(path)) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = path;
+    return NextResponse.redirect(destination, 308);
+  }
+  if (!service && legacy) {
     // The Node handler resolves the original slug against eligible records.
     // A header provided by the caller can never supply the path or origin.
     const headers = new Headers(request.headers);
     headers.set('x-kariv-legacy-path', path);
+    headers.set('x-kariv-legacy-locale', locale);
     headers.delete('x-kariv-legacy-origin');
     headers.set('x-kariv-route', 'legacy');
     return NextResponse.next({ request: { headers } });
@@ -61,7 +69,8 @@ export default async function middleware(request, event) {
     }
     headers.delete('x-kariv-legacy-path');
     headers.delete('x-kariv-legacy-origin');
-    headers.set('x-kariv-route', 'render');
+    headers.delete('x-kariv-legacy-locale');
+    headers.set('x-kariv-route', locale === 'de' ? 'render' : 'localized');
     return NextResponse.next({ request: { headers } });
   }
   const result = await storefront(request, event);

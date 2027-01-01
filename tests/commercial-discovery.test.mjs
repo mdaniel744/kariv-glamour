@@ -1,4 +1,7 @@
 import test from 'node:test';
+import * as browse from '../src/lib/browseCopy.js';
+import * as locales from '../src/lib/locales.js';
+import * as editions from '../src/lib/watchResearch/editions.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compileFunction } from 'node:vm';
@@ -16,6 +19,7 @@ import * as xml from '../src/lib/sitemapXml.js';
 import * as seo from '../src/lib/seo.js';
 import * as slug from '../src/lib/slug.js';
 import * as identity from '../src/lib/seoProductIdentity.js';
+import * as editorial from '../src/lib/listingEditorial.js';
 import * as selectors from '../src/lib/collectionPageProducts.js';
 import * as rolexData from '../src/lib/rolexData.js';
 import { BRAND_DATA } from '../src/lib/constants.js';
@@ -41,6 +45,9 @@ function load(path, imports) {
   return module.exports;
 }
 const common = {
+  '@/lib/browseCopy': browse, '@/lib/locales': locales, '@/lib/watchResearch/editions': editions,
+  '@/components/seo/LocalizedCatalog': () => null, '@/components/guides/ResearchSources': () => null,
+  '@/components/shared/MediaImage': () => null,
   react: React, 'react/jsx-runtime': jsxRuntime, '@/lib/brandSeoRegistry': catalogs, '@/lib/brandCollectionRegistry': collections,
   '@/lib/watchResearch/articles': research, '@/lib/watchResearch/media': media, '@/lib/seo': seo,
   'next/navigation': { notFound() { throw Error('404'); }, permanentRedirect(path) { throw Error('308 ' + path); } },
@@ -101,7 +108,7 @@ test('Oyster Perpetual renders the real empty Rolex view, updates robots with in
   const loader = load('src/lib/seoProductLinks.js', {
     ...common, react: { cache: fn => fn }, 'server-only': {}, './contentIndexing.js': content, './commercialDiscovery.js': discovery,
     './supabaseData.js': { Products, isCatalogDatabaseConfigured: true },
-    './slug.js': slug, './seo.js': seo, './seoProductIdentity.js': identity, './collectionPageProducts.js': selectors,
+    './slug.js': slug, './seo.js': seo, './seoProductIdentity.js': identity, './collectionPageProducts.js': selectors, './listingEditorial.js': editorial,
   });
   const Rolex = load('src/page-content/RolexCollectionPage.jsx', {
     ...common, '@/components/shared/ProductCard': () => null, '@/components/LocalizedLink': ({ children }) => children,
@@ -144,4 +151,15 @@ test('Oyster Perpetual renders the real empty Rolex view, updates robots with in
   await assert.rejects(Buy.default(buy), /308 \/rolex\/oyster-perpetual/);
   assert.equal((await Buy.generateMetadata(params('rolex-herren'))).robots.index, true);
   assert.equal((await Buy.generateMetadata(params('rolex-damen'))).robots.index, false);
+  for (const locale of ['en', 'cs', 'fr', 'es']) {
+    const canonical = locales.languagePath('/rolex/oyster-perpetual', locale);
+    const selection = { params: { locale, slug: 'oyster-perpetual' } };
+    const alias = { params: { locale, slug: 'rolex-oyster-perpetual-kaufen' } };
+    const meta = await Collection.buildBrandCollectionMetadata(selection, 'rolex');
+    assert.equal(meta.alternates.canonical, canonical);
+    assert.equal(meta.alternates.languages.de, '/rolex/oyster-perpetual');
+    assert.equal(meta.robots.index, true);
+    assert.equal((await Buy.generateMetadata(alias)).alternates.canonical, canonical);
+    await assert.rejects(Buy.default(alias), new Error('308 ' + canonical));
+  }
 });

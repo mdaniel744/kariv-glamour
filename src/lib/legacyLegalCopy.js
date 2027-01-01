@@ -3,6 +3,7 @@
 // whole fields so an older custom CMS policy can still be authoritative.
 const LEGACY_FIELDS = {
   'shipping-policy': [
+    '3119:3xly9m', '2973:1yzi4n9', // EN and CS before invoice-based orders
     '4000:1hbfs25', // German checkout assumed immediate payment
     '3671:19p23gf', // German shipping before the payment-receipt clarification
     '3425:6fzexn', '4021:1uq8tdo', '3274:5toi75',
@@ -11,6 +12,7 @@ const LEGACY_FIELDS = {
     '3275:83xc12', '3820:1i3jo2e', '3062:tuzyzu',
   ],
   'returns-refund-policy': [
+    '5943:onkx9l', '5666:1r80pvt', // EN and CS before invoice-based orders
     '7343:1duhho5', // German checkout automatically took payment
     '7030:5umlga', // German returns before the current and historical order distinction
     '6221:1tcslrs', '7334:1d53qi7', '5964:zsobvn',
@@ -23,6 +25,7 @@ const LEGACY_FIELDS = {
     '2342:1rf7qu3', '2710:18j4yr1', '2108:17mc56z',
   ],
   'terms-and-conditions': [
+    '6846:1f5auml', '6062:1a6jmk5', // EN and CS before invoice-based orders
     '8079:1lvtv38', // German checkout started a 24-hour reservation
     '7665:cqp7mt', // German terms before the reservation deadline disclosure
     '6913:15emxx7', '7735:zw4d7p', '6122:1vonrrx',

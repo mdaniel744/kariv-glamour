@@ -436,7 +436,7 @@ test('checkout uses current pricing; the order portal displays saved amounts wit
   assert.doesNotMatch(checkout, /salePrice \|\| product.price/);
   for (const file of ['PortalOrders', 'PortalOrderDetail']) {
     const portal = readFileSync(new URL(`../src/page-content/portal/${file}.jsx`, import.meta.url), 'utf8');
-    assert.match(portal, /formatPrice\(order.totalAmount, order.currency \|\| 'EUR'\)/);
+    assert.match(portal, /formatPrice\(order.totalAmount, order.currency \|\| 'EUR', locale\)/);
     assert.doesNotMatch(portal, /getProductPricing|salePrice/);
   }
 });

@@ -106,7 +106,7 @@
       "description": "Entdecken Sie bei 24Kariv die Cartier Santos, die Patek Philippe Nautilus und die Rolex Submariner. Vergleichen Sie Referenzen und Preise unabhängiger Händler."
     },
     "shop": {
-      "title": "Luxusuhren von unabhängigen Händlern",
+      "title": "Luxusuhren kaufen – Neue und gebrauchte Uhren",
       "description": "Vergleichen Sie neue, gebrauchte und Vintage-Uhren unabhängiger Händler. Jedes Angebot nennt den Händler und zeigt Fotos und Angaben zum Zustand der Uhr."
     },
     "brands": {
@@ -626,6 +626,17 @@
         "open": "Bestelldetails öffnen"
       },
       "optionalPhone": "Telefonnummer (optional)",
+      "feedback": {
+        "hold": "Bitte überweisen Sie vorerst keinen Betrag. Prüfen Sie den Zahlungsstatus in Ihren Bestelldetails oder wenden Sie sich an den Kundenservice.",
+        "price": "Der Preis wurde aktualisiert. Bitte prüfen und bestätigen Sie den neuen Gesamtbetrag.",
+        "changed": "Bitte prüfen und bestätigen Sie das aktualisierte Angebot und die Kaufbedingungen erneut.",
+        "address": "Bitte prüfen Sie die vollständige Lieferanschrift und Postleitzahl.",
+        "billing": "Bitte prüfen Sie die E-Mail-Adresse und die vollständige Rechnungsanschrift.",
+        "review": "Kariv muss diese Bestellung vorab prüfen. Bitte kontaktieren Sie unseren Kundenservice.",
+        "limit": "Das Bestelllimit ist erreicht. Bitte wenden Sie sich an den Kundenservice.",
+        "retry": "Die Bestellung konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Bestellübersicht und versuchen Sie es mit derselben Bestellreferenz erneut.",
+        "reopen": "Bitte laden Sie die Kasse erneut und prüfen Sie Ihre Angaben."
+      },
       "orderFailed": "Die Bestellung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.",
       "orderReceived": "Ihre Bestellung ist eingegangen. Verwenden Sie ausschließlich die aktuell in Ihrer Bestellung angezeigten Zahlungsdaten.",
       "reservedUntil": "Reserviert bis {{deadline}} Uhr (Berliner Zeit). Überweisen Sie nach Fristablauf nicht mehr. Falls Ihre Zahlung bereits unterwegs ist, reichen Sie Ihren Beleg ein oder wenden Sie sich an den Kundenservice.",

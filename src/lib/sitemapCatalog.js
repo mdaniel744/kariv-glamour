@@ -37,7 +37,7 @@ async function loadProducts() {
 const loadContent = unstable_cache(async () => {
   const [legal, guides] = await Promise.all([getLegalPages(), getPublishedGuides()]);
   const knownGuides = new Set(EDITORIAL_GUIDES.map((guide) => guide.slug));
-  const records = [{ path: 'guides' }];
+  const records = [{ path: 'guides' }, { path: 'legal/widerruf' }];
   for (const page of legal) {
     const locales = indexableLegalLocales(page);
     if (isRouteSegment(page.slug) && locales.length) records.push({ path: `legal/${page.slug}`, locales, lastModified: page.updated_date || page.created_date });
@@ -49,7 +49,7 @@ const loadContent = unstable_cache(async () => {
     if (locales.length) records.push({ path: `guides/${slug}`, locales, lastModified: guide.updated_date || guide.created_date });
   }
   return records;
-}, ['sitemap-content-v3-german', STORE_ID], { revalidate: 3600 });
+}, ['sitemap-content-v4-i18n', STORE_ID], { revalidate: 3600 });
 
 // Inventory can change in ECOM between requests. Only editorial records use ISR.
 export async function catalogSitemap(section) {

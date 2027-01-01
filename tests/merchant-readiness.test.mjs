@@ -8,18 +8,18 @@ import { ROLEX_TRUST_LINKS } from '../src/lib/rolexData.js';
 import { OMEGA_TRUST_LINKS } from '../src/lib/omegaData.js';
 import { PATEK_TRUST_LINKS } from '../src/lib/patekData.js';
 
-test('contact links stay actionable and internal links use the German storefront', () => {
-  for (const locale of ['en', 'de', 'cs']) {
+test('contact links stay actionable and internal links retain the selected language', () => {
+  for (const locale of ['en', 'de', 'cs', 'fr', 'es']) {
     assert.equal(localizedHref('mailto:info@24kariv.com', locale), 'mailto:info@24kariv.com');
     assert.equal(localizedHref('tel:+420123456789', locale), 'tel:+420123456789');
     assert.equal(localizedHref('https://coi.gov.cz/en/', locale), 'https://coi.gov.cz/en/');
-    assert.equal(localizedHref('/legal/returns-refund-policy', locale), '/legal/returns-refund-policy');
+    assert.equal(localizedHref('/legal/returns-refund-policy', locale), (locale === 'de' ? '' : '/' + locale) + '/legal/returns-refund-policy');
   }
 });
 
 test('shipping policy states that free insured delivery is limited to Germany', () => {
   const policy = getLegalPageFallback('shipping-policy');
-  assert.match(policy.content_en, /deliver only to addresses in Germany/);
+  assert.match(policy.content_en, /only to addresses in Germany/);
   assert.match(policy.content_de, /ausschließlich an Adressen in Deutschland/);
   assert.match(policy.content_cs, /pouze na adresy v Německu/);
   assert.doesNotMatch(policy.content_en, /A shipping charge applies/);

@@ -129,6 +129,19 @@ test('price and alphabetical sort follow displayed sale price and selected-langu
   assert.deepEqual(selectShopResults(input, { sort: 'name_asc', locale: 'de' }).items.map(({ id }) => id), ['a', 'b']);
 });
 
+test('French and Spanish titles, descriptions and sorting use accented catalog text', () => {
+  const products = [
+    { id: 'one', isPublished: true, productTitle_en: 'Watch A', productTitle_fr: 'Zénith', productTitle_es: 'Azul', productDescription_es: '<p>Esfera de nácar</p>' },
+    { id: 'two', isPublished: true, productTitle_en: 'Watch B', productTitle_fr: 'Acier', productTitle_es: 'Zafiro', productDescription_fr: '<p>Boîtier en or</p>' },
+  ];
+  const ids = (payload) => selectShopResults(products, payload).items.map(product => product.id);
+  assert.deepEqual(ids({ locale: 'fr', sort: 'name_asc' }), ['two', 'one']);
+  assert.deepEqual(ids({ locale: 'es', sort: 'name_asc' }), ['one', 'two']);
+  assert.deepEqual(ids({ locale: 'fr', search: 'boitier' }), ['two']);
+  assert.deepEqual(ids({ locale: 'es', search: 'esfera de nacar' }), ['one']);
+  assert.deepEqual(ids({ locale: 'cs', search: 'zenith' }), ['one']);
+});
+
 test('localized searches match across title, brand, reference and rich-text fields', () => {
   const input = [{
     id: 'a', isPublished: true, brand: 'Omega', referenceNumber: '123.45',

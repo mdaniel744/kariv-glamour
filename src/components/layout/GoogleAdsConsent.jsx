@@ -19,6 +19,20 @@ const COPY = {
     reject: 'Optionale Cookies ablehnen',
     policy: 'Cookie-Richtlinie',
   },
+  fr: {
+    title: 'Vos choix de cookies',
+    description: 'Les cookies essentiels assurent le fonctionnement du site. Avec votre accord, des cookies facultatifs nous aident à analyser la fréquentation et à mesurer les performances publicitaires. Vous pouvez modifier votre choix à tout moment dans les paramètres des cookies.',
+    accept: 'Accepter les cookies facultatifs',
+    reject: 'Refuser les cookies facultatifs',
+    policy: 'Politique relative aux cookies',
+  },
+  es: {
+    title: 'Preferencias de cookies',
+    description: 'Las cookies esenciales permiten que el sitio funcione. Con tu permiso, las cookies opcionales nos ayudan a analizar las visitas y medir el rendimiento de la publicidad. Puedes cambiar tu elección en cualquier momento en la configuración de cookies.',
+    accept: 'Aceptar cookies opcionales',
+    reject: 'Rechazar cookies opcionales',
+    policy: 'Política de cookies',
+  },
   cs: {
     title: 'Nastavení cookies',
     description: 'Nezbytné cookies zajišťují fungování webu. S vaším souhlasem nám volitelné cookies pomáhají porozumět návštěvám a měřit reklamu. Volbu můžete kdykoli změnit v nastavení cookies.',

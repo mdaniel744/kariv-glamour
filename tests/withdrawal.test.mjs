@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { WITHDRAWAL_COPY } from '../src/lib/withdrawalCopy.js';
 import { readFileSync } from 'node:fs';
 import nodemailer from 'nodemailer';
 import { POST } from '../app/api/withdrawal/route.js';
@@ -11,11 +12,27 @@ const request = (data, headers = {}) => POST(new Request('https://24kariv.com/ap
 
 test('guest and logged-in customers can reach a two-step form from the footer and terms', () => {
   for (const file of ['src/components/layout/Footer.jsx', 'src/page-content/LegalPage.jsx']) {
-    assert.match(readFileSync(file, 'utf8'), /to="\/legal\/widerruf"[^>]*>\s*Vertrag widerrufen/);
+    const source = readFileSync(file, 'utf8');
+    assert.match(source, /to="\/legal\/widerruf"/);
+    assert.match(source, /Vertrag widerrufen/);
+    if (file.endsWith('/Footer.jsx')) {
+      assert.match(source, /to="\/legal\/widerruf"[^>]*>\s*\{copy\.withdraw\}/);
+      for (const locale of ['de', 'en', 'cs', 'fr', 'es']) {
+        assert.match(source, new RegExp(locale + ": \\{ cookies: '[^']+', withdraw: '[^']+'"));
+      }
+    }
   }
   const form = readFileSync('src/components/legal/WithdrawalForm.jsx', 'utf8');
-  assert.match(form, /Angaben prüfen/);
-  assert.match(form, /Widerruf bestätigen/);
+  assert.match(form, /\{copy\.review\}/);
+  assert.match(form, /copy\.confirm/);
+  assert.equal(WITHDRAWAL_COPY.de.review, 'Angaben prüfen');
+  assert.equal(WITHDRAWAL_COPY.de.confirm, 'Widerruf bestätigen');
+  for (const lang of ['de','en','cs','fr','es']) {
+    const copy = WITHDRAWAL_COPY[lang];
+    assert.ok(copy.title && copy.confirm && copy.description);
+    for (const [,key] of form.matchAll(/copy\.(\w+)/g)) assert.ok(copy[key], lang + '.' + key);
+    if (lang !== 'de') assert.notEqual(copy.confirm, WITHDRAWAL_COPY.de.confirm);
+  }
   assert.match(form, /download=/);
   assert.doesNotMatch(form, /useAuth|signIn|localStorage/);
 });

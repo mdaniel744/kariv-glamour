@@ -81,7 +81,7 @@ async function fetchTranslationsById(entityType, ids) {
 // and drops the other languages' copies entirely. Omitting `locale` keeps
 // every language present, unchanged, so any caller that doesn't opt in sees
 // no behavior difference at all.
-const LOCALE_ORDER = ['de', 'en', 'cs'];
+const LOCALE_ORDER = ['de', 'en', 'cs', 'fr', 'es'];
 
 function resolveLocale(record, fields, locale) {
   if (!locale) return record;
@@ -102,7 +102,13 @@ function resolveLocale(record, fields, locale) {
 
 const PRODUCT_LOCALE_FIELDS = ['productTitle', 'productDescription', 'shortDescription'];
 export function resolveProductLocale(product, locale) {
-  return resolveLocale(product, PRODUCT_LOCALE_FIELDS, locale);
+  const result = resolveLocale(product, PRODUCT_LOCALE_FIELDS, locale);
+  if (locale && result.reviewedCardTitle?.[locale]) {
+    result.reviewedCardTitle = { [locale]: result.reviewedCardTitle[locale] };
+    // Catalogue rows carry a translated summary, never a dealer's long text.
+    if (locale !== 'de' && !product['productDescription_' + locale]) result.productDescription = result.shortDescription;
+  }
+  return result;
 }
 const BRAND_LOCALE_FIELDS = ['brandName', 'brandDisclaimer', 'shortDescription'];
 const COLLECTION_LOCALE_FIELDS = ['collectionName', 'description'];
@@ -133,7 +139,7 @@ export function mapProduct(row, brandsById, collectionsById, translationsById) {
     caseDiameter: attrs['Case Diameter'] || '',
     caseMaterial: attrs['Case Material'] || '',
     braceletMaterial: attrs['Bracelet Material'] || '',
-    dialColor: attrs['Dial Color'] || '',
+    dialColor: attrs['Dial Color'] || attrs['Color'] || '',
     watchShape: attrs['Watch Shape'] || '',
     movementType: attrs['Movement Type'] || '',
     functions: attrs['Functions'] || '',
@@ -299,8 +305,8 @@ export async function loadVerifiedProductRows(query = {}, translationClient) {
     rows = rows.filter((row) => verifiedDealers.has(resolveListingDealerId(row)));
   }
   const ids = rows.map(row => row.id);
-  // Historic English/Czech fields are private and are used on the server only
-  // to compare a reviewed revision before projecting the public German record.
+  // Compare editorial revisions against the unmodified translations before
+  // projecting public titles and localized watch descriptions.
   const translationsById = translationClient ? await loadCatalogTranslations(translationClient, STORE_ID, 'product', ids)
     : await fetchTranslationsById('product', ids);
   return rows.map((row) => {
@@ -427,7 +433,7 @@ export async function listProductEditorSummaries(client) {
 }
 
 // ECOM writes directly to Supabase. Never retain product rows across requests.
-// Send only the eligible German projection across the server action boundary.
+// Use only verified listing projections from the public server action.
 export async function loadAllProductsShaped(query = {}, locale) {
   const { readPublicProducts } = await import('../actions/publicProducts.js');
   const products = await readPublicProducts(query);

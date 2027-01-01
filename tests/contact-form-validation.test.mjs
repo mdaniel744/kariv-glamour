@@ -11,7 +11,10 @@ const valid = {
 };
 
 test('contact submission accepts a valid message and preserves the locale', () => {
-  assert.deepEqual(validateContactForm(valid), valid);
+  for (const locale of ['de', 'en', 'cs', 'fr', 'es']) {
+    const message = { ...valid, locale };
+    assert.deepEqual(validateContactForm(message), message);
+  }
 });
 
 test('contact submission rejects missing or malformed fields', () => {
@@ -23,5 +26,5 @@ test('contact submission rejects missing or malformed fields', () => {
 });
 
 test('contact submission defaults unknown locale to English', () => {
-  assert.equal(validateContactForm({ ...valid, locale: 'fr' }).locale, 'en');
+  assert.equal(validateContactForm({ ...valid, locale: 'xx' }).locale, 'en');
 });

@@ -4,6 +4,7 @@ import { hasCurrentOffer } from './contentIndexing.js';
 import { selectCommercialPage } from './commercialDiscovery.js';
 import { Products, isCatalogDatabaseConfigured } from './supabaseData.js';
 import { productSlug } from './slug.js';
+import { withReviewedCardTitle } from './listingEditorial.js';
 import { localizedField } from './seo.js';
 import { matchesBrandIdentity } from './seoProductIdentity.js';
 import { selectCollectionPageProducts } from './collectionPageProducts.js';
@@ -26,7 +27,7 @@ export const loadCommercialPage = cache(async (route, locale) => {
     const links = products.filter(product => matchesBrandIdentity(product, route.brandName)).slice(0, 4)
       .map(product => ({
         slug: productSlug(product),
-        title: localizedField(product, 'productTitle', locale),
+        title: withReviewedCardTitle(product, locale).reviewedCardTitle?.[locale] || localizedField(product, 'productTitle', locale),
         reference: product.referenceNumber,
         diameter: product.caseDiameter,
         year: product.yearOfProduction,

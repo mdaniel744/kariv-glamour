@@ -10,6 +10,8 @@ const collectionLabel = {
   en: (name) => `Browse ${name} watches`,
   de: (name) => `${name} Uhren ansehen`,
   cs: (name) => `Prohlédnout hodinky ${name}`,
+  fr: (name) => `Voir les montres ${name}`,
+  es: (name) => `Ver los relojes ${name}`,
 };
 
 // Use the same editorial associations shown on the guides themselves. Where

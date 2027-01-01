@@ -17,7 +17,7 @@ export function useStorefrontPricing() {
   return useMemo(() => ({
     locale, exchangeRates,
     currency: 'EUR',
-    getPricing: (product) => getProductPricing(product, { locale, exchangeRates }),
+    getPricing: (product) => getProductPricing(product),
     formatMoney: (amount, currency = 'EUR') => formatPrice(amount, currency, locale),
     fromEuro: (amount) => amount,
   }), [locale, exchangeRates]);

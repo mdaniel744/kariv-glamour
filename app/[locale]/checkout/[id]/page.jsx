@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import CheckoutPageClient from '@/components/next-pages/CheckoutPageClient';
 import { getProductById } from '@/lib/base44Server';
 import { localizedField, localizedMetadata, SUPPORTED_LOCALES } from '@/lib/seo';
-import { getCzkExchangeRates } from '@/lib/exchangeRatesServer';
 import { CurrencyProvider } from '@/lib/currencyContext';
 import { getProductPurchasePolicy } from '@/lib/purchasePolicyServer';
 import { publicPurchasePolicy } from '@/lib/purchasePolicyUi';
@@ -14,7 +13,7 @@ export async function generateMetadata({ params }) {
   const { locale, id } = await params;
   const product = await getProductById(id);
   const productName = localizedField(product, 'productTitle', locale);
-  const title = locale === 'cs' ? `Objednávka — ${productName}` : locale === 'de' ? `Bestellung — ${productName}` : `Checkout — ${productName}`;
+  const title = { de: 'Bestellung', en: 'Checkout', cs: 'Objednávka', fr: 'Commande', es: 'Pedido' }[locale] + ' — ' + productName;
 
   return localizedMetadata({
     locale,
@@ -34,7 +33,7 @@ export default async function CheckoutRoute({ params, searchParams }) {
   if (!product?.isPublished || !product.dealerId) notFound();
   const [rawPurchasePolicy, exchangeRates] = await Promise.all([
     getProductPurchasePolicy(product),
-    locale === 'cs' ? getCzkExchangeRates() : Promise.resolve(null),
+    null,
   ]);
   const purchasePolicy = publicPurchasePolicy(rawPurchasePolicy);
   const productWithPolicy = { ...product, purchasePolicy };

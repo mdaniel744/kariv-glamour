@@ -111,9 +111,9 @@ class CrawlTests(unittest.TestCase):
             self.assertIsNone(public_path(bad, base, site, legacy=True), bad)
         for good in ("/", "/cs/shop?page=2", "/de/cartier/tank", "/en/authentication", "/en"):
             self.assertEqual(public_path(good + "#details", base, site, legacy=True), good)
-        for good in ("/", "/shop?page=2", "/product/watch", "/authentication"):
+        for good in ("/", "/shop?page=2", "/product/watch", "/authentication", "/en", "/fr", "/cs/shop", "/es/product/watch"):
             self.assertEqual(public_path(good, base, site), good)
-        for bad in ("/cz", "/de/cartier", "/en", "/%63s/shop", "/admin", "/checkout", "/_next/x", "/shop?brand=Zenith"):
+        for bad in ("/cz", "/de/cartier", "/EN", "/%63s/shop", "/admin", "/checkout", "/_next/x", "/shop?brand=Zenith"):
             self.assertIsNone(public_path(bad, base, site), bad)
 
     def test_http_crawl_distinguishes_pending_undiscovered_redirects_and_errors(self):
@@ -140,9 +140,10 @@ class CrawlTests(unittest.TestCase):
         self.assertIn("/en/shop", {r["path"] for r in short["unfetchedDiscoveries"]})
         self.assertEqual(full["sitemapIssues"], [])
         self.assertEqual(after["seeds"], ["/"])
-        self.assertEqual(after["summary"]["sitemapListed"], 0)
-        self.assertEqual(len(after["sitemapIssues"]), 5)
-        self.assertIn("locale-prefixed-anchor", after["pages"][0]["issues"])
+        self.assertEqual(after["summary"]["sitemapListed"], 5)
+        self.assertEqual(len(after["sitemapIssues"]), 0)
+        self.assertNotIn("legacy-language-anchor", after["pages"][0]["issues"])
+        self.assertIn("/en/only-in-map", server.requests)
         self.assertEqual(redirects, {"checked": 2, "failures": []})
         self.assertEqual(full["sitemapUndiscoveredPaths"], ["/en/only-in-map"])
         pages = {r["path"]: r for r in full["pages"]}
@@ -156,7 +157,7 @@ class CrawlTests(unittest.TestCase):
         self.assertFalse(delta["sameLimits"])
         self.assertEqual(delta["commonSitemapPaths"], 5)
         self.assertEqual(delta["newlyDiscoveredInCommonSitemap"], ["/en/product/watch"])
-        for refused in ("/en/admin", "/en/cart", "/en/template", "/en/from-script", "/en/shop?brand=Rolex", "/en/only-in-map"):
+        for refused in ("/en/admin", "/en/cart", "/en/template", "/en/from-script", "/en/shop?brand=Rolex"):
             self.assertNotIn(refused, server.requests)
 
 

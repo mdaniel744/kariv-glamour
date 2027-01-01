@@ -57,12 +57,13 @@ test('preview and manual staging builds emit noindex for otherwise eligible page
   }
 });
 
-test('sitemap output is German-only, escaped, deduplicated and only dated on evidence', () => {
+test('sitemap output is localized, escaped, deduplicated and only dated on evidence', () => {
   const record = { path: 'guides/two&three', locales: ['de', 'en', 'cs'], lastModified: '2026-08-17' };
   const result = xml.sitemapUrlsetXml([record, record, { path: 'brands/other', locales: ['de'], lastModified: 'invalid' }, { path: 'guides/foreign', locales: ['en'] }]);
-  assert.equal((result.match(/<url>/g) || []).length, 2);
-  assert.doesNotMatch(result, /hreflang|xhtml|guides\/foreign/);
-  assert.equal((result.match(/<lastmod>2026-08-17T00:00:00\.000Z<\/lastmod>/g) || []).length, 1);
+  assert.equal((result.match(/<url>/g) || []).length, 4);
+  assert.doesNotMatch(result, /guides\/foreign/);
+  assert.equal((result.match(/hreflang="x-default"/g) || []).length, 3);
+  assert.equal((result.match(/<lastmod>2026-08-17T00:00:00\.000Z<\/lastmod>/g) || []).length, 3);
   assert.match(result, /<loc>https:\/\/24kariv\.com\/guides\/two&amp;three<\/loc>/);
   for (const invalid of ['..', '%2e%2e', '/en', 'slug#fragment', 'slug?user=1', 'space ']) assert.equal(xml.isRouteSegment(invalid), false);
 });
@@ -98,14 +99,14 @@ test('a cold database outage does not publish a partial inventory or suppress an
   assert.match(body, /\.com\/brands\/independent/);
   assert.doesNotMatch(body, /\.com\/brands\/written/);
   assert.match(body, /\.com\/dealer-profile\/dealer/);
-  assert.doesNotMatch(body, /archived|brands\/empty|\/(?:de|en|cs)\/|hreflang/);
+  assert.doesNotMatch(body, /archived|brands\/empty|\/(?:de|cz)\//);
   published = false;
   const afterWithdrawal = await (await generate('products')).text();
   assert.doesNotMatch(afterWithdrawal, /product\/watch|dealer-profile\/dealer|brands\/independent/);
   assert.equal((await catalog({ configured: false })('products')).status, 503);
   const empty = await catalog()('products');
   assert.equal(empty.status, 200);
-  assert.equal((await empty.text()).match(/<url>/g).length, 1);
+  assert.equal((await empty.text()).match(/<url>/g).length, 5);
 });
 
 test('empty legal bodies and guide fallbacks are absent from canonical entries and alternates', async () => {
@@ -117,7 +118,7 @@ test('empty legal bodies and guide fallbacks are absent from canonical entries a
   });
   const body = await (await generate('content')).text();
   assert.match(body, /\.com\/legal\/published/);
-  assert.doesNotMatch(body, /guides\/no-slug|hreflang/);
+  assert.doesNotMatch(body, /guides\/no-slug/);
   assert.doesNotMatch(body, /empty|built-in|\/(?:de|en)\/guides\/no-slug|\/(?:en|cs)\/legal\/published/);
   const fail = catalog({ readLegal: () => { throw new Error('failed after first page'); } });
   assert.equal((await fail('content')).status, 503);

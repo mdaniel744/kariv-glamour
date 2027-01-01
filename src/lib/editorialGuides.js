@@ -1,3 +1,4 @@
+import { EDITIONS } from './editorialGuides.fr-es.js';
 import { enrichEditorialGuide } from './editorialResearch.js';
 import { CZECH_EDITORIAL_GUIDES } from './editorialGuides.cs.js';
 
@@ -463,6 +464,15 @@ export const EDITORIAL_GUIDES = [
 ].map((guide) => enrichEditorialGuide({
   ...guide,
   translations: { ...guide.translations, cs: CZECH_EDITORIAL_GUIDES[guide.slug] },
+})).map(guide => ({
+  ...guide,
+  translations: {
+    ...guide.translations,
+    ...Object.fromEntries(Object.entries(EDITIONS[guide.slug]).map(([lang, article]) => [lang, {
+      ...article,
+      sections: article.sections.map(s => s.id === 'source-check' ? { ...s, sources: guide.sources } : s),
+    }])),
+  },
 }));
 
 export function getEditorialGuide(slug) {

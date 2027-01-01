@@ -113,7 +113,7 @@ test('invoice checkout makes the obligation clear, shows final terms and rejects
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(Checkout, { ...props, destination: 'AT' })), /<form/);
   const pricing = imports['@/lib/currencyContext'].useStorefrontPricing();
   imports['@/lib/currencyContext'].useStorefrontPricing = () => ({ ...pricing, locale: 'en' });
-  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Checkout, props)), /<form/);
+  assert.match(renderToStaticMarkup(React.createElement(Checkout, props)), /<form/);
 });
 
 test('guest and account orders retry once with the same keys and show an invoice confirmation without bank details', async () => {

@@ -1,12 +1,8 @@
-import enCommon from '@/locales/en/common.json';
-import deCommon from '@/locales/de/common.json';
-import csCommon from '@/locales/cs/common.json';
+import { DICTIONARIES } from '@/lib/storefrontDictionaries';
 import { localizedMetadata } from '@/lib/seo';
 
-const DICTIONARIES = { de: deCommon, en: enCommon, cs: csCommon };
-
 export function publicSeoCopy(locale, seoKey) {
-  const dictionary = DICTIONARIES[locale] || DICTIONARIES.de;
+  const dictionary = (DICTIONARIES[locale] || DICTIONARIES.de).common;
   return dictionary.seo?.[seoKey] || {};
 }
 

@@ -8,6 +8,7 @@ import { SlidersHorizontal, X, ChevronRight, Search, AlertCircle, RotateCcw } fr
 import { positivePage } from '@/lib/shopSearch';
 import { DEFAULT_FILTERS, parseFiltersFromURL, defaultShopSort, serializeFiltersToURL, buildSearchPayload, shopPath } from '@/lib/shopQuery';
 import { searchShopProductsAction } from '@/actions/shopSearch';
+import { useLanguage } from '@/lib/languageContext';
 import { useStorefrontPricing } from '@/lib/currencyContext';
 
 // Generate a cache key for filter state comparison
@@ -20,6 +21,7 @@ const searchProducts = (payload) => searchShopProductsAction(payload);
 export default function Shop({ initialResults = null, initialSearch }) {
   const [searchParams, setSearchParams] = useUrlSearchParams(initialSearch);
   const { t } = useTranslation();
+  const { localePath } = useLanguage();
   const { locale, exchangeRates } = useStorefrontPricing();
   // Initialize state from URL
   const [filters, setFilters] = useState(() => parseFiltersFromURL(searchParams));
@@ -145,7 +147,7 @@ export default function Shop({ initialResults = null, initialSearch }) {
 
   const pageHref = (nextPage) => {
     const query = serializeFiltersToURL(filters, nextPage, sortBy);
-    return shopPath(query.toString());
+    return localePath(shopPath(query.toString()));
   };
 
   const handleClearFilters = () => {
@@ -365,7 +367,7 @@ export default function Shop({ initialResults = null, initialSearch }) {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <nav aria-label={t('common:page')} className="mt-12 flex items-center justify-center gap-4">
+                <nav aria-label={t('common:page')} className="mt-12 flex flex-wrap items-center justify-center gap-2 sm:gap-4">
                   {page > 1 && (
                     <a
                       href={pageHref(page - 1)}

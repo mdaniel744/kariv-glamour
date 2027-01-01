@@ -223,7 +223,8 @@ test('genuinely absent translations remain distinct from a failed translation re
   useFixtureEndpoint(t);
   const product = await Products.get('p6');
   assert.equal(product.productTitle, 'Datejust');
-  assert.equal(product.productTitle_cs, undefined);
+  assert.equal(product.productTitle_cs, 'Rolex Datejust REF-1');
+  assert.match(product.shortDescription_cs, /[Hh]odink/);
   assert.equal(product.productDescription_cs, undefined);
 });
 

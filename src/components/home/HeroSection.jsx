@@ -47,6 +47,8 @@ export default function HeroSection() {
           </p>
 
           <form
+            action={localePath('/shop')}
+            method="get"
             onSubmit={submitSearch}
             role="search"
             aria-label={t('components.hero.searchLabel')}

@@ -82,6 +82,7 @@ export default function ShopFilters({ filters, setFilters }) {
         <div className="grid grid-cols-2 gap-3">
           <input
             type="number"
+            aria-label={t('common:shop.priceRange') + ' · ' + t('common:shop.min') + ' (' + currency + ')'}
             placeholder={t('common:shop.min')}
             value={filters.priceMin}
             onChange={e => updateFilter('priceMin', e.target.value)}
@@ -89,6 +90,7 @@ export default function ShopFilters({ filters, setFilters }) {
           />
           <input
             type="number"
+            aria-label={t('common:shop.priceRange') + ' · ' + t('common:shop.max') + ' (' + currency + ')'}
             placeholder={t('common:shop.max')}
             value={filters.priceMax}
             onChange={e => updateFilter('priceMax', e.target.value)}
@@ -99,18 +101,20 @@ export default function ShopFilters({ filters, setFilters }) {
 
       {/* Year range */}
       <div className="border-b border-border py-5">
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-foreground">{t('common:shop.yearRange') || 'Year Range'}</p>
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-foreground">{t('common:shop.yearRange')}</p>
         <div className="grid grid-cols-2 gap-3">
           <input
             type="number"
-            placeholder={t('common:shop.from') || 'From'}
+            aria-label={t('common:shop.yearRange') + ' · ' + t('common:shop.from')}
+            placeholder={t('common:shop.from')}
             value={filters.yearFrom}
             onChange={e => updateFilter('yearFrom', e.target.value)}
             className="min-w-0 w-full border border-border bg-card px-3 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
           />
           <input
             type="number"
-            placeholder={t('common:shop.to') || 'To'}
+            aria-label={t('common:shop.yearRange') + ' · ' + t('common:shop.to')}
+            placeholder={t('common:shop.to')}
             value={filters.yearTo}
             onChange={e => updateFilter('yearTo', e.target.value)}
             className="min-w-0 w-full border border-border bg-card px-3 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"

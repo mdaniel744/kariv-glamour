@@ -65,8 +65,14 @@ export default function DealerProfile({
 
   const displayName = profile?.displayName?.trim();
   if (!displayName || profile.verifiedStatus !== 'verified') return null;
-  const german = (i18n.resolvedLanguage || i18n.language || 'de').startsWith('de');
-  const subject = encodeURIComponent(`${german ? 'Händleranfrage' : 'Dealer inquiry'} – ${displayName}`);
+  const locale = (i18n.resolvedLanguage || i18n.language || 'de').split('-')[0];
+  const german = locale === 'de';
+  const copy = {
+    fr: ['Question sur le vendeur', 'Vendeur et contact', 'La validation concerne le compte du vendeur sur Kariv. Pour toute question sur le vendeur, le lieu d’expédition ou les retours, contactez Kariv sans vous connecter.', 'Formulaire de contact Kariv'],
+    es: ['Consulta sobre el vendedor', 'Vendedor y contacto', 'La aprobación se refiere a la cuenta del vendedor en Kariv. Para consultas sobre el vendedor, el lugar de envío o las devoluciones, puedes contactar con Kariv sin iniciar sesión.', 'Formulario de contacto de Kariv'],
+    cs: ['Dotaz na prodejce', 'Prodejce a kontakt', 'Schválení se vztahuje na účet prodejce na Kariv. S dotazy ohledně prodejce, místa odeslání nebo vrácení zboží se na Kariv můžete obrátit i bez přihlášení.', 'Kontaktní formulář Kariv'],
+  }[locale];
+  const subject = encodeURIComponent(`${copy?.[0] || (german ? 'Händleranfrage' : 'Dealer inquiry')} – ${displayName}`);
   const avgRating = profile?.averageRating || (reviews.length > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0);
   const totalReviews = profile?.totalReviews || reviews.length;
   const activeListings = listings.filter(p => p.availability === 'In Stock');
@@ -142,14 +148,14 @@ export default function DealerProfile({
         </div>
 
         <section className="mb-8 border border-border bg-card p-5 text-sm leading-relaxed">
-          <h2 className="font-semibold">{german ? 'Verkäufer und Kontakt' : 'Seller and contact'}</h2>
+          <h2 className="font-semibold">{copy?.[1] || (german ? 'Verkäufer und Kontakt' : 'Seller and contact')}</h2>
           <p className="mt-2">{t('components.dealerProfile.businessRole', { dealer: displayName })}</p>
-          <p className="mt-2 text-muted-foreground">{german
+          <p className="mt-2 text-muted-foreground">{copy?.[2] || (german
             ? 'Die Zulassung bezieht sich auf das Händlerkonto bei Kariv. Für Fragen zum Verkäufer, zum Versandort oder zur Rücksendung erreichen Sie Kariv auch ohne Anmeldung.'
-            : 'Approval applies to the dealer account on Kariv. For questions about the seller, dispatch location or returns, you can contact Kariv without signing in.'}</p>
+            : 'Approval applies to the dealer account on Kariv. For questions about the seller, dispatch location or returns, you can contact Kariv without signing in.')}</p>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-primary underline underline-offset-4">
             <a href={`mailto:${COMPANY_DETAILS.email}?subject=${subject}`}>{COMPANY_DETAILS.email}</a>
-            <LocalizedLink to="/customer-service">{german ? 'Kariv-Kontaktformular' : 'Kariv contact form'}</LocalizedLink>
+            <LocalizedLink to="/customer-service">{copy?.[3] || (german ? 'Kariv-Kontaktformular' : 'Kariv contact form')}</LocalizedLink>
           </div>
         </section>
 

@@ -25,8 +25,9 @@ export function mergeCatalogTranslations(entityType, rows) {
   const chosen = new Map();
   for (const row of rows) {
     if (!row.entity_id || !row.field_name || typeof row.value !== 'string' || !row.value.trim()) continue;
-    const locale = String(row.locale || '').trim().toLowerCase().split(/[-_]/)[0];
-    if (!['de', 'en', 'cs'].includes(locale)) continue;
+    const tag = String(row.locale || '').trim().toLowerCase().split(/[-_]/)[0];
+    const locale = tag === 'cz' ? 'cs' : tag;
+    if (!['de', 'en', 'cs', 'fr', 'es'].includes(locale)) continue;
     const field = aliases[row.field_name] || row.field_name;
     const key = JSON.stringify([row.entity_id, field, locale]);
     const previous = chosen.get(key);

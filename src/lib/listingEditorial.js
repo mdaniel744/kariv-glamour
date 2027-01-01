@@ -116,6 +116,12 @@ function reviewedSellerDescription(product, locale) {
   }
 }
 
+// A changed listing may contain an older translation for a different watch.
+// Consumers should use current structured facts when the review no longer applies.
+export function hasListingReview(product, locale) {
+  return Boolean(reviewedOffers[product?.id]?.[locale]);
+}
+
 export function applyListingEditorial(product, locale) {
   if (!product || !Object.hasOwn(watchDetail, locale) || product.isPublished !== true) return product;
   const review = reviewedOffers[product.id]?.[locale];

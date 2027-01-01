@@ -116,7 +116,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   const purchasePolicy = readPurchasePolicy(product, locale);
   const canPurchase = canOrderWatch(product, purchasePolicy);
   const availabilityKey = availability.inStock && !canPurchase ? 'currentlyUnavailable' : availability.labelKey;
-  const deliveryTerms = locale === 'de' && canPurchase ? getShippingTerms('DE') : null;
+  const deliveryTerms = canPurchase ? getShippingTerms('DE') : null;
   const conditionLabel = listingConditionLabel(product, locale);
   const inCart = isInCart(product.id);
 
@@ -128,6 +128,13 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   };
   const brandPath = product.brand && product.brandSlug ? `/brands/${encodeURIComponent(product.brandSlug)}` : null;
 
+  const zoomLabels = ({
+    de: ['Bild vergrößern', 'Produktbild vergrößert', 'Vergrößerte Ansicht schließen'],
+    en: ['Enlarge image', 'Enlarged product image', 'Close enlarged view'],
+    cs: ['Zvětšit obrázek', 'Zvětšený obrázek produktu', 'Zavřít zvětšený obrázek'],
+    fr: ['Agrandir la photo', 'Photo agrandie de la montre', 'Fermer le zoom'],
+    es: ['Ampliar imagen', 'Imagen ampliada del reloj', 'Cerrar ampliación'],
+  })[locale];
   const specs = [
   { label: t('pages.productDetail.specs.brand'), value: product.brand },
   { label: t('pages.productDetail.specs.collection'), value: product.collection },
@@ -140,15 +147,15 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
   { label: t('pages.productDetail.specs.dialColor'), value: attributeLabel(product.dialColor) },
   { label: t('pages.productDetail.specs.bracelet'), value: attributeLabel(product.braceletMaterial) },
   { label: t('pages.productDetail.specs.movement'), value: attributeLabel(product.movementType) },
-  { label: t('pages.productDetail.specs.functions'), value: localize(product, 'functions') },
-  { label: t('pages.productDetail.specs.waterResistance'), value: product.waterResistance },
+  { label: t('pages.productDetail.specs.functions'), value: attributeLabel(localize(product, 'functions')) },
+  { label: t('pages.productDetail.specs.waterResistance'), value: attributeLabel(product.waterResistance) },
   { label: t('pages.productDetail.specs.crystal'), value: attributeLabel(product.crystalType) },
   { label: t('pages.productDetail.specs.powerReserve'), value: product.powerReserve },
   { label: t('pages.productDetail.specs.shape'), value: attributeLabel(product.watchShape) },
   { label: t('pages.productDetail.specs.gender'), value: attributeLabel(product.gender) },
   ...(product.supplementalSpecs || []),
   ...['serviceHistory', 'polishedStatus', 'originalPartsStatus', 'scopeOfDelivery', 'warrantyType', 'warrantyDuration'].map((field) => ({
-    label: t(`products:${field}`), value: product[field],
+    label: t(`products:${field}`), value: attributeLabel(product[field]),
   }))].
   filter((s) => listingAttribute(s.value));
 
@@ -193,9 +200,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 view: (number) => t('pages.productDetail.viewImage', { number }),
                 imageCount: (current, total) => t('pages.productDetail.imageCount', { current, total }),
                 photoPosition: (current, total) => t('pages.productDetail.photoPosition', { current, total }),
-                openZoom: locale === 'cs' ? 'Zvětšit obrázek' : locale === 'de' ? 'Bild vergrößern' : 'Enlarge image',
-                zoom: locale === 'cs' ? 'Zvětšený obrázek produktu' : locale === 'de' ? 'Produktbild vergrößert' : 'Enlarged product image',
-                closeZoom: locale === 'cs' ? 'Zavřít zvětšený obrázek' : locale === 'de' ? 'Vergrößerte Ansicht schließen' : 'Close enlarged view',
+                openZoom: zoomLabels[0], zoom: zoomLabels[1], closeZoom: zoomLabels[2],
                 wishlist: wishlisted ? t('pages.productDetail.saved') : t('pages.productDetail.wishlist'),
               }}
             />
@@ -233,7 +238,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 <span className="font-display text-2xl text-foreground sm:text-3xl">{pricing.price != null && pricing.currency ? formatPrice(pricing.price, pricing.currency) : t('common:priceUnavailable')}</span>
                 }
               </div>
-              {locale === 'de' && pricing.price != null && pricing.currency === 'EUR' && (
+              {pricing.price != null && pricing.currency === 'EUR' && (
                 <p className="mt-1 text-xs text-muted-foreground">{t('common:priceWithVat')}</p>
               )}
               <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
@@ -308,7 +313,7 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
                 : t('pages.productDetail.guarantee2') },
               { icon: RotateCcw, to: '/legal/returns-refund-policy', text: product.returnEligibility === false
                 ? t('pages.productDetail.guarantee3Final')
-                : t(locale === 'de' ? 'pages.productDetail.germanReturns' : 'pages.productDetail.guarantee3') },
+                : t('pages.productDetail.germanReturns') },
               { icon: Award, text: t('pages.productDetail.guarantee4') }].
               map((item, i) =>
               <div key={i} className="flex items-center gap-3">
@@ -342,7 +347,9 @@ export default function ProductDetail({ id: idProp, initialProduct = null, initi
               />}
               {product.dealerNotes?.length > 0 && (
                 <details className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  <summary className="cursor-pointer font-medium text-foreground">Weitere Angaben zum Angebot</summary>
+                  <summary className="cursor-pointer font-medium text-foreground">
+                    {({ de: 'Weitere Angaben zum Angebot', cs: 'Další údaje o nabídce', fr: 'Autres détails de l’offre', es: 'Otros datos del anuncio' })[locale] || 'Additional listing details'}
+                  </summary>
                   {product.dealerNotes.map(note => <p className="mt-2" key={note}>{note}</p>)}
                 </details>
               )}

@@ -10,7 +10,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 
 export default function Brands({ initialBrands = [] }) {
   const { t } = useTranslation();
-  const { localize } = useLocalizedField();
+  const { localize, locale } = useLocalizedField();
   const [brands, setBrands] = useState(initialBrands);
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export default function Brands({ initialBrands = [] }) {
               <div className="p-6">
                 <h2 className="font-display text-xl font-semibold text-foreground transition-colors group-hover:text-primary">{brand.name}</h2>
                 {brand.shortDescription && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2 leading-relaxed">{localize(brand, 'shortDescription')}</p>
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2 leading-relaxed">{brand['shortDescription_' + locale] || (locale === 'de' ? localize(brand, 'shortDescription') : '')}</p>
                 )}
                 <span className="inline-flex items-center gap-2 text-[10px] tracking-[0.12em] uppercase text-primary mt-4 group-hover:gap-3 transition-all">
                   {t('pages.brands.exploreCollection')} <ArrowRight size={12} />

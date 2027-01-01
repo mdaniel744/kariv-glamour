@@ -1,4 +1,6 @@
 import { CZECH_LEGAL_PAGES } from './legalPageCzech.js';
+import { FRENCH_LEGAL_PAGES } from './legalPageFrench.js';
+import { SPANISH_LEGAL_PAGES } from './legalPageSpanish.js';
 import { supersededLegalField } from './legacyLegalCopy.js';
 import { normalizeLocale, SUPPORTED_LOCALES } from './locales.js';
 import { COMPANY_DETAILS } from './companyDetails.js';
@@ -6,24 +8,34 @@ import { COMPANY_DETAILS } from './companyDetails.js';
 
 function createLegalPage({ slug, titleEn, titleDe, descriptionEn, descriptionDe, contentEn, contentDe }) {
   const cs = CZECH_LEGAL_PAGES[slug];
+  const fr = FRENCH_LEGAL_PAGES[slug];
+  const es = SPANISH_LEGAL_PAGES[slug];
   return Object.freeze({
     slug,
     title: titleEn,
     title_en: titleEn,
     title_de: titleDe,
     title_cs: cs.title,
+    title_fr: fr.title,
+    title_es: es.title,
     content: contentEn,
     content_en: contentEn,
     content_de: contentDe,
     content_cs: cs.content,
+    content_fr: fr.content,
+    content_es: es.content,
     seoTitle: `${titleEn} | Kariv Glamour`,
     seoTitle_en: `${titleEn} | Kariv Glamour`,
     seoTitle_de: `${titleDe} | Kariv Glamour`,
     seoTitle_cs: `${cs.title} | Kariv Glamour`,
+    seoTitle_fr: `${fr.title} | Kariv Glamour`,
+    seoTitle_es: `${es.title} | Kariv Glamour`,
     seoDescription: descriptionEn,
     seoDescription_en: descriptionEn,
     seoDescription_de: descriptionDe,
     seoDescription_cs: cs.description,
+    seoDescription_fr: fr.description,
+    seoDescription_es: es.description,
   });
 }
 
@@ -35,19 +47,21 @@ const SHIPPING_POLICY = createLegalPage({
   descriptionDe: 'Wie Händler auf dem Marktplatz Uhren versenden, mit Lieferzeiten, Sendungsverfolgung, Versicherung und Zollhinweisen.',
   contentEn: `## 1. Delivery destinations
 
-The dealer named in the listing prepares and dispatches the watch. We currently deliver only to addresses in Germany. Insured shipping is free. If an order cannot be delivered to the address supplied, we will contact you before shipment and arrange an appropriate solution or refund.
+The dealer named in the listing prepares and dispatches the watch. For new orders through Kariv, delivery is currently available only to addresses in Germany. Earlier orders keep the delivery terms agreed at purchase. Insured shipping is free. If an order cannot be delivered to the address supplied, we will contact you before shipment and arrange an appropriate solution or refund.
 
 ## 2. Shipping charges and delivery estimates
 
 - **Delivery within Germany:** Shipping is free on every order. Delivery usually takes **1–3 working days** after dispatch.
 
-Allow **1–3 working days for handling** before dispatch for delivery within Germany. German handling and transit days are Monday to Saturday, excluding nationwide public holidays. Orders placed from **14:00 Berlin time** or on a non-working day start the next working day.
+Allow **1–3 working days for handling** after Kariv confirms receipt of the bank transfer. Invoice preparation and the transfer take additional time. An earlier non-binding enquiry alone does not start the delivery period.
+
+Handling and transit days are Monday to Saturday, excluding German national holidays. For payments confirmed at or after **14:00 Berlin time**, on a Sunday or on a national holiday, the period starts the next working day. The delivery estimate at checkout assumes prompt receipt of payment.
 
 These timeframes are estimates rather than guaranteed delivery dates. Seller handling and any separately agreed inspection take place before dispatch; a physical authenticity check is not automatically included with every order. Carrier disruptions, public holidays or events outside reasonable control may delay delivery. Any applicable tax or other mandatory amount payable through Kariv Glamour is shown before the order is placed.
 
 ## 3. Insured and tracked delivery
 
-Eligible watches must be sent by a trackable and appropriately insured service. Signature or identity confirmation may be required at delivery. Tracking information is added to the order when available. Do not authorise an unattended delivery for a high-value shipment unless you accept the associated risk and the carrier allows it.
+For new Kariv orders, the dealer must send the watch by a trackable and appropriately insured service. Signature or identity confirmation may be required at delivery. Tracking information is added to the order when available. Do not authorise an unattended delivery for a high-value shipment unless you accept the associated risk and the carrier allows it.
 
 Unless you independently appoint a carrier that was not offered through the transaction, responsibility for the watch remains with the professional seller until you, or a person designated by you, receives it.
 
@@ -101,13 +115,13 @@ const RETURNS_POLICY = createLegalPage({
   titleDe: 'Rückgabe & Rückerstattung',
   descriptionEn: 'How to withdraw from a marketplace purchase, return a watch to your dealer and request a refund.',
   descriptionDe: 'Wie Sie einen Marktplatzkauf widerrufen, die Uhr an Ihren Händler zurücksenden und eine Erstattung erhalten.',
-  contentEn: `Watches listed on 24kariv.com are sold by the independent professional dealer named in the listing. That dealer handles returns and owes any refund due. Kariv provides order support and holds checkout payments in escrow. For an earlier purchase, use the seller and terms on your order confirmation.
+  contentEn: `Watches listed on 24kariv.com are sold by the independent professional dealer named in the listing. That dealer handles returns and owes any refund due. Earlier non-binding availability enquiries create no obligation to buy or pay, even after binding ordering was introduced. For orders with Kariv Buyer Protection, Kariv Glamour s.r.o. holds the purchase price until release to the dealer. For an earlier purchase, use the seller and terms on your order confirmation.
 
 ## 1. Statutory right of withdrawal
 
 If you are an EU/EEA consumer buying online from a professional seller, you generally have 14 days after you, or a person designated by you, receives the watch to withdraw from the purchase without giving a reason. Mandatory rights in your country may provide additional protection.
 
-To exercise this right, send a clear statement before the deadline to the dealer or email Kariv at [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). Include your name, order number, the watch and a reliable contact method; a reason is not required. We will acknowledge your notice, forward it to your dealer and coordinate return instructions. You do not need the dealer's prior approval to exercise a statutory withdrawal right.
+Before the deadline, use the [online withdrawal form](/legal/widerruf) or send a clear statement to the dealer or email Kariv at [${COMPANY_DETAILS.email}](mailto:${COMPANY_DETAILS.email}). If possible, include your name, order number, the watch and a reliable contact method; a reason is not required. We will acknowledge your notice, forward it to your dealer and coordinate return instructions. You do not need the dealer's prior approval to exercise a statutory withdrawal right.
 
 ## 2. Returning the watch
 
@@ -123,13 +137,13 @@ You may inspect a watch as you would reasonably be permitted to do in a shop. Yo
 
 ### Escrow-protected orders
 
-For a new order through Kariv checkout, the 14-day inspection period starts at confirmed delivery. You can confirm receipt, conformity and authenticity to permit an earlier dealer payout, or open an order case from your secure guest order page or account if there is a problem. A timely case holds payout until it is resolved. If you cannot access your order, contact Kariv promptly with the order reference. Email notice to Kariv or the dealer is sufficient to exercise a statutory withdrawal right. If the period expires without an open case, Kariv may pay the dealer after the required checks. Earlier orders retain the payment terms on their confirmation. Your statutory rights continue.
+For an order with Kariv Buyer Protection, the 14-day inspection period starts at confirmed delivery. You can confirm receipt, conformity and authenticity to permit an earlier dealer payout, or open an order case from your secure guest order page or account if there is a problem. A timely case holds payout until it is resolved. If you cannot access your order, contact Kariv promptly with the order reference. Email notice to Kariv or the dealer is sufficient to exercise a statutory withdrawal right. If the period expires without an open case, Kariv may pay the dealer after the required checks. Earlier orders retain the payment terms on their confirmation. Your statutory rights continue.
 
 ## 3. Refund timing and method
 
 For a valid withdrawal, the amount legally due—including the cost of the least expensive standard delivery offered for the original order—must be refunded without undue delay and no later than 14 days after the withdrawal notice. The seller may withhold reimbursement until the watch is received or you provide evidence of return, whichever occurs first. A full refund is due where no lawful deduction applies; handling beyond what is needed to inspect the watch may result in a lawful deduction for diminished value.
 
-For an earlier order paid directly to the dealer, that dealer is responsible for the refund and Kariv coordinates and follows up on the case. For an escrow-protected order, Kariv coordinates any eligible refund from protected funds before dealer payout. Refunds use the original payment method unless another method is expressly agreed, without additional refund fees. Extra costs for an upgraded delivery method are not refundable unless required by law. A bank or payment provider may take additional time to show an issued refund in your account.
+For an earlier order paid directly to the dealer, that dealer is responsible for the refund and Kariv coordinates and follows up on the case. While Kariv holds the funds, Kariv coordinates any eligible refund from those funds. A prior payout does not affect your legal rights against the dealer. Refunds use the original payment method unless another method is expressly agreed, without additional refund fees. Extra costs for an upgraded delivery method are not refundable unless required by law. A bank or payment provider may take additional time to show an issued refund in your account.
 
 ## 4. Defective, damaged or misdescribed watches
 
@@ -253,7 +267,7 @@ These terms govern use of the Kariv Glamour website, customer accounts and trans
 
 Kariv Glamour s.r.o. operates the marketplace. Each listing identifies the independent professional dealer offering the watch. Your purchase contract is with that dealer, who is responsible for the description and condition of the watch, delivery, returns, refunds and statutory remedies for defects. Kariv provides the marketplace services described below. For purchases already made, the contract and the seller identified on your order confirmation continue to apply.
 
-Kariv operates the marketplace, supports buyers and dealers and handles payments for new orders under the Buyer Protection terms below. Approval of a seller account is permission to use the marketplace, not manufacturer authorisation or authentication of every watch they list. Kariv is not affiliated with, endorsed by, sponsored by or an authorised dealer of the watch manufacturers shown here.
+Kariv acts as intermediary, forwards your order to the dealer and helps with questions about your purchase. Approval of a seller account is permission to use the marketplace, not manufacturer authorisation or authentication of every watch they list. Kariv is not affiliated with, endorsed by, sponsored by or an authorised dealer of the watch manufacturers shown here.
 
 ## 3. Accounts and eligibility
 
@@ -263,13 +277,19 @@ You may shop and order as a guest. Creating an account is optional. You must pro
 
 Watches may be new, pre-owned or vintage. Read the entire listing, including condition, measurements, year, service history, scope of delivery, box and papers, warranty, seller identity, shipping availability and photographs. Minor colour or scale differences can occur between screens and physical products. A reference to an estimated production year or service history is not a guarantee unless expressly stated.
 
-When checkout is completed, the watch is reserved for your order with the named dealer. The order confirmation shows the amount due, the payment recipient and transfer instructions. The dealer ships after Kariv confirms receipt of payment. If the order cannot be fulfilled, Kariv and the selling dealer will notify you and coordinate repayment of any amount due.
+You can review and edit your details before submitting your order. By selecting **“Place order with obligation to pay”**, you make a binding purchase from the named dealer. The sale contract with that dealer takes effect when the order is successfully placed. Kariv displays the confirmation with the order reference and sends it to your email address. Keep the confirmation and, for guest orders, your private order link.
 
 ## 5. Prices, taxes and payment
 
-The total shown before you order includes 19% VAT, insured shipping to Germany and Kariv Buyer Protection. Shipping and Buyer Protection each cost €0. See the Shipping Information page for cross-border customs and import charges. Immediately after checkout, follow the bank transfer instructions in your secure order, available to guests and account holders. The recipient is Kariv Glamour s.r.o. Use the reference shown for your order.
+Before ordering, you see the total price in euros, including VAT and all agreed services. Insured shipping to Germany is free. See [Shipping Information](/legal/shipping-policy) for possible import duties.
 
-Every new purchase through Kariv checkout includes 14-day escrow automatically. Kariv Glamour s.r.o. holds the purchase price until the conditions for paying the selling dealer are met. From confirmed delivery, you have up to 14 days to check the watch, its authenticity and its conformity with the listing. You can expressly confirm acceptance to permit earlier release. Otherwise, payout may proceed after the period ends and the required checks are complete. A timely dispute holds the funds until resolution. Payments arranged privately with a seller are outside Kariv Buyer Protection.
+Kariv issues the invoice in the dealer’s name and on the dealer’s behalf. Pay by **bank transfer in euros after receiving the invoice and before dispatch**. No amount is debited at checkout. Once reviewed and released, the invoice appears in your order details. The **24-hour** payment period starts when the invoice is released. The exact deadline appears in your order.
+
+The dealer remains the seller. Kariv Glamour s.r.o. receives payment as intermediary for the dealer. Use only the payment details on the released invoice in your order. If you receive different payment instructions or the deadline has passed, contact [customer service](/customer-service) before making any transfer.
+
+**Earlier enquiries and orders.** Earlier non-binding availability enquiries remain non-binding. They do not automatically become orders or create a duty to pay. You may still accept an offer made in response to such an enquiry by paying under its terms. Existing orders retain the payment terms and deadlines agreed when the contract was made.
+
+Buyers pay no fee on purchases with [Kariv Buyer Protection](/buyer-protection). Kariv Glamour s.r.o. holds the purchase price until the conditions for paying the selling dealer are met. From confirmed delivery, you have up to 14 days to check the watch, its authenticity and its conformity with the listing. After inspection you can confirm receipt and conformity with the listing and expressly agree to payment to permit earlier release. Otherwise, payout may proceed after the period ends and the required checks are complete. A timely dispute holds the funds until resolution. Payments arranged privately with a seller are outside Kariv Buyer Protection.
 
 ## 6. Delivery, inspection, returns and defects
 
@@ -671,7 +691,7 @@ Zur Teilnahme an einem Verfahren vor einer anderen Verbraucherschlichtungsstelle
 
 // CMS policies can include their revision date as Markdown or as a short HTML paragraph.
 export function withoutPolicyUpdateDates(markdown = '') {
-  const isDateLine = line => /^(?:last updated(?: on)?|zuletzt aktualisiert(?: am)?|letzte aktualisierung|stand|poslední aktualizace)\s*:\s*(?=[^\n]*\d{4})[\d\p{L}., /–-]{4,40}$/iu
+  const isDateLine = line => /^(?:last updated(?: on)?|zuletzt aktualisiert(?: am)?|letzte aktualisierung|stand|poslední aktualizace|dernière mise à jour|última actualización)\s*:\s*(?=[^\n]*\d{4})[\d\p{L}., /–-]{4,40}$/iu
     .test(line.replace(/<[^>]*>|[*_#]/g, '').replace(/&nbsp;/gi, ' ').trim());
   return markdown
     .replace(/<(p|div)\b[^>]*>(?:(?!<(?:p|div)\b)[\s\S])*?<\/\1>/gi, block => isDateLine(block) ? '' : block)
